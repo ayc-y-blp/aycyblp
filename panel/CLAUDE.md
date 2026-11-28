@@ -259,6 +259,24 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## El precio de cada menú, editable en la reserva (2026-11-28)
+
+Lo pidió el cliente: *"cuando agregan, por ejemplo, el menú Tradiciones, que
+hay un botón editar al lado de cada menú… en vez de 49, que se respeten los 44
+de una reserva pagada en este momento, porque pasan estos casos"*.
+
+- **Bajo el nombre de cada menú del formulario de reserva**
+  (`ReservaForm`), su precio (*$49.000 c/u*) y un ***✎*** de 36px que lo
+  vuelve un campo: se escribe el precio de ese menú **solo para esta
+  reserva**, y el monto sugerido se recalcula. Cambiado, el precio va en
+  dorado. *A la carta* no lleva precio.
+- **No se guarda menú por menú**: lo que queda es el monto de la reserva, como
+  siempre. Al volver a abrirla, cada menú muestra el precio de *Productos* y
+  el monto, el guardado.
+- Es la misma pieza para la anfitriona (Recepción), el encargado de turno y
+  todos los que anotan reservas. **Ningún permiso, lectura ni columna.**
+  **Ayuda**: `montoDeLaReserva` y `menusDeLaReserva`.
+
 ## El canje, el show de quien come a la carta y los días cotizados en los calendarios (2026-11-28)
 
 Lo pidió el cliente en tres mensajes, con una foto de la ventana *¿Las

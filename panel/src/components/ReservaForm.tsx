@@ -155,13 +155,24 @@ export default function ReservaForm({
   // recargo son los $5.000 por no pagar antes—. El monto queda editable
   // encima, que es para lo que existe el campo.
   const enElLocal = f.estadoPago !== ESTADO_PAGO.pagado;
+  // **El precio de cada menú, editable en esta reserva** (2026-11-28, lo pidió
+  // el cliente: *"un botón editar al lado de cada menú… en vez de 49, que se
+  // respeten los 44 de una reserva pagada en este momento"*). Parte con el de
+  // *Productos* (en línea si está pagada, del local si no) y el ✎ lo cambia
+  // solo acá: suma al monto sugerido, que es lo que se guarda.
+  const [precioPropio, setPrecioPropio] = useState<Record<string, string>>({});
+  const [editandoPrecio, setEditandoPrecio] = useState('');
+  const precioDeLista = (nombre: string) => precioDe(catalogo.find((m) => m.nombre === nombre), enElLocal);
+  const precioUnitario = (nombre: string) =>
+    precioPropio[nombre] !== undefined && precioPropio[nombre].trim() !== '' ? aMonto(precioPropio[nombre]) : precioDeLista(nombre);
   const sugerido = useMemo(() => {
     let suma = 0;
     for (const [nombre, n] of Object.entries(cuenta)) {
-      suma += precioDe(catalogo.find((m) => m.nombre === nombre), enElLocal) * n;
+      if (nombre === A_LA_CARTA) continue;
+      suma += precioUnitario(nombre) * n;
     }
     return suma + (conShow ? showCuantos * aMonto(showPrecio) : 0);
-  }, [cuenta, catalogo, enElLocal, conShow, showCuantos, showPrecio]);
+  }, [cuenta, catalogo, enElLocal, conShow, showCuantos, showPrecio, precioPropio]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // El monto escrito. Vacio significa "usa el sugerido": asi cambiar la
   // modalidad o agregar una persona vuelve a calcularlo, y recien cuando
@@ -360,9 +371,35 @@ export default function ReservaForm({
 
             <div className="mt-2 space-y-1.5">
               {menus.map((m) => (<Fragment key={m}>
-                <div className="flex items-center gap-1.5">
+                {/* Arriba, no al centro: con el precio debajo del nombre la fila
+                    crece, y los contadores quedan a la altura del nombre. */}
+                <div className="flex items-start gap-1.5">
                   <span className="min-w-0 flex-1 break-words text-[15px] leading-tight">
                     {m}{m === A_LA_CARTA && <span className="block text-[13px] text-hueso/65">sin precio</span>}
+                    {m !== A_LA_CARTA && (
+                      <span className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-hueso/65">
+                        {editandoPrecio === m ? (
+                          <label className="flex items-center gap-1">
+                            $<input type="number" min={0} step={1000} inputMode="numeric" autoFocus
+                              aria-label={`Precio de ${m} en esta reserva`}
+                              value={precioPropio[m] ?? String(precioDeLista(m) || '')}
+                              onChange={(e) => setPrecioPropio({ ...precioPropio, [m]: e.target.value })}
+                              onBlur={() => setEditandoPrecio('')}
+                              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); setEditandoPrecio(''); } }}
+                              className="h-9 w-24 rounded border-2 border-oro bg-transparent px-2 text-[15px] tabular-nums text-hueso" />
+                          </label>
+                        ) : (
+                          <>
+                            <span className={`tabular-nums ${precioPropio[m]?.trim() && aMonto(precioPropio[m]) !== precioDeLista(m) ? 'font-semibold text-oro' : ''}`}>
+                              {precioUnitario(m) > 0 ? `${'$' + precioUnitario(m).toLocaleString('es-CL')} c/u` : 'sin precio'}
+                            </span>
+                            <button type="button" onClick={() => setEditandoPrecio(m)}
+                              aria-label={`Cambiar el precio de ${m}`} title="Cambiar el precio en esta reserva"
+                              className="inline-flex h-9 min-w-[36px] items-center justify-center rounded border-2 border-hueso/20 px-1.5 text-[14px] hover:border-oro">✎</button>
+                          </>
+                        )}
+                      </span>
+                    )}
                   </span>
                   <button type="button" onClick={() => sumar(m, -1)}
                     aria-label={`Quitar uno de ${m}`}
