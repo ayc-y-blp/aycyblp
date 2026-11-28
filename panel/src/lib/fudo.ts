@@ -19,12 +19,12 @@
  */
 import type { Reserva } from './tipos.ts';
 import { ESTADO_PAGO, TIPO_PAGO, esManual } from './columnas.ts';
-import { liberaCupo } from './pagos.ts';
+import { liberaCupo, esCanje } from './pagos.ts';
 import { desglosarMenu } from './shopify.ts';
 import type { Menu } from './menus.ts';
 import { estaRectificada, personasEfectivas, menuEfectivo, descuentoVigente, porAprobar, rechazado,
          type Rectificacion } from './rectificacion.ts';
-import { leerAgregados, A_LA_CARTA } from './mesa.ts';
+import { leerAgregados, A_LA_CARTA, showAparte, fraseShow } from './mesa.ts';
 import { IVA, cuentasDe, folioDe, type LineaPresupuesto, type Presupuesto } from './presupuestos.ts';
 import { COBRO, IVA_PRECIO, MONEDA, precioParaCotizar } from './menus.ts';
 
@@ -175,7 +175,7 @@ export function acordadosPorReserva(
 
 export function comoIngresar(
   r: Pick<Reserva, 'id' | 'menu' | 'tipoPago' | 'estadoPago' | 'monto'>
-    & { abonado?: number | null; personas?: number; agregados?: string } & Rectificacion,
+    & { abonado?: number | null; personas?: number; agregados?: string; notaPago?: string; showAparte?: string } & Rectificacion,
   menus: Menu[],
   deCotizacion = false,
   /** Lo acordado en su cotización, para las cuentas que pueden verlo. */
@@ -204,6 +204,25 @@ export function comoIngresar(
   // de menús: dicen lo mismo y además el arriendo, el show y los descuentos.
   const conAcordado = deCotizacion && !!acordado;
   const extra = conAcordado ? { acordado } : {};
+  // **El show de quien come a la carta** (2026-11-28): se cobra aparte, en
+  // cualquier estado del pago, y la encargada lo ve acá.
+  const show = fraseShow(showAparte(r.showAparte));
+  const lineaShow = show ? [`${show}: ingrésalo en Fudo.`] : [];
+
+  // **Canje** (2026-11-28, `esCanje()`): no se cobra el menú, como una pagada.
+  if (!deCotizacion && esCanje(r)) {
+    return {
+      tono: 'verde',
+      titulo: 'Canje · ingrésalo sin cobro',
+      lineas: [
+        ...platos.map((p) => `${p.cantidad} × ${p.menu} · canje`),
+        ...notasRect,
+        ...lineaShow,
+        ...lineasAgregados(r.agregados, menus),
+        'No se le cobra el menú (canje): lo que consuma aparte, sí.'
+      ]
+    };
+  }
 
   if (estado === ESTADO_PAGO.pagado) {
     return {
@@ -216,6 +235,7 @@ export function comoIngresar(
         ...(dif > 0 ? [`Llegaron ${dif} más de lo pagado: cóbralos aparte a precio del local.`] : []),
         ...(dif < 0 ? [`Llegaron ${-dif} menos: lo pagado no se devuelve desde acá, avísale a quien paga.`] : []),
         ...(desc > 0 ? [`Descuento −${desc}% sobre lo que se cobre aparte.`] : []),
+        ...lineaShow,
         ...lineasAgregados(r.agregados, menus),
         conAcordado ? 'No se le cobra lo de la cotización: lo que consuma aparte, sí.'
           : 'No se le cobra el menú: lo que consuma aparte, sí.'
@@ -265,6 +285,7 @@ export function comoIngresar(
         ...notasRect,
         ...lineaDescuento,
         resto > 0 ? `${conAcordado ? 'Falta por cobrar, con IVA' : 'Falta por cobrar'}: ${pesos(resto)}` : 'Pregúntale al jefe de turno cuánto falta.',
+        ...lineaShow,
         ...lineasAgregados(r.agregados, menus)
       ]
     };
@@ -286,6 +307,7 @@ export function comoIngresar(
         ? [`${conAcordado ? 'Total a cobrar, con IVA' : 'Total a cobrar'}: ${pesos(total)}`] : []),
       // Con lo acordado a la vista, su título ya lo dice.
       ...(deCotizacion && !conAcordado ? ['Es lo acordado en la cotización, no el precio de la carta.'] : []),
+      ...lineaShow,
       ...lineasAgregados(r.agregados, menus)
     ]
   };

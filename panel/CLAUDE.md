@@ -203,7 +203,7 @@ revisan antes de cada cambio en esta carpeta.
   | La promoción aplicada a una cotización y cómo elegirla | `AplicarPromocion` (*🎁 Promoción…*) y la pastilla *🎁 nombre −N%* al lado del descuento sobre el total (paso Productos) |
 | Lo que cobra otra empresa (el karting): aparte del total, con quién lo cobra | La pastilla *lo cobra … · aparte* en la línea, y *Aparte, lo cobra …* bajo el total con *💬 Escribirle* (ventana de cotizar); el recuadro *Aparte: lo cobra otra empresa*, con los datos de la empresa, en `TablaCotizacion` (la cotización y el contrato) |
 | Una otra empresa y sus datos | `OtrasEmpresasEditor` (*Productos → 🤝 Otras empresas*), con `datosEnFrase()` / `datosDe()` de `lib/otrasEmpresas.ts` |
-  | Las cotizaciones del sitio que la cuenta no ha visto, y las listas que no ha confirmado como mandadas | `AvisoCotizacionesSitio` (la portada y Cotizaciones) |
+  | Las cotizaciones del sitio que la cuenta no ha visto, y las listas que no ha confirmado como mandadas | `AvisoCotizacionesSitio` (la portada, solo las del sitio, y Cotizaciones, las dos) |
   | Una cotización lista que no figura como mandada: la marca y la pregunta | `PastillaEnvio` de `ConfirmarEnvio` (la Lista, el día del calendario, *Sin fecha*, la Agenda y Clientes), que abre la cotización en el Envío con la pregunta de la ventana de cotizar; en el calendario, la pastilla *✉ N sin confirmar el envío* |
   | En qué paso se abre una cotización desde un dato de afuera | `PASO`, `pasoDelEstado()` y `linkACotizacion()` de `lib/pasos.ts`; en una fila que es un solo botón, `data-paso` y `pasoDelClic()` |
   | Una fila de cotización en una lista: el mismo dato en la misma columna en todas las filas (las pastillas al centro y, debajo, las alternativas; los valores, el N° y *Se cayó* a la derecha) | `fila()` de `CotizacionesVista` dentro de un `<ul className={LISTA_FILAS}>` (`filaCotizacion.ts`): la Lista, el día del calendario, *Sin fecha* y *🆕 Nuevas* |
@@ -258,6 +258,53 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## El canje, el show de quien come a la carta y los días cotizados en los calendarios (2026-11-28)
+
+Lo pidió el cliente en tres mensajes, con una foto de la ventana *¿Las
+mandaste?*: *"esta notificación quiero que solo aparezca cuando entra a
+cotizaciones, no cada vez que cambia una página… cuando se marca mandado…
+me gustaría que en reservas también ya aparece el día con esa cotización"* (y
+*"en turnos y extras también"*); *"hay que agregar la opción para la
+anfitriona… por canje… marcar directamente porque canje con monto cero y
+pagado"*; y del show: *"en la opción a la carta una casilla que dice show
+ecuestre… a la encargada de turno le cae también la información que tiene
+que cobrar el show"*, *"hay que poder decir cuántos y solo a la carta…
+anfitrión o encargado de turno tiene que poder modificar el precio final"*.
+
+- ***¿Las mandaste?*, solo en Cotizaciones**: la portada ya no muestra el
+  grupo *Listas que no figuran como mandadas* (`CalendarView` no le pasa
+  `sinConfirmar`). Las cotizaciones nuevas del sitio siguen saliendo en las
+  dos, hasta *Entendido*.
+- **Los días con una cotización mandada salen en Reservas, Turnos y Extras**
+  (`/api/ocupacion` suma los días de `posiblesDeLosDias()`): un viernes que no
+  es de la regla ni se abrió aparecía solo en Cotizaciones. Sale sin cupo, con
+  *1 cotización · 40 posibles*; no se abre solo. Ninguna lectura más (lo
+  cotizado ya venía en la tanda).
+- ***🤝 Canje*** (`CANJE`, `esCanje()` en `lib/pagos.ts`): un cuarto botón
+  junto a *Pagada · Abonada · Por pagar* (ahora en dos filas). **Es *Pagada*,
+  sin monto, con la nota *Canje*** y lo que se escriba (*Canje · influencer*):
+  no es un estado nuevo, así el cupo, la preferencia y los filtros siguen
+  iguales. La pastilla del pago y el ícono de la línea dicen *🤝 Canje*, en
+  morado. En Fudo, *Canje · ingrésalo sin cobro*. **Le llega a pagos** como
+  toda reserva anotada pagada (`marcasDePago()`; la recomendación que se le
+  dio al cliente). La anfitriona lo anota en la Recepción, solo hoy.
+- ***🐎 Ven el show ecuestre*, bajo *A la carta*** del formulario (aparece
+  con gente a la carta): *¿Cuántos?* con − y + (no más de los que comen a la
+  carta) y *c/u $*, que parte con el *Precio en el local* del producto Show
+  de *Productos* y se cambia ahí mismo. **Sin ese precio queda en blanco**: el
+  show de un evento es un monto fijo, no por persona, y no se inventa. Suma
+  al monto de la reserva. Columna nueva al final de `Reservas`: **`Show a la
+  carta`** (*"3|15000"*, `showAparte()` en `lib/mesa.ts`), que Shopify no
+  toca. **No suma personas ni va a la cocina.**
+- **Quien cobra lo ve**: ***🐎 Cobrar show · 3 × $15.000*** (`PastillaShow`)
+  bajo el nombre en la página del día y en la Recepción, y la caja de Fudo lo
+  repite (*ingrésalo en Fudo*) en cualquier estado del pago, también en un
+  canje.
+- **Permisos**: ninguno nuevo. **Lecturas de Google**: ninguna más.
+  **Ayuda**: el `?` de la Recepción y dos nuevos, `showALaCarta` y `canje`.
+- **El panel de ejemplo**: el jueves 12, *Grupo Ciclistas Maipo* (4 a la
+  carta, 3 con show a $15.000) y *Revista Campo Chileno* (canje).
 
 ## La Recepción anota reservas de hoy, *A la carta* y la mesa (2026-11-28)
 
@@ -1048,7 +1095,7 @@ productos no está listo.
   (*✍ Por redactar*) y en Clientes (la tarjeta cerrada y cada cotización de la
   ficha). **A la gerencia, pagos y el administrador** les sale como aviso,
   *✉ sin confirmar el envío*; los demás vendedores no la ven.
-- **Al entrar** (portada y Cotizaciones), la ventana de las cotizaciones del
+- **Al entrar** (Cotizaciones; hasta el 2026-11-28 también la portada), la ventana de las cotizaciones del
   sitio suma un segundo grupo, ámbar: ***Listas que no figuran como
   mandadas***, cada una con *✓ Sí, la mandé* y *Abrir →* (`avisosSinConfirmar()`,
   que mandan `/api/ocupacion` y `/api/presupuestos` como `sinConfirmar`). Se

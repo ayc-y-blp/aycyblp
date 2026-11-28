@@ -26,6 +26,7 @@ import { guardaDelDia } from '@/lib/guardaCierre';
 import { firmaDe } from '@/lib/cambios';
 import { yaAbrio } from '@/lib/cierres';
 import { ahoraEnChile } from '@/lib/bitacora';
+import { showAparte, textoShowAparte } from '@/lib/mesa';
 
 export const dynamic = 'force-dynamic';   // nunca cachear: son datos vivos
 
@@ -185,6 +186,8 @@ export const POST = conLecturas([], async function POST(req: Request) {
       tipoPago: '', estadoPago: b.estadoPago ?? '',
       notaPago: String(b.notaPago ?? '').trim(),
       numeroMesa: String(b.numeroMesa ?? '').trim().slice(0, 30),
+      // El show de quien come a la carta (2026-11-28): se limpia en `textoShowAparte()`.
+      showAparte: textoShowAparte(showAparte(b.showAparte)),
       // Cuánto abonó, solo si quedó *Abonada* (2026-11-11).
       abonado: b.estadoPago === ESTADO_PAGO.abonado && Number(b.abonado) > 0
         ? Math.round(Number(b.abonado)) : null,

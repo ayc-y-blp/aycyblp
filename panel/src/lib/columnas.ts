@@ -160,7 +160,16 @@ export const COL_RESERVAS = {
    * —*12*, *Terraza 3*—. Shopify no la toca (`camposDeShopify()`). Se agrega
    * sola.
    */
-  numeroMesa: 'Mesa'
+  numeroMesa: 'Mesa',
+  /**
+   * **El show ecuestre de quien come a la carta** (2026-11-28, lo pidió el
+   * cliente: *"tener en la opción a la carta una casilla que dice show
+   * ecuestre… a la encargada de turno le cae también la información que tiene
+   * que cobrar el show"*, *"hay que poder decir cuántos, y solo a la carta"*).
+   * *"2|15000"*: cuántos lo ven y el precio de cada uno, que se puede cambiar a
+   * último minuto (`lib/mesa.ts`, `showAparte()`). Shopify no la toca.
+   */
+  showAparte: 'Show a la carta'
 } as const;
 
 export const COL_FECHAS = {

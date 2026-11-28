@@ -10,7 +10,7 @@
  */
 import type { Reserva } from '@/lib/tipos';
 import { ESTADO_PAGO, TIPO_PAGO, esManual } from '@/lib/columnas';
-import { liberaCupo, pagoEnEspanol } from '@/lib/pagos';
+import { liberaCupo, pagoEnEspanol, esCanje } from '@/lib/pagos';
 import { liberadaPorExclusivo } from '@/lib/exclusivo';
 import { partesCaida, POR_ERROR } from '@/lib/caida';
 
@@ -38,7 +38,10 @@ export function EstadoDelPago({ r, className = '' }: { r: ConPago; className?: s
   // **Se cayó** (2026-11-25, `lib/caida.ts`): su propia marca, con su motivo.
   const caida = partesCaida(r.cayo);
   const libera = cayo || !!caida || liberaCupo(e);
+  // Canje (2026-11-28, `esCanje()`): pagada sin monto, con su propia marca.
+  const canje = !libera && esCanje(r);
   const [icono, clase] = libera ? ['✕', 'border-rojo-fuerte/60 bg-rojo/10 text-rojo-texto']
+    : canje ? ['🤝', 'border-morado-fuerte/60 bg-morado/10 text-morado-texto']
     : e === ESTADO_PAGO.pagado ? ['✓', 'border-verde-fuerte/60 bg-verde/10 text-verde-texto']
     : e === ESTADO_PAGO.abonado ? ['½', 'border-cielo-fuerte/60 bg-cielo/10 text-cielo-texto']
     : ['○', 'border-ambar-fuerte/60 bg-ambar/10 text-ambar-texto'];
@@ -49,6 +52,7 @@ export function EstadoDelPago({ r, className = '' }: { r: ConPago; className?: s
       {/* Por un evento exclusivo (2026-11-12) dice eso, no "por cupo". */}
       {cayo ? (liberadaPorExclusivo(r.liberada) ? 'Liberada: evento exclusivo' : 'Se cayó por cupo')
         : caida ? (caida.motivo === POR_ERROR ? 'Anotada por error' : 'Se cayó')
+        : canje ? 'Canje'
         : pagoEnEspanol(e) || 'Por pagar'}
       {e === ESTADO_PAGO.abonado && (r.abonado ?? 0) > 0 && (
         <span className="font-semibold">· {pesos(r.abonado ?? 0)}</span>

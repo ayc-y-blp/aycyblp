@@ -94,8 +94,15 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PR
     // Y los días que tienen reservas, estén donde estén. Una reserva sin su
     // día dibujado es una reserva que nadie va a ver.
     const conReservas = reservas.map((r) => r.fecha).filter(enLaVentana);
+    // **Y los que tienen una cotización mandada** (2026-11-28, lo pidió el
+    // cliente: *"cuando se marca mandado… me gustaría que en reservas también
+    // ya aparece el día con esa cotización"*, y *"en turnos y extras
+    // también"*). Un viernes que no es de la regla ni se abrió no salía en
+    // Reservas, Turnos ni Extras aunque Cotizaciones lo mostrara. Sale sin
+    // cupo, como cualquier día que no está en la hoja: no se abre solo.
+    const conCotizacion = [...posibles.keys()].filter(enLaVentana);
 
-    const dias: FechaHabil[] = [...new Set([...porRegla, ...aMano, ...conReservas])]
+    const dias: FechaHabil[] = [...new Set([...porRegla, ...aMano, ...conReservas, ...conCotizacion])]
       .sort().map(
       (f) => porFecha.get(f) ?? {
         // Capacidad 0 a propósito, no el cupo normal: un día que todavía no

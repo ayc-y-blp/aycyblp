@@ -10,6 +10,8 @@
  * - **En el celular, bajo el nombre** (`enLinea`): como columna le quitaba el
  *   ancho al menú, que se partía letra a letra.
  */
+import { fraseShow, showAparte } from '@/lib/mesa';
+
 const PASTILLA = 'inline-block break-words rounded-full border-2 border-hueso/30 px-2 py-0.5 text-center text-[13px] font-bold leading-tight';
 
 export default function PastillaMesa({ mesa, enLinea = false, alNombre = false }: {
@@ -29,6 +31,22 @@ export default function PastillaMesa({ mesa, enLinea = false, alNombre = false }
   return (
     <span className="hidden w-[5.5rem] shrink-0 justify-center lg:flex" data-columna="mesa">
       {m && <span title={`Asignada a la mesa ${m}`} className={PASTILLA}>Mesa {m}</span>}
+    </span>
+  );
+}
+
+/**
+ * **🐎 Cobrar show** (2026-11-28): el show de quien come a la carta, para que la
+ * encargada de turno lo cobre. Ámbar, como lo que falta cobrar. Sin show, nada.
+ */
+export function PastillaShow({ show }: { show?: string }) {
+  const frase = fraseShow(showAparte(show));
+  if (!frase) return null;
+  return (
+    <span className="mt-1 block">
+      <span className="inline-block rounded-full border-2 border-ambar-fuerte/60 bg-ambar/10 px-2 py-0.5 text-[13px] font-bold leading-tight text-ambar-texto">
+        {frase}
+      </span>
     </span>
   );
 }

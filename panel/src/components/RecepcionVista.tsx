@@ -34,7 +34,7 @@
  * Se vuelve a pedir cada minuto, por si el jefe de turno resolvió un aviso o
  * alguien marcó desde otro lado.
  */
-import PastillaMesa from './PastillaMesa';
+import PastillaMesa, { PastillaShow } from './PastillaMesa';
 import AvisoFijo from './AvisoFijo';
 import { CUERPO_ABIERTO, SignoAbrir, marcoTarjeta } from './TarjetaLista';
 import MesaReserva, { ElegirAgregados } from './MesaReserva';
@@ -69,6 +69,7 @@ interface R {
   cobroRevisado?: boolean;
   /** En qué mesa se sentó (2026-11-28). */
   numeroMesa?: string;
+  showAparte?: string;
 }
 interface Datos {
   fecha: string; apertura: string; abierta: boolean; cerrado: boolean; reservas: R[];
@@ -293,6 +294,7 @@ export default function RecepcionVista() {
                       <MarcaAcordado ingreso={r.ingreso} />
                     </span>
                   )}
+                  <PastillaShow show={r.showAparte} />
                 </span>
                 {!noVino && <IconoFudo ingreso={r.ingreso} />}
                 {/* La gente de la mesa, con los que se sumaron: el mismo

@@ -27,23 +27,23 @@
  * corregir encima: un grupo con un acuerdo distinto es justamente el tipo de
  * reserva que se anota a mano.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import AyudaCorta from './AyudaCorta';
 import type { Reserva } from '@/lib/tipos';
 import { ESTADO_PAGO } from '@/lib/columnas';
-import { liberaCupo, pagoEnEspanol, COMO_VIENE, MEDIOS_RAPIDOS } from '@/lib/pagos';
+import { liberaCupo, pagoEnEspanol, COMO_VIENE, MEDIOS_RAPIDOS, CANJE, esCanje } from '@/lib/pagos';
 import { esManual } from '@/lib/columnas';
 import { EstadoDelPago } from './PastillaPago';
 import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
 import { cuandoSeReservo } from '@/lib/fechas';
 import { desglosarMenu, componerMenu, personasDeCuenta } from '@/lib/shopify';
-import { precioDe, aMonto, type Menu } from '@/lib/menus';
+import { precioDe, aMonto, TIPO_PRODUCTO, type Menu } from '@/lib/menus';
 import Dialogo from './Dialogo';
 import CampoTelefono from './CampoTelefono';
 import { correoNormal, avisoCorreo } from '@/lib/contacto';
 import { cambiosDeLaReserva, textoDeCambios } from '@/lib/correccion';
 import { PieCorreccion } from './Correccion';
-import { A_LA_CARTA } from '@/lib/mesa';
+import { A_LA_CARTA, showAparte, textoShowAparte } from '@/lib/mesa';
 
 export default function ReservaForm({
   fecha, reserva, menusConocidos, catalogo, diaCerrado = false, desdeCRM, soloHoy = false,
@@ -104,6 +104,7 @@ export default function ReservaForm({
   // **De Shopify, el pago lo pone la tienda** (2026-11-11). A mano, se elige
   // con los tres botones. Que se cayó va aparte: *✕ Se cayó…*.
   const deShopify = !!reserva && !esManual(reserva.id);
+  const canje = !deShopify && esCanje(f);
 
   // El conteo por menú. Al editar se reconstruye desde el texto guardado,
   // así que una reserva que vino de Shopify se puede corregir acá sin
@@ -127,6 +128,25 @@ export default function ReservaForm({
   );
   const personas = personasDeCuenta(cuenta);
 
+  // **El show de quien come a la carta** (2026-11-28, lo pidió el cliente:
+  // *"una casilla que dice show ecuestre… hay que poder decir cuántos, y solo
+  // a la carta"*, y que el precio se pueda cambiar *"a último minuto"*). Parte
+  // con el precio del local del producto Show de *Productos*; el número se
+  // cambia acá. Se guarda en `Show a la carta` (`lib/mesa.ts`).
+  const productoShow = catalogo.find((m) => m.activo && m.tipo === TIPO_PRODUCTO.show);
+  const showGuardado = showAparte(reserva?.showAparte);
+  const [conShow, setConShow] = useState(!!showGuardado);
+  const [showCuantosElegido, setShowCuantos] = useState(showGuardado?.cuantos ?? 0);
+  // Sin *Precio en el local* en el producto Show, queda en blanco: el precio
+  // del show en un evento es un monto fijo, no por persona, y no se inventa.
+  const precioShowCatalogo = productoShow ? precioDe(productoShow, true) : 0;
+  const [showPrecio, setShowPrecio] = useState(
+    showGuardado ? String(showGuardado.precio) : precioShowCatalogo > 0 ? String(precioShowCatalogo) : '');
+  const aLaCarta = cuenta[A_LA_CARTA] ?? 0;
+  // Nunca más de los que comen a la carta; sin tocar, todos ellos.
+  const showCuantos = aLaCarta < 1 || !conShow ? 0
+    : Math.min(aLaCarta, showCuantosElegido > 0 ? showCuantosElegido : aLaCarta);
+
   // El total que proponen los precios de /menus.
   //
   // **Sale del estado del pago, no de la modalidad**, desde que la modalidad
@@ -140,8 +160,8 @@ export default function ReservaForm({
     for (const [nombre, n] of Object.entries(cuenta)) {
       suma += precioDe(catalogo.find((m) => m.nombre === nombre), enElLocal) * n;
     }
-    return suma;
-  }, [cuenta, catalogo, enElLocal]);
+    return suma + (conShow ? showCuantos * aMonto(showPrecio) : 0);
+  }, [cuenta, catalogo, enElLocal, conShow, showCuantos, showPrecio]);
 
   // El monto escrito. Vacio significa "usa el sugerido": asi cambiar la
   // modalidad o agregar una persona vuelve a calcularlo, y recien cuando
@@ -226,6 +246,7 @@ export default function ReservaForm({
       // Sin precios puestos el sugerido da 0; eso se guarda en blanco, que
       // es lo mismo que hacia antes de pedir el monto.
       monto: monto > 0 ? monto : null,
+      showAparte: textoShowAparte(showAparte({ cuantos: showCuantos, precio: aMonto(showPrecio) })),
       // De qué ganado del socio sale, para que deje de aparecer como
       // pendiente y el día no cuente esa gente dos veces.
       ...(desdeCRM ? { eventoCRM: desdeCRM.id } : {}),
@@ -338,8 +359,8 @@ export default function ReservaForm({
             )}
 
             <div className="mt-2 space-y-1.5">
-              {menus.map((m) => (
-                <div key={m} className="flex items-center gap-1.5">
+              {menus.map((m) => (<Fragment key={m}>
+                <div className="flex items-center gap-1.5">
                   <span className="min-w-0 flex-1 break-words text-[15px] leading-tight">
                     {m}{m === A_LA_CARTA && <span className="block text-[13px] text-hueso/65">sin precio</span>}
                   </span>
@@ -360,7 +381,39 @@ export default function ReservaForm({
                     className="h-9 w-9 shrink-0 rounded border-2 border-hueso/20 text-lg leading-none
                                hover:border-oro">+</button>
                 </div>
-              ))}
+                {/* **🐎 El show, solo para quien come a la carta** (2026-11-28). */}
+                {m === A_LA_CARTA && aLaCarta > 0 && (
+                  <div className="ml-3 rounded-lg border-2 border-hueso/15 px-2 py-1.5">
+                    <label className="flex min-h-[36px] cursor-pointer items-center gap-2 text-[14px]">
+                      <input type="checkbox" checked={conShow} className="h-5 w-5 accent-oro"
+                        onChange={(e) => { setConShow(e.target.checked); setShowCuantos(0); }} />
+                      <span>🐎 Ven el show ecuestre <span className="text-hueso/65">· se cobra aparte</span></span>
+                      <AyudaCorta tema="showALaCarta" />
+                    </label>
+                    {conShow && (
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                        <span className="flex items-center gap-1.5">
+                          <span className="text-[14px] text-hueso/75">¿Cuántos?</span>
+                          <button type="button" aria-label="Uno menos al show" disabled={showCuantos <= 1}
+                            onClick={() => setShowCuantos(showCuantos - 1)}
+                            className="h-9 w-9 rounded border-2 border-hueso/20 text-lg leading-none hover:border-oro disabled:opacity-30">−</button>
+                          <span className="w-7 text-center text-[15px] font-bold tabular-nums">{showCuantos}</span>
+                          <button type="button" aria-label="Uno más al show" disabled={showCuantos >= aLaCarta}
+                            onClick={() => setShowCuantos(showCuantos + 1)}
+                            className="h-9 w-9 rounded border-2 border-hueso/20 text-lg leading-none hover:border-oro disabled:opacity-30">+</button>
+                        </span>
+                        <label className="flex items-center gap-1.5 text-[14px] text-hueso/75">
+                          c/u $
+                          <input type="number" min={0} step={1000} inputMode="numeric" value={showPrecio} placeholder="—"
+                            aria-label="Precio del show por persona"
+                            onChange={(e) => setShowPrecio(e.target.value)}
+                            className="h-9 w-24 rounded border-2 border-hueso/20 bg-transparent px-2 text-[15px] tabular-nums focus:border-oro" />
+                        </label>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </Fragment>))}
             </div>
           </section>
 
@@ -410,15 +463,21 @@ export default function ReservaForm({
                   ✕ {pagoEnEspanol(f.estadoPago)}: elegir cómo viene la devuelve a la lista.
                 </p>
               )}
-              <div className="mt-2 grid grid-cols-3 gap-1.5">
+              {/* **🤝 Canje** (2026-11-28, `esCanje()`): pagada, sin monto y con
+                  la nota *Canje*. Va como un cuarto botón, en una grilla de dos. */}
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
                 {COMO_VIENE.map((o) => {
-                  const elegido = f.estadoPago === o.estado;
+                  const elegido = f.estadoPago === o.estado && !canje;
                   const tono = o.tono === 'verde' ? ['border-verde-fuerte', 'bg-verde-fuerte text-tinta', 'text-verde-texto']
                     : o.tono === 'cielo' ? ['border-cielo-fuerte', 'bg-cielo-fuerte text-tinta', 'text-cielo-texto']
                     : ['border-ambar-fuerte', 'bg-ambar-fuerte text-tinta', 'text-ambar-texto'];
                   return (
                     <button key={o.estado} type="button" aria-pressed={elegido} title={o.glosa}
-                      onClick={() => setF({ ...f, estadoPago: o.estado })}
+                      onClick={() => {
+                        // Salir del canje borra su nota y vuelve al monto calculado.
+                        if (canje) { setF({ ...f, estadoPago: o.estado, notaPago: '' }); setMontoManual(''); }
+                        else setF({ ...f, estadoPago: o.estado });
+                      }}
                       className={`tecla flex min-h-[48px] items-center justify-center gap-1 rounded-xl border-2
                                   px-1 py-1 text-center sm:gap-1.5 ${tono[0]} ${elegido ? tono[1] : `${tono[2]} hover:bg-hueso/5`}`}>
                       <span aria-hidden className="text-[16px] font-extrabold leading-none sm:text-[17px]">{o.icono}</span>
@@ -426,6 +485,13 @@ export default function ReservaForm({
                     </button>
                   );
                 })}
+                <button type="button" aria-pressed={canje} title="sin cobro: pagada con monto $0"
+                  onClick={() => { setF({ ...f, estadoPago: ESTADO_PAGO.pagado, notaPago: CANJE }); setMontoManual('0'); }}
+                  className={`tecla flex min-h-[48px] items-center justify-center gap-1 rounded-xl border-2 border-morado-fuerte
+                              px-1 py-1 text-center sm:gap-1.5 ${canje ? 'bg-morado-fuerte text-tinta' : 'text-morado-texto hover:bg-hueso/5'}`}>
+                  <span aria-hidden className="text-[16px] leading-none sm:text-[17px]">🤝</span>
+                  <span className="whitespace-nowrap text-[14px] font-bold leading-tight sm:text-[15px]">{CANJE}</span>
+                </button>
               </div>
 
               {f.estadoPago === ESTADO_PAGO.abonado && (
@@ -445,7 +511,18 @@ export default function ReservaForm({
 
               {/* Cómo pagó: botones rápidos que escriben el medio, y el texto
                   sigue libre para el detalle. */}
-              {(f.estadoPago === ESTADO_PAGO.pagado || f.estadoPago === ESTADO_PAGO.abonado) && (
+              {canje && (
+                <div className="mt-2">
+                  <FilaCampo rotulo={<>Canje <AyudaCorta tema="canje" /></>}>
+                    <input type="text" className={ENTRADA} aria-label="Con quién o por qué es el canje"
+                      placeholder="¿Con quién o por qué? (opcional)"
+                      value={f.notaPago.replace(/^canje\s*·?\s*/i, '')}
+                      onChange={(e) => setF({ ...f, notaPago: e.target.value.trim() ? `${CANJE} · ${e.target.value}` : CANJE })} />
+                  </FilaCampo>
+                </div>
+              )}
+
+              {!canje && (f.estadoPago === ESTADO_PAGO.pagado || f.estadoPago === ESTADO_PAGO.abonado) && (
                 <div className="mt-2">
                   <FilaCampo rotulo="Cómo pagó" varios>
                     <span className="mb-1.5 flex flex-wrap gap-1.5">
