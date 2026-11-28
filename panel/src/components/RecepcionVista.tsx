@@ -283,6 +283,7 @@ export default function RecepcionVista() {
                 <span className="min-w-0 flex-1">
                   <span className={`block break-words text-[18px] font-bold leading-tight ${noVino ? 'line-through opacity-70' : ''}`}>
                     {r.nombre || 'Sin nombre'}
+                    <PastillaMesa mesa={r.numeroMesa} alNombre />
                   </span>
                   {(r.menu || r.ingreso?.acordado) && (
                     <span className="flex min-w-0 items-center gap-1.5 text-[14px] text-hueso/70">
@@ -292,9 +293,7 @@ export default function RecepcionVista() {
                       <MarcaAcordado ingreso={r.ingreso} />
                     </span>
                   )}
-                  <PastillaMesa mesa={r.numeroMesa} enLinea />
                 </span>
-                <PastillaMesa mesa={r.numeroMesa} />
                 {!noVino && <IconoFudo ingreso={r.ingreso} />}
                 {/* La gente de la mesa, con los que se sumaron: el mismo
                     número que la página del día (2026-11-17). */}

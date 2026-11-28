@@ -1,8 +1,8 @@
 /**
  * **En qué mesa se sentó, en su propia columna** (2026-11-28, lo pidió el
  * cliente: *"en reservas agregar asignado a mesa 11 si la anfitriona asignó
- * una mesa"*). Va a la izquierda del ícono del pago, en la página del día y en
- * la Recepción: la misma pieza en las dos.
+ * una mesa"*). En la página del día va a la izquierda del ícono del pago; en
+ * la Recepción, al lado del nombre (`alNombre`). La misma pastilla en las dos.
  *
  * - **En el computador, columna**: cada fila deja su lugar aunque no tenga
  *   mesa (regla *el mismo dato va en la misma columna*), así la pastilla queda
@@ -12,8 +12,17 @@
  */
 const PASTILLA = 'inline-block break-words rounded-full border-2 border-hueso/30 px-2 py-0.5 text-center text-[13px] font-bold leading-tight';
 
-export default function PastillaMesa({ mesa, enLinea = false }: { mesa?: string; enLinea?: boolean }) {
+export default function PastillaMesa({ mesa, enLinea = false, alNombre = false }: {
+  mesa?: string; enLinea?: boolean;
+  /**
+   * **Al lado del nombre** (la Recepción): sus tarjetas van de a dos por fila,
+   * no son una lista con columnas, y una columna le quitaba el ancho al menú
+   * —la ficha del cobro pasaba de 637 a 658px y dejaba de caber en 1280×650—.
+   */
+  alNombre?: boolean;
+}) {
   const m = String(mesa ?? '').trim();
+  if (alNombre) return m ? <span className={`ml-2 align-middle ${PASTILLA}`}>Mesa {m}</span> : null;
   if (enLinea) {
     return m ? <span className="mt-1 block lg:hidden"><span className={PASTILLA}>Mesa {m}</span></span> : null;
   }
