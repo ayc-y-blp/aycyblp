@@ -845,6 +845,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Los menús de una reserva',
     texto: [
       'Los nombres salen de las reservas que ya hay y de Productos.',
+      'Bajo cada menú va su precio; el ✎ lo cambia solo en esta reserva.',
       'Si falta uno, se agrega en Productos con el mismo nombre que tiene en Shopify: así los totales del día lo cuentan junto.'
     ]
   },
@@ -852,6 +853,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'El monto de la reserva',
     texto: [
       'Se calcula con los precios de Productos: el de pagar por adelantado si está pagada, el del local si no.',
+      'El precio de cada menú se cambia con el ✎ de su fila, solo para esta reserva: por ejemplo, 44 en vez de 49 a quien ya pagó. El monto se recalcula con él.',
       'Se puede corregir encima: un grupo con un acuerdo distinto se anota así. "Volver al calculado" lo deja como antes.'
     ]
   },
