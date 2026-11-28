@@ -805,6 +805,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   sin precio en el formulario, que suma gente y no va a la cocina; la *Mesa*
   en el formulario y en la mesa de la reserva (columna nueva `Mesa` en
   `Reservas`). En el mismo PR que el sueldo de contrato. Ver `panel/CLAUDE.md`.
+- **PR #392, mergeado el 28-11-2026**: el Informe por nombre dentro de cada
+  grupo y la mesa en su propia columna en la página del día (en la Recepción,
+  al lado del nombre). **Después, en un PR**: *¿Las mandaste?* solo en
+  Cotizaciones, los días con una cotización mandada en Reservas, Turnos y
+  Extras, ***🤝 Canje*** (pagada sin monto, le llega a pagos) y ***🐎 Ven el
+  show ecuestre*** para quien come a la carta (cuántos y a cuánto, columna
+  nueva `Show a la carta`). **El precio del show por persona lo pone el
+  cliente** en el *Precio en el local* del producto Show; sin eso, se escribe
+  en cada reserva. Ver `panel/CLAUDE.md`, "El canje, el show…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

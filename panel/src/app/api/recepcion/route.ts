@@ -28,7 +28,7 @@ import { hoy } from '@/lib/fechas';
 import { ahoraEnChile } from '@/lib/bitacora';
 import { yaAbrio, estaCerrado as diaCerrado } from '@/lib/cierres';
 import { ocupaLugar } from '@/lib/ocupacion';
-import { paraReservar } from '@/lib/menus';
+import { paraReservar, TIPO_PRODUCTO } from '@/lib/menus';
 import { opcionesParaAgregar } from '@/lib/mesa';
 import { partesMarca, firmaPago } from '@/lib/plata';
 
@@ -71,6 +71,8 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
         agregados: r.agregados ?? '', valorFinal: r.valorFinal ?? null, mesaCerrada: r.mesaCerrada ?? '',
         // En qué mesa se sentó (2026-11-28).
         numeroMesa: r.numeroMesa ?? '',
+        // El show de quien come a la carta, para cobrarlo (2026-11-28).
+        showAparte: r.showAparte ?? '',
         opciones: opcionesParaAgregar(r.menu, delSitio),
         // **El pago, para cobrar la mesa** (2026-11-23, `cobroLocal.ts`): solo
         // a quien cobra (`caja`). La anfitriona no lo recibe.
@@ -86,7 +88,8 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
       // los menús del sitio y sus precios, que son públicos.
       anotar: quien.rol === ROL.anfitrion || puede(quien.rol, 'anotar'),
       menus: delSitio,
-      catalogo: paraReservar(menus)
+      // Con el show (2026-11-28): su precio propone el del show a la carta.
+      catalogo: menus.filter((m) => m.activo && (paraReservar(menus).includes(m) || m.tipo === TIPO_PRODUCTO.show))
     });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });

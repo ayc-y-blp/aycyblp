@@ -104,3 +104,20 @@ export function pagoConGlosa(estado: string): string {
   const glosa = PAGO_GLOSA[estado];
   return glosa ? `${pagoEnEspanol(estado)} — ${glosa}` : pagoEnEspanol(estado);
 }
+
+/**
+ * **La reserva por canje** (2026-11-28, lo pidió el cliente: *"hay que
+ * agregar la opción para la anfitriona y en el sistema de reserva que existe
+ * por canje… marcar directamente porque canje con monto cero y pagado"*). No
+ * es un estado aparte: es **Pagada, sin monto, con la nota *Canje*** (y lo que
+ * se escriba después: *Canje · influencer*). Así el cupo, la preferencia de
+ * quien paga y los filtros siguen funcionando igual. Como toda reserva anotada
+ * pagada, le llega a pagos para revisarla (`marcasDePago()`).
+ */
+export const CANJE = 'Canje';
+
+/** Si una reserva es un canje: pagada y con la nota que parte con *Canje*. */
+export function esCanje(r: { estadoPago?: string | null; notaPago?: string | null }): boolean {
+  return String(r.estadoPago ?? '').trim().toLowerCase() === ESTADO_PAGO.pagado
+    && /^canje\b/i.test(String(r.notaPago ?? '').trim());
+}

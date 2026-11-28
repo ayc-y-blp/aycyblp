@@ -200,3 +200,46 @@ export function mesasDelDia(reservas: (Reserva & { agregados?: string; valorFina
 
 /** *$264.000* */
 export const pesosCL = (n: number) => "$" + Math.round(n).toLocaleString("es-CL");
+
+/**
+ * **El show ecuestre de quien come a la carta** (2026-11-28, lo pidió el
+ * cliente: *"hay que poder decir cuántos, y solo a la carta"*, y que el
+ * anfitrión o el encargado de turno puedan cambiar el precio *"ya que a veces
+ * se juega con esto a último minuto"*). Se guarda en `Show a la carta` como
+ * *"2|15000"*: cuántos lo ven y el precio de cada uno. No suma personas ni va
+ * a la cocina: solo dice que hay que cobrarlo.
+ */
+export interface ShowAparte { cuantos: number; precio: number }
+
+/** Lee *"2|15000"* (o un objeto ya armado). Sin nadie que lo vea, `null`. */
+export function showAparte(crudo: unknown): ShowAparte | null {
+  if (crudo && typeof crudo === 'object') {
+    const o = crudo as Partial<ShowAparte>;
+    return limpiarShow(Number(o.cuantos), Number(o.precio));
+  }
+  const [c, p] = String(crudo ?? '').split('|');
+  return limpiarShow(Number(c), Number(p));
+}
+
+function limpiarShow(cuantos: number, precio: number): ShowAparte | null {
+  const n = Number.isFinite(cuantos) ? Math.min(MAXIMO_AGREGADOS * 10, Math.max(0, Math.round(cuantos))) : 0;
+  if (n < 1) return null;
+  const p = Number.isFinite(precio) ? Math.min(MAXIMO_VALOR_FINAL, Math.max(0, Math.round(precio))) : 0;
+  return { cuantos: n, precio: p };
+}
+
+/** Lo que se escribe en la planilla; sin show, en blanco. */
+export function textoShowAparte(s: ShowAparte | null): string {
+  return s ? `${s.cuantos}|${s.precio}` : '';
+}
+
+/** Cuánto suma el show: cuántos × precio. */
+export function totalShow(s: ShowAparte | null): number {
+  return s ? s.cuantos * s.precio : 0;
+}
+
+/** *"🐎 Cobrar show · 2 × $15.000"*; sin precio, solo cuántos. */
+export function fraseShow(s: ShowAparte | null): string {
+  if (!s) return '';
+  return `🐎 Cobrar show · ${s.cuantos}${s.precio > 0 ? ` × ${pesosCL(s.precio)}` : ''}`;
+}

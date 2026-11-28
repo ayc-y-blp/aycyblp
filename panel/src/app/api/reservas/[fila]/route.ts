@@ -3,7 +3,7 @@ import { conLecturas } from '@/lib/sheets';
 import { ESTADO_PAGO } from '@/lib/columnas';
 import { exigir, quienEs } from '@/lib/permisos';
 import { marcasDePago } from '@/lib/plata';
-import { limpiarAgregados, limpiarValorFinal, llegaronDespues, marcaMesa, resumenAgregados, pesosCL } from '@/lib/mesa';
+import { limpiarAgregados, limpiarValorFinal, llegaronDespues, marcaMesa, resumenAgregados, pesosCL, showAparte, textoShowAparte } from '@/lib/mesa';
 import { puedeTocarReserva, puede, type Rol } from '@/lib/auth';
 import { editarReserva, borrarReserva, anotar, leerReservas,
          reservasDeCotizaciones, leerFechas, leerConfig } from '@/lib/datos';
@@ -108,6 +108,8 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
         ? null : Math.max(0, Math.round(n));
     }
     if (cambios.numeroMesa !== undefined) cambios.numeroMesa = String(cambios.numeroMesa ?? '').trim().slice(0, 30);
+    // El show de quien come a la carta (2026-11-28): se limpia como al crear.
+    if (cambios.showAparte !== undefined) cambios.showAparte = textoShowAparte(showAparte(cambios.showAparte));
     if (cambios.avisoRecepcion !== undefined) {
       cambios.avisoRecepcion = String(cambios.avisoRecepcion ?? '').trim().slice(0, 300);
     }

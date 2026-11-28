@@ -677,7 +677,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'y se suman a la mesa.',
       '+ Agregar reserva anota a quien llega sin reserva, para hoy, con el '
       + 'formulario de siempre: los menús o A la carta (sin precio), cómo viene el '
-      + 'pago y la Mesa en que se sentó.',
+      + 'pago y la Mesa en que se sentó. Con gente a la carta, la casilla 🐎 Ven el '
+      + 'show ecuestre dice cuántos lo ven y a cuánto: la reserva muestra 🐎 Cobrar '
+      + 'show para quien cobra. Un canje se anota con 🤝 Canje: pagada y sin monto.',
       'Al abrir una reserva que llegó está su mesa: el N° de Mesa, Agregar a la mesa, para '
       + 'alguien que llegó después, y el valor final, que es el total de la '
       + 'cuenta en Fudo con lo ya pagado incluido. Las bebidas y lo de la carta '
@@ -1745,6 +1747,20 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Contratado: no cobra jornada. Su sueldo mensual se escribe en Sueldo mensual y entra en el Informe a fin de mes, junto con sus horas extra y ajustes del día; se paga por su liquidación.',
       'Esto es lo que gana de costumbre. Lo de un día —cuántas horas extra hizo, un atraso, un adelanto, un feriado— se anota en ese día, con su motivo.',
       'Al cambiarla, el panel pregunta desde cuándo rige: sus turnos desde ese día pasan a la modalidad nueva.'
+    ]
+  },
+  showALaCarta: {
+    titulo: 'El show, para quien come a la carta',
+    texto: [
+      'A quien come a la carta el show ecuestre se le cobra aparte. Marca la casilla, di cuántos lo ven (no más de los que comen a la carta) y a cuánto cada uno: parte con el Precio en el local del producto Show de Productos (si no tiene, se escribe) y se puede cambiar.',
+      'Suma al monto de la reserva y la reserva muestra 🐎 Cobrar show, en la Recepción, en la página del día y en cómo ingresarla en Fudo.'
+    ]
+  },
+  canje: {
+    titulo: 'Canje',
+    texto: [
+      'Una reserva que no se cobra porque es un canje: queda pagada, sin monto, con la nota Canje y lo que escribas (con quién o por qué).',
+      'Ocupa su cupo como cualquier reserva, y le llega a pagos para revisarla, como toda reserva que se anota pagada. Lo que consuma aparte sí se cobra.'
     ]
   },
   numeroMesa: {

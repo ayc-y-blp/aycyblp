@@ -342,6 +342,13 @@ deShopify({ fecha: '2026-11-12', nombre: 'Pedro Navarro', email: 'pnavarro@ejemp
 aMano({ fecha: '2026-11-12', nombre: 'Laura Méndez', telefono: '+56 9 6123 4503', menu: '4 × Lo Pirque',
   personas: 4, monto: 220000, estadoPago: 'pending', creada: '2026-11-10 16:20', anotadaPor: 'Tomás Herrera', asistencia: 'Sí', llegaron: 4,
   notaPago: 'Llamó por teléfono' });
+// A la carta con show, y un canje (2026-11-28): lo que ve quien cobra.
+aMano({ fecha: '2026-11-12', nombre: 'Grupo Ciclistas Maipo', telefono: '+56 9 6123 4505', menu: '4 × A la carta',
+  personas: 4, monto: 45000, estadoPago: 'pending', creada: '2026-11-12 13:20', anotadaPor: 'Fernanda Muñoz',
+  showAparte: '3|15000' });
+aMano({ fecha: '2026-11-12', nombre: 'Revista Campo Chileno', telefono: '+56 9 6123 4506', menu: '2 × Tradiciones',
+  personas: 2, monto: '', estadoPago: 'paid', creada: '2026-11-12 13:05', anotadaPor: 'Tomás Herrera',
+  notaPago: 'Canje · nota en la revista de diciembre' });
 deShopify({ fecha: '2026-11-12', nombre: 'Rodrigo Silva', email: 'rsilva@ejemplo.cl', telefono: '+56 9 6123 4504', menu: '3 × Tradiciones',
   personas: 3, monto: 147000, tipoPago: 'Solo reserva', estadoPago: 'pending', creada: '2026-11-11 08:15' });
 

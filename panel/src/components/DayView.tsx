@@ -5,7 +5,8 @@
  * El CSV se arma en el navegador con la misma función que prueba prueba.ts:
  * no hace falta un viaje al servidor para algo que ya está en pantalla.
  */
-import PastillaMesa from './PastillaMesa';
+import PastillaMesa, { PastillaShow } from './PastillaMesa';
+import { esCanje } from '@/lib/pagos';
 import { PASO, pasoDelEstado, linkACotizacion } from '@/lib/pasos';
 import { usarAlDia, BarraAlDia } from './AlDia';
 import AyudaCorta from './AyudaCorta';
@@ -113,6 +114,8 @@ function lineasDeMenu(menu: string): string[] {
 function iconoPago(r: Reserva): { icono: string; palabra: string; clase: string } {
   const e = String(r.estadoPago || '').trim().toLowerCase();
   if (!ocupaLugar(r)) return { icono: '✕', palabra: 'Ya no viene', clase: 'border-rojo-fuerte/60 bg-rojo/10 text-rojo-texto' };
+  // Canje (2026-11-28, `esCanje()`): pagada sin monto, con su propia marca.
+  if (esCanje(r)) return { icono: '🤝', palabra: 'Canje', clase: 'border-morado-fuerte/60 bg-morado/10 text-morado-texto' };
   if (e === ESTADO_PAGO.pagado) return { icono: '✓', palabra: 'Pagada', clase: 'border-verde-fuerte/60 bg-verde/10 text-verde-texto' };
   if (e === ESTADO_PAGO.abonado) return { icono: '½', palabra: 'Abonada', clase: 'border-cielo-fuerte/60 bg-cielo/10 text-cielo-texto' };
   return { icono: '○', palabra: 'Por pagar', clase: 'border-ambar-fuerte/60 bg-ambar/10 text-ambar-texto' };
@@ -777,6 +780,7 @@ export default function DayView(
               <MarcaAcordado ingreso={r.ingreso} />
             </span>
             <PastillaMesa mesa={r.numeroMesa} enLinea />
+            <PastillaShow show={r.showAparte} />
           </span>
           {repetida && (
             <span title="Pedido repetido en la planilla" className="shrink-0 text-[15px] font-bold

@@ -42,6 +42,8 @@ export interface Reserva {
   cambiadoEnPanel?: string;
   /** En qué mesa se sentó (2026-11-28): ver `COL_RESERVAS.numeroMesa`. */
   numeroMesa?: string;
+  /** El show de quien come a la carta (2026-11-28): *"2|15000"*, ver `COL_RESERVAS.showAparte`. */
+  showAparte?: string;
   /**
    * **Cómo se ingresa en Fudo** (`comoIngresar()`). No es una columna: lo
    * arma el servidor al responder, para que la pantalla no tenga que
