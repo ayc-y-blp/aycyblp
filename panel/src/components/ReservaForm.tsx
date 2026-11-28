@@ -371,7 +371,9 @@ export default function ReservaForm({
 
             <div className="mt-2 space-y-1.5">
               {menus.map((m) => (<Fragment key={m}>
-                <div className="flex items-center gap-1.5">
+                {/* Arriba, no al centro: con el precio debajo del nombre la fila
+                    crece, y los contadores quedan a la altura del nombre. */}
+                <div className="flex items-start gap-1.5">
                   <span className="min-w-0 flex-1 break-words text-[15px] leading-tight">
                     {m}{m === A_LA_CARTA && <span className="block text-[13px] text-hueso/65">sin precio</span>}
                     {m !== A_LA_CARTA && (
