@@ -5285,7 +5285,7 @@ ok(puede(ROL.vendedor, 'reservas') && !puede(ROL.vendedor, 'anotar') && puede(RO
    && puede(ROL.encargado, 'anotar'),
    'el vendedor edita sus reservas pero no anota una directo: va por Cotizaciones (2026-11-12)');
 ok(puede(ROL.anfitrion, 'ver') && !puede(ROL.anfitrion, 'reservas') && !puede(ROL.anfitrion, 'anotar'),
-   've el calendario, pero no edita reservas ni tiene anotar: anota de hoy en adelante por una regla del servidor');
+   've el calendario, pero no edita reservas ni tiene anotar: anota en cualquier día por una regla del servidor');
 ok(!puede(ROL.vendedor, 'asistencia'), 'el vendedor no marca asistencia: marcar no es vender');
 ok(esRolDeCuenta('anfitrion') && esRolDeCuenta('Anfitrión'), 'es un rol de cuenta, con o sin tilde');
 

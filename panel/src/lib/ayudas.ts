@@ -48,7 +48,7 @@ export const AYUDAS: Record<string, Ayuda> = {
     ],
     pasos: [
       'Apreta la fecha de un día para ver quiénes vienen.',
-      'La anfitriona también lo ve, para preparar los días: de hoy en adelante anota reservas en la página del día, corrige las anotadas a mano y les asigna la mesa. Lo que costó el equipo y la propina no le salen.',
+      'La anfitriona también lo ve, para preparar los días: anota reservas en la página de cualquier día, también uno que ya pasó (si no está cerrado), y de hoy en adelante corrige las anotadas a mano y les asigna la mesa. Lo que costó el equipo y la propina no le salen.',
       'Apreta Equipo al pie de la tarjeta para planificar quién trabaja: la '
       + 'tarjeta se da vuelta y muestra el resumen.',
       'Agregar reserva anota a alguien que llamó o escribió por WhatsApp.',

@@ -213,10 +213,10 @@ export default function DayView(
   // `reservas` mira el día sin esos botones.
   const conReservas = puede(rol as Rol, 'reservas');
   // Anotar una nueva: el vendedor no, va por Cotizaciones (2026-11-12).
-  // **La anfitriona anota de hoy en adelante** (2026-11-29, lo pidió el
-  // cliente: ve el calendario para preparar el día siguiente). Sin el permiso
-  // `anotar`: el servidor la deja por fecha, y la fecha va fija en el día.
-  const anfitrionaAnota = rol === 'anfitrion' && fecha >= hoy();
+  // **La anfitriona anota en cualquier día** (2026-11-29, lo pidió el
+  // cliente: el siguiente para prepararlo, y también uno que ya pasó). Sin el
+  // permiso `anotar`: la fecha va fija en el día que mira.
+  const anfitrionaAnota = rol === 'anfitrion';
   const conAnotar = puede(rol as Rol, 'anotar') || anfitrionaAnota;
   // Llevar el día —pedir cupo, soltar, avisar—, no editar la fecha (2026-11-12).
   const conDias = puede(rol as Rol, 'operarDia');

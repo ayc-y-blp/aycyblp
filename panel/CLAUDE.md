@@ -273,15 +273,20 @@ propina, y lo demás dejarlo a la vista.
 - **Ve** el cupo, cómo viene el pago y el monto de cada reserva, y lo cotizado.
   **No ve** el costo del equipo ni la propina: van en el bloque *Equipo* y en
   la tarjeta del calendario solo para quien tiene `equipo`, que ella no tiene.
-- **De hoy en adelante, en la página del día**: ***Agregar reserva*** con la
-  fecha fija en ese día (`anfitrionaAnota`, `soloHoy` del formulario) y **la
-  mesa** de cada reserva, también antes de la apertura (`puedeAsignarMesa`,
-  `mesaEditable` de `MesaReserva`). El servidor la deja anotar desde hoy
-  (`POST /api/reservas`; hasta ese día, solo hoy).
+- **En la página de cualquier día, *Agregar reserva***, con la fecha fija en
+  ese día (`anfitrionaAnota`, `soloHoy` del formulario). **También en un día
+  que ya pasó** (lo pidió el cliente el mismo día: *"que agrega una reserva en
+  el día anterior… en un día pasado"*); hasta entonces, de hoy en adelante, y
+  antes, solo hoy. El servidor la deja sin el permiso `anotar` (`POST
+  /api/reservas`). **Un día ya cerrado sigue pidiendo corregirlo**, que ella
+  no puede: ahí la anota el encargado de turno.
+- **De hoy en adelante, la mesa** de cada reserva, también antes de la
+  apertura (`puedeAsignarMesa`, `mesaEditable` de `MesaReserva`).
 - **Lo del día mismo sigue siendo del día**: *Vino / No vino*, agregados y el
   valor final, solo hoy y desde la apertura (`anfitrionaOtroDia`).
-- **Un día que ya pasó solo lo mira**: el servidor le rechaza cualquier cambio
-  a una reserva de un día pasado (`PATCH /api/reservas/<fila>`).
+- **En un día que ya pasó, lo único que hace es anotar**: el servidor le
+  rechaza cualquier cambio a una reserva de un día pasado (`PATCH
+  /api/reservas/<fila>`).
 - **Edita las reservas anotadas a mano, de hoy en adelante** (lo pidió el
   cliente el mismo día: *"las reservas que hace anfitrión a mano, y muchas
   veces también… Cristóbal… tienen que poder editar las reservas a mano sin

@@ -824,7 +824,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   otro. Y **el precio escrito de cada menú se guarda** (columna nueva
   `Precios anotados` en `Reservas`): la caja de Fudo lo cobra, al editar se
   ve y el monto lo sigue, y *Agregar a la mesa* tiene su ✎ (lo marcó el
-  cliente: *"se le quedó en 49, aunque puso 44"*). Ver `panel/CLAUDE.md`, "La anfitriona ve el calendario".
+  cliente: *"se le quedó en 49, aunque puso 44"*). **Después, en un PR: la
+  anfitriona anota reservas también en un día pasado** (si no está cerrado).
+  Ver `panel/CLAUDE.md`, "La anfitriona ve el calendario".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
