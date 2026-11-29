@@ -169,7 +169,15 @@ export const COL_RESERVAS = {
    * *"2|15000"*: cuántos lo ven y el precio de cada uno, que se puede cambiar a
    * último minuto (`lib/mesa.ts`, `showAparte()`). Shopify no la toca.
    */
-  showAparte: 'Show a la carta'
+  showAparte: 'Show a la carta',
+  /**
+   * **El precio escrito de un menú, en esta reserva** (2026-11-29, lo marcó
+   * el cliente: la anfitriona puso $44.000 a un Tradiciones y la caja de Fudo
+   * seguía diciendo $49.000). *"Tradiciones=44000|Niños=15000"*, solo los que
+   * no son el de *Productos*; vale para los menús de la reserva y para los
+   * agregados a la mesa (`lib/mesa.ts`, `leerPrecios()`). Shopify no la toca.
+   */
+  precios: 'Precios anotados'
 } as const;
 
 export const COL_FECHAS = {

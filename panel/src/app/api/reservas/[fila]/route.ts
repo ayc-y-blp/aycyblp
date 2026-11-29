@@ -3,7 +3,7 @@ import { conLecturas } from '@/lib/sheets';
 import { ESTADO_PAGO, esManual } from '@/lib/columnas';
 import { exigir, quienEs } from '@/lib/permisos';
 import { marcasDePago } from '@/lib/plata';
-import { limpiarAgregados, limpiarValorFinal, llegaronDespues, marcaMesa, resumenAgregados, pesosCL, showAparte, textoShowAparte } from '@/lib/mesa';
+import { limpiarAgregados, limpiarValorFinal, llegaronDespues, marcaMesa, resumenAgregados, pesosCL, showAparte, textoShowAparte, leerPrecios, textoPrecios } from '@/lib/mesa';
 import { puedeTocarReserva, puede, ROL, type Rol } from '@/lib/auth';
 import { editarReserva, borrarReserva, anotar, leerReservas,
          reservasDeCotizaciones, leerFechas, leerConfig } from '@/lib/datos';
@@ -66,7 +66,7 @@ async function duenaDeLaReserva(req: Request, antes: { anotadaPor: string } | un
 // final también los anota la anfitriona.
 // **En qué mesa se sentó** (2026-11-28) también. Y el `id`, que solo dice
 // cuál reserva es (`reservaDeLaFila()`).
-const DE_LA_ENTRADA = new Set(['asistencia', 'llegaron', 'avisoRecepcion', 'agregados', 'valorFinal', 'numeroMesa', 'id']);
+const DE_LA_ENTRADA = new Set(['asistencia', 'llegaron', 'avisoRecepcion', 'agregados', 'valorFinal', 'numeroMesa', 'precios', 'id']);
 
 export const PATCH = conLecturas([], async function PATCH(req: Request, { params }: { params: { fila: string } }) {
   const cuerpo = await req.json().catch(() => ({}));
@@ -116,6 +116,8 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     if (cambios.numeroMesa !== undefined) cambios.numeroMesa = String(cambios.numeroMesa ?? '').trim().slice(0, 30);
     // El show de quien come a la carta (2026-11-28): se limpia como al crear.
     if (cambios.showAparte !== undefined) cambios.showAparte = textoShowAparte(showAparte(cambios.showAparte));
+    // El precio escrito de un menú (2026-11-29, `leerPrecios()`).
+    if (cambios.precios !== undefined) cambios.precios = textoPrecios(leerPrecios(cambios.precios));
     if (cambios.avisoRecepcion !== undefined) {
       cambios.avisoRecepcion = String(cambios.avisoRecepcion ?? '').trim().slice(0, 300);
     }
@@ -205,7 +207,7 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     const deCotizacion = antes ? (await reservasDeCotizaciones()).get(antes.id) : undefined;
     if (deCotizacion) {
       const DEL_DIA = new Set(['asistencia', 'estadoPago', 'notaPago', 'abonado', 'llegaron', 'avisoRecepcion',
-        'agregados', 'valorFinal', 'mesaCerrada']);
+        'agregados', 'valorFinal', 'mesaCerrada', 'precios']);
       const ajenos = Object.keys(cambios).filter((k) => !DEL_DIA.has(k));
       if (ajenos.length) {
         return NextResponse.json({

@@ -848,7 +848,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Los menús de una reserva',
     texto: [
       'Los nombres salen de las reservas que ya hay y de Productos.',
-      'Bajo cada menú va su precio; el ✎ lo cambia solo en esta reserva.',
+      'Bajo cada menú va su precio; el ✎ lo cambia solo en esta reserva. Queda guardado: la caja de Fudo cobra ese y al volver a abrirla lo trae.',
       'Si falta uno, se agrega en Productos con el mismo nombre que tiene en Shopify: así los totales del día lo cuentan junto.'
     ]
   },
@@ -892,7 +892,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Agregar a la mesa',
     texto: [
       'Se suman a la gente del día.',
-      'Un menú agregado se cobra a precio del local; a la carta, lo que consuman.'
+      'Un menú agregado se cobra a precio del local, o al que se escriba con su ✎ (vale para toda la reserva); a la carta, lo que consuman.'
     ]
   },
   valorFinal: {

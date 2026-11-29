@@ -70,6 +70,7 @@ interface R {
   /** En qué mesa se sentó (2026-11-28). */
   numeroMesa?: string;
   showAparte?: string;
+  precios?: string;
 }
 interface Datos {
   fecha: string; apertura: string; abierta: boolean; cerrado: boolean; reservas: R[];
@@ -164,6 +165,9 @@ export default function RecepcionVista() {
     const orden = (r: R) => (!r.asistencia ? 0 : r.asistencia === ASISTENCIA.vino ? 1 : 2);
     return [...filtradas].sort((a, b) => orden(a) - orden(b) || a.nombre.localeCompare(b.nombre, 'es'));
   }, [d, busca]);
+  // El precio del local de cada menú, para el ✎ de lo agregado a la mesa (2026-11-29).
+  const preciosDelLocal = useMemo(() => Object.fromEntries((d?.catalogo ?? [])
+    .filter((m) => (m.precioEnLocal ?? 0) > 0).map((m) => [m.nombre, m.precioEnLocal ?? 0])), [d]);
 
   if (error && !d) return <p className="mt-6 text-[16px] text-rojo-texto">{error}</p>;
   if (!d) return <p className="mt-6 text-[16px] text-hueso/70">Cargando la recepción…</p>;
@@ -316,7 +320,7 @@ export default function RecepcionVista() {
                 <div className={`space-y-2 ${CUERPO_ABIERTO} px-3 py-2.5`}>
                   {!noVino && <IngresoFudo ingreso={r.ingreso} />}
                   {vino && (
-                    <MesaReserva r={r} opciones={r.opciones ?? []} editable={!bloqueada} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
+                    <MesaReserva r={r} opciones={r.opciones ?? []} preciosLista={preciosDelLocal} editable={!bloqueada} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
                       cobrar={!!d.cobrar} revisado={!!r.cobroRevisado} />
                   )}
                   {!bloqueada && (

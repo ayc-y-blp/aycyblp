@@ -44,6 +44,8 @@ export interface Reserva {
   numeroMesa?: string;
   /** El show de quien come a la carta (2026-11-28): *"2|15000"*, ver `COL_RESERVAS.showAparte`. */
   showAparte?: string;
+  /** El precio escrito de un menú (2026-11-29): *"Tradiciones=44000"*, ver `COL_RESERVAS.precios`. */
+  precios?: string;
   /**
    * **Cómo se ingresa en Fudo** (`comoIngresar()`). No es una columna: lo
    * arma el servidor al responder, para que la pantalla no tenga que

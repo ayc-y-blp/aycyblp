@@ -311,11 +311,32 @@ de una reserva pagada en este momento, porque pasan estos casos"*.
   vuelve un campo: se escribe el precio de ese menú **solo para esta
   reserva**, y el monto sugerido se recalcula. Cambiado, el precio va en
   dorado. *A la carta* no lleva precio.
-- **No se guarda menú por menú**: lo que queda es el monto de la reserva, como
-  siempre. Al volver a abrirla, cada menú muestra el precio de *Productos* y
-  el monto, el guardado.
+- **Y se guarda menú por menú** (2026-11-29, lo marcó el cliente: *"la
+  anfitriona recién editó el precio del menú Tradiciones en una reserva show
+  up, pero le queda el precio en 49.000… aunque puso 44"*). Antes se guardaba
+  solo el monto, y la caja de Fudo de una reserva a mano por pagar volvía a
+  cobrar con el precio de *Productos*; al editarla, el ✎ mostraba 49 y el
+  monto no se movía. Ahora:
+  - **Columna nueva al final de `Reservas`: `Precios anotados`**
+    (*"Tradiciones=44000|Niños=15000"*, solo los que no son el de la lista;
+    `leerPrecios()`, `textoPrecios()` y `precioEnLaReserva()` en
+    `lib/mesa.ts`, con pruebas). Shopify no la toca.
+  - **La caja de Fudo los cobra** (`comoIngresar()`): *4 × Tradiciones a
+    $44.000 · precio anotado*, con el título *cobra el precio anotado*. Solo
+    en una reserva a mano: Shopify cobra el de la tienda y una cotización, el
+    suyo.
+  - **Al editar una reserva**, el ✎ trae el precio guardado, y si el monto era
+    el calculado, sigue al calculado: cambiar un precio o un menú lo mueve.
+    Cambiar un precio con el ✎ vuelve a usar el calculado.
+  - **En *Agregar a la mesa*, cada menú con su precio y su ✎**
+    (`ElegirAgregados` con `precios` y `onPrecio`, en la página del día y la
+    Recepción): lo pidió el cliente, *"ahí agrega menús y ahí falta el botón de
+    editar el precio"*. Se guarda con lo agregado, y vale para toda la reserva
+    (la misma gente pidiendo lo mismo), en cualquier reserva. La anfitriona lo
+    guarda con `asistencia` (`DE_LA_ENTRADA`).
 - Es la misma pieza para la anfitriona (Recepción), el encargado de turno y
-  todos los que anotan reservas. **Ningún permiso, lectura ni columna.**
+  todos los que anotan reservas. **Ningún permiso ni lectura**; la columna,
+  desde el 2026-11-29.
   **Ayuda**: `montoDeLaReserva` y `menusDeLaReserva`.
 
 ## El canje, el show de quien come a la carta y los días cotizados en los calendarios (2026-11-28)

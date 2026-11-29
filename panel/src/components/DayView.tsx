@@ -297,6 +297,9 @@ export default function DayView(
   // El catalogo de menus. Distinto de `menus`, que mas abajo son los
   // totales por plato de este dia.
   const [catalogo, setCatalogo] = useState<Menu[]>(POR_DEFECTO_MENUS);
+  // El precio del local de cada menú, para el ✎ de lo agregado a la mesa (2026-11-29).
+  const preciosDelLocal = useMemo(() => Object.fromEntries(
+    catalogo.filter((m) => (m.precioEnLocal ?? 0) > 0).map((m) => [m.nombre, m.precioEnLocal ?? 0])), [catalogo]);
   const [equipo, setEquipo] = useState<{
     puestos: Puesto[]; trabajadores: Trabajador[]; turnos: Turno[];
     cierres: Cierre[]; verSueldos: boolean; puedeCorregir: boolean;
@@ -908,7 +911,7 @@ export default function DayView(
                 <div className={conMesa ? 'space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0' : ''}>
                   <IngresoFudo ingreso={r.ingreso} />
                   {conMesa && (
-                    <MesaReserva r={r} opciones={opcionesDe(r)} editable={puedeMesa} mesaEditable={puedeMesa || puedeAsignarMesa} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
+                    <MesaReserva r={r} opciones={opcionesDe(r)} preciosLista={preciosDelLocal} editable={puedeMesa} mesaEditable={puedeMesa || puedeAsignarMesa} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
                       cobrar={puede(rol as Rol, 'caja')} revisado={!!r.cobroLocal && partesMarca(r.pagoRevisado)?.firma === firmaPago(r)} />
                   )}
                 </div>

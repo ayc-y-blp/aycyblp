@@ -43,7 +43,7 @@ import CampoTelefono from './CampoTelefono';
 import { correoNormal, avisoCorreo } from '@/lib/contacto';
 import { cambiosDeLaReserva, textoDeCambios } from '@/lib/correccion';
 import { PieCorreccion } from './Correccion';
-import { A_LA_CARTA, showAparte, textoShowAparte } from '@/lib/mesa';
+import { A_LA_CARTA, showAparte, textoShowAparte, leerPrecios, textoPrecios, leerAgregados } from '@/lib/mesa';
 
 export default function ReservaForm({
   fecha, reserva, menusConocidos, catalogo, diaCerrado = false, desdeCRM, soloHoy = false,
@@ -160,7 +160,11 @@ export default function ReservaForm({
   // respeten los 44 de una reserva pagada en este momento"*). Parte con el de
   // *Productos* (en línea si está pagada, del local si no) y el ✎ lo cambia
   // solo acá: suma al monto sugerido, que es lo que se guarda.
-  const [precioPropio, setPrecioPropio] = useState<Record<string, string>>({});
+  // **Y se guarda** (2026-11-29, lo marcó el cliente: *"se le quedó en 49,
+  // aunque puso 44"*): en `Precios anotados`, así la caja de Fudo cobra ese y
+  // al volver a abrirla el ✎ lo trae.
+  const [precioPropio, setPrecioPropio] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.entries(leerPrecios(reserva?.precios)).map(([n, v]) => [n, String(v)])));
   const [editandoPrecio, setEditandoPrecio] = useState('');
   const precioDeLista = (nombre: string) => precioDe(catalogo.find((m) => m.nombre === nombre), enElLocal);
   const precioUnitario = (nombre: string) =>
@@ -181,6 +185,19 @@ export default function ReservaForm({
     reserva?.monto != null ? String(reserva.monto) : ''
   );
   const monto = montoManual.trim() === '' ? sugerido : aMonto(montoManual);
+  // **Al abrir una reserva, si su monto es el calculado, sigue al calculado**
+  // (2026-11-29): si no, cambiar un precio o un menú no lo movía, y quedaba
+  // el de antes.
+  useEffect(() => {
+    if (reserva?.monto != null && reserva.monto === sugerido) setMontoManual('');
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Los precios que no son el de la lista, para guardarlos.
+  const preciosAGuardar = textoPrecios(Object.fromEntries(Object.entries(precioPropio)
+    // Lo agregado a la mesa usa los mismos precios: no se pierde.
+    .filter(([n, v]) => n !== A_LA_CARTA && v.trim() !== ''
+      && ((cuenta[n] ?? 0) > 0 || leerAgregados(reserva?.agregados).some((a) => a.menu === n))
+      && aMonto(v) !== precioDeLista(n))
+    .map(([n, v]) => [n, aMonto(v)])));
 
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
@@ -258,6 +275,7 @@ export default function ReservaForm({
       // es lo mismo que hacia antes de pedir el monto.
       monto: monto > 0 ? monto : null,
       showAparte: textoShowAparte(showAparte({ cuantos: showCuantos, precio: aMonto(showPrecio) })),
+      precios: preciosAGuardar,
       // De qué ganado del socio sale, para que deje de aparecer como
       // pendiente y el día no cuente esa gente dos veces.
       ...(desdeCRM ? { eventoCRM: desdeCRM.id } : {}),
@@ -383,7 +401,7 @@ export default function ReservaForm({
                             $<input type="number" min={0} step={1000} inputMode="numeric" autoFocus
                               aria-label={`Precio de ${m} en esta reserva`}
                               value={precioPropio[m] ?? String(precioDeLista(m) || '')}
-                              onChange={(e) => setPrecioPropio({ ...precioPropio, [m]: e.target.value })}
+                              onChange={(e) => { setPrecioPropio({ ...precioPropio, [m]: e.target.value }); setMontoManual(''); }}
                               onBlur={() => setEditandoPrecio('')}
                               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); setEditandoPrecio(''); } }}
                               className="h-9 w-24 rounded border-2 border-oro bg-transparent px-2 text-[15px] tabular-nums text-hueso" />

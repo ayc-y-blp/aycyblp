@@ -24,7 +24,7 @@ import { desglosarMenu } from './shopify.ts';
 import type { Menu } from './menus.ts';
 import { estaRectificada, personasEfectivas, menuEfectivo, descuentoVigente, porAprobar, rechazado,
          type Rectificacion } from './rectificacion.ts';
-import { leerAgregados, A_LA_CARTA, showAparte, fraseShow } from './mesa.ts';
+import { leerAgregados, A_LA_CARTA, showAparte, fraseShow, leerPrecios, precioEnLaReserva } from './mesa.ts';
 import { IVA, cuentasDe, folioDe, type LineaPresupuesto, type Presupuesto } from './presupuestos.ts';
 import { COBRO, IVA_PRECIO, MONEDA, precioParaCotizar } from './menus.ts';
 
@@ -88,10 +88,11 @@ const enCarta = (nombre: string, menus: Menu[]) =>
  * aparte, sea cual sea el pago de la reserva. Un menú agregado, al precio del
  * local —no pagó por adelantado—; *a la carta*, lo que consuma.
  */
-function lineasAgregados(agregados: string | undefined, menus: Menu[]): string[] {
+function lineasAgregados(agregados: string | undefined, menus: Menu[], precios: Record<string, number> = {}): string[] {
   return leerAgregados(agregados).map((a) => {
     if (a.menu === A_LA_CARTA) return `+ ${a.cantidad} a la carta · se cobra lo que consuman`;
-    const precio = enCarta(a.menu, menus)?.precioEnLocal ?? 0;
+    // El precio escrito en esta reserva manda (2026-11-29, `leerPrecios()`).
+    const precio = precioEnLaReserva(precios, a.menu, enCarta(a.menu, menus)?.precioEnLocal ?? 0);
     return precio > 0
       ? `+ ${a.cantidad} × ${a.menu} a ${pesos(precio)} · agregado, se cobra aparte`
       : `+ ${a.cantidad} × ${a.menu} · agregado, se cobra aparte`;
@@ -175,7 +176,7 @@ export function acordadosPorReserva(
 
 export function comoIngresar(
   r: Pick<Reserva, 'id' | 'menu' | 'tipoPago' | 'estadoPago' | 'monto'>
-    & { abonado?: number | null; personas?: number; agregados?: string; notaPago?: string; showAparte?: string } & Rectificacion,
+    & { abonado?: number | null; personas?: number; agregados?: string; notaPago?: string; showAparte?: string; precios?: string } & Rectificacion,
   menus: Menu[],
   deCotizacion = false,
   /** Lo acordado en su cotización, para las cuentas que pueden verlo. */
@@ -208,6 +209,12 @@ export function comoIngresar(
   // cualquier estado del pago, y la encargada lo ve acá.
   const show = fraseShow(showAparte(r.showAparte));
   const lineaShow = show ? [`${show}: ingrésalo en Fudo.`] : [];
+  // **El precio escrito en la reserva manda** (2026-11-29, lo marcó el
+  // cliente: la anfitriona puso $44.000 y la caja seguía en $49.000). Solo
+  // para los menús de una anotada a mano: Shopify cobra su precio y una
+  // cotización, el suyo. Lo agregado a la mesa, en cualquiera.
+  const preciosMesa = leerPrecios(r.precios);
+  const precios = !deCotizacion && esManual(r.id) ? preciosMesa : {};
 
   // **Canje** (2026-11-28, `esCanje()`): no se cobra el menú, como una pagada.
   if (!deCotizacion && esCanje(r)) {
@@ -218,7 +225,7 @@ export function comoIngresar(
         ...platos.map((p) => `${p.cantidad} × ${p.menu} · canje`),
         ...notasRect,
         ...lineaShow,
-        ...lineasAgregados(r.agregados, menus),
+        ...lineasAgregados(r.agregados, menus, preciosMesa),
         'No se le cobra el menú (canje): lo que consuma aparte, sí.'
       ]
     };
@@ -236,7 +243,7 @@ export function comoIngresar(
         ...(dif < 0 ? [`Llegaron ${-dif} menos: lo pagado no se devuelve desde acá, avísale a quien paga.`] : []),
         ...(desc > 0 ? [`Descuento −${desc}% sobre lo que se cobre aparte.`] : []),
         ...lineaShow,
-        ...lineasAgregados(r.agregados, menus),
+        ...lineasAgregados(r.agregados, menus, preciosMesa),
         conAcordado ? 'No se le cobra lo de la cotización: lo que consuma aparte, sí.'
           : 'No se le cobra el menú: lo que consuma aparte, sí.'
       ]
@@ -254,8 +261,9 @@ export function comoIngresar(
   // Lo que hay que cobrar del menú: el acordado en una cotización, o el
   // precio sin descuento de cada menú.
   const conPrecio = platos.map((p) => {
-    const m = enCarta(p.menu, menus);
-    return { ...p, precio: m?.precioEnLocal ?? 0 };
+    const lista = enCarta(p.menu, menus)?.precioEnLocal ?? 0;
+    const precio = precioEnLaReserva(precios, p.menu, lista);
+    return { ...p, precio, anotado: precio !== lista };
   });
   const todosConPrecio = conPrecio.length > 0 && conPrecio.every((p) => p.precio > 0);
   const deCarta = conPrecio.reduce((n, p) => n + p.cantidad * p.precio, 0);
@@ -265,7 +273,7 @@ export function comoIngresar(
     ? [...(conAcordado ? [] : platos.map((p) => `${p.cantidad} × ${p.menu}`)),
        ...(dif !== 0 && porPersona > 0 ? [`Acordado por persona: ${pesos(porPersona)} × ${reales}`] : [])]
     : conPrecio.map((p) => p.precio > 0
-      ? `${p.cantidad} × ${p.menu} a ${pesos(p.precio)} · sin descuento`
+      ? `${p.cantidad} × ${p.menu} a ${pesos(p.precio)} · ${p.anotado ? 'precio anotado' : 'sin descuento'}`
       : `${p.cantidad} × ${p.menu} · sin precio en Productos`);
   const bruto = deCotizacion
     ? (dif !== 0 && porPersona > 0 ? Math.round(porPersona * reales) : (r.monto ?? 0))
@@ -286,7 +294,7 @@ export function comoIngresar(
         ...lineaDescuento,
         resto > 0 ? `${conAcordado ? 'Falta por cobrar, con IVA' : 'Falta por cobrar'}: ${pesos(resto)}` : 'Pregúntale al jefe de turno cuánto falta.',
         ...lineaShow,
-        ...lineasAgregados(r.agregados, menus)
+        ...lineasAgregados(r.agregados, menus, preciosMesa)
       ]
     };
   }
@@ -295,6 +303,7 @@ export function comoIngresar(
     tono: 'ambar',
     titulo: deCotizacion ? 'Por pagar · precio de la cotización'
       : deShopify ? 'Solo reserva · cobra el precio sin descuento'
+      : conPrecio.some((p) => p.anotado) ? 'Por pagar · cobra el precio anotado'
       : 'Por pagar · cobra el precio sin descuento',
     ...extra,
     lineas: [
@@ -308,7 +317,7 @@ export function comoIngresar(
       // Con lo acordado a la vista, su título ya lo dice.
       ...(deCotizacion && !conAcordado ? ['Es lo acordado en la cotización, no el precio de la carta.'] : []),
       ...lineaShow,
-      ...lineasAgregados(r.agregados, menus)
+      ...lineasAgregados(r.agregados, menus, preciosMesa)
     ]
   };
 }

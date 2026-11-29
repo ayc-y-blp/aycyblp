@@ -238,6 +238,39 @@ export function totalShow(s: ShowAparte | null): number {
   return s ? s.cuantos * s.precio : 0;
 }
 
+/**
+ * **El precio escrito de cada menú, en una reserva** (2026-11-29, lo marcó el
+ * cliente: *"le queda el precio en 49.000… aunque puso 44"*). Se guarda en
+ * `Precios anotados` como *"Tradiciones=44000|Niños=15000"*: solo los que se
+ * cambiaron. Vale para los menús de la reserva y para los que se agregan a la
+ * mesa, que son la misma gente pidiendo lo mismo.
+ */
+export function leerPrecios(crudo: unknown): Record<string, number> {
+  const fuera: Record<string, number> = {};
+  const entradas = crudo && typeof crudo === 'object'
+    ? Object.entries(crudo as Record<string, unknown>)
+    : String(crudo ?? '').split('|').map((p) => { const i = p.lastIndexOf('='); return [p.slice(0, i), p.slice(i + 1)] as [string, unknown]; });
+  for (const [nombre, valor] of entradas) {
+    const n = String(nombre ?? '').trim();
+    const v = Number(valor);
+    if (!n || n.length > 60 || /[<>{}|\\=]/.test(n) || esCarta(n)) continue;
+    if (!Number.isFinite(v) || v < 0 || v > MAXIMO_VALOR_FINAL) continue;
+    fuera[n] = Math.round(v);
+  }
+  return fuera;
+}
+
+/** Lo que se escribe en la planilla; sin precios propios, en blanco. */
+export function textoPrecios(p: Record<string, number>): string {
+  return Object.entries(leerPrecios(p)).map(([n, v]) => `${n}=${v}`).join('|');
+}
+
+/** El precio de un menú en esta reserva: el escrito, o el de la lista. */
+export function precioEnLaReserva(precios: Record<string, number>, menu: string, deLista: number): number {
+  const clave = Object.keys(precios).find((k) => k.trim().toLowerCase() === menu.trim().toLowerCase());
+  return clave !== undefined ? precios[clave] : deLista;
+}
+
 /** *"🐎 Cobrar show · 2 × $15.000"*; sin precio, solo cuántos. */
 export function fraseShow(s: ShowAparte | null): string {
   if (!s) return '';

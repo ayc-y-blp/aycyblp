@@ -22,7 +22,7 @@ import AyudaCorta from './AyudaCorta';
 import { avisar } from './AvisoFlotante';
 import {
   A_LA_CARTA, leerAgregados, escribirAgregados, limpiarValorFinal, partesMarcaMesa,
-  pesosCL, type Agregado
+  pesosCL, leerPrecios, textoPrecios, type Agregado
 } from '@/lib/mesa';
 import type { Acordado } from '@/lib/fudo';
 import {
@@ -40,6 +40,8 @@ export interface DatosMesa {
   mesaCerrada?: string;
   /** En qué mesa se sentó (2026-11-28). */
   numeroMesa?: string;
+  /** El precio escrito de un menú en esta reserva (2026-11-29): *"Tradiciones=44000"*. */
+  precios?: string;
   /** El pago, para cobrar la mesa (2026-11-23). Solo llega a quien tiene `caja`. */
   estadoPago?: string;
   monto?: number | null;
@@ -217,11 +219,19 @@ const etiqueta = (m: string) => (m === A_LA_CARTA ? '🍽 A la carta' : m);
  * arma `opcionesParaAgregar()`: los menús de la reserva, los del sitio y *a
  * la carta* al final.
  */
-export function ElegirAgregados({ opciones, valor, onCambio }: {
+export function ElegirAgregados({ opciones, valor, onCambio, precios, onPrecio }: {
   opciones: string[];
   valor: Agregado[];
   onCambio: (v: Agregado[]) => void;
+  /**
+   * **El precio de cada menú, con su ✎** (2026-11-29, lo pidió el cliente:
+   * *"ahí agrega menús y ahí falta el botón de editar el precio"*): el de esta
+   * reserva. Sin `onPrecio`, no se muestra.
+   */
+  precios?: Record<string, number>;
+  onPrecio?: (menu: string, precio: number) => void;
 }) {
+  const [editando, setEditando] = useState('');
   const de = (m: string) => valor.find((a) => a.menu === m)?.cantidad ?? 0;
   const poner = (m: string, n: number) => onCambio(
     [...valor.filter((a) => a.menu !== m), ...(n > 0 ? [{ menu: m, cantidad: n }] : [])]);
@@ -232,7 +242,34 @@ export function ElegirAgregados({ opciones, valor, onCambio }: {
         return (
           <li key={m} className={`flex items-center gap-2 rounded-xl border-2 px-2 py-1 ${n > 0
             ? 'border-cielo-fuerte/60 bg-cielo/10' : 'border-hueso/15'}`}>
-            <span className={`min-w-0 flex-1 text-[16px] leading-tight ${n > 0 ? 'font-bold' : ''}`}>{etiqueta(m)}</span>
+            <span className={`min-w-0 flex-1 text-[16px] leading-tight ${n > 0 ? 'font-bold' : ''}`}>
+              {etiqueta(m)}
+              {onPrecio && m !== A_LA_CARTA && (
+                <span className="flex flex-wrap items-center gap-x-1.5 text-[13px] font-normal text-hueso/65">
+                  {editando === m ? (
+                    <label className="flex items-center gap-1">
+                      $<input type="number" min={0} step={1000} inputMode="numeric" autoFocus
+                        aria-label={`Precio de ${m} en esta mesa`}
+                        defaultValue={precios?.[m] ? String(precios[m]) : ''}
+                        onBlur={(e) => {
+                          const v = Math.round(Number(e.target.value));
+                          if (e.target.value.trim() && Number.isFinite(v) && v >= 0) onPrecio(m, v);
+                          setEditando('');
+                        }}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLInputElement).blur(); } }}
+                        className="h-9 w-24 rounded border-2 border-oro bg-transparent px-2 text-[15px] tabular-nums text-hueso" />
+                    </label>
+                  ) : (
+                    <>
+                      <span className="tabular-nums">{precios?.[m] ? `${pesosCL(precios[m])} c/u` : 'sin precio'}</span>
+                      <button type="button" onClick={() => setEditando(m)}
+                        aria-label={`Cambiar el precio de ${m}`} title="Cambiar el precio en esta reserva"
+                        className="inline-flex h-9 min-w-[36px] items-center justify-center rounded border-2 border-hueso/20 px-1.5 text-[14px] hover:border-oro">✎</button>
+                    </>
+                  )}
+                </span>
+              )}
+            </span>
             <button type="button" aria-label={`Una menos de ${m}`} disabled={n === 0}
               className="boton h-11 w-11 shrink-0 !text-[22px] !font-bold disabled:opacity-30"
               onClick={() => poner(m, n - 1)}>−</button>
@@ -247,7 +284,9 @@ export function ElegirAgregados({ opciones, valor, onCambio }: {
   );
 }
 
-export default function MesaReserva({ r, opciones, editable, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false }: {
+export default function MesaReserva({ r, opciones, editable, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false, preciosLista }: {
+  /** El precio del local de cada menú, de *Productos*: con él, cada menú agregado lleva su ✎ (2026-11-29). */
+  preciosLista?: Record<string, number>;
   /** Si esta cuenta cobra la mesa (`caja`): trae el pago en `r`. */
   cobrar?: boolean;
   /** Si pagos ya revisó el cobro. */
@@ -277,9 +316,16 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
   /** Mientras se cobra, lo demás de la mesa se esconde (2026-11-23). */
   const [cobrando, setCobrando] = useState(false);
   const lista = leerAgregados(r.agregados);
+  // **Los precios de esta reserva** (2026-11-29): los de *Productos*, con lo
+  // escrito encima. Se cambian con el ✎ y se guardan con lo agregado.
+  const [preciosBorrador, setPreciosBorrador] = useState<Record<string, number>>({});
+  const preciosVistos = { ...(preciosLista ?? {}), ...leerPrecios(r.precios), ...preciosBorrador };
+  const preciosAGuardar = () => textoPrecios(Object.fromEntries(
+    Object.entries({ ...leerPrecios(r.precios), ...preciosBorrador })
+      .filter(([m, v]) => v !== (preciosLista ?? {})[m])));
   const marca = partesMarcaMesa(r.mesaCerrada);
 
-  async function guardar(cambios: { agregados?: string; valorFinal?: number | null; numeroMesa?: string }, aviso: string) {
+  async function guardar(cambios: { agregados?: string; valorFinal?: number | null; numeroMesa?: string; precios?: string }, aviso: string) {
     setGuardando(true);
     try {
       const res = await fetch(`/api/reservas/${r.fila}`, {
@@ -350,7 +396,7 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
       {editable && modo === '' && !cobrando && (
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" className="boton min-h-[44px] !border-cielo-fuerte/70 !font-semibold text-cielo-texto"
-            onClick={() => { setBorrador(lista); setModo('agregar'); }}>
+            onClick={() => { setBorrador(lista); setPreciosBorrador({}); setModo('agregar'); }}>
             {lista.length ? '✎ Cambiar lo agregado' : '➕ Agregar a la mesa'}
           </button>
           {/* Cobrada, el valor final queda fijo: cambiarlo descuadraría lo
@@ -369,11 +415,15 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
           <p className="flex items-center gap-2 text-[16px] font-semibold">
             ¿Quién se sumó a la mesa, y qué come? <AyudaCorta tema="agregadosMesa" />
           </p>
-          <ElegirAgregados opciones={opciones} valor={borrador} onCambio={setBorrador} />
+          <ElegirAgregados opciones={opciones} valor={borrador} onCambio={setBorrador}
+            precios={preciosVistos}
+            onPrecio={preciosLista ? (m, v) => setPreciosBorrador({ ...preciosBorrador, [m]: v }) : undefined} />
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={guardando || escribirAgregados(borrador) === escribirAgregados(lista)}
+            <button type="button" disabled={guardando || (escribirAgregados(borrador) === escribirAgregados(lista)
+              && preciosAGuardar() === textoPrecios(leerPrecios(r.precios)))}
               className="boton min-h-[48px] flex-1 !border-verde-fuerte bg-verde-fuerte !text-[16px] !font-bold text-tinta disabled:opacity-40"
-              onClick={() => void guardar({ agregados: escribirAgregados(borrador) },
+              onClick={() => void guardar({ agregados: escribirAgregados(borrador),
+                ...(preciosAGuardar() !== textoPrecios(leerPrecios(r.precios)) ? { precios: preciosAGuardar() } : {}) },
                 nBorrador ? `${r.nombre}: ${nBorrador} en la mesa` : `${r.nombre}: sin agregados`)}>
               {guardando ? 'Guardando…' : nBorrador ? `✓ Guardar · ${nBorrador} ${nBorrador === 1 ? 'agregado' : 'agregados'}`
                 : '✓ Guardar · sin agregados'}
