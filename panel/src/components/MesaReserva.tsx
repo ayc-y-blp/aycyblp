@@ -247,7 +247,7 @@ export function ElegirAgregados({ opciones, valor, onCambio }: {
   );
 }
 
-export default function MesaReserva({ r, opciones, editable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false }: {
+export default function MesaReserva({ r, opciones, editable, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false }: {
   /** Si esta cuenta cobra la mesa (`caja`): trae el pago en `r`. */
   cobrar?: boolean;
   /** Si pagos ya revisó el cobro. */
@@ -263,6 +263,8 @@ export default function MesaReserva({ r, opciones, editable, onGuardado, compact
   opciones: string[];
   /** Si esta cuenta, a esta hora, puede anotar la mesa. */
   editable: boolean;
+  /** Si puede escribir en qué mesa va (2026-11-29): también antes de abrir, de hoy en adelante. */
+  mesaEditable?: boolean;
   /** Después de guardar: recargar lo que corresponda. */
   onGuardado: () => void;
   /** Sin el título, cuando lo que la rodea ya dice que es la mesa. */
@@ -326,7 +328,7 @@ export default function MesaReserva({ r, opciones, editable, onGuardado, compact
             valor final para que la ficha siga cabiendo en una pantalla. */}
         {/* Mientras se cobra se esconde: la mesa ya se anotó al llegar, y así
             la ficha del cobro sigue cabiendo en una pantalla. */}
-        {cobrando ? null : editable ? (
+        {cobrando ? null : (mesaEditable ?? editable) ? (
           <label className="ml-auto flex items-center gap-2 text-[14px] font-semibold">
             Mesa
             <input type="text" defaultValue={r.numeroMesa ?? ''} maxLength={30} placeholder="N°"

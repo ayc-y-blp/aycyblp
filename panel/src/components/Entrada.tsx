@@ -36,7 +36,10 @@ export default function Entrada({ empresa = 'Brasas de Lo Pirque' }: { empresa?:
       // A donde quería ir antes de que le pidieran entrar. Se lee acá y no
       // en el servidor para no tener que confiar en un parámetro al redirigir.
       const volver = new URLSearchParams(window.location.search).get('volver');
-      window.location.href = volver && volver.startsWith('/') ? volver : '/';
+      // **La anfitriona entra a la Recepción** (2026-11-29): desde ese día
+      // también ve el calendario, pero su pantalla de trabajo es la entrada.
+      window.location.href = volver && volver.startsWith('/') ? volver
+        : d.rol === 'anfitrion' ? '/recepcion' : '/';
     } catch (err) {
       setError(String(err));
     } finally {

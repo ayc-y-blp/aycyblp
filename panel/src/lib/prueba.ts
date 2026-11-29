@@ -5258,13 +5258,13 @@ console.log('\nEl cupo al ganar una cotización');
 }
 
 console.log('\nEl rol de anfitrión');
-ok((Object.keys(PERMISOS) as Accion[]).filter((x) => puede(ROL.anfitrion, x)).join() === 'asistencia',
-   'la anfitriona tiene un solo permiso: marcar la asistencia (las tareas no, lo decidió el cliente el 2026-11-26)');
+ok((Object.keys(PERMISOS) as Accion[]).filter((x) => puede(ROL.anfitrion, x)).join() === 'ver,asistencia',
+   'la anfitriona ve el calendario (2026-11-29) y marca la asistencia; las tareas no (2026-11-26)');
 ok(puede(ROL.vendedor, 'reservas') && !puede(ROL.vendedor, 'anotar') && puede(ROL.vendedor, 'presupuestos')
    && puede(ROL.encargado, 'anotar'),
    'el vendedor edita sus reservas pero no anota una directo: va por Cotizaciones (2026-11-12)');
-ok(!puede(ROL.anfitrion, 'ver') && !puede(ROL.anfitrion, 'reservas'),
-   'no ve el calendario ni edita reservas');
+ok(puede(ROL.anfitrion, 'ver') && !puede(ROL.anfitrion, 'reservas') && !puede(ROL.anfitrion, 'anotar'),
+   've el calendario, pero no edita reservas ni tiene anotar: anota de hoy en adelante por una regla del servidor');
 ok(!puede(ROL.vendedor, 'asistencia'), 'el vendedor no marca asistencia: marcar no es vender');
 ok(esRolDeCuenta('anfitrion') && esRolDeCuenta('Anfitrión'), 'es un rol de cuenta, con o sin tilde');
 
@@ -5649,7 +5649,8 @@ console.log('\nLa ayuda de cada rol');
      }),
      'la ayuda de cada rol trae exactamente las pantallas que su menú abre, ni una más');
   const anf = pantallasDe(ROL.anfitrion).map((p) => p.href);
-  ok(anf.length === 1 && anf[0] === '/recepcion', 'la anfitriona ve la ayuda de Recepción y nada más');
+  ok(anf.length === 2 && anf.includes('/') && anf.includes('/recepcion'),
+     'la anfitriona ve la ayuda de Reservas (desde el 2026-11-29) y de Recepción, y nada más');
   const ven = pantallasDe(ROL.vendedor);
   ok(!ven.some((p) => p.href === '/turnos' || p.href === '/equipo')
      && ven.some((p) => p.texto === 'Mi resumen'),

@@ -201,6 +201,14 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     // La guarda va **antes** de escribir: es lo que puede rechazar la
     // edición. El empujón al socio va después, cuando ya es un hecho.
     if ('error' in guarda) return guarda.error;
+    // **La anfitriona no toca un día que ya pasó** (2026-11-29): desde que ve
+    // el calendario podría abrir uno; lo de un día pasado lo corrige el
+    // encargado. La mesa de hoy en adelante sí (para preparar el siguiente).
+    if (conAsistencia && !puede(quien0.rol as Rol, 'reservas') && antes?.fecha && antes.fecha < hoy()) {
+      return NextResponse.json({
+        error: 'Ese día ya pasó: si algo quedó mal, avísale al jefe de turno.', permiso: true
+      }, { status: 403 });
+    }
     // **Quién vino se marca desde el mismo día** (2026-11-05). Acá se
     // rechaza en vez de descartarse, porque marcar es lo único que pide
     // esta llamada: descartarlo callado se vería como que se guardó.

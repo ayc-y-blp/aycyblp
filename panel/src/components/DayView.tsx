@@ -22,7 +22,7 @@ import BotonWhatsApp, { FirmaWhatsApp } from './BotonWhatsApp';
 import { pagoEnEspanol, liberaCupo } from '@/lib/pagos';
 import { menusDe, menusConocidos } from '@/lib/shopify';
 import { POR_DEFECTO_MENUS, paraReservar, type Menu } from '@/lib/menus';
-import { enPalabras, cuandoSeReservo } from '@/lib/fechas';
+import { enPalabras, cuandoSeReservo, hoy } from '@/lib/fechas';
 import { cuentaEnElCalendario, estadoVisible, lineasDe, totalDe, personasDe,
          folioDe, gentePosible, type Presupuesto, type LineaPresupuesto } from '@/lib/presupuestos';
 import { aCSV } from '@/lib/csv';
@@ -213,7 +213,11 @@ export default function DayView(
   // `reservas` mira el día sin esos botones.
   const conReservas = puede(rol as Rol, 'reservas');
   // Anotar una nueva: el vendedor no, va por Cotizaciones (2026-11-12).
-  const conAnotar = puede(rol as Rol, 'anotar');
+  // **La anfitriona anota de hoy en adelante** (2026-11-29, lo pidió el
+  // cliente: ve el calendario para preparar el día siguiente). Sin el permiso
+  // `anotar`: el servidor la deja por fecha, y la fecha va fija en el día.
+  const anfitrionaAnota = rol === 'anfitrion' && fecha >= hoy();
+  const conAnotar = puede(rol as Rol, 'anotar') || anfitrionaAnota;
   // Llevar el día —pedir cupo, soltar, avisar—, no editar la fecha (2026-11-12).
   const conDias = puede(rol as Rol, 'operarDia');
   const [todas, setTodas] = useState<Reserva[] | null>(null);
@@ -664,9 +668,16 @@ export default function DayView(
    * permiso `asistencia`— desde la apertura y con el día abierto. El
    * registro de las mesas lo leen quienes ven la plata del día.
    */
-  const puedeMesa = puede(rol as Rol, 'asistencia') && infoDia.abierto && !diaCerrado;
+  // La anfitriona, como en la Recepción, solo el día de hoy (2026-11-29: desde
+  // que ve el calendario puede abrir otros días; el servidor también lo rechaza).
+  const anfitrionaOtroDia = rol === 'anfitrion' && fecha !== hoy();
+  const puedeMesa = puede(rol as Rol, 'asistencia') && infoDia.abierto && !diaCerrado && !anfitrionaOtroDia;
+  // **En qué mesa va, también antes de abrir** (2026-11-29): para dejar listo
+  // el día siguiente. Lo demás de la mesa (agregados, valor final) espera la
+  // apertura, como siempre.
+  const puedeAsignarMesa = puede(rol as Rol, 'asistencia') && fecha >= hoy() && !diaCerrado;
   // Quién vino: desde la apertura, y en un día cerrado solo quien corrige.
-  const puedeAsistencia = puede(rol as Rol, 'asistencia') && infoDia.abierto && (!diaCerrado || puedeCorregir);
+  const puedeAsistencia = puede(rol as Rol, 'asistencia') && infoDia.abierto && (!diaCerrado || puedeCorregir) && !anfitrionaOtroDia;
   const verMesas = puede(rol as Rol, 'rectificar') || puede(rol as Rol, 'informe');
   const opcionesDe = (r: Reserva) => opcionesParaAgregar(r.menu, paraReservar(catalogo).map((m) => m.nombre));
   const vinieron = turnosDelDia.filter((t) => t.asistencia === VINO.si).length;
@@ -888,13 +899,13 @@ export default function DayView(
                 mismas piezas de la Recepción. */}
             {(() => {
               const conMesa = ocupaLugar(r) && r.asistencia !== ASISTENCIA.noVino
-                && (puedeMesa || r.valorFinal != null || cuantosAgregados(r.agregados) > 0);
+                && (puedeMesa || puedeAsignarMesa || r.valorFinal != null || cuantosAgregados(r.agregados) > 0);
               if (!ocupaLugar(r)) return null;
               return (
                 <div className={conMesa ? 'space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0' : ''}>
                   <IngresoFudo ingreso={r.ingreso} />
                   {conMesa && (
-                    <MesaReserva r={r} opciones={opcionesDe(r)} editable={puedeMesa} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
+                    <MesaReserva r={r} opciones={opcionesDe(r)} editable={puedeMesa} mesaEditable={puedeMesa || puedeAsignarMesa} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
                       cobrar={puede(rol as Rol, 'caja')} revisado={!!r.cobroLocal && partesMarca(r.pagoRevisado)?.firma === firmaPago(r)} />
                   )}
                 </div>
@@ -1791,6 +1802,7 @@ export default function DayView(
       {(creando || editando || anotandoCRM) && (
         <ReservaForm
           fecha={fecha}
+          soloHoy={anfitrionaAnota && !editando}
           menusConocidos={conocidos}
           catalogo={catalogo}
           reserva={editando}

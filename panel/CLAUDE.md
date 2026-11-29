@@ -259,6 +259,35 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## La anfitriona ve el calendario y prepara los días (2026-11-29)
+
+Lo pidió el cliente: *"la anfitriona tiene que poder cambiar el día… a veces
+hacer arreglos para el siguiente día, entonces tiene que poder moverse como
+calendario"*, y después *"mejor dale a la anfitriona también acceso al
+calendario"*. Eligió la recomendación: esconderle el costo del equipo y la
+propina, y lo demás dejarlo a la vista.
+
+- **El permiso `ver` suma a la anfitriona** (`auth.ts`): en su menú aparece
+  *Reservas*, con el calendario y la página de cada día. **Al entrar sigue
+  cayendo en la Recepción** (`Entrada.tsx`).
+- **Ve** el cupo, cómo viene el pago y el monto de cada reserva, y lo cotizado.
+  **No ve** el costo del equipo ni la propina: van en el bloque *Equipo* y en
+  la tarjeta del calendario solo para quien tiene `equipo`, que ella no tiene.
+- **De hoy en adelante, en la página del día**: ***Agregar reserva*** con la
+  fecha fija en ese día (`anfitrionaAnota`, `soloHoy` del formulario) y **la
+  mesa** de cada reserva, también antes de la apertura (`puedeAsignarMesa`,
+  `mesaEditable` de `MesaReserva`). El servidor la deja anotar desde hoy
+  (`POST /api/reservas`; hasta ese día, solo hoy).
+- **Lo del día mismo sigue siendo del día**: *Vino / No vino*, agregados y el
+  valor final, solo hoy y desde la apertura (`anfitrionaOtroDia`).
+- **Un día que ya pasó solo lo mira**: el servidor le rechaza cualquier cambio
+  a una reserva de un día pasado (`PATCH /api/reservas/<fila>`).
+- **Lo que no tiene**: editar o borrar reservas, *Se cayó…*, cerrar o
+  corregir días, abrir fechas, el cupo, equipo, turnos, cotizaciones y plata.
+  Sin permisos nuevos fuera de `ver`.
+- **Lecturas de Google**: ninguna más. **Ayuda**: el `?` del calendario, lo
+  que hace la anfitriona (`roles.ts`) y la misión de la recepción.
+
 ## El precio de cada menú, editable en la reserva (2026-11-28)
 
 Lo pidió el cliente: *"cuando agregan, por ejemplo, el menú Tradiciones, que

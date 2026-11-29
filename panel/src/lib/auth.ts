@@ -221,7 +221,12 @@ export const PERMISOS = {
    * calendario" y "ve los teléfonos del equipo y lo que cobra cada jinete".
    * Cada una de esas cuatro pide ahora el permiso de su propia pantalla.
    */
-  ver: [ROL.admin, ROL.encargado, ROL.operaciones, ROL.pagos, ROL.gerencia, ROL.vendedor],
+  // **La anfitriona también** (2026-11-29, lo pidió el cliente: *"mejor dale a
+  // la anfitriona también acceso al calendario"*, para preparar el día
+  // siguiente). Ve el calendario y la página del día; anota reservas, la mesa,
+  // de hoy en adelante, por una regla del servidor. El costo del equipo y la
+  // propina no los ve: van en lo del equipo, que no tiene.
+  ver: [ROL.admin, ROL.encargado, ROL.operaciones, ROL.pagos, ROL.gerencia, ROL.vendedor, ROL.anfitrion],
   /**
    * **Marcar si una reserva vino o no** (2026-11-11), y nada más de la
    * reserva. Existe aparte de `reservas` por la anfitriona: ella marca a los

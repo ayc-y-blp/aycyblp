@@ -41,7 +41,7 @@ export interface Mision {
 const ANFITRION: Mision[] = [
   {
     id: 'recepcion', emoji: '🚪', titulo: 'Tu pantalla: la recepción', escena: 'anf-recepcion',
-    intro: 'Ves solo las reservas de hoy, en grande, para recibir a la gente con el teléfono o un tablet en la mano.',
+    intro: 'Las reservas de hoy, en grande, para recibir a la gente con el teléfono o un tablet en la mano. Para preparar otro día, abre Reservas en el menú.',
     puntos: [
       'Cuánta gente llegó de la que se espera hoy. Se pone al día solo cada minuto.',
       'Busca a quien llega por su nombre: no hace falta bajar por toda la lista.',
