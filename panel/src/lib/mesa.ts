@@ -304,3 +304,78 @@ export function fraseShow(s: ShowAparte | null): string {
   if (!s) return '';
   return `🐎 Cobrar show · ${s.cuantos}${s.precio > 0 ? ` × ${pesosCL(s.precio)}` : ''}`;
 }
+
+/**
+ * **¿Quiénes llegaron y qué comen?** (2026-11-29, lo aprobó el cliente
+ * después de que una reserva de 8 quedara en 16.) En la llegada, la
+ * anfitriona deja **lo que de verdad llegó**, partiendo de lo reservado, y el
+ * panel **reemplaza, no suma**:
+ *
+ * - `igual`: lo mismo que se reservó.
+ * - `mas`: nadie de menos en ningún menú. Los de más van como agregados de
+ *   la mesa, que es lo de siempre.
+ * - `cambio`: el mismo grupo o más, pero con otra composición (un adulto
+ *   pasa a niño). Queda como **el menú real** de la reserva, con su marca,
+ *   igual que una rectificación por *Cambio de menú*; lo agregado se vacía.
+ * - `menos`: llegaron menos. La reserva no cambia: se avisa al jefe de
+ *   turno, que decide, como siempre.
+ *
+ * Antes solo se podía sumar: para decir *"son los mismos 8, pero 2 niños y 6
+ * adultos"* se terminaba agregando 8 personas encima.
+ */
+export interface Llegada {
+  tipo: 'igual' | 'mas' | 'cambio' | 'menos';
+  /** Cuántos llegaron. */
+  personas: number;
+  /** Los de más, con el formato de siempre; solo en `mas`. */
+  agregados: string;
+  /** Lo que llegó, entero; solo en `cambio`. */
+  menuReal: string;
+  /** *"Reservaron 8 · llegaron 8 · 1 Tradiciones pasa a Niños"*. */
+  frase: string;
+}
+
+export function llegadaDe(menuReservado: unknown, real: Agregado[]): Llegada {
+  const reservado = leerAgregados(menuReservado);
+  const llego = leerAgregados(escribirAgregados(real));
+  const cuantos = (l: Agregado[]) => l.reduce((n, a) => n + a.cantidad, 0);
+  const de = (l: Agregado[], m: string) => l.find((a) => sinMarcas(a.menu) === sinMarcas(m))?.cantidad ?? 0;
+  const nombres = [...reservado, ...llego].map((a) => a.menu)
+    .filter((m, i, t) => t.findIndex((x) => sinMarcas(x) === sinMarcas(m)) === i);
+  const mas = nombres.map((m) => ({ menu: m, cantidad: de(llego, m) - de(reservado, m) })).filter((a) => a.cantidad > 0);
+  const menos = nombres.map((m) => ({ menu: m, cantidad: de(reservado, m) - de(llego, m) })).filter((a) => a.cantidad > 0);
+  const r = cuantos(reservado);
+  const n = cuantos(llego);
+  const lista = (l: Agregado[]) => l.map((a) => `${a.cantidad} ${a.menu}`).join(', ');
+  const cabeza = `Reservaron ${r} · llegaron ${n}`;
+  if (!mas.length && !menos.length) return { tipo: 'igual', personas: n, agregados: '', menuReal: '', frase: cabeza };
+  if (n < r) {
+    return { tipo: 'menos', personas: n, agregados: '', menuReal: '',
+      frase: `${cabeza} · ${r - n} menos: se le avisa al jefe de turno` };
+  }
+  if (!menos.length) {
+    return { tipo: 'mas', personas: n, agregados: escribirAgregados(mas), menuReal: '',
+      frase: `${cabeza} · se ${n - r === 1 ? 'suma' : 'suman'} ${lista(mas)}` };
+  }
+  return { tipo: 'cambio', personas: n, agregados: '', menuReal: escribirAgregados(llego),
+    frase: `${cabeza} · ${lista(menos)} de menos y ${lista(mas)} de más`
+      + (n === r ? ': es el mismo grupo, no se suma nadie' : '') };
+}
+
+/**
+ * **Lo que suman los menús con el precio de esta reserva**: el escrito con el
+ * ✎, o el de la lista. `null` si a algún menú le falta precio (*a la carta*
+ * no cuenta: se cobra lo que consuman).
+ */
+export function montoDeMenus(menu: unknown, lista: Record<string, number>, precios: Record<string, number>): number | null {
+  let total = 0;
+  for (const a of leerAgregados(menu)) {
+    if (esCarta(a.menu)) continue;
+    // El escrito manda, también un 0 (un invitado); sin él, el de la lista.
+    const escrito = precioEnLaReserva(precios, a.menu, -1);
+    const p = escrito >= 0 ? escrito : precioDeLista(lista, a.menu);
+    if (escrito < 0 && !(p > 0)) return null;
+    total += a.cantidad * p;
+  }
+  return total;
+}

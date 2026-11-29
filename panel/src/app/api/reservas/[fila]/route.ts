@@ -3,10 +3,14 @@ import { conLecturas } from '@/lib/sheets';
 import { ESTADO_PAGO, esManual } from '@/lib/columnas';
 import { exigir, quienEs } from '@/lib/permisos';
 import { marcasDePago } from '@/lib/plata';
-import { limpiarAgregados, limpiarValorFinal, llegaronDespues, marcaMesa, resumenAgregados, pesosCL, showAparte, textoShowAparte, leerPrecios, textoPrecios } from '@/lib/mesa';
+import { limpiarAgregados, limpiarValorFinal, llegaronDespues, marcaMesa, resumenAgregados, pesosCL, showAparte, textoShowAparte, leerPrecios, textoPrecios,
+         leerAgregados, llegadaDe, montoDeMenus, totalShow } from '@/lib/mesa';
+import { menuEfectivo, personasEfectivas, marcaRectificacion } from '@/lib/rectificacion';
+import { ASISTENCIA } from '@/lib/columnas';
+import { precioDe } from '@/lib/menus';
 import { puedeTocarReserva, puede, ROL, type Rol } from '@/lib/auth';
 import { editarReserva, borrarReserva, anotar, leerReservas,
-         reservasDeCotizaciones, leerFechas, leerConfig } from '@/lib/datos';
+         reservasDeCotizaciones, leerFechas, leerConfig, leerMenus } from '@/lib/datos';
 import { folioDe } from '@/lib/presupuestos';
 import { empujarDias } from '@/lib/crm-escribir';
 import { guardaDelDia } from '@/lib/guardaCierre';
@@ -66,7 +70,7 @@ async function duenaDeLaReserva(req: Request, antes: { anotadaPor: string } | un
 // final también los anota la anfitriona.
 // **En qué mesa se sentó** (2026-11-28) también. Y el `id`, que solo dice
 // cuál reserva es (`reservaDeLaFila()`).
-const DE_LA_ENTRADA = new Set(['asistencia', 'llegaron', 'avisoRecepcion', 'agregados', 'valorFinal', 'numeroMesa', 'precios', 'id']);
+const DE_LA_ENTRADA = new Set(['asistencia', 'llegaron', 'avisoRecepcion', 'agregados', 'valorFinal', 'numeroMesa', 'precios', 'id', 'llegada']);
 
 export const PATCH = conLecturas([], async function PATCH(req: Request, { params }: { params: { fila: string } }) {
   const cuerpo = await req.json().catch(() => ({}));
@@ -142,6 +146,39 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
       const n = Number(cambios.abonado);
       cambios.abonado = abonada && Number.isFinite(n) && n > 0 ? Math.round(n) : null;
     }
+    // **¿Quiénes llegaron y qué comen?** (2026-11-29, `llegadaDe()`): la
+    // pantalla manda lo que de verdad llegó y **el servidor decide qué
+    // significa**, contra lo reservado al momento: lo mismo, gente de más
+    // (agregados), otra composición (el menú real, con su marca) o menos
+    // (aviso al jefe de turno, la reserva no cambia). Reemplaza, no suma.
+    let fraseLlegada = '';
+    if (cambios.llegada !== undefined) {
+      const real = limpiarAgregados(cambios.llegada);
+      delete cambios.llegada;
+      if (real === null || !antes) {
+        return NextResponse.json({ error: 'No se entendió quiénes llegaron.' }, { status: 400 });
+      }
+      const base = menuEfectivo(antes);
+      const ll = llegadaDe(base, leerAgregados(real));
+      fraseLlegada = ll.frase;
+      cambios.asistencia = ASISTENCIA.vino;
+      cambios.llegaron = ll.personas;
+      if (ll.tipo === 'menos') {
+        cambios.avisoRecepcion = `${ahoraEnChile().slice(11, 16)} · Llegaron ${ll.personas} de ${personasEfectivas(antes)}: ${real || 'nadie'}`;
+      } else {
+        cambios.agregados = ll.agregados;
+        if (ll.tipo === 'cambio') {
+          cambios.personasReales = ll.personas;
+          cambios.menuReal = ll.menuReal;
+          // Con un descuento ya puesto, su marca no se toca: es lo que firmó pagos.
+          if (!(Number(antes.descuento) > 0)) {
+            cambios.rectificacion = marcaRectificacion(ahoraEnChile(), quien0.usuario, 'Cambio de menú',
+              `En la llegada: ${base} → ${ll.menuReal}`);
+          }
+        }
+      }
+    }
+    const deLlegada = fraseLlegada !== '';
     // **La mesa** (2026-11-17, `mesa.ts`): lo agregado se limpia, y si la
     // recepción ya había anotado cuántos llegaron, se les suma; el valor
     // final queda a nombre de quien lo anota.
@@ -208,13 +245,29 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     if (deCotizacion) {
       const DEL_DIA = new Set(['asistencia', 'estadoPago', 'notaPago', 'abonado', 'llegaron', 'avisoRecepcion',
         'agregados', 'valorFinal', 'mesaCerrada', 'precios']);
-      const ajenos = Object.keys(cambios).filter((k) => !DEL_DIA.has(k));
+      const DE_LLEGADA = new Set(['personasReales', 'menuReal', 'rectificacion']);
+      const ajenos = Object.keys(cambios).filter((k) => !DEL_DIA.has(k) && !(deLlegada && DE_LLEGADA.has(k)));
       if (ajenos.length) {
         return NextResponse.json({
           error: `Esta reserva viene de la cotización N° ${folioDe({ id: deCotizacion })}: `
                + 'la fecha, los menús, las personas y el monto se cambian ahí.'
         }, { status: 409 });
       }
+    }
+    // **El monto sigue al precio anotado** (2026-11-29): en una reserva a
+    // mano cuyo monto era el calculado, cambiar un precio desde la mesa lo
+    // recalcula. Antes Fudo decía un total y *por cobrar* seguía con el otro.
+    // Un monto escrito a mano no se toca. Cuesta leer `Menús`, solo acá.
+    if (cambios.precios !== undefined && antes && esManual(antes.id) && !deCotizacion
+        && cambios.monto === undefined && cambios.menu === undefined
+        && cambios.precios !== textoPrecios(leerPrecios(antes.precios))) {
+      const catalogo = await leerMenus();
+      const enElLocal = String(antes.estadoPago ?? '').trim().toLowerCase() !== ESTADO_PAGO.pagado;
+      const lista = Object.fromEntries(catalogo.map((m) => [m.nombre, precioDe(m, enElLocal)]));
+      const show = totalShow(showAparte(antes.showAparte));
+      const era = montoDeMenus(antes.menu, lista, leerPrecios(antes.precios));
+      const sera = montoDeMenus(antes.menu, lista, leerPrecios(cambios.precios));
+      if (era !== null && sera !== null && Number(antes.monto) === era + show) cambios.monto = sera + show;
     }
     // **Una reserva de un día cerrado solo se corrige** (2026-11-03): mirando
     // el día donde está y, si se la mueve, el día adonde va.
@@ -289,6 +342,7 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
       accion: guarda.motivo ? 'Corrigió una reserva de un día cerrado' : deMesa ? 'Anotó la mesa' : 'Editó una reserva',
       detalle: (deMesa
         ? [antes?.nombre ?? `fila ${fila}`, antes?.fecha ?? '',
+           deLlegada ? fraseLlegada : '',
            cambios.agregados !== undefined ? (resumenAgregados(cambios.agregados) || 'sin agregados') : '',
            cambios.valorFinal !== undefined ? (cambios.valorFinal == null ? 'sin valor final'
              : 'valor final ' + pesosCL(Number(cambios.valorFinal))) : ''].filter(Boolean).join(' · ')

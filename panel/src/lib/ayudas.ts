@@ -674,10 +674,13 @@ export const AYUDAS: Record<string, Ayuda> = {
     cuerpo: [
       'La pantalla de la entrada: solo las reservas de hoy, en grande, para '
       + 'recibir a la gente con un tablet o el celular en la mano.',
-      'Al apretar Llegó te pregunta si llegaron todos. Si llegaron menos, lo '
-      + 'cuentas con − y +: eso no cambia la reserva, le avisa al jefe de turno. '
-      + 'Si llegaron más, te pregunta qué come cada uno —un menú o a la carta— '
-      + 'y se suman a la mesa.',
+      'Al apretar Llegó te pregunta si llegaron todos. Si llegó otra cosa, '
+      + 'dejas lo que llegó: cada menú con su − y +, partiendo de lo reservado, '
+      + 'y abajo dice lo que va a pasar. Reemplaza, no suma: el mismo grupo con '
+      + 'otro menú sigue siendo el mismo grupo; los de más se suman a la mesa; '
+      + 'y si llegaron menos, la reserva no cambia y le avisa al jefe de turno.',
+      'El ✎ de cada menú cambia su precio en esa reserva, y Fudo cobra ese, '
+      + 'también en una de Shopify por pagar. Una ya pagada no se toca.',
       '+ Agregar reserva anota a quien llega sin reserva, para hoy, con el '
       + 'formulario de siempre: los menús o A la carta (sin precio), cómo viene el '
       + 'pago y la Mesa en que se sentó. Con gente a la carta, la casilla 🐎 Ven el '
@@ -895,7 +898,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Se suman a la gente del día.',
       'Un menú agregado se cobra a precio del local, o al que se escriba con su ✎ (vale para toda la reserva); a la carta, lo que consuman.',
       'El ✎ abre con el precio del sistema: se cambia y se deja con ✓; ↺ vuelve al del sistema.',
-      'Es para gente que se suma. Si el grupo es el mismo y solo cambia el precio, no se agrega nadie: se cambia el precio con el ✎.'
+      'Es para gente que se suma: antes de guardar dice en cuánto queda la mesa. Si agregas tantos como los reservados, pregunta si es el mismo grupo con otro precio, y guarda solo el precio.'
     ]
   },
   valorFinal: {

@@ -837,6 +837,16 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   se use *Agregar a la mesa* para cambiar el precio de un grupo (así una
   reserva de 8 quedó en 16). Ver `panel/CLAUDE.md`, "El precio de cada menú,
   editable en la reserva".
+- **PR #396, mergeado el 29-11-2026** (el ✎ del precio); `verificar.sh` dio 15
+  de 15 después. **Después, en un PR: la llegada reemplaza, no suma**
+  (29-11-2026, el cliente dijo *"sí, a los tres puntos"*): en la Recepción se
+  deja lo que de verdad llegó, partiendo de lo reservado (`llegadaDe()`); el
+  mismo grupo con otro menú queda como menú real, los de más como agregados y
+  los de menos avisan al jefe. *Agregar a la mesa* dice en cuánto queda y
+  pregunta si es el mismo grupo. El precio anotado vale en Shopify por pagar
+  (pagada no se toca), Fudo da un solo total y el monto sigue al precio. En
+  preview hasta el *"mergea"*. **Las dos decisiones de arriba quedaron
+  tomadas.** Ver `panel/CLAUDE.md`, "¿Quiénes llegaron y qué comen?".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

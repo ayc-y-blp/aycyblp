@@ -54,8 +54,8 @@ const ANFITRION: Mision[] = [
     intro: 'Al apretar Llegó te muestra cómo ingresarla en Fudo y te pregunta si llegaron todas las personas de esa reserva.',
     puntos: [
       'Si llegaron todas, un toque y listo.',
-      'Si llegaron más o menos, cuéntalas con − y +. Si son más, te pregunta qué come cada uno.',
-      'Si llegaron menos, la reserva no cambia: le avisa al jefe de turno, que decide.'
+      'Si llegó otra cosa, deja lo que llegó: cada menú con su − y +, partiendo de lo reservado. Reemplaza, no suma: el mismo grupo con un niño más y un adulto menos sigue siendo el mismo grupo.',
+      'Abajo dice lo que va a pasar antes de guardar. Si llegaron menos, la reserva no cambia: le avisa al jefe de turno, que decide.'
     ],
     probar: { texto: 'Abrir la recepción', url: '/recepcion' }
   },
