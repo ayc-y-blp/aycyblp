@@ -280,7 +280,7 @@ const bueno = ['ID Orden','Fecha Reserva','Nombre','Email','Teléfono','Menú',
                'Llegaron','Aviso recepción','Abonado','Se cayó por cupo',
                'Personas reales','Menú real','Descuento','Rectificación','Aprobación','Evento exclusivo',
                'Pago anotado','Pago revisado','Descuento revisado','Agregados','Valor final','Mesa cerrada',
-               'Cobrado en el local','Comprobante del cobro','Cobro cerrado','Se cayó','Cambiado en el panel','Mesa','Show a la carta'];
+               'Cobrado en el local','Comprobante del cobro','Cobro cerrado','Se cayó','Cambiado en el panel','Mesa','Show a la carta','Precios anotados'];
 ok(faltantes(bueno, COL_RESERVAS).length === 0, 'el encabezado del encargo calza entero');
 ok(indices(bueno, COL_RESERVAS).tipoPago === 8, 'y cada campo sabe su columna');
 
@@ -2042,6 +2042,27 @@ ok(trabajadorPorToken(conAcceso, 'TOKEN-DE-ANA') === undefined,
   ok(!!porPagar?.lineas.some((l) => l.startsWith('🐎 Cobrar show')), 'por pagar, también dice que cobre el show');
 }
 
+// ===== El precio escrito de un menú se guarda y lo usa Fudo (2026-11-29) =====
+{
+  const M = await import('./mesa.ts');
+  ok(M.textoPrecios(M.leerPrecios('Tradiciones=44000|Niños=15000')) === 'Tradiciones=44000|Niños=15000',
+     'precios anotados: se leen y se escriben igual');
+  ok(M.textoPrecios(M.leerPrecios('A la carta=5000|x<y=3|Pequeños=-1|Lo Pirque=55000.4')) === 'Lo Pirque=55000',
+     'precios anotados: sin a la carta, sin símbolos ni negativos, redondeados');
+  ok(M.precioEnLaReserva({ Tradiciones: 44000 }, 'tradiciones', 49000) === 44000
+     && M.precioEnLaReserva({}, 'Tradiciones', 49000) === 49000, 'el escrito manda; sin él, el de la lista');
+  const carta = [{ nombre: 'Tradiciones', precioEnLinea: 44000, precioEnLocal: 49000 }] as never;
+  const anotada = comoIngresar({ id: 'MANUAL-9', menu: '4 × Tradiciones', tipoPago: '', estadoPago: 'pending', monto: 176000,
+    personas: 4, precios: 'Tradiciones=44000', agregados: '1 × Tradiciones' }, carta);
+  ok(!!anotada && anotada.lineas.includes('4 × Tradiciones a $44.000 · precio anotado')
+     && anotada.lineas.includes('Total a cobrar: $176.000')
+     && anotada.lineas.some((l) => l.startsWith('+ 1 × Tradiciones a $44.000')),
+     'Fudo cobra el precio que se escribió en la reserva, no el de la carta (44 y no 49)');
+  const shopify = comoIngresar({ id: '6512345', menu: '4 × Tradiciones', tipoPago: 'Solo reserva', estadoPago: 'pending', monto: 196000,
+    personas: 4, precios: 'Tradiciones=44000' }, carta);
+  ok(!!shopify && shopify.lineas.includes('Total a cobrar: $196.000'), 'en una de Shopify, el menú sigue al precio de la tienda');
+}
+
 const conToken = leerTrabajadoresDe(aFilasTrabajadores(conAcceso));
 ok(JSON.stringify(conToken) === JSON.stringify(conAcceso.map((t) => ({ ...t, sueldoContrato: t.sueldoContrato ?? 0 }))),
    'el token sobrevive la ida y vuelta a filas');
@@ -2570,8 +2591,8 @@ for (const r of [ROL.admin, ROL.operaciones, ROL.pagos]) {
 // la de otro la rectifica desde la apertura del día, no la edita.
 ok(puedeTocarReserva(ROL.encargado, 'Carla', 'carla') && puedeTocarReserva(ROL.encargado, 'Carla', ''),
    'el encargado edita la que anotó él y las de Shopify (sin dueño)');
-ok(!puedeTocarReserva(ROL.encargado, 'Carla', 'Verónica'),
-   'el encargado no edita la reserva que anotó otra persona');
+ok(puedeTocarReserva(ROL.encargado, 'Carla', 'Verónica'),
+   'el encargado edita también la reserva que anotó otra persona (2026-11-29)');
 ok(!puedeTocarReserva(ROL.trabajador, 'ana', 'ana'),
    'y quien no tiene el permiso de reservas no toca ni la que lleve su nombre');
 
@@ -5258,13 +5279,13 @@ console.log('\nEl cupo al ganar una cotización');
 }
 
 console.log('\nEl rol de anfitrión');
-ok((Object.keys(PERMISOS) as Accion[]).filter((x) => puede(ROL.anfitrion, x)).join() === 'asistencia',
-   'la anfitriona tiene un solo permiso: marcar la asistencia (las tareas no, lo decidió el cliente el 2026-11-26)');
+ok((Object.keys(PERMISOS) as Accion[]).filter((x) => puede(ROL.anfitrion, x)).join() === 'ver,asistencia',
+   'la anfitriona ve el calendario (2026-11-29) y marca la asistencia; las tareas no (2026-11-26)');
 ok(puede(ROL.vendedor, 'reservas') && !puede(ROL.vendedor, 'anotar') && puede(ROL.vendedor, 'presupuestos')
    && puede(ROL.encargado, 'anotar'),
    'el vendedor edita sus reservas pero no anota una directo: va por Cotizaciones (2026-11-12)');
-ok(!puede(ROL.anfitrion, 'ver') && !puede(ROL.anfitrion, 'reservas'),
-   'no ve el calendario ni edita reservas');
+ok(puede(ROL.anfitrion, 'ver') && !puede(ROL.anfitrion, 'reservas') && !puede(ROL.anfitrion, 'anotar'),
+   've el calendario, pero no edita reservas ni tiene anotar: anota de hoy en adelante por una regla del servidor');
 ok(!puede(ROL.vendedor, 'asistencia'), 'el vendedor no marca asistencia: marcar no es vender');
 ok(esRolDeCuenta('anfitrion') && esRolDeCuenta('Anfitrión'), 'es un rol de cuenta, con o sin tilde');
 
@@ -5649,7 +5670,8 @@ console.log('\nLa ayuda de cada rol');
      }),
      'la ayuda de cada rol trae exactamente las pantallas que su menú abre, ni una más');
   const anf = pantallasDe(ROL.anfitrion).map((p) => p.href);
-  ok(anf.length === 1 && anf[0] === '/recepcion', 'la anfitriona ve la ayuda de Recepción y nada más');
+  ok(anf.length === 2 && anf.includes('/') && anf.includes('/recepcion'),
+     'la anfitriona ve la ayuda de Reservas (desde el 2026-11-29) y de Recepción, y nada más');
   const ven = pantallasDe(ROL.vendedor);
   ok(!ven.some((p) => p.href === '/turnos' || p.href === '/equipo')
      && ven.some((p) => p.texto === 'Mi resumen'),

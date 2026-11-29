@@ -259,6 +259,47 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## La anfitriona ve el calendario y prepara los días (2026-11-29)
+
+Lo pidió el cliente: *"la anfitriona tiene que poder cambiar el día… a veces
+hacer arreglos para el siguiente día, entonces tiene que poder moverse como
+calendario"*, y después *"mejor dale a la anfitriona también acceso al
+calendario"*. Eligió la recomendación: esconderle el costo del equipo y la
+propina, y lo demás dejarlo a la vista.
+
+- **El permiso `ver` suma a la anfitriona** (`auth.ts`): en su menú aparece
+  *Reservas*, con el calendario y la página de cada día. **Al entrar sigue
+  cayendo en la Recepción** (`Entrada.tsx`).
+- **Ve** el cupo, cómo viene el pago y el monto de cada reserva, y lo cotizado.
+  **No ve** el costo del equipo ni la propina: van en el bloque *Equipo* y en
+  la tarjeta del calendario solo para quien tiene `equipo`, que ella no tiene.
+- **De hoy en adelante, en la página del día**: ***Agregar reserva*** con la
+  fecha fija en ese día (`anfitrionaAnota`, `soloHoy` del formulario) y **la
+  mesa** de cada reserva, también antes de la apertura (`puedeAsignarMesa`,
+  `mesaEditable` de `MesaReserva`). El servidor la deja anotar desde hoy
+  (`POST /api/reservas`; hasta ese día, solo hoy).
+- **Lo del día mismo sigue siendo del día**: *Vino / No vino*, agregados y el
+  valor final, solo hoy y desde la apertura (`anfitrionaOtroDia`).
+- **Un día que ya pasó solo lo mira**: el servidor le rechaza cualquier cambio
+  a una reserva de un día pasado (`PATCH /api/reservas/<fila>`).
+- **Edita las reservas anotadas a mano, de hoy en adelante** (lo pidió el
+  cliente el mismo día: *"las reservas que hace anfitrión a mano, y muchas
+  veces también… Cristóbal… tienen que poder editar las reservas a mano sin
+  restricción de horario"*; eligió la recomendación). *✎ Editar* le sale en
+  una reserva `MANUAL-…` que no viene de una cotización, en un día de hoy en
+  adelante, y el servidor lo comprueba (`anfitrionaEdita` en `PATCH
+  /api/reservas/<fila>`, con el permiso `asistencia`): una de Shopify, una de
+  cotización o un día pasado responden 403. Puede moverla a otro día, nunca a
+  uno pasado.
+- **Y el encargado de turno edita cualquiera, también la que anotó otro**
+  (`puedeTocarReserva()`): del 12-11 a ese día solo tocaba las suyas y las de
+  Shopify. Operaciones ya podía. Vale para editar, *Se cayó…* y soltar.
+- **Lo que no tiene**: editar las de Shopify o de cotización, borrar,
+  *Se cayó…*, cerrar o corregir días, abrir fechas, el cupo, equipo, turnos, cotizaciones y plata.
+  Sin permisos nuevos fuera de `ver`.
+- **Lecturas de Google**: ninguna más. **Ayuda**: el `?` del calendario, lo
+  que hace la anfitriona (`roles.ts`) y la misión de la recepción.
+
 ## El precio de cada menú, editable en la reserva (2026-11-28)
 
 Lo pidió el cliente: *"cuando agregan, por ejemplo, el menú Tradiciones, que
@@ -270,11 +311,32 @@ de una reserva pagada en este momento, porque pasan estos casos"*.
   vuelve un campo: se escribe el precio de ese menú **solo para esta
   reserva**, y el monto sugerido se recalcula. Cambiado, el precio va en
   dorado. *A la carta* no lleva precio.
-- **No se guarda menú por menú**: lo que queda es el monto de la reserva, como
-  siempre. Al volver a abrirla, cada menú muestra el precio de *Productos* y
-  el monto, el guardado.
+- **Y se guarda menú por menú** (2026-11-29, lo marcó el cliente: *"la
+  anfitriona recién editó el precio del menú Tradiciones en una reserva show
+  up, pero le queda el precio en 49.000… aunque puso 44"*). Antes se guardaba
+  solo el monto, y la caja de Fudo de una reserva a mano por pagar volvía a
+  cobrar con el precio de *Productos*; al editarla, el ✎ mostraba 49 y el
+  monto no se movía. Ahora:
+  - **Columna nueva al final de `Reservas`: `Precios anotados`**
+    (*"Tradiciones=44000|Niños=15000"*, solo los que no son el de la lista;
+    `leerPrecios()`, `textoPrecios()` y `precioEnLaReserva()` en
+    `lib/mesa.ts`, con pruebas). Shopify no la toca.
+  - **La caja de Fudo los cobra** (`comoIngresar()`): *4 × Tradiciones a
+    $44.000 · precio anotado*, con el título *cobra el precio anotado*. Solo
+    en una reserva a mano: Shopify cobra el de la tienda y una cotización, el
+    suyo.
+  - **Al editar una reserva**, el ✎ trae el precio guardado, y si el monto era
+    el calculado, sigue al calculado: cambiar un precio o un menú lo mueve.
+    Cambiar un precio con el ✎ vuelve a usar el calculado.
+  - **En *Agregar a la mesa*, cada menú con su precio y su ✎**
+    (`ElegirAgregados` con `precios` y `onPrecio`, en la página del día y la
+    Recepción): lo pidió el cliente, *"ahí agrega menús y ahí falta el botón de
+    editar el precio"*. Se guarda con lo agregado, y vale para toda la reserva
+    (la misma gente pidiendo lo mismo), en cualquier reserva. La anfitriona lo
+    guarda con `asistencia` (`DE_LA_ENTRADA`).
 - Es la misma pieza para la anfitriona (Recepción), el encargado de turno y
-  todos los que anotan reservas. **Ningún permiso, lectura ni columna.**
+  todos los que anotan reservas. **Ningún permiso ni lectura**; la columna,
+  desde el 2026-11-29.
   **Ayuda**: `montoDeLaReserva` y `menusDeLaReserva`.
 
 ## El canje, el show de quien come a la carta y los días cotizados en los calendarios (2026-11-28)

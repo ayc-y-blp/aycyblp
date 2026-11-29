@@ -814,6 +814,17 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   nueva `Show a la carta`). **El precio del show por persona lo pone el
   cliente** en el *Precio en el local* del producto Show; sin eso, se escribe
   en cada reserva. Ver `panel/CLAUDE.md`, "El canje, el show…".
+- **28 y 29-11-2026**: PR #393 (canje, show a la carta, días cotizados en los
+  calendarios) y #394 (el precio de cada menú, editable en la reserva),
+  mergeados con el *"mergea"* del cliente. **Después, en un PR: la anfitriona
+  ve el calendario** y, de hoy en adelante, anota reservas y asigna la mesa
+  (permiso `ver`; el costo del equipo y la propina no le salen). En el mismo
+  PR (#395): **la anfitriona edita las reservas anotadas a mano de hoy en
+  adelante, y el encargado de turno edita cualquiera**, también la que anotó
+  otro. Y **el precio escrito de cada menú se guarda** (columna nueva
+  `Precios anotados` en `Reservas`): la caja de Fudo lo cobra, al editar se
+  ve y el monto lo sigue, y *Agregar a la mesa* tiene su ✎ (lo marcó el
+  cliente: *"se le quedó en 49, aunque puso 44"*). Ver `panel/CLAUDE.md`, "La anfitriona ve el calendario".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

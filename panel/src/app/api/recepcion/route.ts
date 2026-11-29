@@ -73,6 +73,8 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
         numeroMesa: r.numeroMesa ?? '',
         // El show de quien come a la carta, para cobrarlo (2026-11-28).
         showAparte: r.showAparte ?? '',
+        // El precio escrito de un menú (2026-11-29): la mesa lo muestra en su ✎.
+        precios: r.precios ?? '',
         opciones: opcionesParaAgregar(r.menu, delSitio),
         // **El pago, para cobrar la mesa** (2026-11-23, `cobroLocal.ts`): solo
         // a quien cobra (`caja`). La anfitriona no lo recibe.

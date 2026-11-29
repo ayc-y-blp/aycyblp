@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
-import { ESTADO_PAGO } from '@/lib/columnas';
+import { ESTADO_PAGO, esManual } from '@/lib/columnas';
 import { exigir, quienEs } from '@/lib/permisos';
 import { marcasDePago } from '@/lib/plata';
-import { limpiarAgregados, limpiarValorFinal, llegaronDespues, marcaMesa, resumenAgregados, pesosCL, showAparte, textoShowAparte } from '@/lib/mesa';
-import { puedeTocarReserva, puede, type Rol } from '@/lib/auth';
+import { limpiarAgregados, limpiarValorFinal, llegaronDespues, marcaMesa, resumenAgregados, pesosCL, showAparte, textoShowAparte, leerPrecios, textoPrecios } from '@/lib/mesa';
+import { puedeTocarReserva, puede, ROL, type Rol } from '@/lib/auth';
 import { editarReserva, borrarReserva, anotar, leerReservas,
          reservasDeCotizaciones, leerFechas, leerConfig } from '@/lib/datos';
 import { folioDe } from '@/lib/presupuestos';
@@ -66,7 +66,7 @@ async function duenaDeLaReserva(req: Request, antes: { anotadaPor: string } | un
 // final también los anota la anfitriona.
 // **En qué mesa se sentó** (2026-11-28) también. Y el `id`, que solo dice
 // cuál reserva es (`reservaDeLaFila()`).
-const DE_LA_ENTRADA = new Set(['asistencia', 'llegaron', 'avisoRecepcion', 'agregados', 'valorFinal', 'numeroMesa', 'id']);
+const DE_LA_ENTRADA = new Set(['asistencia', 'llegaron', 'avisoRecepcion', 'agregados', 'valorFinal', 'numeroMesa', 'precios', 'id']);
 
 export const PATCH = conLecturas([], async function PATCH(req: Request, { params }: { params: { fila: string } }) {
   const cuerpo = await req.json().catch(() => ({}));
@@ -74,7 +74,13 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     && Object.keys(cuerpo).every((k) => DE_LA_ENTRADA.has(k));
   const quien0 = await quienEs(req);
   const conAsistencia = soloEntrada && puede(quien0.rol as Rol, 'asistencia');
-  const no = await exigir(req, conAsistencia ? 'asistencia' : 'reservas');
+  // **La anfitriona edita las reservas anotadas a mano, de hoy en adelante**
+  // (2026-11-29, lo pidió el cliente: *"ellos tienen que poder editar las
+  // reservas a mano sin restricción de horario"*). Sin el permiso
+  // `reservas`, a propósito: las de Shopify, las de una cotización y lo de un
+  // día pasado siguen sin ser suyos. Lo comprueba más abajo, con la reserva.
+  const anfitrionaEdita = !soloEntrada && quien0.rol === ROL.anfitrion;
+  const no = await exigir(req, conAsistencia || anfitrionaEdita ? 'asistencia' : 'reservas');
   if (no) {
     // La anfitriona que intenta algo más recibe qué hacer, no solo un no.
     if (puede(quien0.rol as Rol, 'asistencia') && !puede(quien0.rol as Rol, 'reservas')) {
@@ -110,6 +116,8 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     if (cambios.numeroMesa !== undefined) cambios.numeroMesa = String(cambios.numeroMesa ?? '').trim().slice(0, 30);
     // El show de quien come a la carta (2026-11-28): se limpia como al crear.
     if (cambios.showAparte !== undefined) cambios.showAparte = textoShowAparte(showAparte(cambios.showAparte));
+    // El precio escrito de un menú (2026-11-29, `leerPrecios()`).
+    if (cambios.precios !== undefined) cambios.precios = textoPrecios(leerPrecios(cambios.precios));
     if (cambios.avisoRecepcion !== undefined) {
       cambios.avisoRecepcion = String(cambios.avisoRecepcion ?? '').trim().slice(0, 300);
     }
@@ -165,7 +173,22 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     // es, porque un vendedor solo toca las suyas.
     // La anfitriona marca la entrada de cualquier reserva: no es dueña de
     // ninguna y no las edita.
-    const ajena = conAsistencia ? (antes ? null
+    if (anfitrionaEdita) {
+      const fechaNueva = typeof cambios.fecha === 'string' ? cambios.fecha : antes?.fecha ?? '';
+      if (!antes) return NextResponse.json({ error: 'Esa reserva ya no está.' }, { status: 404 });
+      if (!esManual(antes.id)) {
+        return NextResponse.json({
+          error: 'Solo editas las reservas anotadas a mano: las de Shopify y las de una cotización, avísale al jefe de turno.',
+          permiso: true
+        }, { status: 403 });
+      }
+      if (antes.fecha < hoy() || fechaNueva < hoy()) {
+        return NextResponse.json({
+          error: 'Editas reservas de hoy en adelante: lo de un día pasado lo corrige el jefe de turno.', permiso: true
+        }, { status: 403 });
+      }
+    }
+    const ajena = conAsistencia || anfitrionaEdita ? (antes ? null
       : NextResponse.json({ error: 'Esa reserva ya no está.' }, { status: 404 }))
       : await duenaDeLaReserva(req, antes);
     if (ajena) return ajena;
@@ -184,7 +207,7 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     const deCotizacion = antes ? (await reservasDeCotizaciones()).get(antes.id) : undefined;
     if (deCotizacion) {
       const DEL_DIA = new Set(['asistencia', 'estadoPago', 'notaPago', 'abonado', 'llegaron', 'avisoRecepcion',
-        'agregados', 'valorFinal', 'mesaCerrada']);
+        'agregados', 'valorFinal', 'mesaCerrada', 'precios']);
       const ajenos = Object.keys(cambios).filter((k) => !DEL_DIA.has(k));
       if (ajenos.length) {
         return NextResponse.json({
@@ -201,6 +224,14 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     // La guarda va **antes** de escribir: es lo que puede rechazar la
     // edición. El empujón al socio va después, cuando ya es un hecho.
     if ('error' in guarda) return guarda.error;
+    // **La anfitriona no toca un día que ya pasó** (2026-11-29): desde que ve
+    // el calendario podría abrir uno; lo de un día pasado lo corrige el
+    // encargado. La mesa de hoy en adelante sí (para preparar el siguiente).
+    if (conAsistencia && !puede(quien0.rol as Rol, 'reservas') && antes?.fecha && antes.fecha < hoy()) {
+      return NextResponse.json({
+        error: 'Ese día ya pasó: si algo quedó mal, avísale al jefe de turno.', permiso: true
+      }, { status: 403 });
+    }
     // **Quién vino se marca desde el mismo día** (2026-11-05). Acá se
     // rechaza en vez de descartarse, porque marcar es lo único que pide
     // esta llamada: descartarlo callado se vería como que se guardó.

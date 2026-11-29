@@ -48,6 +48,7 @@ export const AYUDAS: Record<string, Ayuda> = {
     ],
     pasos: [
       'Apreta la fecha de un día para ver quiénes vienen.',
+      'La anfitriona también lo ve, para preparar los días: de hoy en adelante anota reservas en la página del día, corrige las anotadas a mano y les asigna la mesa. Lo que costó el equipo y la propina no le salen.',
       'Apreta Equipo al pie de la tarjeta para planificar quién trabaja: la '
       + 'tarjeta se da vuelta y muestra el resumen.',
       'Agregar reserva anota a alguien que llamó o escribió por WhatsApp.',
@@ -113,7 +114,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Editar abre la reserva para corregir un teléfono, un menú o el estado '
       + 'del pago. Marcarla Pagada o Abonada le avisa al encargado de pagos, '
       + 'que la revisa. En una de Shopify, lo que cambies acá se queda: la '
-      + 'tienda ya no lo reescribe.',
+      + 'tienda ya no lo reescribe. El encargado de turno edita cualquiera, '
+      + 'la haya anotado quien la haya anotado; la anfitriona, las anotadas a '
+      + 'mano de hoy en adelante.',
       'Si el cliente avisa que no viene, ✕ Se cayó… pide el motivo, libera su '
       + 'lugar y la pasa a Se cayeron, plegado al final de la lista. ↺ No, sí '
       + 'viene la devuelve. Borrar queda solo para el administrador, en una '
@@ -845,7 +848,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Los menús de una reserva',
     texto: [
       'Los nombres salen de las reservas que ya hay y de Productos.',
-      'Bajo cada menú va su precio; el ✎ lo cambia solo en esta reserva.',
+      'Bajo cada menú va su precio; el ✎ lo cambia solo en esta reserva. Queda guardado: la caja de Fudo cobra ese y al volver a abrirla lo trae.',
       'Si falta uno, se agrega en Productos con el mismo nombre que tiene en Shopify: así los totales del día lo cuentan junto.'
     ]
   },
@@ -889,7 +892,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Agregar a la mesa',
     texto: [
       'Se suman a la gente del día.',
-      'Un menú agregado se cobra a precio del local; a la carta, lo que consuman.'
+      'Un menú agregado se cobra a precio del local, o al que se escriba con su ✎ (vale para toda la reserva); a la carta, lo que consuman.'
     ]
   },
   valorFinal: {

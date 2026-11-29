@@ -26,7 +26,7 @@ import { guardaDelDia } from '@/lib/guardaCierre';
 import { firmaDe } from '@/lib/cambios';
 import { yaAbrio } from '@/lib/cierres';
 import { ahoraEnChile } from '@/lib/bitacora';
-import { showAparte, textoShowAparte } from '@/lib/mesa';
+import { showAparte, textoShowAparte, leerPrecios, textoPrecios } from '@/lib/mesa';
 
 export const dynamic = 'force-dynamic';   // nunca cachear: son datos vivos
 
@@ -141,13 +141,14 @@ export const POST = conLecturas([], async function POST(req: Request) {
       permiso: true
     }, { status: 403 });
   }
-  // **La anfitriona anota solo las de hoy** (2026-11-28, lo decidió el
-  // cliente): quien llega sin reserva. Las de otro día, el encargado.
+  // **La anfitriona anota de hoy en adelante** (2026-11-29, lo pidió el
+  // cliente: *"tiene que a veces hacer arreglos para el siguiente día"*; hasta
+  // ese día, solo hoy). Un día que ya pasó lo corrige el encargado.
   const yo = await quienEs(req);
   const b = await req.json().catch(() => ({}));
-  const anfitrionaHoy = yo.rol === ROL.anfitrion && String(b?.fecha ?? '') === hoy();
+  const anfitrionaHoy = yo.rol === ROL.anfitrion && String(b?.fecha ?? '') >= hoy();
   if (yo.rol === ROL.anfitrion && !anfitrionaHoy) {
-    return NextResponse.json({ error: 'Tú anotas las reservas de hoy. Las de otro día, el encargado de turno.', permiso: true }, { status: 403 });
+    return NextResponse.json({ error: 'Tú anotas reservas de hoy en adelante. Un día que ya pasó, el encargado de turno.', permiso: true }, { status: 403 });
   }
   const no = anfitrionaHoy ? null : await exigir(req, 'anotar');
   if (no) return no;
@@ -188,6 +189,7 @@ export const POST = conLecturas([], async function POST(req: Request) {
       numeroMesa: String(b.numeroMesa ?? '').trim().slice(0, 30),
       // El show de quien come a la carta (2026-11-28): se limpia en `textoShowAparte()`.
       showAparte: textoShowAparte(showAparte(b.showAparte)),
+      precios: textoPrecios(leerPrecios(b.precios)),
       // Cuánto abonó, solo si quedó *Abonada* (2026-11-11).
       abonado: b.estadoPago === ESTADO_PAGO.abonado && Number(b.abonado) > 0
         ? Math.round(Number(b.abonado)) : null,

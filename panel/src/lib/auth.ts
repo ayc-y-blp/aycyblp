@@ -221,7 +221,12 @@ export const PERMISOS = {
    * calendario" y "ve los teléfonos del equipo y lo que cobra cada jinete".
    * Cada una de esas cuatro pide ahora el permiso de su propia pantalla.
    */
-  ver: [ROL.admin, ROL.encargado, ROL.operaciones, ROL.pagos, ROL.gerencia, ROL.vendedor],
+  // **La anfitriona también** (2026-11-29, lo pidió el cliente: *"mejor dale a
+  // la anfitriona también acceso al calendario"*, para preparar el día
+  // siguiente). Ve el calendario y la página del día; anota reservas, la mesa,
+  // de hoy en adelante, por una regla del servidor. El costo del equipo y la
+  // propina no los ve: van en lo del equipo, que no tiene.
+  ver: [ROL.admin, ROL.encargado, ROL.operaciones, ROL.pagos, ROL.gerencia, ROL.vendedor, ROL.anfitrion],
   /**
    * **Marcar si una reserva vino o no** (2026-11-11), y nada más de la
    * reserva. Existe aparte de `reservas` por la anfitriona: ella marca a los
@@ -621,11 +626,11 @@ export function puedeTocarReserva(
   rol: Rol, usuario: string, anotadaPor: string
 ): boolean {
   if (!puede(rol, 'reservas')) return false;
-  // **El encargado tampoco toca la de otro** (2026-11-12, lo pidió el
-  // cliente): quien la anotó es quien habla con el cliente. La de otro la
-  // rectifica desde la apertura del día (`rectificar`). Una sin dueño —las de
-  // Shopify y las de antes— la sigue editando como siempre.
-  if (rol === ROL.encargado) return !String(anotadaPor ?? '').trim() || mismoUsuario(usuario, anotadaPor);
+  // **El encargado de turno toca todas, también la de otro** (2026-11-29, lo
+  // pidió el cliente: *"tienen que poder editar las reservas a mano sin
+  // restricción de horario"*). Del 12-11 a esa fecha solo tocaba las suyas y
+  // las sin dueño; la anfitriona, la de turno y operaciones anotan reservas
+  // entre ellos y se corrigen unos a otros.
   if (rol !== ROL.vendedor) return true;
   return mismoUsuario(usuario, anotadaPor);
 }
