@@ -824,7 +824,19 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   otro. Y **el precio escrito de cada menú se guarda** (columna nueva
   `Precios anotados` en `Reservas`): la caja de Fudo lo cobra, al editar se
   ve y el monto lo sigue, y *Agregar a la mesa* tiene su ✎ (lo marcó el
-  cliente: *"se le quedó en 49, aunque puso 44"*). Ver `panel/CLAUDE.md`, "La anfitriona ve el calendario".
+  cliente: *"se le quedó en 49, aunque puso 44"*). **Después, en un PR: la
+  anfitriona anota reservas también en un día pasado** (si no está cerrado).
+  Ver `panel/CLAUDE.md`, "La anfitriona ve el calendario".
+- **El ✎ del precio, una sola pieza** (29-11-2026, lo pidió el cliente: *"ordena
+  bien el código y el flujo para que quede estable"*): `PrecioMenu` abre con
+  el precio del sistema, ✓ lo deja, ✕ no cambia y ↺ vuelve al del sistema; un
+  número bajo 1.000 se lee en miles. En el formulario, *Agregar a la mesa* y la
+  llegada con gente de más. En el PR #396, en preview hasta el *"mergea"*.
+  **Por decidir (el cliente)**: si el precio anotado también cambia lo que
+  cobra Fudo en una reserva de Shopify por pagar (hoy no), y cómo evitar que
+  se use *Agregar a la mesa* para cambiar el precio de un grupo (así una
+  reserva de 8 quedó en 16). Ver `panel/CLAUDE.md`, "El precio de cada menú,
+  editable en la reserva".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

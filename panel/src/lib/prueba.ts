@@ -2051,6 +2051,25 @@ ok(trabajadorPorToken(conAcceso, 'TOKEN-DE-ANA') === undefined,
      'precios anotados: sin a la carta, sin símbolos ni negativos, redondeados');
   ok(M.precioEnLaReserva({ Tradiciones: 44000 }, 'tradiciones', 49000) === 44000
      && M.precioEnLaReserva({}, 'Tradiciones', 49000) === 49000, 'el escrito manda; sin él, el de la lista');
+  // El ✎ del precio de un menú (2026-11-29): lo que se escribe, en pesos.
+  ok(M.montoDeMenu('44.000') === 44000 && M.montoDeMenu('$ 44.000') === 44000 && M.montoDeMenu('44000') === 44000,
+    'el precio escrito con puntos o con el signo peso');
+  ok(M.montoDeMenu('44') === 44000 && M.montoDeMenu('19') === 19000 && M.montoDeMenu('999') === 999000
+    && M.montoDeMenu('1000') === 1000, 'un número bajo 1.000 se lee en miles: 19 es $19.000');
+  ok(M.montoDeMenu('0') === 0 && M.montoDeMenu('') === null && M.montoDeMenu('  ') === null
+    && M.montoDeMenu('abc') === null && M.montoDeMenu('-5') === null && M.montoDeMenu(null) === null,
+    'cero es gratis; vacío, letras o negativo no son un precio');
+  ok(M.montoDeMenu('60.000.000') === null && M.montoDeMenu('50.000.000') === 50000000,
+    'un precio sobre el tope no se acepta');
+  // Un 19 que quedó guardado antes de leer los miles se lee como $19.000.
+  const viejos = M.leerPrecios('Niños=19|Tradiciones=44000|Pequeños=0');
+  ok(viejos['Niños'] === 19000 && viejos.Tradiciones === 44000 && viejos['Pequeños'] === 0,
+    'un precio guardado bajo 1.000 se lee en miles; el cero sigue siendo cero');
+  ok(M.textoPrecios(viejos) === 'Niños=19000|Tradiciones=44000|Pequeños=0', 'y al guardar de nuevo queda escrito en pesos');
+  ok(M.precioDeLista({ 'Niños': 24000, Tradiciones: 49000 }, 'ninos') === 24000
+    && M.precioDeLista({ Tradiciones: 49000 }, 'Sommelier') === 0
+    && M.precioEnLaReserva({ 'Niños': 19000 }, 'NINOS', 24000) === 19000,
+    'el precio de un menú se busca sin mirar mayúsculas ni tildes');
   const carta = [{ nombre: 'Tradiciones', precioEnLinea: 44000, precioEnLocal: 49000 }] as never;
   const anotada = comoIngresar({ id: 'MANUAL-9', menu: '4 × Tradiciones', tipoPago: '', estadoPago: 'pending', monto: 176000,
     personas: 4, precios: 'Tradiciones=44000', agregados: '1 × Tradiciones' }, carta);
@@ -5285,7 +5304,7 @@ ok(puede(ROL.vendedor, 'reservas') && !puede(ROL.vendedor, 'anotar') && puede(RO
    && puede(ROL.encargado, 'anotar'),
    'el vendedor edita sus reservas pero no anota una directo: va por Cotizaciones (2026-11-12)');
 ok(puede(ROL.anfitrion, 'ver') && !puede(ROL.anfitrion, 'reservas') && !puede(ROL.anfitrion, 'anotar'),
-   've el calendario, pero no edita reservas ni tiene anotar: anota de hoy en adelante por una regla del servidor');
+   've el calendario, pero no edita reservas ni tiene anotar: anota en cualquier día por una regla del servidor');
 ok(!puede(ROL.vendedor, 'asistencia'), 'el vendedor no marca asistencia: marcar no es vender');
 ok(esRolDeCuenta('anfitrion') && esRolDeCuenta('Anfitrión'), 'es un rol de cuenta, con o sin tilde');
 

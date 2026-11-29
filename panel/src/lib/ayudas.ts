@@ -48,7 +48,7 @@ export const AYUDAS: Record<string, Ayuda> = {
     ],
     pasos: [
       'Apreta la fecha de un día para ver quiénes vienen.',
-      'La anfitriona también lo ve, para preparar los días: de hoy en adelante anota reservas en la página del día, corrige las anotadas a mano y les asigna la mesa. Lo que costó el equipo y la propina no le salen.',
+      'La anfitriona también lo ve, para preparar los días: anota reservas en la página de cualquier día, también uno que ya pasó (si no está cerrado), y de hoy en adelante corrige las anotadas a mano y les asigna la mesa. Lo que costó el equipo y la propina no le salen.',
       'Apreta Equipo al pie de la tarjeta para planificar quién trabaja: la '
       + 'tarjeta se da vuelta y muestra el resumen.',
       'Agregar reserva anota a alguien que llamó o escribió por WhatsApp.',
@@ -848,7 +848,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Los menús de una reserva',
     texto: [
       'Los nombres salen de las reservas que ya hay y de Productos.',
-      'Bajo cada menú va su precio; el ✎ lo cambia solo en esta reserva. Queda guardado: la caja de Fudo cobra ese y al volver a abrirla lo trae.',
+      'Bajo cada menú va su precio, el de Productos. El ✎ lo abre con ese precio escrito: se cambia y se deja con ✓ (o Enter); ✕ lo deja como estaba. Vale solo en esta reserva.',
+      'Cambiado, va en dorado con el del sistema al lado, y ↺ vuelve al del sistema. Queda guardado: la caja de Fudo cobra ese y al volver a abrirla lo trae.',
       'Si falta uno, se agrega en Productos con el mismo nombre que tiene en Shopify: así los totales del día lo cuentan junto.'
     ]
   },
@@ -892,7 +893,9 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Agregar a la mesa',
     texto: [
       'Se suman a la gente del día.',
-      'Un menú agregado se cobra a precio del local, o al que se escriba con su ✎ (vale para toda la reserva); a la carta, lo que consuman.'
+      'Un menú agregado se cobra a precio del local, o al que se escriba con su ✎ (vale para toda la reserva); a la carta, lo que consuman.',
+      'El ✎ abre con el precio del sistema: se cambia y se deja con ✓; ↺ vuelve al del sistema.',
+      'Es para gente que se suma. Si el grupo es el mismo y solo cambia el precio, no se agrega nadie: se cambia el precio con el ✎.'
     ]
   },
   valorFinal: {

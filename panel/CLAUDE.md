@@ -273,15 +273,20 @@ propina, y lo demás dejarlo a la vista.
 - **Ve** el cupo, cómo viene el pago y el monto de cada reserva, y lo cotizado.
   **No ve** el costo del equipo ni la propina: van en el bloque *Equipo* y en
   la tarjeta del calendario solo para quien tiene `equipo`, que ella no tiene.
-- **De hoy en adelante, en la página del día**: ***Agregar reserva*** con la
-  fecha fija en ese día (`anfitrionaAnota`, `soloHoy` del formulario) y **la
-  mesa** de cada reserva, también antes de la apertura (`puedeAsignarMesa`,
-  `mesaEditable` de `MesaReserva`). El servidor la deja anotar desde hoy
-  (`POST /api/reservas`; hasta ese día, solo hoy).
+- **En la página de cualquier día, *Agregar reserva***, con la fecha fija en
+  ese día (`anfitrionaAnota`, `soloHoy` del formulario). **También en un día
+  que ya pasó** (lo pidió el cliente el mismo día: *"que agrega una reserva en
+  el día anterior… en un día pasado"*); hasta entonces, de hoy en adelante, y
+  antes, solo hoy. El servidor la deja sin el permiso `anotar` (`POST
+  /api/reservas`). **Un día ya cerrado sigue pidiendo corregirlo**, que ella
+  no puede: ahí la anota el encargado de turno.
+- **De hoy en adelante, la mesa** de cada reserva, también antes de la
+  apertura (`puedeAsignarMesa`, `mesaEditable` de `MesaReserva`).
 - **Lo del día mismo sigue siendo del día**: *Vino / No vino*, agregados y el
   valor final, solo hoy y desde la apertura (`anfitrionaOtroDia`).
-- **Un día que ya pasó solo lo mira**: el servidor le rechaza cualquier cambio
-  a una reserva de un día pasado (`PATCH /api/reservas/<fila>`).
+- **En un día que ya pasó, lo único que hace es anotar**: el servidor le
+  rechaza cualquier cambio a una reserva de un día pasado (`PATCH
+  /api/reservas/<fila>`).
 - **Edita las reservas anotadas a mano, de hoy en adelante** (lo pidió el
   cliente el mismo día: *"las reservas que hace anfitrión a mano, y muchas
   veces también… Cristóbal… tienen que poder editar las reservas a mano sin
@@ -334,10 +339,31 @@ de una reserva pagada en este momento, porque pasan estos casos"*.
     editar el precio"*. Se guarda con lo agregado, y vale para toda la reserva
     (la misma gente pidiendo lo mismo), en cualquier reserva. La anfitriona lo
     guarda con `asistencia` (`DE_LA_ENTRADA`).
+- **El ✎ es una sola pieza, `PrecioMenu`** (2026-11-29, lo pidió el cliente:
+  *"desde el botón editar tienes primero el precio del sistema, los 49.000, y
+  luego tú puedes editarlo y poner el precio que quieres… ordena bien el
+  código y el flujo para que quede estable"*). Antes cada pantalla tenía su
+  campo, y un precio a medio escribir ya contaba.
+  - Cerrado: *$49.000 c/u* y ✎. **Abre con el precio que vale ahora escrito y
+    seleccionado**; ✓ o Enter lo dejan, ✕ o Escape no cambian nada (Escape no
+    cierra la ventana). Vacío o sin número, pide el precio.
+  - Cambiado: el precio en dorado, *sistema $49.000* y **↺**, que vuelve al
+    del sistema. Escribir el mismo del sistema también lo suelta.
+  - **Un número bajo 1.000 se lee en miles** (`montoDeMenu()`): *44* es
+    $44.000. Lo mismo al leer la columna (`leerPrecios()`): un *Niños=19*
+    guardado antes vale $19.000. *0* es cero (un invitado).
+  - En el formulario de reserva, en *Agregar a la mesa* (página del día y
+    Recepción) y en *¿Qué come la persona de más?* de la llegada.
+  - **En el celular**, la columna del menú deja unos 115px al lado de − y +:
+    el precio va sin *c/u* y el del sistema tachado, sin la palabra. Abierto,
+    ✓ y ✕ bajan juntos bajo el campo.
+  - Probado en el panel de ejemplo, como anfitriona y como encargado, a 1280 y
+    393px: el formulario, la mesa y la llegada con gente de más, y que la caja
+    de Fudo cobre el precio guardado.
 - Es la misma pieza para la anfitriona (Recepción), el encargado de turno y
   todos los que anotan reservas. **Ningún permiso ni lectura**; la columna,
   desde el 2026-11-29.
-  **Ayuda**: `montoDeLaReserva` y `menusDeLaReserva`.
+  **Ayuda**: `montoDeLaReserva`, `menusDeLaReserva` y `agregadosMesa`.
 
 ## El canje, el show de quien come a la carta y los días cotizados en los calendarios (2026-11-28)
 
