@@ -48,7 +48,7 @@ export const AYUDAS: Record<string, Ayuda> = {
     ],
     pasos: [
       'Apreta la fecha de un día para ver quiénes vienen.',
-      'La anfitriona también lo ve, para preparar los días: de hoy en adelante anota reservas en la página del día y les asigna la mesa. Lo que costó el equipo y la propina no le salen.',
+      'La anfitriona también lo ve, para preparar los días: de hoy en adelante anota reservas en la página del día, corrige las anotadas a mano y les asigna la mesa. Lo que costó el equipo y la propina no le salen.',
       'Apreta Equipo al pie de la tarjeta para planificar quién trabaja: la '
       + 'tarjeta se da vuelta y muestra el resumen.',
       'Agregar reserva anota a alguien que llamó o escribió por WhatsApp.',
@@ -114,7 +114,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Editar abre la reserva para corregir un teléfono, un menú o el estado '
       + 'del pago. Marcarla Pagada o Abonada le avisa al encargado de pagos, '
       + 'que la revisa. En una de Shopify, lo que cambies acá se queda: la '
-      + 'tienda ya no lo reescribe.',
+      + 'tienda ya no lo reescribe. El encargado de turno edita cualquiera, '
+      + 'la haya anotado quien la haya anotado; la anfitriona, las anotadas a '
+      + 'mano de hoy en adelante.',
       'Si el cliente avisa que no viene, ✕ Se cayó… pide el motivo, libera su '
       + 'lugar y la pasa a Se cayeron, plegado al final de la lista. ↺ No, sí '
       + 'viene la devuelve. Borrar queda solo para el administrador, en una '

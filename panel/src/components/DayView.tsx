@@ -731,6 +731,9 @@ export default function DayView(
      * vive en `auth.ts` y la comprueba la ruta.
      */
     const mia = puedeTocarReserva(rol as Rol, usuario, r.anotadaPor);
+    // **La anfitriona edita las anotadas a mano, de hoy en adelante**
+    // (2026-11-29): solo editar; *Se cayó…* y Borrar siguen siendo del jefe.
+    const editaEsta = mia || (rol === 'anfitrion' && esManual(r.id) && fecha >= hoy());
     // **Una reserva que nació de una cotización se edita en la
     // cotización** (2026-11-10). El servidor dice de cuál viene aunque
     // la lista de cotizaciones no haya llegado.
@@ -830,7 +833,7 @@ export default function DayView(
             <p className="min-w-[12rem] flex-1 text-[15px] font-semibold text-rojo-texto">
               📣 {(() => { const { hora, texto } = partirAviso(aviso); return hora ? `${hora} · ${texto}` : texto; })()}
             </p>
-            {mia && !idCotizacion && (
+            {editaEsta && !idCotizacion && (
               <button type="button" className="boton min-h-[40px]" onClick={() => setEditando(r)}>
                 Editar la reserva
               </button>
@@ -1023,14 +1026,14 @@ export default function DayView(
                 ) : mia && r.liberada ? (
                   // Se cayó por cupo: lo que queda es avisarle.
                   <AvisarCaida r={r} />
-                ) : mia ? (
+                ) : editaEsta ? (
                   <>
                     {/* **✕ Se cayó…, y Borrar solo para el administrador**
                         (2026-11-25, lo decidió el cliente: *"deja borrar
                         para el administrador, por el caso que se ingresó
                         dos veces por error"*). Borrar, solo en una anotada a
                         mano: una de Shopify volvería sola. */}
-                    {ocupaLugar(r) ? (
+                    {!mia ? null : ocupaLugar(r) ? (
                       <button type="button" onClick={() => setCayendo(r)}
                         disabled={diaCerrado && !puedeCorregir}
                         className="boton min-h-[44px] !border-2 !border-rojo-fuerte/70 font-semibold text-rojo-texto">
@@ -1807,7 +1810,7 @@ export default function DayView(
           catalogo={catalogo}
           reserva={editando}
           diaCerrado={diaCerrado}
-          onSeCayo={editando && ocupaLugar(editando) && !deCotizacionIds[editando.id]
+          onSeCayo={editando && puede(rol as Rol, 'reservas') && ocupaLugar(editando) && !deCotizacionIds[editando.id]
             ? () => { const r = editando; setEditando(null); setCayendo(r); } : undefined}
           desdeCRM={anotandoCRM
             ? { id: anotandoCRM.id, nombre: anotandoCRM.nombre,

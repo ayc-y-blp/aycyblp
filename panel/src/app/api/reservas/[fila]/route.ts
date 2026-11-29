@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
-import { ESTADO_PAGO } from '@/lib/columnas';
+import { ESTADO_PAGO, esManual } from '@/lib/columnas';
 import { exigir, quienEs } from '@/lib/permisos';
 import { marcasDePago } from '@/lib/plata';
 import { limpiarAgregados, limpiarValorFinal, llegaronDespues, marcaMesa, resumenAgregados, pesosCL, showAparte, textoShowAparte } from '@/lib/mesa';
-import { puedeTocarReserva, puede, type Rol } from '@/lib/auth';
+import { puedeTocarReserva, puede, ROL, type Rol } from '@/lib/auth';
 import { editarReserva, borrarReserva, anotar, leerReservas,
          reservasDeCotizaciones, leerFechas, leerConfig } from '@/lib/datos';
 import { folioDe } from '@/lib/presupuestos';
@@ -74,7 +74,13 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     && Object.keys(cuerpo).every((k) => DE_LA_ENTRADA.has(k));
   const quien0 = await quienEs(req);
   const conAsistencia = soloEntrada && puede(quien0.rol as Rol, 'asistencia');
-  const no = await exigir(req, conAsistencia ? 'asistencia' : 'reservas');
+  // **La anfitriona edita las reservas anotadas a mano, de hoy en adelante**
+  // (2026-11-29, lo pidió el cliente: *"ellos tienen que poder editar las
+  // reservas a mano sin restricción de horario"*). Sin el permiso
+  // `reservas`, a propósito: las de Shopify, las de una cotización y lo de un
+  // día pasado siguen sin ser suyos. Lo comprueba más abajo, con la reserva.
+  const anfitrionaEdita = !soloEntrada && quien0.rol === ROL.anfitrion;
+  const no = await exigir(req, conAsistencia || anfitrionaEdita ? 'asistencia' : 'reservas');
   if (no) {
     // La anfitriona que intenta algo más recibe qué hacer, no solo un no.
     if (puede(quien0.rol as Rol, 'asistencia') && !puede(quien0.rol as Rol, 'reservas')) {
@@ -165,7 +171,22 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     // es, porque un vendedor solo toca las suyas.
     // La anfitriona marca la entrada de cualquier reserva: no es dueña de
     // ninguna y no las edita.
-    const ajena = conAsistencia ? (antes ? null
+    if (anfitrionaEdita) {
+      const fechaNueva = typeof cambios.fecha === 'string' ? cambios.fecha : antes?.fecha ?? '';
+      if (!antes) return NextResponse.json({ error: 'Esa reserva ya no está.' }, { status: 404 });
+      if (!esManual(antes.id)) {
+        return NextResponse.json({
+          error: 'Solo editas las reservas anotadas a mano: las de Shopify y las de una cotización, avísale al jefe de turno.',
+          permiso: true
+        }, { status: 403 });
+      }
+      if (antes.fecha < hoy() || fechaNueva < hoy()) {
+        return NextResponse.json({
+          error: 'Editas reservas de hoy en adelante: lo de un día pasado lo corrige el jefe de turno.', permiso: true
+        }, { status: 403 });
+      }
+    }
+    const ajena = conAsistencia || anfitrionaEdita ? (antes ? null
       : NextResponse.json({ error: 'Esa reserva ya no está.' }, { status: 404 }))
       : await duenaDeLaReserva(req, antes);
     if (ajena) return ajena;

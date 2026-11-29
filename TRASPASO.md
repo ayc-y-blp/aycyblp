@@ -818,8 +818,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   calendarios) y #394 (el precio de cada menú, editable en la reserva),
   mergeados con el *"mergea"* del cliente. **Después, en un PR: la anfitriona
   ve el calendario** y, de hoy en adelante, anota reservas y asigna la mesa
-  (permiso `ver`; el costo del equipo y la propina no le salen). Ver
-  `panel/CLAUDE.md`, "La anfitriona ve el calendario".
+  (permiso `ver`; el costo del equipo y la propina no le salen). En el mismo
+  PR (#395): **la anfitriona edita las reservas anotadas a mano de hoy en
+  adelante, y el encargado de turno edita cualquiera**, también la que anotó
+  otro (supuesto anunciado al cliente: Tomás y Rodrigo son encargados de
+  turno). Ver `panel/CLAUDE.md`, "La anfitriona ve el calendario".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

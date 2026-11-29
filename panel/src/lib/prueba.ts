@@ -2570,8 +2570,8 @@ for (const r of [ROL.admin, ROL.operaciones, ROL.pagos]) {
 // la de otro la rectifica desde la apertura del día, no la edita.
 ok(puedeTocarReserva(ROL.encargado, 'Carla', 'carla') && puedeTocarReserva(ROL.encargado, 'Carla', ''),
    'el encargado edita la que anotó él y las de Shopify (sin dueño)');
-ok(!puedeTocarReserva(ROL.encargado, 'Carla', 'Verónica'),
-   'el encargado no edita la reserva que anotó otra persona');
+ok(puedeTocarReserva(ROL.encargado, 'Carla', 'Verónica'),
+   'el encargado edita también la reserva que anotó otra persona (2026-11-29)');
 ok(!puedeTocarReserva(ROL.trabajador, 'ana', 'ana'),
    'y quien no tiene el permiso de reservas no toca ni la que lleve su nombre');
 

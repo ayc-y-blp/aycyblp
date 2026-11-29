@@ -282,8 +282,20 @@ propina, y lo demás dejarlo a la vista.
   valor final, solo hoy y desde la apertura (`anfitrionaOtroDia`).
 - **Un día que ya pasó solo lo mira**: el servidor le rechaza cualquier cambio
   a una reserva de un día pasado (`PATCH /api/reservas/<fila>`).
-- **Lo que no tiene**: editar o borrar reservas, *Se cayó…*, cerrar o
-  corregir días, abrir fechas, el cupo, equipo, turnos, cotizaciones y plata.
+- **Edita las reservas anotadas a mano, de hoy en adelante** (lo pidió el
+  cliente el mismo día: *"las reservas que hace anfitrión a mano, y muchas
+  veces también… Cristóbal… tienen que poder editar las reservas a mano sin
+  restricción de horario"*; eligió la recomendación). *✎ Editar* le sale en
+  una reserva `MANUAL-…` que no viene de una cotización, en un día de hoy en
+  adelante, y el servidor lo comprueba (`anfitrionaEdita` en `PATCH
+  /api/reservas/<fila>`, con el permiso `asistencia`): una de Shopify, una de
+  cotización o un día pasado responden 403. Puede moverla a otro día, nunca a
+  uno pasado.
+- **Y el encargado de turno edita cualquiera, también la que anotó otro**
+  (`puedeTocarReserva()`): del 12-11 a ese día solo tocaba las suyas y las de
+  Shopify. Operaciones ya podía. Vale para editar, *Se cayó…* y soltar.
+- **Lo que no tiene**: editar las de Shopify o de cotización, borrar,
+  *Se cayó…*, cerrar o corregir días, abrir fechas, el cupo, equipo, turnos, cotizaciones y plata.
   Sin permisos nuevos fuera de `ver`.
 - **Lecturas de Google**: ninguna más. **Ayuda**: el `?` del calendario, lo
   que hace la anfitriona (`roles.ts`) y la misión de la recepción.

@@ -626,11 +626,11 @@ export function puedeTocarReserva(
   rol: Rol, usuario: string, anotadaPor: string
 ): boolean {
   if (!puede(rol, 'reservas')) return false;
-  // **El encargado tampoco toca la de otro** (2026-11-12, lo pidió el
-  // cliente): quien la anotó es quien habla con el cliente. La de otro la
-  // rectifica desde la apertura del día (`rectificar`). Una sin dueño —las de
-  // Shopify y las de antes— la sigue editando como siempre.
-  if (rol === ROL.encargado) return !String(anotadaPor ?? '').trim() || mismoUsuario(usuario, anotadaPor);
+  // **El encargado de turno toca todas, también la de otro** (2026-11-29, lo
+  // pidió el cliente: *"tienen que poder editar las reservas a mano sin
+  // restricción de horario"*). Del 12-11 a esa fecha solo tocaba las suyas y
+  // las sin dueño; la anfitriona, la de turno y operaciones anotan reservas
+  // entre ellos y se corrigen unos a otros.
   if (rol !== ROL.vendedor) return true;
   return mismoUsuario(usuario, anotadaPor);
 }
