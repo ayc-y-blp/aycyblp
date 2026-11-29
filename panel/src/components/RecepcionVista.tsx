@@ -37,8 +37,8 @@
 import PastillaMesa, { PastillaShow } from './PastillaMesa';
 import AvisoFijo from './AvisoFijo';
 import { CUERPO_ABIERTO, SignoAbrir, marcoTarjeta } from './TarjetaLista';
-import MesaReserva, { ElegirAgregados } from './MesaReserva';
-import { leerAgregados, escribirAgregados, cuantosAgregados, pesosCL, type Agregado } from '@/lib/mesa';
+import MesaReserva, { ElegirAgregados, conPrecio } from './MesaReserva';
+import { leerAgregados, escribirAgregados, cuantosAgregados, pesosCL, leerPrecios, textoPrecios, type Agregado } from '@/lib/mesa';
 import IngresoFudo, { IconoFudo, MarcaAcordado } from './IngresoFudo';
 import { usarSoloMira } from './SesionCliente';
 import type { Ingreso } from '@/lib/fudo';
@@ -94,7 +94,7 @@ export default function RecepcionVista() {
   const [error, setError] = useState('');
   const [busca, setBusca] = useState('');
   /** La reserva a la que se le está preguntando "¿llegaron las N?". */
-  const [contando, setContando] = useState<{ fila: number; n: number; agregados: Agregado[] } | null>(null);
+  const [contando, setContando] = useState<{ fila: number; n: number; agregados: Agregado[]; precios: Record<string, number> } | null>(null);
   /** La reserva a la que se le está escribiendo un aviso. */
   const [avisando, setAvisando] = useState<{ fila: number; texto: string } | null>(null);
   const [guardando, setGuardando] = useState(0);
@@ -144,13 +144,16 @@ export default function RecepcionVista() {
    * agregados de la mesa con lo que comen (2026-11-17): no hace falta avisar.
    * Si llegaron menos, el jefe de turno lo ve y decide, como siempre.
    */
-  const llego = (r: R, n: number, agregados: Agregado[] = []) => {
+  const llego = (r: R, n: number, agregados: Agregado[] = [], precios?: Record<string, number>) => {
     setAbierta(0);
     const mas = Math.max(0, n - r.personas);
     const texto = mas > 0 ? escribirAgregados(agregados) : '';
+    // El precio escrito con el ✎ de los de más (2026-11-29), solo si cambió.
+    const preciosNuevos = precios ? textoPrecios(precios) : undefined;
     return guardar(r, {
       asistencia: ASISTENCIA.vino, llegaron: n,
       ...((texto || r.agregados) ? { agregados: texto } : {}),
+      ...(preciosNuevos !== undefined && preciosNuevos !== textoPrecios(leerPrecios(r.precios)) ? { precios: preciosNuevos } : {}),
       ...(n < r.personas ? { avisoRecepcion: `${hora()} · Llegaron ${n} de ${r.personas}` } : {})
     }, n === r.personas ? `✓ ${r.nombre}: llegaron los ${n}`
       : mas > 0 ? `✓ ${r.nombre}: llegaron ${n} · +${mas} en la mesa`
@@ -359,12 +362,16 @@ export default function RecepcionVista() {
                     return (
                       <div className="mt-3 rounded-xl border-2 border-cielo-fuerte/60 bg-cielo/[0.06] p-2.5">
                         <p className="text-[16px] font-semibold">
-                          ¿Qué comen {mas === 1 ? 'la persona de más' : `los ${mas} de más`}?
+                          {mas === 1 ? '¿Qué come la persona de más?' : `¿Qué comen los ${mas} de más?`}
                           {' '}<span className={`font-bold ${dichos === mas ? 'text-verde-texto' : 'text-ambar-texto'}`}>{dichos}/{mas}</span>
                         </p>
                         <div className="mt-2">
                           <ElegirAgregados opciones={r.opciones ?? []} valor={contando.agregados}
-                            onCambio={(v) => setContando({ ...contando, agregados: v })} />
+                            onCambio={(v) => setContando({ ...contando, agregados: v })}
+                            precios={{
+                              lista: preciosDelLocal, propios: contando.precios,
+                              poner: (m, p) => setContando({ ...contando, precios: conPrecio(contando.precios, preciosDelLocal, m, p) })
+                            }} />
                         </div>
                       </div>
                     );
@@ -375,7 +382,7 @@ export default function RecepcionVista() {
                     const falta = mas > 0 && dichos !== mas;
                     return (
                       <button type="button" disabled={!!guardando || contando.n === r.personas || falta}
-                        onClick={() => { const k = contando.n; const ag = contando.agregados; setContando(null); void llego(r, k, ag); }}
+                        onClick={() => { const k = contando.n; const ag = contando.agregados; const pr = contando.precios; setContando(null); void llego(r, k, ag, pr); }}
                         className="boton boton-relleno boton-hito mt-3 w-full disabled:opacity-40">
                         {falta ? `Falta decir qué comen ${mas - dichos > 0 ? mas - dichos : 'los de más'}` : `Llegaron ${contando.n}`}
                       </button>
@@ -432,7 +439,7 @@ export default function RecepcionVista() {
                 <div className="grid grid-cols-2 gap-2 px-3 pb-3">
                   <button type="button" disabled={!!guardando}
                     onClick={() => setContando({ fila: r.fila, n: r.personas + cuantosAgregados(r.agregados),
-                      agregados: leerAgregados(r.agregados) })}
+                      agregados: leerAgregados(r.agregados), precios: leerPrecios(r.precios) })}
                     className={`tecla min-h-[52px] rounded-xl border-2 text-[18px] font-bold ${vino
                       ? 'border-verde-fuerte bg-verde-fuerte text-tinta'
                       : 'border-verde-fuerte text-verde-texto hover:bg-verde/10'}`}>

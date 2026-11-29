@@ -255,10 +255,38 @@ export function leerPrecios(crudo: unknown): Record<string, number> {
     const v = Number(valor);
     if (!n || n.length > 60 || /[<>{}|\\=]/.test(n) || esCarta(n)) continue;
     if (!Number.isFinite(v) || v < 0 || v > MAXIMO_VALOR_FINAL) continue;
-    fuera[n] = Math.round(v);
+    // Un *19* guardado antes de leer los miles (2026-11-29) es $19.000.
+    fuera[n] = v > 0 && v < MIL ? Math.round(v) * MIL : Math.round(v);
   }
   return fuera;
 }
+
+const MIL = 1000;
+
+/**
+ * **Lo que se escribe en el ✎ de un menú, en pesos** (2026-11-29, lo marcó el
+ * cliente: un *19* quedó guardado como $19). Se aceptan puntos y el signo
+ * peso, y **un número bajo 1.000 se lee en miles**: en el local se dice *19*
+ * por $19.000, y ningún menú cuesta menos de $1.000. `null` si no hay número;
+ * 0 es gratis.
+ */
+export function montoDeMenu(texto: unknown): number | null {
+  const limpio = String(texto ?? '').replace(/[$.\s]/g, '').replace(',', '.');
+  if (!limpio) return null;
+  const n = Number(limpio);
+  if (!Number.isFinite(n) || n < 0) return null;
+  const pesos = n > 0 && n < MIL ? Math.round(n * MIL) : Math.round(n);
+  return pesos > MAXIMO_VALOR_FINAL ? null : pesos;
+}
+
+/** El precio de lista de un menú, sin importar mayúsculas ni tildes. */
+export function precioDeLista(lista: Record<string, number>, menu: string): number {
+  const a = sinMarcas(menu);
+  const clave = Object.keys(lista).find((k) => sinMarcas(k) === a);
+  return clave !== undefined ? lista[clave] : 0;
+}
+
+const sinMarcas = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 
 /** Lo que se escribe en la planilla; sin precios propios, en blanco. */
 export function textoPrecios(p: Record<string, number>): string {
@@ -267,7 +295,7 @@ export function textoPrecios(p: Record<string, number>): string {
 
 /** El precio de un menú en esta reserva: el escrito, o el de la lista. */
 export function precioEnLaReserva(precios: Record<string, number>, menu: string, deLista: number): number {
-  const clave = Object.keys(precios).find((k) => k.trim().toLowerCase() === menu.trim().toLowerCase());
+  const clave = Object.keys(precios).find((k) => sinMarcas(k) === sinMarcas(menu));
   return clave !== undefined ? precios[clave] : deLista;
 }
 

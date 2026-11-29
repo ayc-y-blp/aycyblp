@@ -37,13 +37,14 @@ import { EstadoDelPago } from './PastillaPago';
 import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
 import { cuandoSeReservo } from '@/lib/fechas';
 import { desglosarMenu, componerMenu, personasDeCuenta } from '@/lib/shopify';
-import { precioDe, aMonto, TIPO_PRODUCTO, type Menu } from '@/lib/menus';
+import { precioDe, aMonto, canonizar, TIPO_PRODUCTO, type Menu } from '@/lib/menus';
 import Dialogo from './Dialogo';
 import CampoTelefono from './CampoTelefono';
 import { correoNormal, avisoCorreo } from '@/lib/contacto';
 import { cambiosDeLaReserva, textoDeCambios } from '@/lib/correccion';
 import { PieCorreccion } from './Correccion';
-import { A_LA_CARTA, showAparte, textoShowAparte, leerPrecios, textoPrecios, leerAgregados } from '@/lib/mesa';
+import { A_LA_CARTA, showAparte, textoShowAparte, leerPrecios, textoPrecios, leerAgregados, precioEnLaReserva } from '@/lib/mesa';
+import PrecioMenu from './PrecioMenu';
 
 export default function ReservaForm({
   fecha, reserva, menusConocidos, catalogo, diaCerrado = false, desdeCRM, soloHoy = false,
@@ -163,12 +164,18 @@ export default function ReservaForm({
   // **Y se guarda** (2026-11-29, lo marcó el cliente: *"se le quedó en 49,
   // aunque puso 44"*): en `Precios anotados`, así la caja de Fudo cobra ese y
   // al volver a abrirla el ✎ lo trae.
-  const [precioPropio, setPrecioPropio] = useState<Record<string, string>>(() =>
-    Object.fromEntries(Object.entries(leerPrecios(reserva?.precios)).map(([n, v]) => [n, String(v)])));
-  const [editandoPrecio, setEditandoPrecio] = useState('');
-  const precioDeLista = (nombre: string) => precioDe(catalogo.find((m) => m.nombre === nombre), enElLocal);
-  const precioUnitario = (nombre: string) =>
-    precioPropio[nombre] !== undefined && precioPropio[nombre].trim() !== '' ? aMonto(precioPropio[nombre]) : precioDeLista(nombre);
+  // **Una sola pieza, `PrecioMenu`** (2026-11-29): el ✎ abre con el precio
+  // del sistema escrito y ✓ lo deja; `null` vuelve al del sistema.
+  const [precioPropio, setPrecioPropio] = useState<Record<string, number>>(() => leerPrecios(reserva?.precios));
+  // Sin importar mayúsculas ni tildes: un nombre escrito distinto no queda sin precio.
+  const precioDeLista = (nombre: string) =>
+    precioDe(catalogo.find((m) => canonizar(m.nombre) === canonizar(nombre)), enElLocal);
+  const precioUnitario = (nombre: string) => precioEnLaReserva(precioPropio, nombre, precioDeLista(nombre));
+  const ponerPrecio = (nombre: string, precio: number | null) => {
+    const resto = Object.fromEntries(Object.entries(precioPropio).filter(([n]) => canonizar(n) !== canonizar(nombre)));
+    setPrecioPropio(precio === null ? resto : { ...resto, [nombre]: precio });
+    setMontoManual('');
+  };
   const sugerido = useMemo(() => {
     let suma = 0;
     for (const [nombre, n] of Object.entries(cuenta)) {
@@ -194,10 +201,9 @@ export default function ReservaForm({
   // Los precios que no son el de la lista, para guardarlos.
   const preciosAGuardar = textoPrecios(Object.fromEntries(Object.entries(precioPropio)
     // Lo agregado a la mesa usa los mismos precios: no se pierde.
-    .filter(([n, v]) => n !== A_LA_CARTA && v.trim() !== ''
-      && ((cuenta[n] ?? 0) > 0 || leerAgregados(reserva?.agregados).some((a) => a.menu === n))
-      && aMonto(v) !== precioDeLista(n))
-    .map(([n, v]) => [n, aMonto(v)])));
+    .filter(([n, v]) => n !== A_LA_CARTA
+      && ((cuenta[n] ?? 0) > 0 || leerAgregados(reserva?.agregados).some((a) => canonizar(a.menu) === canonizar(n)))
+      && v !== precioDeLista(n))));
 
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
@@ -395,28 +401,8 @@ export default function ReservaForm({
                   <span className="min-w-0 flex-1 break-words text-[15px] leading-tight">
                     {m}{m === A_LA_CARTA && <span className="block text-[13px] text-hueso/65">sin precio</span>}
                     {m !== A_LA_CARTA && (
-                      <span className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-hueso/65">
-                        {editandoPrecio === m ? (
-                          <label className="flex items-center gap-1">
-                            $<input type="number" min={0} step={1000} inputMode="numeric" autoFocus
-                              aria-label={`Precio de ${m} en esta reserva`}
-                              value={precioPropio[m] ?? String(precioDeLista(m) || '')}
-                              onChange={(e) => { setPrecioPropio({ ...precioPropio, [m]: e.target.value }); setMontoManual(''); }}
-                              onBlur={() => setEditandoPrecio('')}
-                              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); setEditandoPrecio(''); } }}
-                              className="h-9 w-24 rounded border-2 border-oro bg-transparent px-2 text-[15px] tabular-nums text-hueso" />
-                          </label>
-                        ) : (
-                          <>
-                            <span className={`tabular-nums ${precioPropio[m]?.trim() && aMonto(precioPropio[m]) !== precioDeLista(m) ? 'font-semibold text-oro' : ''}`}>
-                              {precioUnitario(m) > 0 ? `${'$' + precioUnitario(m).toLocaleString('es-CL')} c/u` : 'sin precio'}
-                            </span>
-                            <button type="button" onClick={() => setEditandoPrecio(m)}
-                              aria-label={`Cambiar el precio de ${m}`} title="Cambiar el precio en esta reserva"
-                              className="inline-flex h-9 min-w-[36px] items-center justify-center rounded border-2 border-hueso/20 px-1.5 text-[14px] hover:border-oro">✎</button>
-                          </>
-                        )}
-                      </span>
+                      <PrecioMenu menu={m} precio={precioUnitario(m)} sistema={precioDeLista(m)}
+                        onCambio={(p) => ponerPrecio(m, p)} />
                     )}
                   </span>
                   <button type="button" onClick={() => sumar(m, -1)}
