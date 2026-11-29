@@ -30,6 +30,7 @@ import { yaAbrio, estaCerrado as diaCerrado } from '@/lib/cierres';
 import { ocupaLugar } from '@/lib/ocupacion';
 import { paraReservar, TIPO_PRODUCTO } from '@/lib/menus';
 import { opcionesParaAgregar } from '@/lib/mesa';
+import { menuEfectivo, personasEfectivas } from '@/lib/rectificacion';
 import { partesMarca, firmaPago } from '@/lib/plata';
 
 export const dynamic = 'force-dynamic';
@@ -76,6 +77,8 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
         // El precio escrito de un menú (2026-11-29): la mesa lo muestra en su ✎.
         precios: r.precios ?? '',
         opciones: opcionesParaAgregar(r.menu, delSitio),
+        // Lo reservado (o lo ya rectificado): de ahí parte *¿Quiénes llegaron?* (2026-11-29).
+        menuBase: menuEfectivo(r), personasBase: personasEfectivas(r),
         // **El pago, para cobrar la mesa** (2026-11-23, `cobroLocal.ts`): solo
         // a quien cobra (`caja`). La anfitriona no lo recibe.
         ...(cobrar ? {

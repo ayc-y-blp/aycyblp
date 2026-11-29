@@ -282,7 +282,9 @@ export function ElegirAgregados({ opciones, valor, onCambio, precios }: {
   );
 }
 
-export default function MesaReserva({ r, opciones, editable, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false, preciosLista }: {
+export default function MesaReserva({ r, opciones, editable, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false, preciosLista, reservadas = 0 }: {
+  /** Cuántos trae la reserva, sin lo agregado: para decir en cuánto queda la mesa (2026-11-29). */
+  reservadas?: number;
   /** El precio del local de cada menú, de *Productos*: con él, cada menú agregado lleva su ✎ (2026-11-29). */
   preciosLista?: Record<string, number>;
   /** Si esta cuenta cobra la mesa (`caja`): trae el pago en `r`. */
@@ -339,6 +341,10 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
   }
 
   const nBorrador = borrador.reduce((s, a) => s + a.cantidad, 0);
+  // Tantos o más agregados que reservados, y distinto de lo ya guardado: se pregunta una vez.
+  const [seguroSuma, setSeguroSuma] = useState(false);
+  const dudaMismoGrupo = reservadas > 0 && nBorrador >= reservadas && !seguroSuma
+    && escribirAgregados(borrador) !== escribirAgregados(lista);
   const valor = limpiarValorFinal(valorTexto);
 
   return (
@@ -415,8 +421,38 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
               lista: preciosLista, propios: preciosBorrador,
               poner: (m, p) => setPreciosBorrador(conPrecio(preciosBorrador, preciosLista, m, p))
             } : undefined} />
+          {/* **En cuánto queda la mesa** (2026-11-29): lo agregado se suma a
+              lo reservado. Dicho antes de guardar, porque así una reserva de
+              8 quedó en 16: se volvió a anotar al mismo grupo acá para
+              cambiarle el precio. */}
+          {reservadas > 0 && nBorrador > 0 && (
+            <p data-mesa-queda className="text-[15px] font-semibold text-cielo-texto">
+              La mesa queda en {reservadas + nBorrador}: {reservadas} de la reserva + {nBorrador} que {nBorrador === 1 ? 'se suma' : 'se suman'}.
+            </p>
+          )}
+          {/* Tantos o más que los reservados casi nunca es gente nueva: se
+              pregunta, y el otro botón guarda solo el precio. */}
+          {dudaMismoGrupo && (
+            <div className="rounded-xl border-2 border-ambar/60 bg-ambar/10 p-2.5" data-fila-propia>
+              <p className="text-[15px] font-semibold text-ambar-texto">
+                ¿Se sumaron {nBorrador} personas más, o es el mismo grupo con otro precio?
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button type="button" disabled={guardando} className="boton min-h-[44px] flex-1 !font-semibold"
+                  onClick={() => void guardar({ agregados: escribirAgregados(lista),
+                    ...(preciosAGuardar() !== textoPrecios(leerPrecios(r.precios)) ? { precios: preciosAGuardar() } : {}) },
+                    `${r.nombre}: mismo grupo, precio guardado`)}>
+                  Es el mismo grupo: guardar solo el precio
+                </button>
+                <button type="button" disabled={guardando} className="boton min-h-[44px] flex-1 !font-semibold"
+                  onClick={() => setSeguroSuma(true)}>
+                  Sí, se sumaron {nBorrador}
+                </button>
+              </div>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={guardando || (escribirAgregados(borrador) === escribirAgregados(lista)
+            <button type="button" disabled={guardando || dudaMismoGrupo || (escribirAgregados(borrador) === escribirAgregados(lista)
               && preciosAGuardar() === textoPrecios(leerPrecios(r.precios)))}
               className="boton min-h-[48px] flex-1 !border-verde-fuerte bg-verde-fuerte !text-[16px] !font-bold text-tinta disabled:opacity-40"
               onClick={() => void guardar({ agregados: escribirAgregados(borrador),

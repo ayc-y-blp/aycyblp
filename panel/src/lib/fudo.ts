@@ -88,6 +88,12 @@ const enCarta = (nombre: string, menus: Menu[]) =>
  * aparte, sea cual sea el pago de la reserva. Un menú agregado, al precio del
  * local —no pagó por adelantado—; *a la carta*, lo que consuma.
  */
+/** Lo que suman los menús agregados con precio; *a la carta* no cuenta. */
+function totalAgregados(agregados: string | undefined, menus: Menu[], precios: Record<string, number> = {}): number {
+  return leerAgregados(agregados).reduce((n, a) => a.menu === A_LA_CARTA ? n
+    : n + a.cantidad * precioEnLaReserva(precios, a.menu, enCarta(a.menu, menus)?.precioEnLocal ?? 0), 0);
+}
+
 function lineasAgregados(agregados: string | undefined, menus: Menu[], precios: Record<string, number> = {}): string[] {
   return leerAgregados(agregados).map((a) => {
     if (a.menu === A_LA_CARTA) return `+ ${a.cantidad} a la carta · se cobra lo que consuman`;
@@ -214,7 +220,10 @@ export function comoIngresar(
   // para los menús de una anotada a mano: Shopify cobra su precio y una
   // cotización, el suyo. Lo agregado a la mesa, en cualquiera.
   const preciosMesa = leerPrecios(r.precios);
-  const precios = !deCotizacion && esManual(r.id) ? preciosMesa : {};
+  // **También en una de Shopify por pagar** (2026-11-29, lo decidió el
+  // cliente): la anfitriona anota 44 y cree que quedó; antes Fudo seguía en
+  // 49. Una ya pagada no se toca: su menú no se cobra.
+  const precios = !deCotizacion ? preciosMesa : {};
 
   // **Canje** (2026-11-28, `esCanje()`): no se cobra el menú, como una pagada.
   if (!deCotizacion && esCanje(r)) {
@@ -302,7 +311,7 @@ export function comoIngresar(
   return {
     tono: 'ambar',
     titulo: deCotizacion ? 'Por pagar · precio de la cotización'
-      : deShopify ? 'Solo reserva · cobra el precio sin descuento'
+      : deShopify ? (conPrecio.some((p) => p.anotado) ? 'Solo reserva · cobra el precio anotado' : 'Solo reserva · cobra el precio sin descuento')
       : conPrecio.some((p) => p.anotado) ? 'Por pagar · cobra el precio anotado'
       : 'Por pagar · cobra el precio sin descuento',
     ...extra,
@@ -317,7 +326,11 @@ export function comoIngresar(
       // Con lo acordado a la vista, su título ya lo dice.
       ...(deCotizacion && !conAcordado ? ['Es lo acordado en la cotización, no el precio de la carta.'] : []),
       ...lineaShow,
-      ...lineasAgregados(r.agregados, menus, preciosMesa)
+      ...lineasAgregados(r.agregados, menus, preciosMesa),
+      // **Un solo total** (2026-11-29): con gente agregada, lo de la reserva
+      // y lo agregado sumados, para no sumarlo a mano.
+      ...(!deCotizacion && total > 0 && totalAgregados(r.agregados, menus, preciosMesa) > 0
+        ? [`Total con lo agregado: ${pesos(total + totalAgregados(r.agregados, menus, preciosMesa))}`] : [])
     ]
   };
 }

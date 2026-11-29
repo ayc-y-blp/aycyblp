@@ -2079,7 +2079,39 @@ ok(trabajadorPorToken(conAcceso, 'TOKEN-DE-ANA') === undefined,
      'Fudo cobra el precio que se escribió en la reserva, no el de la carta (44 y no 49)');
   const shopify = comoIngresar({ id: '6512345', menu: '4 × Tradiciones', tipoPago: 'Solo reserva', estadoPago: 'pending', monto: 196000,
     personas: 4, precios: 'Tradiciones=44000' }, carta);
-  ok(!!shopify && shopify.lineas.includes('Total a cobrar: $196.000'), 'en una de Shopify, el menú sigue al precio de la tienda');
+  // **Desde el 2026-11-29, también en una de Shopify por pagar** (lo decidió el cliente).
+  ok(!!shopify && shopify.lineas.includes('4 × Tradiciones a $44.000 · precio anotado')
+     && shopify.lineas.includes('Total a cobrar: $176.000') && shopify.titulo === 'Solo reserva · cobra el precio anotado',
+     'en una de Shopify por pagar, Fudo cobra el precio anotado');
+  const shopifyPagada = comoIngresar({ id: '6512346', menu: '4 × Tradiciones', tipoPago: 'Pago directo', estadoPago: 'paid', monto: 176000,
+    personas: 4, precios: 'Tradiciones=30000' }, carta);
+  ok(!!shopifyPagada && shopifyPagada.lineas.includes('4 × Tradiciones · pago directo')
+     && !shopifyPagada.lineas.some((l) => l.includes('Total')), 'una de Shopify ya pagada no se toca: su menú no se cobra');
+  ok(!!anotada && anotada.lineas.includes('Total con lo agregado: $220.000'),
+     'con gente agregada, Fudo da un solo total: lo de la reserva más lo agregado');
+
+  // **¿Quiénes llegaron y qué comen?** (2026-11-29): reemplaza, no suma.
+  const R = '1 × Niños + 7 × Tradiciones';
+  const ll = (real: string) => M.llegadaDe(R, M.leerAgregados(real));
+  ok(ll(R).tipo === 'igual' && ll(R).personas === 8 && ll(R).agregados === '' && ll(R).menuReal === '',
+     'llegó lo reservado: no cambia nada');
+  const cambio = ll('2 × Niños + 6 × Tradiciones');
+  ok(cambio.tipo === 'cambio' && cambio.personas === 8 && cambio.agregados === ''
+     && cambio.menuReal === '2 × Niños + 6 × Tradiciones' && cambio.frase.includes('no se suma nadie'),
+     'el mismo grupo con otra composición queda en 8, no en 16: es el menú real, sin agregados');
+  const mas = ll('3 × Niños + 7 × Tradiciones + 1 × A la carta');
+  ok(mas.tipo === 'mas' && mas.personas === 11 && mas.agregados === '2 × Niños + 1 × A la carta' && mas.menuReal === '',
+     'gente de más sin nadie de menos: los de más van como agregados');
+  const menos = ll('1 × Niños + 5 × Tradiciones');
+  ok(menos.tipo === 'menos' && menos.personas === 6 && menos.agregados === '' && menos.menuReal === '',
+     'llegaron menos: la reserva no cambia, se avisa');
+  const masYCambio = ll('3 × Niños + 6 × Tradiciones');
+  ok(masYCambio.tipo === 'cambio' && masYCambio.personas === 9 && masYCambio.menuReal === '3 × Niños + 6 × Tradiciones',
+     'más gente y otra composición: lo que llegó, entero');
+  ok(M.montoDeMenus('2 × Tradiciones + 1 × Niños + 1 × A la carta', { Tradiciones: 49000, 'Niños': 24000 }, { tradiciones: 44000 }) === 112000
+     && M.montoDeMenus('1 × Sommelier', { Tradiciones: 49000 }, {}) === null
+     && M.montoDeMenus('2 × Sommelier', {}, { Sommelier: 0 }) === 0,
+     'el monto de los menús usa el precio escrito, o el de la lista; sin precio no se calcula');
 }
 
 const conToken = leerTrabajadoresDe(aFilasTrabajadores(conAcceso));

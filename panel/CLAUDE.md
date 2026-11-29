@@ -259,6 +259,65 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## ¿Quiénes llegaron y qué comen?: la llegada reemplaza, no suma (2026-11-29)
+
+Lo encontró el cliente en el fin de semana de prueba: una reserva de Shopify
+de 8 quedó en 16, y otra de 10 en 21. *"Las lógicas de cuando ella edita
+precios dentro de una reserva o agrega personas no funcionan bien"*. Se le
+propuso y dijo *"sí, a los tres puntos"*.
+
+**Qué pasaba** (no era un error de cuenta ni Shopify pisando datos): la
+anfitriona solo podía **sumar** gente. Para decir *"son los mismos 8, pero 2
+niños y 6 adultos, a 44 y 19"* lo único a mano era *Agregar a la mesa* —el
+único lugar con el ✎ en una de Shopify—, y el panel lo sumaba encima.
+
+- **En la Recepción, al apretar *Llegó***: *✓ Sí, las N* como siempre, y
+  debajo ***¿Llegó otra cosa? Deja lo que llegó***: cada menú con su − y + y
+  su ✎, **partiendo de lo reservado** (`ElegirAgregados`, la pieza de
+  siempre). Abajo, la frase de lo que va a pasar (*Reservaron 8 · llegaron 8 ·
+  1 Tradiciones de menos y 1 Niños de más: es el mismo grupo, no se suma
+  nadie*) y *Llegaron N*.
+- **El servidor decide qué significa** (`llegadaDe()` en `lib/mesa.ts`, pura y
+  con pruebas; `PATCH /api/reservas/<fila>` con `llegada`, contra lo reservado
+  al momento):
+  - **igual**: nada cambia.
+  - **más**, sin nadie de menos en ningún menú: los de más, como agregados.
+  - **cambio** (otra composición, con la misma gente o más): queda como **el
+    menú real** de la reserva (`Menú real`, `Personas reales`), con la marca
+    *Cambio de menú · En la llegada: … → …*, como una rectificación; lo
+    agregado se vacía. La reserva original se sigue viendo. Shopify y la
+    cotización no lo pisan (son las columnas de la rectificación). Con un
+    descuento ya puesto, su marca no se toca.
+  - **menos**: la reserva no cambia; aviso al jefe de turno con lo que llegó.
+- **La anfitriona lo manda con `asistencia`** (`llegada` en `DE_LA_ENTRADA`):
+  no puede escribir el menú real por su cuenta, solo decir qué llegó. **Ningún
+  permiso cambió.**
+- **La tarjeta de la Recepción muestra lo que llegó** (`menuBase`,
+  `personasBase` de `/api/recepcion`), y volver a contar parte de eso.
+- ***Agregar a la mesa* dice en cuánto queda** antes de guardar (*La mesa
+  queda en 10: 8 de la reserva + 2 que se suman*), y **si lo agregado iguala o
+  pasa a lo reservado, pregunta** *¿Se sumaron N personas más, o es el mismo
+  grupo con otro precio?*: *Es el mismo grupo: guardar solo el precio* o *Sí,
+  se sumaron N*. `MesaReserva` recibe `reservadas`.
+- **El precio anotado vale también en una de Shopify por pagar** (lo decidió
+  el cliente): Fudo dice *Solo reserva · cobra el precio anotado*. **Una ya
+  pagada no se toca**: su menú no se cobra. Una de cotización, el suyo.
+- **Un solo total en Fudo**: con gente agregada, *Total con lo agregado: $…*
+  (`totalAgregados()`), en una por pagar.
+- **El monto sigue al precio anotado** en una reserva a mano cuyo monto era el
+  calculado (`montoDeMenus()`): cambiar el precio desde la mesa lo recalcula.
+  Un monto escrito a mano no se toca.
+- **Lecturas de Google**: una más (`Menús`) solo al cambiar un precio desde la
+  mesa en una reserva a mano. **Ninguna columna nueva.**
+- **Ayuda**: el `?` de la Recepción, `agregadosMesa` y la misión *Llegó* (texto
+  y foto `anf-llego`).
+- **Probado en el panel de ejemplo**, como anfitriona a 1280 y 393px: un
+  cambio (4 Tradiciones → 3 + 1 A Brasas abiertas: sigue en 4 y Fudo cobra
+  $222.000), dos de más en una pagada (se cobran aparte) y uno de menos (aviso,
+  la reserva igual); y como encargado, la frase y la pregunta de la mesa.
+- **Lo que no hace**: *No vino* después de un cambio no borra el menú real (lo
+  deshace el encargado en *Rectificar*).
+
 ## La anfitriona ve el calendario y prepara los días (2026-11-29)
 
 Lo pidió el cliente: *"la anfitriona tiene que poder cambiar el día… a veces

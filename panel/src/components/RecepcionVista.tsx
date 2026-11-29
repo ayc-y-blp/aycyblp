@@ -38,7 +38,7 @@ import PastillaMesa, { PastillaShow } from './PastillaMesa';
 import AvisoFijo from './AvisoFijo';
 import { CUERPO_ABIERTO, SignoAbrir, marcoTarjeta } from './TarjetaLista';
 import MesaReserva, { ElegirAgregados, conPrecio } from './MesaReserva';
-import { leerAgregados, escribirAgregados, cuantosAgregados, pesosCL, leerPrecios, textoPrecios, type Agregado } from '@/lib/mesa';
+import { leerAgregados, escribirAgregados, cuantosAgregados, pesosCL, leerPrecios, textoPrecios, llegadaDe, type Agregado } from '@/lib/mesa';
 import IngresoFudo, { IconoFudo, MarcaAcordado } from './IngresoFudo';
 import { usarSoloMira } from './SesionCliente';
 import type { Ingreso } from '@/lib/fudo';
@@ -52,6 +52,10 @@ import type { Menu } from '@/lib/menus';
 interface R {
   fila: number; id?: string; nombre: string; personas: number; menu: string;
   asistencia: string; llegaron: number | null; avisoRecepcion: string;
+  /** Lo reservado o lo ya rectificado: de ahí parte la llegada (2026-11-29). */
+  menuBase?: string; personasBase?: number;
+  /** Lo que llegó, para que el servidor decida (`llegadaDe()`); no viene de vuelta. */
+  llegada?: string;
   /** Cómo se ingresa en Fudo, armado por el servidor. */
   ingreso?: Ingreso | null;
   /** La mesa (2026-11-17): lo agregado, el valor final y con qué se puede agregar. */
@@ -94,7 +98,7 @@ export default function RecepcionVista() {
   const [error, setError] = useState('');
   const [busca, setBusca] = useState('');
   /** La reserva a la que se le está preguntando "¿llegaron las N?". */
-  const [contando, setContando] = useState<{ fila: number; n: number; agregados: Agregado[]; precios: Record<string, number> } | null>(null);
+  const [contando, setContando] = useState<{ fila: number; agregados: Agregado[]; precios: Record<string, number> } | null>(null);
   /** La reserva a la que se le está escribiendo un aviso. */
   const [avisando, setAvisando] = useState<{ fila: number; texto: string } | null>(null);
   const [guardando, setGuardando] = useState(0);
@@ -140,24 +144,18 @@ export default function RecepcionVista() {
   }
 
   /**
-   * **Llegó.** Si llegaron más de los reservados, los de más van como
-   * agregados de la mesa con lo que comen (2026-11-17): no hace falta avisar.
-   * Si llegaron menos, el jefe de turno lo ve y decide, como siempre.
+   * **Llegó lo que se dejó en la lista** (2026-11-29): se manda lo que llegó y
+   * el servidor decide con `llegadaDe()` si es gente de más, otra composición
+   * o menos. La frase es la misma que se vio antes de apretar.
    */
-  const llego = (r: R, n: number, agregados: Agregado[] = [], precios?: Record<string, number>) => {
+  const llegoCon = (r: R, real: Agregado[], precios: Record<string, number>) => {
     setAbierta(0);
-    const mas = Math.max(0, n - r.personas);
-    const texto = mas > 0 ? escribirAgregados(agregados) : '';
-    // El precio escrito con el ✎ de los de más (2026-11-29), solo si cambió.
-    const preciosNuevos = precios ? textoPrecios(precios) : undefined;
+    const ll = llegadaDe(r.menuBase ?? r.menu, real);
+    const preciosNuevos = textoPrecios(precios);
     return guardar(r, {
-      asistencia: ASISTENCIA.vino, llegaron: n,
-      ...((texto || r.agregados) ? { agregados: texto } : {}),
-      ...(preciosNuevos !== undefined && preciosNuevos !== textoPrecios(leerPrecios(r.precios)) ? { precios: preciosNuevos } : {}),
-      ...(n < r.personas ? { avisoRecepcion: `${hora()} · Llegaron ${n} de ${r.personas}` } : {})
-    }, n === r.personas ? `✓ ${r.nombre}: llegaron los ${n}`
-      : mas > 0 ? `✓ ${r.nombre}: llegaron ${n} · +${mas} en la mesa`
-      : `${r.nombre}: llegaron ${n} de ${r.personas} · avisado al jefe de turno`);
+      llegada: escribirAgregados(real),
+      ...(preciosNuevos !== textoPrecios(leerPrecios(r.precios)) ? { precios: preciosNuevos } : {})
+    }, `${ll.tipo === 'menos' ? '' : '✓ '}${r.nombre}: ${ll.frase}`);
   };
 
   const lista = useMemo(() => {
@@ -273,6 +271,9 @@ export default function RecepcionVista() {
           const marcada = vino || noVino;
           const abiertaEsta = expandidas.has(r.fila);
           const contandoEsta = contando?.fila === r.fila;
+          // Lo reservado (o lo ya rectificado): de ahí parte la llegada.
+          const base = r.menuBase ?? r.menu;
+          const reservadas = r.personasBase ?? r.personas;
           const avisandoEsta = avisando?.fila === r.fila;
           // Una marcada vuelve a ofrecer Llegó / No vino solo con *Cambiar*.
           const cambiandoEsta = abierta === r.fila;
@@ -295,7 +296,7 @@ export default function RecepcionVista() {
                   </span>
                   {(r.menu || r.ingreso?.acordado) && (
                     <span className="flex min-w-0 items-center gap-1.5 text-[14px] text-hueso/70">
-                      {r.menu && <span className="min-w-0 break-words">{r.menu}</span>}
+                      {r.menu && <span className="min-w-0 break-words">{base}</span>}
                       {/* Precios negociados en su cotización (2026-11-20). La
                           anfitriona no recibe lo acordado, así que no la ve. */}
                       <MarcaAcordado ingreso={r.ingreso} />
@@ -307,7 +308,7 @@ export default function RecepcionVista() {
                 {/* La gente de la mesa, con los que se sumaron: el mismo
                     número que la página del día (2026-11-17). */}
                 <span className="w-[4.5rem] shrink-0 text-right text-[20px] font-bold tabular-nums">
-                  {r.personas + cuantosAgregados(r.agregados)}<span className="ml-1 text-[13px] font-normal text-hueso/65">pers.</span>
+                  {reservadas + cuantosAgregados(r.agregados)}<span className="ml-1 text-[13px] font-normal text-hueso/65">pers.</span>
                 </span>
               </button>
 
@@ -323,7 +324,7 @@ export default function RecepcionVista() {
                 <div className={`space-y-2 ${CUERPO_ABIERTO} px-3 py-2.5`}>
                   {!noVino && <IngresoFudo ingreso={r.ingreso} />}
                   {vino && (
-                    <MesaReserva r={r} opciones={r.opciones ?? []} preciosLista={preciosDelLocal} editable={!bloqueada} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
+                    <MesaReserva r={r} reservadas={reservadas} opciones={r.opciones ?? []} preciosLista={preciosDelLocal} editable={!bloqueada} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
                       cobrar={!!d.cobrar} revisado={!!r.cobroRevisado} />
                   )}
                   {!bloqueada && (
@@ -339,32 +340,23 @@ export default function RecepcionVista() {
                   {/* Al apretar Llegó se abre la mesa: lo que hay que
                       ingresar en Fudo va acá mismo, sin abrir nada. */}
                   <IngresoFudo ingreso={r.ingreso} compacto />
-                  <p className="mt-3 text-[18px] font-semibold">¿Llegaron las {r.personas}?</p>
+                  <p className="mt-3 text-[18px] font-semibold">¿Llegaron las {reservadas}?</p>
                   <button type="button" disabled={!!guardando}
-                    onClick={() => { setContando(null); void llego(r, r.personas); }}
+                    onClick={() => { setContando(null); void llegoCon(r, leerAgregados(base), leerPrecios(r.precios)); }}
                     className="tecla mt-2 min-h-[60px] w-full rounded-xl border-2 border-verde-fuerte bg-verde-fuerte
                                text-[19px] font-bold text-tinta">
-                    ✓ Sí, las {r.personas}
+                    ✓ Sí, las {reservadas}
                   </button>
-                  <p className="mt-3 text-[15px] text-hueso/75">Llegaron más o menos:</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-3">
-                    <button type="button" aria-label="Una menos" className="boton h-14 w-14 !text-[28px] !font-bold"
-                      onClick={() => setContando({ ...contando, n: Math.max(0, contando.n - 1) })}>−</button>
-                    <span className="w-16 text-center text-[28px] font-bold tabular-nums">{contando.n}</span>
-                    <button type="button" aria-label="Una más" className="boton h-14 w-14 !text-[28px] !font-bold"
-                      onClick={() => setContando({ ...contando, n: contando.n + 1 })}>+</button>
-                  </div>
-                  {/* **Llegaron más: ¿qué comen?** (2026-11-17). Un menú o a
-                      la carta, uno por uno; hasta decirlo no se guarda. */}
-                  {contando.n > r.personas && (() => {
-                    const mas = contando.n - r.personas;
-                    const dichos = contando.agregados.reduce((s, a) => s + a.cantidad, 0);
+                  {/* **¿Quiénes llegaron y qué comen?** (2026-11-29, `llegadaDe()`):
+                      parte con lo reservado y se deja lo que de verdad llegó.
+                      El panel reemplaza, no suma: antes solo se podía agregar
+                      gente, y un grupo de 8 con otro menú terminaba en 16. */}
+                  {(() => {
+                    const ll = llegadaDe(base, contando.agregados);
+                    const cambioPrecio = textoPrecios(contando.precios) !== textoPrecios(leerPrecios(r.precios));
                     return (
                       <div className="mt-3 rounded-xl border-2 border-cielo-fuerte/60 bg-cielo/[0.06] p-2.5">
-                        <p className="text-[16px] font-semibold">
-                          {mas === 1 ? '¿Qué come la persona de más?' : `¿Qué comen los ${mas} de más?`}
-                          {' '}<span className={`font-bold ${dichos === mas ? 'text-verde-texto' : 'text-ambar-texto'}`}>{dichos}/{mas}</span>
-                        </p>
+                        <p className="text-[16px] font-semibold">¿Llegó otra cosa? Deja lo que llegó:</p>
                         <div className="mt-2">
                           <ElegirAgregados opciones={r.opciones ?? []} valor={contando.agregados}
                             onCambio={(v) => setContando({ ...contando, agregados: v })}
@@ -373,29 +365,17 @@ export default function RecepcionVista() {
                               poner: (m, p) => setContando({ ...contando, precios: conPrecio(contando.precios, preciosDelLocal, m, p) })
                             }} />
                         </div>
+                        {/* Qué va a pasar al guardar: se queda a la vista. */}
+                        <p data-llegada={ll.tipo} className={`mt-2 text-[15px] font-semibold ${ll.tipo === 'menos' ? 'text-ambar-texto'
+                          : ll.tipo === 'igual' ? 'text-hueso/65' : 'text-cielo-texto'}`}>{ll.frase}</p>
+                        <button type="button" disabled={!!guardando || ll.personas < 1 || (ll.tipo === 'igual' && !cambioPrecio)}
+                          onClick={() => { const ag = contando.agregados; const pr = contando.precios; setContando(null); void llegoCon(r, ag, pr); }}
+                          className="boton boton-relleno boton-hito mt-2 w-full disabled:opacity-40">
+                          {ll.tipo === 'igual' && cambioPrecio ? `Llegaron ${ll.personas} · con este precio` : `Llegaron ${ll.personas}`}
+                        </button>
                       </div>
                     );
                   })()}
-                  {(() => {
-                    const mas = Math.max(0, contando.n - r.personas);
-                    const dichos = contando.agregados.reduce((s, a) => s + a.cantidad, 0);
-                    const falta = mas > 0 && dichos !== mas;
-                    return (
-                      <button type="button" disabled={!!guardando || contando.n === r.personas || falta}
-                        onClick={() => { const k = contando.n; const ag = contando.agregados; const pr = contando.precios; setContando(null); void llego(r, k, ag, pr); }}
-                        className="boton boton-relleno boton-hito mt-3 w-full disabled:opacity-40">
-                        {falta ? `Falta decir qué comen ${mas - dichos > 0 ? mas - dichos : 'los de más'}` : `Llegaron ${contando.n}`}
-                      </button>
-                    );
-                  })()}
-                  {/* Solo lo que pasa con el número elegido (2026-11-21, regla *lo que explica va en su ?*). */}
-                  {contando.n !== r.personas && (
-                    <p className="mt-2 text-[14px] text-hueso/65">
-                      {contando.n < r.personas
-                        ? 'Llegaron menos: la reserva no cambia y se le avisa al jefe de turno.'
-                        : 'Llegaron más: se suman a la mesa.'}
-                    </p>
-                  )}
                   <button type="button" className="boton mt-2 min-h-[44px]" onClick={() => setContando(null)}>Volver</button>
                 </div>
               ) : avisandoEsta ? (
@@ -417,7 +397,7 @@ export default function RecepcionVista() {
                 // Ya recibida: lo que quedó, y *Cambiar* por si fue un error.
                 <div className="flex items-center gap-2 px-3 pb-2.5">
                   <span className={`flex-1 text-[16px] font-bold ${vino
-                    ? (n !== r.personas + cuantosAgregados(r.agregados) ? 'text-ambar-texto' : 'text-verde-texto') : 'text-rojo-texto'}`}>
+                    ? (n !== reservadas + cuantosAgregados(r.agregados) ? 'text-ambar-texto' : 'text-verde-texto') : 'text-rojo-texto'}`}>
                     {vino ? `✓ Llegaron ${n}${n < r.personas ? ` de ${r.personas}` : ''}` : '✕ No vino'}
                     {vino && cuantosAgregados(r.agregados) > 0 && (
                       <span className="font-semibold text-cielo-texto"> · +{cuantosAgregados(r.agregados)} en la mesa</span>
@@ -438,8 +418,10 @@ export default function RecepcionVista() {
               ) : !bloqueada && (
                 <div className="grid grid-cols-2 gap-2 px-3 pb-3">
                   <button type="button" disabled={!!guardando}
-                    onClick={() => setContando({ fila: r.fila, n: r.personas + cuantosAgregados(r.agregados),
-                      agregados: leerAgregados(r.agregados), precios: leerPrecios(r.precios) })}
+                    onClick={() => setContando({ fila: r.fila,
+                      // Lo reservado, con lo ya agregado si se vuelve a contar.
+                      agregados: leerAgregados([r.menuBase ?? r.menu, r.agregados].filter(Boolean).join(' + ')),
+                      precios: leerPrecios(r.precios) })}
                     className={`tecla min-h-[52px] rounded-xl border-2 text-[18px] font-bold ${vino
                       ? 'border-verde-fuerte bg-verde-fuerte text-tinta'
                       : 'border-verde-fuerte text-verde-texto hover:bg-verde/10'}`}>
