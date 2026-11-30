@@ -121,7 +121,7 @@ export const GET = conLecturas([HOJA_CLIENTES, HOJA_PRESUPUESTOS, HOJA_LINEAS, H
         if (!p.idCliente) continue;
         (historial[p.idCliente] ??= []).push({
           id: p.id, folio: folioDe(p), fecha: p.fecha, periodo: p.periodo,
-          estado: estadoVisible(p, h), total: totalDe(lineasDe(lineas, p.id), p.descuento),
+          estado: estadoVisible(p, h), total: totalDe(lineasDe(lineas, p.id), p),
           grupo: grupoDe(p), recontactar: recontactoDe(p, h), anota: anotaEn.has(grupoDe(p)),
           envio: !porConfirmar.has(p.id) ? '' : esSuya(quien.usuario, p.creadoPor) ? 'pregunta'
             : !veEquipo ? '' : puedeTocarPresupuesto(quien.rol as Rol, quien.usuario, p.creadoPor) ? 'abre' : 'aviso',

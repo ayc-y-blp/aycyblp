@@ -125,7 +125,7 @@ export const POST = conLecturas([], async function POST(req: Request) {
     // cliente): ganar le toma la fecha a otro, y eso se hace con la plata
     // del anticipo adentro. Una cotización con anticipo 0 se gana sin él.
     const [cfg, cobros] = await Promise.all([leerConfig(), leerCobros()]);
-    const total = totalDe(suyas, p.descuento);
+    const total = totalDe(suyas, p);
     const cond = condicionesDe(p, total, cfg);
     // **Lo pagado es del evento, no de una alternativa** (2026-11-12): el
     // anticipo pudo quedar anotado en la A aunque el cliente eligió la B. Se

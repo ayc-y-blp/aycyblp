@@ -876,6 +876,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   de marketing** (`GTM-5NTVSRGW`), tal como la mandaron, en las 27 páginas del
   sitio menos `contacto.html`; en un PR, hasta el *"mergea"*. Ver `CLAUDE.md`,
   "La etiqueta de Google Tag Manager".
+- ***Sin IVA* en una cotización** (30-11-2026, lo pidió el cliente): un botón
+  en el paso 3 que deja cada precio tal como está escrito, sin sumar ni
+  desglosar el IVA; lo marca cualquiera que cotiza. Columna nueva al final de
+  `Presupuestos`: `Sin IVA`. En un PR, en preview hasta el *"mergea"*. Ver
+  `panel/CLAUDE.md`, "*Sin IVA* en una cotización".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

@@ -49,7 +49,7 @@ export function porConfirmarDelGrupo(
   alts: Presupuesto[], lineas: LineaPresupuesto[], hoy: Fecha
 ): Presupuesto | undefined {
   if (alts.some((a) => estaMandada(a.estado) || String(a.idReserva ?? '').trim())) return undefined;
-  return alts.find((a) => faltaConfirmarEnvio(a, totalDe(lineasDe(lineas, a.id), a.descuento), hoy));
+  return alts.find((a) => faltaConfirmarEnvio(a, totalDe(lineasDe(lineas, a.id), a), hoy));
 }
 
 /**
@@ -96,7 +96,7 @@ export function avisosSinConfirmar(
     salida.push({
       id: p.id, folio: folioDe({ id: grupoDe(p) }), cliente: p.cliente ?? '', empresa: p.empresaCliente ?? '',
       fecha: p.fecha, periodo: p.periodo, invitados: p.invitados,
-      total: totalDe(lineasDe(lineas, p.id), p.descuento)
+      total: totalDe(lineasDe(lineas, p.id), p)
     });
   }
   return salida.sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999'));

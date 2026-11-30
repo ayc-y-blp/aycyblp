@@ -348,6 +348,12 @@ export default function CotizacionDialogo({
   /** `''` es por definir. Ver `DOCUMENTO`. */
   const [documento, setDocumento] = useState<Documento>(p?.documento ?? '');
   /**
+   * **Sin IVA en esta cotización** (2026-11-30, lo pidió el cliente: *"se tiene
+   * que poder sacar el IVA de los productos en una cotización específica"*).
+   * Cada precio vale lo escrito; lo marca cualquiera que cotiza.
+   */
+  const [sinIva, setSinIva] = useState(!!p?.sinIva);
+  /**
    * Los datos de facturación **se escriben acá pero viven en la ficha**: al
    * guardar la cotización se guardan en el cliente, para no pedirlos de
    * nuevo la próxima vez. Nacen con lo que la ficha ya tenga.
@@ -603,7 +609,7 @@ export default function CotizacionDialogo({
     [lineas, datos.menus, invitados, publico, uf, reglaShow, arriendoForzado, arriendoDelDiaFn]);
   /** El mínimo del arriendo de esta cotización, para decirlo; también a quien puede pasar por encima. */
   const minimoArriendo = arriendoDelDiaFn ? arriendoDelDiaFn(personasParaMinimos(vistas, invitados)) : null;
-  const cuentas = cuentasDe(vistas, descuento);
+  const cuentas = cuentasDe(vistas, { descuento, sinIva });
   /**
    * **El descuento de la promoción ya va en las líneas** (2026-11-25): con el
    * lugar exclusivo, una cotización del sitio lo trae línea por línea —menos el
@@ -793,7 +799,7 @@ export default function CotizacionDialogo({
     idCliente, fechaReal, periodo: sinFecha ? periodo : '', invitados, tipoEvento, notas,
     descuento, motivo, documento, anticipoTxt, anticipoMontoTxt, saldoTxt, uf, fechaUF, estado, lineas: vistas,
     horario, ley20393, acuerdos, fact: facturacion, cambiosTxt, cancelTxt, reembolsoTxt,
-    segTxt, avisoTxt, exclusivo, socio, redactarAntes, promocion
+    segTxt, avisoTxt, exclusivo, socio, redactarAntes, promocion, sinIva
   });
   const [guardada, setGuardada] = useState<string | null>(null);
   useEffect(() => { if (p) setGuardada(firma); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -840,6 +846,7 @@ export default function CotizacionDialogo({
       ['tipo de evento', tipoEvento],
       ['descuento sobre el total', `${descuento || 0}%`],
       ['documento', documento],
+      ['IVA', sinIva ? 'sin IVA' : 'con IVA'],
       ['socio comercial', nombreSocio(socio) || 'ninguno'],
       ['día exclusivo', exclusivo],
       ['anticipo', anticipoMontoTxt.trim() ? enPesos(Number(anticipoMontoTxt))
@@ -1026,7 +1033,7 @@ export default function CotizacionDialogo({
         anticipo: anticipoTxt, anticipoMonto: anticipoMontoTxt, saldoDias: saldoTxt,
         horario, ley20393, acuerdos,
         cambiosFecha: cambiosTxt, cancelacionDias: cancelTxt, reembolso: reembolsoTxt,
-        seguimientoDias: segTxt, avisoEvento: avisoTxt, exclusivo, socio, redactarAntes,
+        seguimientoDias: segTxt, avisoEvento: avisoTxt, exclusivo, socio, redactarAntes, sinIva,
         // La promoción solo se edita en una cotización ya creada (el paso Productos).
         ...(p ? { promocion } : {}),
         ...(uf ? { uf, fechaUF } : {}),
@@ -1584,7 +1591,7 @@ export default function CotizacionDialogo({
   const enElLink = p ? paraElLink(p, alternativas) : [];
   const siguienteLetra = String.fromCharCode(65 + alts.length);
   const totalAlt = (a: Presupuesto) => a.id === p?.id ? cuentas.total
-    : totalDe(lineasDe(datos.lineas ?? [], a.id), a.descuento);
+    : totalDe(lineasDe(datos.lineas ?? [], a.id), a);
   const resumenLink = enElLink.length > 1
     ? enElLink.map((a) => `${letraDe(a, alternativas)} ${enPesos(totalAlt(a))}`).join(' · ') : '';
 
@@ -2586,7 +2593,7 @@ export default function CotizacionDialogo({
                           </Campo>
                           )}
                           {l.precioUF > 0 ? (
-                            <Campo etiqueta={`Precio en UF${l.ivaIncluido ? ' (con IVA)' : ' (+ IVA)'}`}
+                            <Campo etiqueta={`Precio en UF${sinIva ? ' (sin IVA)' : l.ivaIncluido ? ' (con IVA)' : ' (+ IVA)'}`}
                               ancho="w-auto lg:col-start-3 lg:row-start-1" ayuda="precioLinea" rotuloClase="lg:sr-only">
                               <input type="text" inputMode="decimal" defaultValue={String(l.precioUF).replace('.', ',')}
                                 onBlur={(e) => cambiarLinea(i, { precioUF: aPrecio(e.target.value) || l.precioUF })}
@@ -2597,7 +2604,7 @@ export default function CotizacionDialogo({
                               </p>
                             </Campo>
                           ) : (
-                          <Campo etiqueta={`Precio${l.ivaIncluido ? ' (con IVA)' : ' (+ IVA)'}`}
+                          <Campo etiqueta={`Precio${sinIva ? ' (sin IVA)' : l.ivaIncluido ? ' (con IVA)' : ' (+ IVA)'}`}
                             ancho="w-48 lg:col-start-3 lg:row-start-1 lg:w-32" ayuda="precioLinea" rotuloClase="lg:sr-only">
                             {showMinimo && reglaShow ? (
                               // Con mínimo, el precio se aplica al salir del campo: así
@@ -2655,7 +2662,7 @@ export default function CotizacionDialogo({
                                            lg:ml-0 lg:text-right">
                             {enPesos(totalDeLinea(l))}
                             <span className="ml-1 text-[13px] font-normal text-hueso/60">
-                              {l.ivaIncluido ? 'con IVA' : '+ IVA'}
+                              {sinIva ? 'sin IVA' : l.ivaIncluido ? 'con IVA' : '+ IVA'}
                             </span>
                           </span>
                         </div>
@@ -2730,8 +2737,11 @@ export default function CotizacionDialogo({
               {/* En el computador, las cuentas van en una fila: el
                   descuento sobre el total, y neto, IVA y total. */}
               <div className="mb-2 flex flex-wrap items-center gap-2 lg:mb-0">
+                {/* En el computador, *Descuento total* (2026-11-30): con *Sacar*
+                    el IVA en la misma fila, las cuentas no cabían al lado. */}
                 <span className="text-[13px] font-medium uppercase tracking-wide text-hueso/60">
-                  Descuento sobre el total
+                  <span className="lg:hidden">Descuento sobre el total</span>
+                  <span className="hidden lg:inline">Descuento total</span>
                 </span>
                 <AyudaCorta tema="descuentoTotal" />
                 {botonesDescuento.map((d) => (
@@ -2772,14 +2782,26 @@ export default function CotizacionDialogo({
               </div>
               <dl className="ml-auto max-w-xs space-y-1 text-[15px] tabular-nums lg:flex lg:max-w-none lg:items-baseline
                              lg:gap-x-5 lg:space-y-0">
-                <div className="flex justify-between lg:gap-2"><dt>Neto</dt><dd>{enPesos(cuentas.subtotal)}</dd></div>
+                <div className="flex justify-between lg:gap-2"><dt>{sinIva ? 'Subtotal' : 'Neto'}</dt><dd>{enPesos(cuentas.subtotal)}</dd></div>
                 {cuentas.descuento > 0 && (
                   <div className="flex justify-between text-rojo-texto lg:gap-2">
                     <dt>Descuento {descuento}%</dt><dd>−{enPesos(cuentas.descuento)}</dd>
                   </div>
                 )}
-                <div className="flex justify-between lg:gap-2">
-                  <dt>IVA {Math.round(IVA * 100)}%</dt><dd>{enPesos(cuentas.iva)}</dd>
+                {/* **Sin IVA** (2026-11-30): el botón va en la fila del IVA, que
+                    es lo que saca. Al lado del descuento empujaba las cuentas a
+                    otra fila y la ventana dejaba de caber. */}
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="flex items-center gap-2">
+                    {sinIva ? <span className="font-semibold text-oro">Sin IVA</span> : <>IVA {Math.round(IVA * 100)}%</>}
+                    <button type="button" aria-pressed={sinIva} onClick={() => setSinIva((v) => !v)}
+                      aria-label={sinIva ? 'Volver a cobrar el IVA' : 'Sacar el IVA de esta cotización'}
+                      className="boton boton-angosto min-h-[36px] text-[13px]">
+                      {sinIva ? '↺ Con IVA' : 'Sacar'}
+                    </button>
+                    <AyudaCorta tema="sinIva" />
+                  </dt>
+                  {!sinIva && <dd>{enPesos(cuentas.iva)}</dd>}
                 </div>
                 <div className="flex justify-between border-t border-hueso/20 pt-1 text-[20px] font-bold lg:gap-2
                                 lg:border-0 lg:pt-0">

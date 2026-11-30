@@ -229,7 +229,7 @@ function Alternativa({ p, letra, lineas, cfg, distintaFecha, propios, empresas }
 }) {
   // **Las cuentas como en una cotización** (Fase 2): cada línea en neto, el
   // descuento sobre el total, y el IVA encima. Ver `cuentasDe()`.
-  const cuentas = cuentasDe(lineas, p.descuento);
+  const cuentas = cuentasDe(lineas, p);
   const cond = condicionesDe(p, cuentas.total, cfg);
   // **Un plazo que ya pasó no se ofrece** (regla B, 2026-11-23): con el evento
   // más cerca que el plazo del saldo, todo se paga al reservar, como dice el
@@ -256,7 +256,7 @@ function Alternativa({ p, letra, lineas, cfg, distintaFecha, propios, empresas }
           {propios.map((x, i) => <Producto key={x.nombre} p={x} primero={i === 0} />)}
         </div>
       )}
-      <TablaCotizacion lineas={lineas} cuentas={cuentas} descuento={p.descuento}
+      <TablaCotizacion lineas={lineas} cuentas={cuentas} descuento={p.descuento} sinIva={!!p.sinIva}
         uf={p.uf} fechaUF={p.fechaUF} empresas={empresas} />
 
       {/* **Las condiciones de pago**, de la misma función que usa la

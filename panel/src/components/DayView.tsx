@@ -1540,7 +1540,7 @@ export default function DayView(
           grupos.get(g)!.push(p);
         }
         const gente = (p: Presupuesto) => gentePosible(p, lineasDe(cotizado.lineas, p.id));
-        const total = (p: Presupuesto) => totalDe(lineasDe(cotizado.lineas, p.id), p.descuento);
+        const total = (p: Presupuesto) => totalDe(lineasDe(cotizado.lineas, p.id), p);
         const filas = [...grupos.values()].map((alts) => {
           const principal = principalDe(alts, () => true);
           const totales = alts.map(total);

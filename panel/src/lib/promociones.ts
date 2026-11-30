@@ -934,7 +934,7 @@ export function avisosDelSitio(
       id: p.id, folio: folioDe(p), cliente: p.cliente ?? '', empresa: p.empresaCliente ?? '',
       promo: String(p.origen ?? '').replace(/^sitio\s*·\s*/i, ''),
       fecha: String(p.fecha ?? ''), invitados: p.invitados,
-      total: totalDe(lineasDe(lineas, p.id), p.descuento)
+      total: totalDe(lineasDe(lineas, p.id), p)
     }))
     .sort((a, b) => a.fecha.localeCompare(b.fecha));
 }

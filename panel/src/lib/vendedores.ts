@@ -433,10 +433,10 @@ export const marcaComision = (c: { monto: number; detalle: string }) => [String(
 export function baseDeVenta(p: Pick<Presupuesto, 'id' | 'descuento' | 'invitados'>, lineas: LineaPresupuesto[],
   menus: Pick<Menu, 'nombre' | 'bonoVendedor'>[]): BaseVenta {
   const suyas = lineasDe(lineas, p.id);
-  const cuentas = cuentasDe(suyas, p.descuento);
+  const cuentas = cuentasDe(suyas, p);
   const conBono = (concepto: string) => menus.find((m) => m.bonoVendedor && normalizar(m.nombre) === normalizar(concepto));
   const premium = suyas.filter((l) => conBono(l.concepto));
-  const cp = cuentasDe(premium, p.descuento);
+  const cp = cuentasDe(premium, p);
   const personas = suyas.reduce((n, l) => n + Math.max(0, l.personas), 0) || Number(p.invitados) || 0;
   return { total: cuentas.total, neto: cuentas.neto, personas,
     premium: { total: premium.length ? cp.total : 0, neto: premium.length ? cp.neto : 0,

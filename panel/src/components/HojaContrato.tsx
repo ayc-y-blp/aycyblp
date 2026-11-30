@@ -38,7 +38,7 @@ export default function HojaContrato({ p, lista, lineas, clientes, cfg, empresas
   empresas?: OtraEmpresa[];
 }) {
   const negocio = negocioDe(cfg.empresa);
-  const cuentas = cuentasDe(lineas, p.descuento);
+  const cuentas = cuentasDe(lineas, p);
   // **Qué incluye, también en el contrato** (2026-11-24, lo pidió el cliente):
   // la misma pieza de la cotización, con lo que se contrató. Lo que cobra
   // otra empresa no entra: ya va aparte, bajo la tabla.
@@ -114,7 +114,7 @@ export default function HojaContrato({ p, lista, lineas, clientes, cfg, empresas
           ))}
           {c.tabla && (
             <div className="mt-3 text-sm">
-              <TablaCotizacion lineas={lineas} cuentas={cuentas} descuento={p.descuento}
+              <TablaCotizacion lineas={lineas} cuentas={cuentas} descuento={p.descuento} sinIva={!!p.sinIva}
                 uf={p.uf} fechaUF={p.fechaUF} empresas={empresas} />
               <QueIncluye casa={incluye.casa} comunes={incluye.comunes} varias={false} />
             </div>
