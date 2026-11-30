@@ -13,9 +13,9 @@
  * | Alcance | Quién | Qué ve del contacto |
  * |---|---|---|
  * | `todo` | administrador, operaciones, pagos, gerencia, y cualquier cuenta con *Vista gerencia* | todo |
- * | `desdeHoy` | encargado de turno | el de las reservas de hoy en adelante: lo necesita para avisar o llamar a un atrasado, no el historial |
+ * | `desdeHoy` | encargado de turno y, desde el 2026-11-30, la anfitriona | el de las reservas de hoy en adelante: lo necesita para avisar o llamar a un atrasado, no el historial. La anfitriona contesta el teléfono y anota reservas en la semana (lo pidió el cliente: *"quiero que ella vea el número completo también"*) |
  * | `propio` | vendedor | el de sus reservas y sus clientes; de los demás, el nombre y el teléfono tapado (`···· 5678`), para reconocer un cliente repetido sin tener el dato. Tampoco la plata de reservas ajenas |
- * | `nada` | anfitriona y cualquier rol que no se conozca | nada |
+ * | `nada` | cualquier rol que no se conozca | nada |
  *
  * **Un rol que no está en la lista cae en `nada`**: si mañana aparece un rol
  * nuevo, ve de menos hasta que alguien decida, nunca de más.
@@ -32,7 +32,7 @@ export function alcanceDeContacto(rol: string, gerencia = false): Alcance {
   if (rol === ROL.admin || rol === ROL.operaciones || rol === ROL.pagos || rol === ROL.gerencia) return 'todo';
   // *Vista gerencia* amplía lo que se ve (`puedeVer()`): ve lo de la gerencia.
   if (gerencia && rol !== ROL.ninguno) return 'todo';
-  if (rol === ROL.encargado) return 'desdeHoy';
+  if (rol === ROL.encargado || rol === ROL.anfitrion) return 'desdeHoy';
   if (rol === ROL.vendedor) return 'propio';
   return 'nada';
 }

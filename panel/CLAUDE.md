@@ -303,9 +303,12 @@ que tampoco influye en la próxima llamada de control a Shopify"*.
   día: *"la anfitriona sí tiene que poder editar el teléfono… contesta el
   teléfono durante la semana… también puede poder mover el día. Y también
   quiero el botón en la recepción"*):
-  - **El teléfono**: le sigue llegando tapado (*···· 0636*), así que el campo
-    parte en blanco y se manda solo si escribe uno nuevo. El servidor lo acepta
-    de la anfitriona si viene entero; uno tapado nunca pisa el de verdad.
+  - **El teléfono**: **la anfitriona ve el número completo de las reservas de
+    hoy en adelante** (tercera pasada, el mismo día: *"sí, quiero que ella vea
+    el número completo también"*): pasa de `nada` a `desdeHoy` en
+    `alcanceDeContacto()`, igual que el encargado de turno; el historial sigue
+    tapado. En la ventana el campo trae el número y se corrige ahí. Uno tapado
+    nunca pisa el de verdad.
   - **El día**: de hoy en adelante, nunca a uno pasado (403). En una de
     Shopify queda en `Cambiado en el panel` y la tienda no lo devuelve.
   - **En la Recepción**, *✎ Editar* al lado de *📣 Avisar al jefe de turno*, en

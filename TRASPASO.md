@@ -855,8 +855,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   Recepción; el
   servidor rechaza cualquier cambio a lo que vino de la tienda, y si vienen
   menos queda una nota para decidir la devolución (sin aprobación de pagos).
-  En preview hasta el *"mergea"*. Ver `panel/CLAUDE.md`, "✎ Editar, también en
-  una reserva de Shopify".
+  **La anfitriona ve el teléfono completo de las reservas de hoy en adelante**
+  (`desdeHoy`, como el encargado de turno; lo pidió el cliente). **PR #398,
+  mergeado el 30-11-2026** con el *"mergea"* del cliente. Ver
+  `panel/CLAUDE.md`, "✎ Editar, también en una reserva de Shopify".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

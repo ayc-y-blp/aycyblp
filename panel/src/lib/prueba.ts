@@ -5794,7 +5794,7 @@ console.log('\nEl contacto de los clientes, por rol');
   const { ROL: R } = await import('./auth.ts');
   ok([R.admin, R.operaciones, R.pagos, R.gerencia].every((r) => alcanceDeContacto(r) === 'todo')
      && alcanceDeContacto(R.encargado) === 'desdeHoy' && alcanceDeContacto(R.vendedor) === 'propio'
-     && alcanceDeContacto(R.anfitrion) === 'nada' && alcanceDeContacto('rol-nuevo') === 'nada'
+     && alcanceDeContacto(R.anfitrion) === 'desdeHoy' && alcanceDeContacto('rol-nuevo') === 'nada'
      && alcanceDeContacto(R.anfitrion, true) === 'todo' && alcanceDeContacto(R.ninguno, true) === 'nada',
      'cada rol con su alcance; un rol que no se conoce no ve nada, y Vista gerencia ve lo de la gerencia');
   ok(taparTelefono('+56 9 4009 6228') === '···· 6228' && taparTelefono('') === '' && estaTapado(taparTelefono('+56 9 4009 6228'))

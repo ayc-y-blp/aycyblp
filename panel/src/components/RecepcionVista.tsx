@@ -59,6 +59,7 @@ interface R {
   llegada?: string;
   /** Para ✎ Editar (2026-11-30). */
   manual?: boolean; deCotizacion?: boolean; notaPago?: string; pagada?: boolean; fecha?: string;
+  telefono?: string; contactoTapado?: boolean;
   /** Cómo se ingresa en Fudo, armado por el servidor. */
   ingreso?: Ingreso | null;
   /** La mesa (2026-11-17): lo agregado, el valor final y con qué se puede agregar. */
