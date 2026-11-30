@@ -259,6 +259,22 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## La empresa de quien reserva, en una reserva a mano (2026-11-30)
+
+Lo pidió el cliente con una foto de *Agregar reserva*: *"agregar campo empresas
+al agregar una reserva a mano también"*.
+
+- **Un campo *Empresa*** en *Quién reserva*, bajo el nombre, de texto libre
+  (*Si viene por una empresa*). Es el mismo formulario en la página del día, la
+  Recepción y al editar.
+- **Columna nueva al final de `Reservas`: `Empresa`** (`empresaReserva`), que se
+  agrega sola la primera vez que se escribe una y que Shopify no toca.
+- **Se ve en la línea de la reserva** de la página del día: *✍ A mano ·
+  MANUAL-… · Constructora Maipo*, como la empresa de una que viene de una
+  cotización.
+- **Lecturas de Google**: ninguna más. **Ningún permiso cambió.** Ninguna ayuda
+  describe los campos del formulario.
+
 ## Quién cotizó, en todas las filas de cotizaciones (2026-11-30)
 
 Lo pidió el cliente con una foto del día abierto en el calendario de

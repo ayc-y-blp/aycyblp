@@ -126,6 +126,8 @@ export async function crearReserva(r: Omit<Reserva, 'id' | 'fila' | 'creada'>): 
   if (r.pagoRevisado) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS.pagoRevisado);
   // La mesa en que se sentó (2026-11-28): solo si viene.
   if (r.numeroMesa) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS.numeroMesa);
+  // La empresa de quien reserva (2026-11-30): solo si viene.
+  if (r.empresaReserva) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS.empresaReserva);
   // El show de quien come a la carta (2026-11-28): solo si viene.
   if (r.showAparte) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS.showAparte);
   // El precio escrito de un menú (2026-11-29): solo si viene.
@@ -168,7 +170,7 @@ export async function editarReserva(fila: number, cambios: Partial<Reserva>): Pr
   }
   // El cobro en el local (2026-11-23, `cobroLocal.ts`), y si se cayó o qué se
   // cambió en el panel de una de Shopify (2026-11-25, `caida.ts`).
-  for (const k of ['cobroLocal', 'comprobanteCobro', 'cobroCerrado', 'cayo', 'cambiadoEnPanel', 'numeroMesa', 'showAparte', 'precios'] as const) {
+  for (const k of ['cobroLocal', 'comprobanteCobro', 'cobroCerrado', 'cayo', 'cambiadoEnPanel', 'numeroMesa', 'empresaReserva', 'showAparte', 'precios'] as const) {
     if (cambios[k] !== undefined) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS[k]);
   }
   const previa = filas[fila - 1];

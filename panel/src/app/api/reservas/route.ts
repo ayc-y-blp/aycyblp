@@ -186,6 +186,7 @@ export const POST = conLecturas([], async function POST(req: Request) {
       tipoPago: '', estadoPago: b.estadoPago ?? '',
       notaPago: String(b.notaPago ?? '').trim(),
       numeroMesa: String(b.numeroMesa ?? '').trim().slice(0, 30),
+      empresaReserva: String(b.empresaReserva ?? '').trim().slice(0, 80),
       // El show de quien come a la carta (2026-11-28): se limpia en `textoShowAparte()`.
       showAparte: textoShowAparte(showAparte(b.showAparte)),
       precios: textoPrecios(leerPrecios(b.precios)),

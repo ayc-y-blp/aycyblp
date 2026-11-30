@@ -794,7 +794,8 @@ export default function DayView(
                 ? [[`${palabraDeOrigen('cotizacion')} N° ${folio}`, true], [origen.empresa[r.id] ?? '', false],
                    [`vendió ${origen.vendedor[r.id] || deCotizacion?.creadoPor || 'sin vendedor'}`, false],
                    [origen.socio[r.id] ? `socio ${origen.socio[r.id]}` : '', false]] as [string, boolean][]
-                : [[palabraDeOrigen(origenDeReserva(r, false)), true], [r.id, true]] as [string, boolean][])
+                : [[palabraDeOrigen(origenDeReserva(r, false)), true], [r.id, true],
+                   [r.empresaReserva ?? '', false]] as [string, boolean][])
                 .filter(([t]) => t)
                 .map(([t, entero], k) => (
                   <span key={k} className={entero ? 'whitespace-nowrap' : 'break-words'}>{k ? '· ' : ''}{t}</span>
