@@ -21,6 +21,7 @@ import Dialogo from './Dialogo';
 import { LARGO_MINIMO_CLAVE, ROLES_DE_CUENTA, esRolDeCuenta, type Rol } from '@/lib/auth';
 import { NOMBRE_ROL, RESUMEN_ROL, resumenRol } from '@/lib/roles';
 import AyudaCorta from './AyudaCorta';
+import CampoClave from './CampoClave';
 
 interface Fila {
   nombre: string;
@@ -324,8 +325,8 @@ export default function UsuariosEditor() {
                 la planilla solo guarda una huella. Si se pierde, se pone una nueva.</p>
             </AyudaCorta>
           </p>
-          <input type="password" value={clave} autoFocus className={`${ENTRADA} mt-4`}
-            placeholder="nueva contraseña"
+          <CampoClave value={clave} autoFocus className="mt-4" entrada={ENTRADA}
+            placeholder="nueva contraseña" autoComplete="new-password"
             onChange={(e) => setClave(e.target.value)} />
           <div className="mt-5 flex items-center gap-3">
             <span className="flex-1" />
