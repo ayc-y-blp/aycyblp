@@ -78,7 +78,7 @@ export function unaPorGrupo(lista: Presupuesto[], ctx: Pick<ContextoLista, 'toda
 }
 
 export const totalDeCotizacion = (p: Presupuesto, ctx: Pick<ContextoLista, 'lineas'>) =>
-  totalDe(lineasDe(ctx.lineas, p.id), p.descuento);
+  totalDe(lineasDe(ctx.lineas, p.id), p);
 
 export const esGanada = (p: Presupuesto, hoy: string) => estadoVisible(p, hoy) === ESTADO_PRESUPUESTO.aceptado;
 export const esPerdida = (p: Presupuesto, hoy: string) => estadoVisible(p, hoy) === ESTADO_PRESUPUESTO.rechazado;

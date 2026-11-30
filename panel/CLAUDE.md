@@ -259,6 +259,34 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## *Sin IVA* en una cotización (2026-11-30)
+
+Lo pidió el cliente: *"se tiene que poder sacar el IVA de los productos en una
+cotización específica"*. Decidió que **el precio queda tal como está escrito**
+(una línea de $44.000 queda en $44.000, no baja al neto) y que **lo marca
+cualquiera que cotiza**, sin pedirlo.
+
+- **Un botón *Sin IVA* en el paso 3**, al lado del descuento sobre el total y
+  de *🎁 Promoción…*, con su `?` (`sinIva`). Se marca y se desmarca; se guarda
+  solo, como el resto de la cotización.
+- **La cuenta** (`cuentasDe()` con la tasa en 0, `tasaDe()`): cada línea vale
+  lo escrito —también una *+ IVA*, que deja de sumar el 19%—, con sus
+  descuentos, y neto y total son lo mismo. `cuentasDe()` y `totalDe()` reciben
+  ahora la cotización entera (`{ descuento, sinIva }`) en vez del descuento
+  solo; un número sigue siendo el descuento. Así el total sin IVA llega solo a
+  la Lista, los calendarios, la reserva al ganarla, el anticipo, la comisión,
+  la caja de Fudo (*acordado $44.000 sin IVA*) y la gente posible.
+- **El pie** dice *Subtotal* (en vez de *Neto*), el descuento y el *Total*, sin
+  la fila del IVA; en la hoja del cliente y el contrato (`TablaCotizacion` con
+  `sinIva`), las columnas van sin *neto* y la frase de abajo dice *Esta
+  cotización no lleva IVA: cada precio vale tal como está escrito*.
+- **Lo que cobra otra empresa no cambia**: lo cobra ella, con su IVA.
+- **Columna nueva al final de `Presupuestos`: `Sin IVA`** (`sí` o en blanco).
+  En una ganada de un día cerrado, la lista de cambios dice *IVA: con IVA →
+  sin IVA*.
+- **Lecturas de Google**: ninguna más. **Ningún permiso cambió.** **Ayuda**:
+  `sinIva`, nueva.
+
 ## Guardar sin pisar lo de otro (2026-11-30)
 
 Lo preguntó el cliente: *"¿nos conviene cambiar a Supabase en este momento del

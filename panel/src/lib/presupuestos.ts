@@ -291,7 +291,16 @@ export const COL_PRESUPUESTOS = {
    * *"que valga el descuento de la promoción"*) y su arriendo se perdona como
    * dice la promoción.
    */
-  promocion: 'Promoción'
+  promocion: 'Promoción',
+  /**
+   * **Sin IVA en esta cotización** (2026-11-30, lo pidió el cliente: *"se
+   * tiene que poder sacar el IVA de los productos en una cotización
+   * específica"*). `sí` o en blanco. Marcada, cada precio vale tal como está
+   * escrito —ni se le suma el IVA ni se desglosa— (lo decidió el cliente: una
+   * línea de $44.000 queda en $44.000), y el pie dice un solo total. La marca
+   * cualquiera que cotiza.
+   */
+  sinIva: 'Sin IVA'
 } as const;
 
 /** Una fila por línea cotizada. También por nombre de columna. */
@@ -500,6 +509,8 @@ export interface Presupuesto {
   coordinadas?: string;
   /** La promoción aplicada, su ID. Ver `COL_PRESUPUESTOS.promocion`. */
   promocion?: string;
+  /** Sin IVA en esta cotización: ver `COL_PRESUPUESTOS.sinIva`. */
+  sinIva?: boolean;
   exclusividad?: string;
   diaPausado?: string;
   /** La comisión congelada del vendedor: *"285000 · cómo se calculó"*. */
@@ -642,12 +653,26 @@ export interface Cuentas {
   total: number;
 }
 
+/**
+ * **El descuento sobre el total, o la cotización entera** (2026-11-30): con la
+ * cotización, `cuentasDe()` y `totalDe()` leen además si va *Sin IVA*. Un
+ * número solo es el descuento, como siempre.
+ */
+export type SobreElTotal = number | { descuento?: number; sinIva?: boolean };
+
+/** La tasa de una cotización: 0 si va *Sin IVA* (`COL_PRESUPUESTOS.sinIva`). */
+export const tasaDe = (p?: { sinIva?: boolean } | null) => (p?.sinIva ? 0 : IVA);
+
 export function cuentasDe(
   lineas: (Pick<LineaPresupuesto, 'cantidad' | 'precio'> &
            { descuento?: number; ivaIncluido?: boolean; loCobra?: string })[],
-  descuentoTotal = 0,
-  tasa = IVA
+  sobre: SobreElTotal = 0,
+  tasaDada?: number
 ): Cuentas {
+  const descuentoTotal = typeof sobre === 'number' ? sobre : (sobre.descuento ?? 0);
+  // **Sin IVA, la tasa es 0**: cada línea vale lo escrito, sea *con IVA* o
+  // *+ IVA*, y neto y total son lo mismo.
+  const tasa = tasaDada ?? (typeof sobre === 'number' ? IVA : tasaDe(sobre));
   // **Lo que cobra otra empresa no es nuestro** (2026-11-23): el karting va
   // aparte, así que no entra en el total, el anticipo, la comisión ni la
   // reserva, que salen todos de acá. Se muestra con `otrasEmpresas()`.
@@ -725,8 +750,8 @@ export function porCoordinar(
 export const totalDe = (
   lineas: (Pick<LineaPresupuesto, 'cantidad' | 'precio'> &
            { descuento?: number; ivaIncluido?: boolean; loCobra?: string })[],
-  descuentoTotal = 0
-) => cuentasDe(lineas, descuentoTotal).total;
+  sobre: SobreElTotal = 0
+) => cuentasDe(lineas, sobre).total;
 
 /** Cuánta gente cotiza el presupuesto completo. */
 export const personasDe = (lineas: LineaPresupuesto[]) =>
@@ -1026,7 +1051,7 @@ export function posiblesPorDia(
     if (!esFecha(p.fecha)) continue;
     const suyas = porPresupuesto.get(p.id) ?? [];
     const clave = `${p.fecha}|${p.grupo || p.id}`;
-    const esta = { fecha: p.fecha, personas: gentePosible(p, suyas), total: totalDe(suyas, p.descuento) };
+    const esta = { fecha: p.fecha, personas: gentePosible(p, suyas), total: totalDe(suyas, p) };
     const antes = porGrupo.get(clave);
     if (!antes || esta.personas > antes.personas) porGrupo.set(clave, esta);
   }
@@ -1112,7 +1137,7 @@ export function reservaDesdePresupuesto(
     personas: gentePosible(p, lineas),
     // El total de la cotización, con sus descuentos y el IVA: es lo que se
     // le va a cobrar.
-    monto: totalDe(lineas, p.descuento),
+    monto: totalDe(lineas, p),
     // **Solo lo escribe Shopify**, igual que en una reserva anotada a mano:
     // acá no se compró ninguna variante.
     tipoPago: '',
@@ -1214,6 +1239,7 @@ export function leerPresupuestosDe(filas: string[][]): Presupuesto[] {
       avisoVisto: en(f, i.avisoVisto).trim(),
       coordinadas: en(f, i.coordinadas).trim(),
       promocion: en(f, i.promocion).trim(),
+      sinIva: /^s[ií]/i.test(en(f, i.sinIva).trim()),
       comisionSocio: en(f, i.comisionSocio).trim(),
       saldoDias: numeroONulo(en(f, i.saldoDias), 365),
       uf: aPrecio(en(f, i.uf)),
@@ -1300,6 +1326,7 @@ export function filaPresupuesto(
   poner(i.avisoVisto, p.avisoVisto ?? '');
   poner(i.coordinadas, p.coordinadas ?? '');
   poner(i.promocion, p.promocion ?? '');
+  poner(i.sinIva, p.sinIva ? 'sí' : '');
   poner(i.comisionSocio, p.comisionSocio ?? '');
   poner(i.saldoDias, p.saldoDias === null ? '' : String(p.saldoDias));
   poner(i.uf, p.uf ? String(p.uf) : '');

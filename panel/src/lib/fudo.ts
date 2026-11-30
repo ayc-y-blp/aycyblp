@@ -125,7 +125,7 @@ function lineasAgregados(agregados: string | undefined, menus: Menu[], precios: 
  *   nuestra caja.
  */
 export function acordadoDe(
-  p: Pick<Presupuesto, 'id' | 'descuento'>,
+  p: Pick<Presupuesto, 'id' | 'descuento' | 'sinIva'>,
   lineas: LineaPresupuesto[],
   menus: Menu[]
 ): Acordado {
@@ -138,7 +138,8 @@ export function acordadoDe(
     if (l.precio <= 0) {
       return { que, enFudo: '$0 · incluido, sin costo', detalle: '', distinto: false };
     }
-    const masIva = l.ivaIncluido === false;
+    // **Sin IVA** (2026-11-30): el precio vale lo escrito, también una línea *+ IVA*.
+    const masIva = l.ivaIncluido === false && !p.sinIva;
     const d = Number(l.descuento) || 0;
     const unidad = Math.round(l.precio * (1 - d / 100) * (masIva ? 1 + IVA : 1));
     const enUF = (l.precioUF ?? 0) > 0 || m?.moneda === MONEDA.uf;
@@ -148,7 +149,7 @@ export function acordadoDe(
     return {
       que,
       enFudo: cantidad > 1 ? `${pesos(unidad)} c/u · ${pesos(unidad * cantidad)}` : pesos(unidad),
-      detalle: `acordado ${pesos(l.precio)}${masIva ? ' + IVA' : ' IVA incluido'}`
+      detalle: `acordado ${pesos(l.precio)}${p.sinIva ? ' sin IVA' : masIva ? ' + IVA' : ' IVA incluido'}`
         + (d > 0 ? ` · −${d}%` : '')
         + (otroPrecio ? ` · lista ${pesos(lista)}${ivaLista}` : '')
         + (enUF ? ' · en UF, a la UF de la cotización' : ''),
@@ -159,7 +160,7 @@ export function acordadoDe(
   if (dTotal > 0) {
     salida.push({ que: 'Descuento sobre el total', enFudo: `−${dTotal}% a la cuenta`, detalle: '', distinto: true });
   }
-  return { folio: folioDe(p), lineas: salida, total: cuentasDe(propias, dTotal).total };
+  return { folio: folioDe(p), lineas: salida, total: cuentasDe(propias, { descuento: dTotal, sinIva: p.sinIva }).total };
 }
 
 /**

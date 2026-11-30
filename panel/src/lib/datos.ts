@@ -2057,7 +2057,7 @@ export async function actualizarPagoDeReserva(idPresupuesto: string): Promise<vo
   if (fila < 2) return;
   const r = leerReservasDe(filas).find((x) => x.fila === fila);
   if (!r || liberaCupo(r.estadoPago)) return;
-  const total = totalDe(lineasDe(lineas, p.id), p.descuento);
+  const total = totalDe(lineasDe(lineas, p.id), p);
   const e = estadoCobros({ anticipo: 0, total }, cobrosDe(cobros, p.id));
   const { estado, abonado } = pagoPorCobros(total, e.pagado);
   if (r.estadoPago !== estado || (r.abonado ?? null) !== abonado) {

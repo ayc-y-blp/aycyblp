@@ -10,7 +10,12 @@ import { enUF } from '@/lib/uf';
 import { enPesos } from '@/lib/ocupacion';
 import { empresaDe, datosDe, type OtraEmpresa } from '@/lib/otrasEmpresas';
 
-export default function TablaCotizacion({ lineas, cuentas, descuento, uf, fechaUF, empresas = [] }: {
+export default function TablaCotizacion({ lineas, cuentas, descuento, uf, fechaUF, empresas = [], sinIva = false }: {
+  /**
+   * **Sin IVA en esta cotización** (2026-11-30, `COL_PRESUPUESTOS.sinIva`):
+   * cada precio va tal como está escrito, sin columna de neto ni fila de IVA.
+   */
+  sinIva?: boolean;
   lineas: LineaPresupuesto[];
   /** Las otras empresas (2026-11-24): sus datos van bajo lo que cobra cada una. */
   empresas?: OtraEmpresa[];
@@ -22,7 +27,8 @@ export default function TablaCotizacion({ lineas, cuentas, descuento, uf, fechaU
 }) {
   const tasaIVA = Math.round(IVA * 100);
   const precioNeto = (precio: number, ivaIncluido: boolean) =>
-    Math.round(ivaIncluido ? precio / (1 + IVA) : precio);
+    Math.round(ivaIncluido && !sinIva ? precio / (1 + IVA) : precio);
+  const neto = sinIva ? '' : ' neto';
   const p = { descuento, uf, fechaUF };
   // **Lo que cobra otra empresa va aparte** (2026-11-23): el karting no está
   // en nuestro total, así que tampoco en estas líneas. Va debajo, con quién
@@ -53,8 +59,8 @@ export default function TablaCotizacion({ lineas, cuentas, descuento, uf, fechaU
               <span className="sm:hidden" aria-hidden>Cant.</span>
               <span className="sr-only sm:not-sr-only">Cantidad</span>
             </th>
-            <th className="py-2 pr-1.5 text-right sm:pr-3">Precio neto</th>
-            <th className="py-2 text-right">Subtotal neto</th>
+            <th className="py-2 pr-1.5 text-right sm:pr-3">Precio{neto}</th>
+            <th className="py-2 text-right">Subtotal{neto}</th>
           </tr>
         </thead>
         <tbody>
@@ -70,7 +76,7 @@ export default function TablaCotizacion({ lineas, cuentas, descuento, uf, fechaU
               </td>
               <td className="py-2.5 pr-1.5 text-right tabular-nums sm:pr-3">{l.cantidad}</td>
               <td className="py-2.5 pr-1.5 text-right tabular-nums sm:pr-3">{enPesos(precioNeto(l.precio, l.ivaIncluido))}</td>
-              <td className="py-2.5 text-right tabular-nums">{enPesos(Math.round(netoDeLinea(l)))}</td>
+              <td className="py-2.5 text-right tabular-nums">{enPesos(Math.round(netoDeLinea(l, sinIva ? 0 : IVA)))}</td>
             </tr>
           ))}
           {lineas.length === 0 && (
@@ -88,7 +94,7 @@ export default function TablaCotizacion({ lineas, cuentas, descuento, uf, fechaU
         <tfoot>
           <tr>
             <td colSpan={3} className="pt-4 pr-3 text-right text-sm text-hueso/70">
-              Neto
+              {sinIva ? 'Subtotal' : 'Neto'}
             </td>
             <td className="pt-4 text-right text-sm tabular-nums text-hueso/70">
               {enPesos(cuentas.subtotal)}
@@ -104,6 +110,7 @@ export default function TablaCotizacion({ lineas, cuentas, descuento, uf, fechaU
                   −{enPesos(cuentas.descuento)}
                 </td>
               </tr>
+              {!sinIva && (
               <tr>
                 <td colSpan={3} className="pr-3 pt-1 text-right text-sm text-hueso/70">
                   Neto con descuento
@@ -112,8 +119,10 @@ export default function TablaCotizacion({ lineas, cuentas, descuento, uf, fechaU
                   {enPesos(cuentas.neto)}
                 </td>
               </tr>
+              )}
             </>
           )}
+          {!sinIva && (
           <tr>
             <td colSpan={3} className="pr-3 pt-1 text-right text-sm text-hueso/70">
               IVA {tasaIVA}%
@@ -122,6 +131,7 @@ export default function TablaCotizacion({ lineas, cuentas, descuento, uf, fechaU
               {enPesos(cuentas.iva)}
             </td>
           </tr>
+          )}
           <tr>
             <td colSpan={3} className="border-t border-hueso/20 pr-3 pt-2 text-right
                                        text-sm font-semibold">
@@ -141,7 +151,9 @@ export default function TablaCotizacion({ lineas, cuentas, descuento, uf, fechaU
           si no está dicho, le suma 19% encima por costumbre — y nos deja
           fuera de presupuesto por un impuesto que ya estaba cobrado. */}
       <p className="mt-3 text-[13px] font-semibold text-hueso/70">
-        Los precios de cada línea son netos: el IVA se suma al final.
+        {sinIva
+          ? 'Esta cotización no lleva IVA: cada precio vale tal como está escrito.'
+          : 'Los precios de cada línea son netos: el IVA se suma al final.'}
       </p>
       {otras.length > 0 && (
         <div className="mt-4 rounded border border-hueso/25 px-3 py-2 text-sm">

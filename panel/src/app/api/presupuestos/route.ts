@@ -277,7 +277,7 @@ function conTopes(
   p: Omit<Presupuesto, 'fila'>, lineas: LineaEntrante[], cfg: Awaited<ReturnType<typeof leerConfig>>,
   rol: Rol, usuario: string, antes?: { p: Presupuesto; lineas: LineaEntrante[] }, promo: Partial<Topes> = {}
 ): { lineas: LineaEntrante[]; recortes: string[]; aprobo: string } {
-  const total = cuentasDe(lineas, p.descuento).total;
+  const total = cuentasDe(lineas, p).total;
   // **El descuento de la promoción vale aunque pase el tope** (2026-11-24, lo
   // decidió el cliente): sube el tope de esa cotización como lo sube una
   // condición aprobada, y no cuenta como condición especial.
@@ -471,6 +471,7 @@ export const POST = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_MENUS, HOJ
       descuento: pct(cuerpo.descuento),
       motivo: '',
       documento: documentoDe(cuerpo.documento),
+      sinIva: cuerpo.sinIva === true,
       anticipo: numeroONulo(cuerpo.anticipo, 100),
       anticipoMonto: montoONulo(cuerpo.anticipoMonto),
       saldoDias: numeroONulo(cuerpo.saldoDias, 365),
@@ -686,6 +687,7 @@ export const PATCH = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_MENUS, HO
       descuento: cuerpo.descuento === undefined ? previo.descuento : pct(cuerpo.descuento),
       motivo: texto('motivo', previo.motivo),
       documento: cuerpo.documento === undefined ? previo.documento : documentoDe(cuerpo.documento),
+      sinIva: cuerpo.sinIva === undefined ? !!previo.sinIva : cuerpo.sinIva === true,
       anticipo: cuerpo.anticipo === undefined
         ? previo.anticipo : numeroONulo(cuerpo.anticipo, 100),
       anticipoMonto: cuerpo.anticipoMonto === undefined

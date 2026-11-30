@@ -989,6 +989,14 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Con una promoción aplicada, su descuento también vale, aunque pase ese tope.'
     ]
   },
+  sinIva: {
+    titulo: 'Sin IVA',
+    texto: [
+      'Saca el IVA de esta cotización: cada precio vale tal como está escrito, también los que dicen "+ IVA". Una línea de $44.000 queda en $44.000.',
+      'El pie queda en un solo total, sin la fila del IVA, y la hoja del cliente y el contrato dicen que la cotización no lleva IVA. La reserva, el anticipo y la comisión salen de ese total.',
+      'Vale solo para esta cotización; se desmarca apretándolo otra vez.'
+    ]
+  },
   promoEnCotizacion: {
     titulo: 'La promoción de esta cotización',
     texto: [

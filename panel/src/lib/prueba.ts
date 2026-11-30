@@ -4409,6 +4409,16 @@ console.log('\nCotizaciones, fase 2');
        `las cuentas cuadran al peso con ${n} personas`);
   }
 
+  // **Sin IVA** (2026-11-30): cada precio vale lo escrito, también el "+ IVA",
+  // y el total no lleva impuesto. Un número solo sigue siendo el descuento.
+  const sinIva = cuentasDe([li({ cantidad: 2, precio: 44000 }), li({ cantidad: 3, precio: 8000, ivaIncluido: false })],
+    { descuento: 10, sinIva: true });
+  ok(sinIva.total === Math.round((88000 + 24000) * 0.9) && sinIva.iva === 0 && sinIva.neto === sinIva.total,
+     'sin IVA, una linea de $44.000 queda en $44.000, la "+ IVA" no lo suma y no hay impuesto');
+  ok(cuentasDe([li({ cantidad: 1, precio: 44000 })], { descuento: 0, sinIva: false }).total === 44000
+     && cuentasDe([li({ cantidad: 1, precio: 10000, ivaIncluido: false })], { sinIva: false }).total === 11900,
+     'con la cotizacion sin la marca, las cuentas son las de siempre');
+
   // --- Las líneas que se guardan ---
   const listas = prepararLineas([
     li({ cantidad: 30, personas: 0 }),

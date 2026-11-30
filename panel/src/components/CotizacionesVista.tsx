@@ -284,7 +284,7 @@ export default function CotizacionesVista() {
   const mias = visiblesDe(datos, 'mias');
   const sinFecha = visibles.filter((p) => !esFecha(p.fecha));
   const estadoDelDia = new Map(datos.fechas.map((f) => [f.fecha, f.estado]));
-  const total = (p: Presupuesto) => totalDe(lineasDe(datos.lineas, p.id), p.descuento);
+  const total = (p: Presupuesto) => totalDe(lineasDe(datos.lineas, p.id), p);
   const gente = (p: Presupuesto) => gentePosible(p, lineasDe(datos.lineas, p.id));
   /**
    * **Una cotización con alternativas es una sola en las listas**
@@ -363,7 +363,7 @@ export default function CotizacionesVista() {
   // **Los avisos de plata** (2026-11-10): anticipo pagado sin ganar, y el
   // saldo de una ganada que vence pronto o ya venció. Ver `avisosDeCobro()`.
   const avisos = avisosDeCobro(
-    propias.map((p) => ({ ...p, total: totalDe(lineasDe(datos.lineas, p.id), p.descuento) })),
+    propias.map((p) => ({ ...p, total: totalDe(lineasDe(datos.lineas, p.id), p) })),
     datos.cobros ?? [], datos.condiciones ?? { anticipoPct: 30, saldoDias: 3 }, hoy,
     [ESTADO_PRESUPUESTO.rechazado, ESTADO_PRESUPUESTO.noElegida]);
   const porId = new Map(datos.presupuestos.map((p) => [p.id, p]));
