@@ -587,7 +587,10 @@ del Informe y la misión *El informe*.
 
 Lo pidió el cliente: *"agregar en el login el típico ojo para revisar la
 contraseña ingresada"*. Un botón 👁 / 🙈 dentro del campo (`Entrada.tsx`), que
-muestra u oculta lo escrito.
+muestra u oculta lo escrito. **También en *Cuentas → Contraseña de …***
+(2026-11-30, lo pidió el cliente con una foto: *"aquí quiere tener el típico ojo
+para ver contraseña también"*): los dos usan la misma pieza, `CampoClave`.
+Ninguna lectura, permiso ni columna.
 
 ## El sueldo de un contratado, y *¿Desde cuándo?* (2026-11-28)
 
