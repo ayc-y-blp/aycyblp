@@ -152,6 +152,44 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     // (agregados), otra composición (el menú real, con su marca) o menos
     // (aviso al jefe de turno, la reserva no cambia). Reemplaza, no suma.
     let fraseLlegada = '';
+    // **✎ Editar una de Shopify, antes de que lleguen** (2026-11-30,
+    // `EditarComprada`): *quiénes vienen* es la misma cuenta de la llegada.
+    // Si ya llegaron, es la llegada tal cual; si no, no marca asistencia.
+    // **Si vienen menos, queda una nota** (lo decidió el cliente: *"solo dejar
+    // nota. Y ahí se decide si se inicia un proceso de devolución o no"*): lo
+    // comprado no cambia y nadie tiene que aprobar nada.
+    const yaPago = String(antes?.estadoPago ?? '').trim().toLowerCase() === ESTADO_PAGO.pagado;
+    const notaDeMenos = (n: number, de: number, verbo: string) =>
+      [String(cambios.notaPago ?? antes?.notaPago ?? '').trim(),
+       `${verbo} ${n} de ${de}${yaPago ? ' pagados: ver si se devuelve' : ''} (${ahoraEnChile()}, ${quien0.usuario})`]
+        .filter(Boolean).join(' · ').slice(0, 400);
+    let deVienen = false;
+    if (cambios.vienen !== undefined) {
+      const real = limpiarAgregados(cambios.vienen);
+      delete cambios.vienen;
+      if (real === null || !antes) {
+        return NextResponse.json({ error: 'No se entendió quiénes vienen.' }, { status: 400 });
+      }
+      if (String(antes.asistencia ?? '').trim() === ASISTENCIA.vino) {
+        cambios.llegada = real;
+      } else {
+        deVienen = true;
+        const base = menuEfectivo(antes);
+        const ll = llegadaDe(base, leerAgregados(real));
+        fraseLlegada = ll.frase;
+        cambios.agregados = ll.tipo === 'mas' ? ll.agregados : '';
+        if (ll.tipo === 'menos') {
+          cambios.notaPago = notaDeMenos(ll.personas, personasEfectivas(antes), 'Vienen');
+        } else if (ll.tipo === 'cambio') {
+          cambios.personasReales = ll.personas;
+          cambios.menuReal = ll.menuReal;
+          if (!(Number(antes.descuento) > 0)) {
+            cambios.rectificacion = marcaRectificacion(ahoraEnChile(), quien0.usuario, 'Cambio de menú',
+              `Antes de llegar: ${base} → ${ll.menuReal}`);
+          }
+        }
+      }
+    }
     if (cambios.llegada !== undefined) {
       const real = limpiarAgregados(cambios.llegada);
       delete cambios.llegada;
@@ -165,6 +203,8 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
       cambios.llegaron = ll.personas;
       if (ll.tipo === 'menos') {
         cambios.avisoRecepcion = `${ahoraEnChile().slice(11, 16)} · Llegaron ${ll.personas} de ${personasEfectivas(antes)}: ${real || 'nadie'}`;
+        // En una ya pagada, además queda la nota para ver la devolución (2026-11-30).
+        if (yaPago) cambios.notaPago = notaDeMenos(ll.personas, personasEfectivas(antes), 'Llegaron');
       } else {
         cambios.agregados = ll.agregados;
         if (ll.tipo === 'cambio') {
@@ -213,11 +253,22 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     if (anfitrionaEdita) {
       const fechaNueva = typeof cambios.fecha === 'string' ? cambios.fecha : antes?.fecha ?? '';
       if (!antes) return NextResponse.json({ error: 'Esa reserva ya no está.' }, { status: 404 });
+      // **Una de Shopify también, pero solo lo que no vino de la tienda**
+      // (2026-11-30, lo pidió el cliente): el nombre, el teléfono, el día, la
+      // mesa, la nota, quiénes vienen y el precio anotado. Los menús, las
+      // personas, el monto y el pago no: se mira lo que mandó el navegador, no lo
+      // que la pantalla deja escribir. Una de cotización se cambia en su
+      // cotización.
       if (!esManual(antes.id)) {
-        return NextResponse.json({
-          error: 'Solo editas las reservas anotadas a mano: las de Shopify y las de una cotización, avísale al jefe de turno.',
-          permiso: true
-        }, { status: 403 });
+        const DE_LA_ANFITRIONA = new Set(['id', 'nombre', 'telefono', 'fecha', 'numeroMesa', 'notaPago', 'vienen', 'llegada', 'precios',
+          'asistencia', 'llegaron', 'avisoRecepcion', 'agregados', 'valorFinal']);
+        const prohibidos = Object.keys(cuerpo).filter((k) => !DE_LA_ANFITRIONA.has(k));
+        if (prohibidos.length || (await reservasDeCotizaciones()).has(antes.id)) {
+          return NextResponse.json({
+            error: 'En una reserva de Shopify cambias el nombre, el teléfono, el día, la mesa, la nota y quiénes vienen: lo comprado no se toca. Para lo demás, avísale al jefe de turno.',
+            permiso: true
+          }, { status: 403 });
+        }
       }
       if (antes.fecha < hoy() || fechaNueva < hoy()) {
         return NextResponse.json({
@@ -233,8 +284,14 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     // cuenta recibió el teléfono como `···· 5678` y sin correo
     // (`privacidad.ts`), guardar el formulario no puede pisar el de verdad.
     const alcance = alcanceDeContacto(quien0.rol, quien0.gerencia);
+    // **La anfitriona sí escribe un teléfono nuevo** (2026-11-30, lo pidió el
+    // cliente: contesta el teléfono y anota reservas en la semana). Le sigue
+    // llegando tapado; lo que manda es uno escrito entero, nunca el tapado.
+    const telefonoNuevo = anfitrionaEdita && typeof cambios.telefono === 'string'
+      && cambios.telefono.trim() !== '' && !estaTapado(cambios.telefono);
     if (antes && recortarReserva(antes, alcance, { hoy: hoy(), propia: true }).contactoTapado) {
-      delete cambios.telefono; delete cambios.email;
+      if (!telefonoNuevo) delete cambios.telefono;
+      delete cambios.email;
     }
     if (estaTapado(cambios.telefono)) delete cambios.telefono;
     // **Una reserva que nació de una cotización se edita desde la
@@ -246,7 +303,7 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
       const DEL_DIA = new Set(['asistencia', 'estadoPago', 'notaPago', 'abonado', 'llegaron', 'avisoRecepcion',
         'agregados', 'valorFinal', 'mesaCerrada', 'precios']);
       const DE_LLEGADA = new Set(['personasReales', 'menuReal', 'rectificacion']);
-      const ajenos = Object.keys(cambios).filter((k) => !DEL_DIA.has(k) && !(deLlegada && DE_LLEGADA.has(k)));
+      const ajenos = Object.keys(cambios).filter((k) => !DEL_DIA.has(k) && !((deLlegada || deVienen) && DE_LLEGADA.has(k)));
       if (ajenos.length) {
         return NextResponse.json({
           error: `Esta reserva viene de la cotización N° ${folioDe({ id: deCotizacion })}: `
@@ -298,7 +355,9 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     // **Lo de la entrada, desde la hora de apertura** (2026-11-11, lo pidió
     // el cliente): ni la anfitriona ni el jefe de turno anotan quién llegó,
     // cuántos ni avisos antes de que el día abra (`yaAbrio()`).
-    const deEntrada = ['asistencia', 'llegaron', 'avisoRecepcion', 'agregados', 'valorFinal'].some((k) => cambios[k] !== undefined);
+    // *Quiénes vienen*, anotado antes de que lleguen, no es de la entrada (2026-11-30).
+    const deEntrada = ['asistencia', 'llegaron', 'avisoRecepcion', 'agregados', 'valorFinal']
+      .some((k) => cambios[k] !== undefined && !(deVienen && k === 'agregados'));
     if (deEntrada && diaDeLaReserva) {
       const [fechas, cfg] = await Promise.all([leerFechas(), leerConfig()]);
       const apertura = fechas.find((f) => f.fecha === diaDeLaReserva)?.apertura || cfg.horaApertura;

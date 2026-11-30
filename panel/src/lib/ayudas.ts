@@ -48,7 +48,7 @@ export const AYUDAS: Record<string, Ayuda> = {
     ],
     pasos: [
       'Apreta la fecha de un día para ver quiénes vienen.',
-      'La anfitriona también lo ve, para preparar los días: anota reservas en la página de cualquier día, también uno que ya pasó (si no está cerrado), y de hoy en adelante corrige las anotadas a mano y les asigna la mesa. Lo que costó el equipo y la propina no le salen.',
+      'La anfitriona también lo ve, para preparar los días: anota reservas en la página de cualquier día, también uno que ya pasó (si no está cerrado), y de hoy en adelante corrige las anotadas a mano y les asigna la mesa. En una de Shopify, ✎ Editar le deja cambiar el nombre, el teléfono, el día, la mesa, la nota y quiénes vienen: lo comprado va con candado. Lo que costó el equipo y la propina no le salen.',
       'Apreta Equipo al pie de la tarjeta para planificar quién trabaja: la '
       + 'tarjeta se da vuelta y muestra el resumen.',
       'Agregar reserva anota a alguien que llamó o escribió por WhatsApp.',
@@ -679,6 +679,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'y abajo dice lo que va a pasar. Reemplaza, no suma: el mismo grupo con '
       + 'otro menú sigue siendo el mismo grupo; los de más se suman a la mesa; '
       + 'y si llegaron menos, la reserva no cambia y le avisa al jefe de turno.',
+      '✎ Editar, en la reserva abierta con +, cambia el nombre, el teléfono, el día, la mesa, la nota y quiénes vienen. En una de Shopify lo comprado va con candado; una de cotización se cambia en su cotización.',
       'El ✎ de cada menú cambia su precio en esa reserva, y Fudo cobra ese, '
       + 'también en una de Shopify por pagar. Una ya pagada no se toca.',
       '+ Agregar reserva anota a quien llega sin reserva, para hoy, con el '
@@ -1772,6 +1773,22 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'Una reserva que no se cobra porque es un canje: queda pagada, sin monto, con la nota Canje y lo que escribas (con quién o por qué).',
       'Ocupa su cupo como cualquier reserva, y le llega a pagos para revisarla, como toda reserva que se anota pagada. Lo que consuma aparte sí se cobra.'
+    ]
+  },
+  compradoShopify: {
+    titulo: 'Lo comprado en Shopify',
+    texto: [
+      'Los menús, las personas y el pago vienen de la tienda: se ven, no se cambian acá.',
+      'Lo que cambió se deja en ¿Quiénes vienen?: parte de lo comprado y dejas lo que viene de verdad. Los de más se suman a la mesa y se cobran aparte; el mismo grupo con otro menú sigue siendo el mismo grupo.',
+      'Si vienen menos, lo comprado no cambia: queda una nota en la reserva, y con ella se decide si se devuelve algo.',
+      'Nada de esto lo pisa la revisión diaria de Shopify.'
+    ]
+  },
+  reservadoAMano: {
+    titulo: 'Lo reservado',
+    texto: [
+      'Acá cambias el nombre, el teléfono, el día, la mesa, la nota y quiénes vienen.',
+      'El pago y el monto se cambian en Reservas, con ✎ Editar en la página del día.'
     ]
   },
   numeroMesa: {

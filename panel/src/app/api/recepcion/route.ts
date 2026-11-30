@@ -15,7 +15,7 @@
 import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
 import { HOJA_CIERRES } from '@/lib/cierres';
-import { HOJA_FECHAS, HOJA_RESERVAS } from '@/lib/columnas';
+import { HOJA_FECHAS, HOJA_RESERVAS, esManual } from '@/lib/columnas';
 import { HOJA_CONFIG } from '@/lib/config';
 import { HOJA_MENUS } from '@/lib/menus';
 import { HOJA_PRESUPUESTOS, HOJA_LINEAS } from '@/lib/presupuestos';
@@ -31,6 +31,7 @@ import { ocupaLugar } from '@/lib/ocupacion';
 import { paraReservar, TIPO_PRODUCTO } from '@/lib/menus';
 import { opcionesParaAgregar } from '@/lib/mesa';
 import { menuEfectivo, personasEfectivas } from '@/lib/rectificacion';
+import { alcanceDeContacto, recortarReserva } from '@/lib/privacidad';
 import { partesMarca, firmaPago } from '@/lib/plata';
 
 export const dynamic = 'force-dynamic';
@@ -55,6 +56,7 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
       : new Map<string, Acordado>();
     const apertura = fechas.find((f) => f.fecha === fecha)?.apertura || cfg.horaApertura;
     const cobrar = puede(quien.rol, 'caja');
+    const alcance = alcanceDeContacto(quien.rol, quien.gerencia);
     // Los menús que se pueden agregar a una mesa (2026-11-17, `mesa.ts`).
     const delSitio = paraReservar(menus).map((m) => m.nombre);
     return NextResponse.json({
@@ -79,6 +81,15 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
         opciones: opcionesParaAgregar(r.menu, delSitio),
         // Lo reservado (o lo ya rectificado): de ahí parte *¿Quiénes llegaron?* (2026-11-29).
         menuBase: menuEfectivo(r), personasBase: personasEfectivas(r),
+        // **✎ Editar, también desde la Recepción** (2026-11-30, `EditarComprada`):
+        // si es de Shopify (lo comprado va con candado), si viene de una
+        // cotización (se cambia allá), la nota y si ya pagó.
+        manual: esManual(r.id), deCotizacion: deCot.has(r.id), notaPago: r.notaPago ?? '',
+        pagada: String(r.estadoPago ?? '').trim().toLowerCase() === 'paid', fecha: r.fecha,
+        // El teléfono, como lo puede ver esta cuenta (`privacidad.ts`): la
+        // anfitriona y el encargado, el de hoy en adelante.
+        ...(() => { const v = recortarReserva(r, alcance, { hoy: fecha, propia: false });
+          return { telefono: v.telefono ?? '', contactoTapado: !!v.contactoTapado }; })(),
         // **El pago, para cobrar la mesa** (2026-11-23, `cobroLocal.ts`): solo
         // a quien cobra (`caja`). La anfitriona no lo recibe.
         ...(cobrar ? {

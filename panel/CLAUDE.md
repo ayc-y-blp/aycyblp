@@ -259,6 +259,68 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## ✎ Editar, también en una reserva de Shopify, para la anfitriona (2026-11-30)
+
+Lo pidió el cliente con una foto del botón *✎ Editar* de una reserva a mano:
+*"me pide este mismo botón para las reservas que entraron de Shopify… sea
+reserva Shopify o sea a mano, tiene su botoncito editar. Simplemente por detrás
+tienes que asegurarte que no pueda cambiar los datos que llegaron de Shopify y
+que tampoco influye en la próxima llamada de control a Shopify"*.
+
+- **En la página del día, la anfitriona ve *✎ Editar* en toda reserva de hoy
+  en adelante** que no venga de una cotización. En una a mano abre el
+  formulario de siempre; **en una de Shopify, su propia ventana**
+  (`EditarComprada`):
+  - ***🔒 Lo comprado en Shopify***: los menús, las personas y si pagó. Se ve,
+    no se toca.
+  - ***Quién reserva***: el nombre, el teléfono, el día, la mesa y una nota
+    (el teléfono y el día, desde la segunda pasada: ver abajo).
+  - ***¿Quiénes vienen?***: parte de lo comprado y se deja lo que viene
+    (`ElegirAgregados`, con el ✎ del precio). Abajo dice lo que va a pasar.
+- **Es la cuenta de la llegada** (`llegadaDe()`, con `vienen` en `PATCH
+  /api/reservas/<fila>`): los de más, como agregados; otra composición, como
+  menú real con su marca *Antes de llegar: … → …*; lo mismo, nada. **No marca
+  asistencia** ni espera la hora de apertura. Si la reserva ya llegó, es la
+  llegada tal cual.
+- **Si vienen menos, queda una nota** (lo decidió el cliente: *"sin la lógica
+  que el encargado de pagos tenga que aprobar… solo dejar nota. Y ahí se
+  decide si se inicia un proceso de devolución o no"*): en `Nota de pago`,
+  *Vienen 8 de 10 pagados: ver si se devuelve (cuándo, quién)*. Lo comprado no
+  cambia y el panel no devuelve plata. Lo mismo en la llegada de una ya pagada
+  (*Llegaron 8 de 10…*), además del aviso al jefe de turno.
+- **El candado es del servidor**: de la anfitriona, en una de Shopify, acepta
+  solo el nombre, el teléfono, el día, la mesa, la nota, quiénes vienen, el
+  precio anotado y lo de la entrada. Los menús, las personas, el monto o el
+  pago responden 403, aunque se manden por fuera de la pantalla.
+- **Shopify no lo pisa**: lo comprado queda en sus columnas; los cambios van
+  en `Agregados`, `Menú real`, `Personas reales`, `Mesa`, `Nota de pago` y
+  `Precios anotados`, que la tienda no escribe ni compara; el nombre queda en
+  `Cambiado en el panel`, como siempre.
+- **Lecturas de Google, permisos y columnas**: nada nuevo (sigue con
+  `asistencia`). **Ayuda**: uno nuevo, `compradoShopify`, y el `?` del
+  calendario. **Ventanas**: `v-reserva-editar-comprada`.
+- **El teléfono, el día y el botón en la Recepción** (segunda pasada, el mismo
+  día: *"la anfitriona sí tiene que poder editar el teléfono… contesta el
+  teléfono durante la semana… también puede poder mover el día. Y también
+  quiero el botón en la recepción"*):
+  - **El teléfono**: **la anfitriona ve el número completo de las reservas de
+    hoy en adelante** (tercera pasada, el mismo día: *"sí, quiero que ella vea
+    el número completo también"*): pasa de `nada` a `desdeHoy` en
+    `alcanceDeContacto()`, igual que el encargado de turno; el historial sigue
+    tapado. En la ventana el campo trae el número y se corrige ahí. Uno tapado
+    nunca pisa el de verdad.
+  - **El día**: de hoy en adelante, nunca a uno pasado (403). En una de
+    Shopify queda en `Cambiado en el panel` y la tienda no lo devuelve.
+  - **En la Recepción**, *✎ Editar* al lado de *📣 Avisar al jefe de turno*, en
+    la reserva abierta con +. Es la misma ventana para las dos: en una a mano
+    dice *✍ Lo reservado*, sin candado (`manual`); el pago y el monto de una a
+    mano se siguen cambiando en *Reservas*, con el formulario completo. Una de
+    cotización no lo trae. `/api/recepcion` manda `manual`, `deCotizacion`,
+    `notaPago`, `pagada` y `fecha`. Lo usa también el encargado de turno.
+- **Lo que no cambió**: el encargado sigue con su formulario completo en la
+  página del día. **Medidas**: 559px en el computador; en el celular la
+  ventana pasa de una pantalla (906px de contenido) y se desliza.
+
 ## ¿Quiénes llegaron y qué comen?: la llegada reemplaza, no suma (2026-11-29)
 
 Lo encontró el cliente en el fin de semana de prueba: una reserva de Shopify

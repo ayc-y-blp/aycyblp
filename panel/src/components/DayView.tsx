@@ -46,6 +46,7 @@ import { QUE_RESERVAS, origenDeReserva, type Tipo } from '@/lib/estadisticas';
 
 /** La palabra del filtro de origen: *🛒 Shopify*, *✍ A mano*, *🤝 Cotización*. */
 const palabraDeOrigen = (t: Tipo) => QUE_RESERVAS.find(([k]) => k === t)?.[1] ?? '';
+import EditarComprada from './EditarComprada';
 import MesaReserva from './MesaReserva';
 import { avisar } from './AvisoFlotante';
 import { estaRectificada, personasEfectivas, menuEfectivo, porAprobar, rechazado,
@@ -281,6 +282,8 @@ export default function DayView(
     if (de && QUE_RESERVAS.some(([k]) => k === de && k !== 'todo')) setDeDonde(de as Exclude<Tipo, 'todo'>);
   }, []);
   const [editando, setEditando] = useState<Reserva | null>(null);
+  // La de Shopify que edita la anfitriona (2026-11-30, `EditarComprada`).
+  const [editandoComprada, setEditandoComprada] = useState<Reserva | null>(null);
   /** La reserva de un día cerrado que se está por borrar, con su casilla. */
   const [borrando, setBorrando] = useState<Reserva | null>(null);
   const [borrarConfirmado, setBorrarConfirmado] = useState(false);
@@ -736,7 +739,9 @@ export default function DayView(
     const mia = puedeTocarReserva(rol as Rol, usuario, r.anotadaPor);
     // **La anfitriona edita las anotadas a mano, de hoy en adelante**
     // (2026-11-29): solo editar; *Se cayó…* y Borrar siguen siendo del jefe.
-    const editaEsta = mia || (rol === 'anfitrion' && esManual(r.id) && fecha >= hoy());
+    // Y desde el 2026-11-30, también las de Shopify: con su propia ventana,
+    // donde lo comprado va con candado (`EditarComprada`).
+    const editaEsta = mia || (rol === 'anfitrion' && fecha >= hoy());
     // **Una reserva que nació de una cotización se edita en la
     // cotización** (2026-11-10). El servidor dice de cuál viene aunque
     // la lista de cotizaciones no haya llegado.
@@ -1056,7 +1061,8 @@ export default function DayView(
                         Borrar
                       </button>
                     )}
-                    <button onClick={() => { setCreando(false); setEditando(r); }}
+                    <button onClick={() => { setCreando(false);
+                        if (rol === 'anfitrion' && !esManual(r.id)) setEditandoComprada(r); else setEditando(r); }}
                       disabled={diaCerrado && !puedeCorregir}
                       className="boton boton-relleno min-h-[44px]">✎ Editar</button>
                   </>
@@ -1805,6 +1811,11 @@ export default function DayView(
         );
       })()}
 
+      {editandoComprada && (
+        <EditarComprada r={editandoComprada} opciones={opcionesDe(editandoComprada)} preciosLista={preciosDelLocal}
+          pagada={String(editandoComprada.estadoPago ?? '').toLowerCase() === 'paid'} hoy={hoy()}
+          onCerrar={() => setEditandoComprada(null)} onGuardado={() => void cargar()} />
+      )}
       {(creando || editando || anotandoCRM) && (
         <ReservaForm
           fecha={fecha}
