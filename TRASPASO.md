@@ -871,6 +871,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   Ningún permiso ni columna. **Pedir más cupo de lecturas en Google Cloud es un
   paso del cliente** (pendiente 16). En un PR, en preview hasta el *"mergea"*.
   Ver `panel/CLAUDE.md`, "Guardar sin pisar lo de otro".
+- **El ojo de la contraseña también en *Cuentas → Contraseña de …*** (PR #401,
+  mergeado el 30-11-2026). **Y la etiqueta de Google Tag Manager de la agencia
+  de marketing** (`GTM-5NTVSRGW`), tal como la mandaron, en las 27 páginas del
+  sitio menos `contacto.html`; en un PR, hasta el *"mergea"*. Ver `CLAUDE.md`,
+  "La etiqueta de Google Tag Manager".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

@@ -1231,6 +1231,37 @@ como guía paso a paso en el documento *Traspaso a producción*, sección
   Facebook que están en la guía del documento: la prueba de resultados
   enriquecidos y el depurador de vista previa.
 
+### La etiqueta de Google Tag Manager (2026-11-30)
+
+La mandó la agencia de marketing que lleva el análisis y el tráfico de las
+campañas (*"insértenlo en todas las páginas… justo después del elemento
+<head>"*), y el cliente pidió *"instala el script tal como lo mandaron"*.
+
+- **Va tal cual, al inicio del `<head>`** de las nueve páginas en español
+  (portada, Experiencias, Actividades, Eventos, Reservas, 404, Socios,
+  Promociones y Dossier), y `traducir.py` la copia a `en/` y `pt/`: 27
+  páginas, una vez en cada una. Contenedor **`GTM-5NTVSRGW`**.
+- **`contacto.html` no la lleva**: solo redirige a Reservas, y contaría la
+  visita dos veces.
+- **El código no es el habitual de Tag Manager** (ese trae además un
+  `<noscript>` después de `<body>`): mezcla `gtm.js` con el arranque de
+  `gtag`. Se instaló como lo mandaron, a pedido del cliente; **si no mide, lo
+  primero es pedirle a la agencia el snippet estándar de dos partes.** Ellos
+  lo verifican con *Vista previa* de Tag Manager.
+- **Es JavaScript de medición, no de interfaz**: no cambia nada de lo que se
+  ve, y la regla de cero JS para interfaz sigue igual. Se anota como la quinta
+  excepción, decidida por el cliente.
+- **Las ventas no se ven con esto**: se pagan en el checkout de Shopify
+  (`tienda.`), que se mide desde Shopify (*Eventos de clientes* o la app de
+  Google). Le toca a la agencia.
+- **Cookies**: Tag Manager suele cargar Analytics y píxeles que dejan
+  cookies, y el sitio no tiene aviso de consentimiento ni política de
+  privacidad (pendiente 11 de `TRASPASO.md`).
+- **Desde el entorno de Claude Code no se abre `googletagmanager.com`**: se
+  comprobó que las páginas cargan sin errores y que el calendario de reservas
+  sigue igual, no que el contenedor dispare.
+- Como cambió el `<head>` del dossier y de socios, se rehicieron sus PDF.
+
 ### Trampas de layout ya resueltas (no las reintroduzcas)
 
 - `aspect-ratio` en un contenedor flex **no** fija la altura si adentro hay una
