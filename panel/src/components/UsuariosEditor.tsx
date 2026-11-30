@@ -159,7 +159,7 @@ export default function UsuariosEditor() {
         <table className="w-full text-sm">
           <thead className="text-left text-xs uppercase tracking-wide text-hueso/50">
             <tr className="border-b border-hueso/10">
-              <th className="py-2 pr-3">Nombre</th>
+              <th className="py-2 pr-3">Nombre · cargo y correo <AyudaCorta tema="cargoCotizacion" /></th>
               <th className="w-40 py-2 pr-3">Usuario</th>
               <th className="w-64 py-2 pr-3 xl:w-[31rem]">Rol <RolesExplicados /></th>
               <th className="w-20 py-2 pr-3">Activo</th>
@@ -185,12 +185,11 @@ export default function UsuariosEditor() {
                   {/* **Cómo firma la cotización** (2026-11-30, lo pidió el
                       cliente): su cargo y su correo van al pie del documento
                       que recibe el cliente, con su nombre. */}
-                  <div className="mt-1 flex min-h-[40px] items-center gap-1">
+                  <div className="mt-1 flex min-h-[40px] items-center">
                     <input type="text" value={u.cargo ?? ''} className={ENTRADA}
                       aria-label={`Cargo de ${u.nombre || 'la cuenta'} en la cotización`}
                       placeholder={`Cargo: ${NOMBRE_ROL[u.rol] ?? 'su rol'}`}
                       onChange={(e) => cambiar(i, 'cargo', e.target.value)} />
-                    <AyudaCorta tema="cargoCotizacion" />
                   </div>
                   <div className="mt-1 flex min-h-[40px] items-center">
                     <input type="email" value={u.correo ?? ''} className={ENTRADA}
