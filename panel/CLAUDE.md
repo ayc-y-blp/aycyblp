@@ -273,8 +273,8 @@ que tampoco influye en la próxima llamada de control a Shopify"*.
   (`EditarComprada`):
   - ***🔒 Lo comprado en Shopify***: los menús, las personas y si pagó. Se ve,
     no se toca.
-  - ***Quién reserva***: el nombre, la mesa y una nota. El teléfono no: a la
-    anfitriona le llega tapado.
+  - ***Quién reserva***: el nombre, el teléfono, el día, la mesa y una nota
+    (el teléfono y el día, desde la segunda pasada: ver abajo).
   - ***¿Quiénes vienen?***: parte de lo comprado y se deja lo que viene
     (`ElegirAgregados`, con el ✎ del precio). Abajo dice lo que va a pasar.
 - **Es la cuenta de la llegada** (`llegadaDe()`, con `vienen` en `PATCH
@@ -289,10 +289,9 @@ que tampoco influye en la próxima llamada de control a Shopify"*.
   cambia y el panel no devuelve plata. Lo mismo en la llegada de una ya pagada
   (*Llegaron 8 de 10…*), además del aviso al jefe de turno.
 - **El candado es del servidor**: de la anfitriona, en una de Shopify, acepta
-  solo el nombre, la mesa, la nota, quiénes vienen, el precio anotado y lo de
-  la entrada. Los menús, las personas, el monto, el pago o la fecha responden
-  403, aunque se manden por fuera de la pantalla. Mover de día sigue siendo
-  del encargado de turno.
+  solo el nombre, el teléfono, el día, la mesa, la nota, quiénes vienen, el
+  precio anotado y lo de la entrada. Los menús, las personas, el monto o el
+  pago responden 403, aunque se manden por fuera de la pantalla.
 - **Shopify no lo pisa**: lo comprado queda en sus columnas; los cambios van
   en `Agregados`, `Menú real`, `Personas reales`, `Mesa`, `Nota de pago` y
   `Precios anotados`, que la tienda no escribe ni compara; el nombre queda en
@@ -300,8 +299,24 @@ que tampoco influye en la próxima llamada de control a Shopify"*.
 - **Lecturas de Google, permisos y columnas**: nada nuevo (sigue con
   `asistencia`). **Ayuda**: uno nuevo, `compradoShopify`, y el `?` del
   calendario. **Ventanas**: `v-reserva-editar-comprada`.
-- **Lo que no tiene**: el botón no está en la Recepción (ahí el día mismo se
-  resuelve con *Llegó*), y el encargado sigue con su formulario completo.
+- **El teléfono, el día y el botón en la Recepción** (segunda pasada, el mismo
+  día: *"la anfitriona sí tiene que poder editar el teléfono… contesta el
+  teléfono durante la semana… también puede poder mover el día. Y también
+  quiero el botón en la recepción"*):
+  - **El teléfono**: le sigue llegando tapado (*···· 0636*), así que el campo
+    parte en blanco y se manda solo si escribe uno nuevo. El servidor lo acepta
+    de la anfitriona si viene entero; uno tapado nunca pisa el de verdad.
+  - **El día**: de hoy en adelante, nunca a uno pasado (403). En una de
+    Shopify queda en `Cambiado en el panel` y la tienda no lo devuelve.
+  - **En la Recepción**, *✎ Editar* al lado de *📣 Avisar al jefe de turno*, en
+    la reserva abierta con +. Es la misma ventana para las dos: en una a mano
+    dice *✍ Lo reservado*, sin candado (`manual`); el pago y el monto de una a
+    mano se siguen cambiando en *Reservas*, con el formulario completo. Una de
+    cotización no lo trae. `/api/recepcion` manda `manual`, `deCotizacion`,
+    `notaPago`, `pagada` y `fecha`. Lo usa también el encargado de turno.
+- **Lo que no cambió**: el encargado sigue con su formulario completo en la
+  página del día. **Medidas**: 559px en el computador; en el celular la
+  ventana pasa de una pantalla (906px de contenido) y se desliza.
 
 ## ¿Quiénes llegaron y qué comen?: la llegada reemplaza, no suma (2026-11-29)
 

@@ -850,7 +850,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
 - **PR #397, mergeado el 29-11-2026** (la llegada reemplaza, no suma);
   `verificar.sh` dio 15 de 15 después. **Después, en un PR: ✎ Editar también en
   una reserva de Shopify, para la anfitriona** (30-11-2026, lo pidió el
-  cliente): su ventana lleva lo comprado con candado y *¿Quiénes vienen?*; el
+  cliente): su ventana lleva lo comprado con candado, el nombre, el teléfono,
+  el día, la mesa, la nota y *¿Quiénes vienen?*, y el botón está también en la
+  Recepción; el
   servidor rechaza cualquier cambio a lo que vino de la tienda, y si vienen
   menos queda una nota para decidir la devolución (sin aprobación de pagos).
   En preview hasta el *"mergea"*. Ver `panel/CLAUDE.md`, "✎ Editar, también en

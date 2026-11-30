@@ -27,8 +27,24 @@ import type { Reserva } from '@/lib/tipos';
 const ROTULO = 'w-[5.5rem] shrink-0 text-[13px] font-semibold uppercase tracking-wide text-hueso/65';
 const CAMPO = 'min-h-[44px] w-full min-w-0 rounded-lg border-2 border-hueso/20 bg-panel px-3 text-[16px]';
 
-export default function EditarComprada({ r, opciones, preciosLista, pagada, onCerrar, onGuardado }: {
-  r: Reserva & { agregados?: string; precios?: string; numeroMesa?: string };
+/** Lo que la ventana necesita de la reserva: la página del día manda la reserva entera; la Recepción, esto. */
+type Editable = Pick<Reserva, 'fila' | 'id' | 'nombre' | 'menu' | 'personas'> & Partial<Pick<Reserva, 'fecha' | 'telefono' | 'notaPago'>>
+  & { agregados?: string; precios?: string; numeroMesa?: string; contactoTapado?: boolean;
+      personasReales?: number | null; menuReal?: string; rectificacion?: string };
+
+export default function EditarComprada({ r, opciones, preciosLista, pagada, onCerrar, onGuardado, manual = false, base: baseDada, reservadas: reservadasDadas, hoy }: {
+  /**
+   * Una anotada a mano, desde la Recepción (2026-11-30): la misma ventana,
+   * sin candado. El pago y el monto se cambian en *Reservas*, con el
+   * formulario completo.
+   */
+  manual?: boolean;
+  /** Lo reservado o ya rectificado, si la pantalla lo trae calculado (la Recepción). */
+  base?: string;
+  reservadas?: number;
+  /** Hoy, `AAAA-MM-DD`: la reserva se mueve de hoy en adelante. */
+  hoy: string;
+  r: Editable;
   opciones: string[];
   preciosLista: Record<string, number>;
   /** Ya pagó: si vienen menos, la nota dice que hay que ver la devolución. */
@@ -36,8 +52,15 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
   onCerrar: () => void;
   onGuardado: () => void;
 }) {
-  const base = menuEfectivo(r);
-  const reservadas = personasEfectivas(r);
+  const base = baseDada ?? menuEfectivo(r);
+  const reservadas = reservadasDadas ?? personasEfectivas(r);
+  // **El teléfono y el día** (2026-11-30, lo pidió el cliente: *"ella contesta
+  // el teléfono durante la semana… sí tiene que poder editar el teléfono.
+  // También puede poder mover el día"*). El teléfono le llega tapado: el
+  // campo parte en blanco y solo se manda si escribe uno nuevo.
+  const telefonoVisto = r.contactoTapado ? '' : (r.telefono ?? '');
+  const [telefono, setTelefono] = useState(telefonoVisto);
+  const [fecha, setFecha] = useState(r.fecha ?? hoy);
   const [nombre, setNombre] = useState(r.nombre ?? '');
   const [mesa, setMesa] = useState(r.numeroMesa ?? '');
   const [nota, setNota] = useState(r.notaPago ?? '');
@@ -51,7 +74,8 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
   const cambioGente = escribirAgregados(vienen) !== escribirAgregados(partida);
   const cambioPrecio = textoPrecios(precios) !== textoPrecios(leerPrecios(r.precios));
   const hayCambios = cambioGente || cambioPrecio || nombre.trim() !== (r.nombre ?? '')
-    || mesa.trim() !== (r.numeroMesa ?? '') || nota.trim() !== (r.notaPago ?? '');
+    || mesa.trim() !== (r.numeroMesa ?? '') || nota.trim() !== (r.notaPago ?? '')
+    || telefono.trim() !== telefonoVisto || fecha !== (r.fecha ?? hoy);
 
   async function guardar() {
     setGuardando(true);
@@ -62,6 +86,8 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
           id: r.id,
           ...(nombre.trim() !== (r.nombre ?? '') ? { nombre: nombre.trim() } : {}),
           ...(mesa.trim() !== (r.numeroMesa ?? '') ? { numeroMesa: mesa.trim() } : {}),
+          ...(telefono.trim() !== telefonoVisto && telefono.trim() ? { telefono: telefono.trim() } : {}),
+          ...(fecha !== (r.fecha ?? hoy) ? { fecha } : {}),
           ...(nota.trim() !== (r.notaPago ?? '') ? { notaPago: nota.trim() } : {}),
           ...(cambioGente ? { vienen: escribirAgregados(vienen) } : {}),
           ...(cambioPrecio ? { precios: textoPrecios(precios) } : {})
@@ -84,9 +110,10 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
       <div className="grid gap-3 lg:grid-cols-2" data-ficha>
         <div className="space-y-3">
           {/* Lo comprado: se ve, no se toca. */}
-          <section className="rounded-xl border-[3px] border-hueso/45 p-3" aria-label="Lo comprado en Shopify">
+          <section className="rounded-xl border-[3px] border-hueso/45 p-3" aria-label={manual ? 'Lo reservado' : 'Lo comprado en Shopify'}>
             <h3 className="flex items-center justify-between gap-2 text-[16px] font-bold">
-              <span>🔒 Lo comprado en Shopify</span><AyudaCorta tema="compradoShopify" />
+              <span>{manual ? '✍ Lo reservado' : '🔒 Lo comprado en Shopify'}</span>
+              <AyudaCorta tema={manual ? 'reservadoAMano' : 'compradoShopify'} />
             </h3>
             <p className="mt-1 text-[16px]">{r.menu}</p>
             <p className="text-[14px] text-hueso/70">
@@ -97,6 +124,12 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
             <h3 className="text-[16px] font-bold">Quién reserva</h3>
             <label className="flex items-center gap-2"><span className={ROTULO}>Nombre</span>
               <input className={CAMPO} value={nombre} maxLength={80} onChange={(e) => setNombre(e.target.value)} /></label>
+            <label className="flex items-center gap-2"><span className={ROTULO}>Teléfono</span>
+              <input className={CAMPO} value={telefono} maxLength={30} inputMode="tel"
+                placeholder={r.contactoTapado && r.telefono ? `${r.telefono} · escribe el nuevo` : '9 1234 5678'}
+                onChange={(e) => setTelefono(e.target.value)} /></label>
+            <label className="flex items-center gap-2"><span className={ROTULO}>Día</span>
+              <input type="date" className={CAMPO} value={fecha} min={hoy} onChange={(e) => e.target.value && setFecha(e.target.value)} /></label>
             <label className="flex items-center gap-2"><span className={ROTULO}>Mesa</span>
               <input className={CAMPO} value={mesa} maxLength={30} placeholder="12 o Terraza 3" onChange={(e) => setMesa(e.target.value)} /></label>
             <label className="flex items-center gap-2"><span className={ROTULO}>Nota</span>
@@ -114,8 +147,8 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
           <p data-llegada={ll.tipo} className={`mt-2 text-[15px] font-semibold ${ll.tipo === 'menos' ? 'text-ambar-texto'
             : ll.tipo === 'igual' ? 'text-hueso/65' : 'text-cielo-texto'}`}>
             {ll.tipo === 'menos'
-              ? `Compraron ${reservadas} · vienen ${ll.personas}: queda una nota${pagada ? ' para ver si se devuelve' : ''}. Lo comprado no cambia.`
-              : ll.frase.replace('Reservaron', 'Compraron').replace('llegaron', 'vienen')}
+              ? `${manual ? 'Reservaron' : 'Compraron'} ${reservadas} · vienen ${ll.personas}: queda una nota${pagada ? ' para ver si se devuelve' : ''}. Lo ${manual ? 'reservado' : 'comprado'} no cambia.`
+              : ll.frase.replace('Reservaron', manual ? 'Reservaron' : 'Compraron').replace('llegaron', 'vienen')}
           </p>
         </section>
       </div>

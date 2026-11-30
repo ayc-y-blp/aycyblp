@@ -1813,7 +1813,7 @@ export default function DayView(
 
       {editandoComprada && (
         <EditarComprada r={editandoComprada} opciones={opcionesDe(editandoComprada)} preciosLista={preciosDelLocal}
-          pagada={String(editandoComprada.estadoPago ?? '').toLowerCase() === 'paid'}
+          pagada={String(editandoComprada.estadoPago ?? '').toLowerCase() === 'paid'} hoy={hoy()}
           onCerrar={() => setEditandoComprada(null)} onGuardado={() => void cargar()} />
       )}
       {(creando || editando || anotandoCRM) && (

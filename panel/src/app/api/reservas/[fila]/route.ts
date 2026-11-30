@@ -254,18 +254,18 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
       const fechaNueva = typeof cambios.fecha === 'string' ? cambios.fecha : antes?.fecha ?? '';
       if (!antes) return NextResponse.json({ error: 'Esa reserva ya no está.' }, { status: 404 });
       // **Una de Shopify también, pero solo lo que no vino de la tienda**
-      // (2026-11-30, lo pidió el cliente): el nombre, la mesa, la nota,
-      // quiénes vienen y el precio anotado. Los menús, las personas, el
-      // monto, el pago y la fecha no: se mira lo que mandó el navegador, no lo
+      // (2026-11-30, lo pidió el cliente): el nombre, el teléfono, el día, la
+      // mesa, la nota, quiénes vienen y el precio anotado. Los menús, las
+      // personas, el monto y el pago no: se mira lo que mandó el navegador, no lo
       // que la pantalla deja escribir. Una de cotización se cambia en su
       // cotización.
       if (!esManual(antes.id)) {
-        const DE_LA_ANFITRIONA = new Set(['id', 'nombre', 'numeroMesa', 'notaPago', 'vienen', 'llegada', 'precios',
+        const DE_LA_ANFITRIONA = new Set(['id', 'nombre', 'telefono', 'fecha', 'numeroMesa', 'notaPago', 'vienen', 'llegada', 'precios',
           'asistencia', 'llegaron', 'avisoRecepcion', 'agregados', 'valorFinal']);
         const prohibidos = Object.keys(cuerpo).filter((k) => !DE_LA_ANFITRIONA.has(k));
         if (prohibidos.length || (await reservasDeCotizaciones()).has(antes.id)) {
           return NextResponse.json({
-            error: 'En una reserva de Shopify cambias el nombre, la mesa, la nota y quiénes vienen: lo comprado no se toca. Para lo demás, avísale al jefe de turno.',
+            error: 'En una reserva de Shopify cambias el nombre, el teléfono, el día, la mesa, la nota y quiénes vienen: lo comprado no se toca. Para lo demás, avísale al jefe de turno.',
             permiso: true
           }, { status: 403 });
         }
@@ -284,8 +284,14 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     // cuenta recibió el teléfono como `···· 5678` y sin correo
     // (`privacidad.ts`), guardar el formulario no puede pisar el de verdad.
     const alcance = alcanceDeContacto(quien0.rol, quien0.gerencia);
+    // **La anfitriona sí escribe un teléfono nuevo** (2026-11-30, lo pidió el
+    // cliente: contesta el teléfono y anota reservas en la semana). Le sigue
+    // llegando tapado; lo que manda es uno escrito entero, nunca el tapado.
+    const telefonoNuevo = anfitrionaEdita && typeof cambios.telefono === 'string'
+      && cambios.telefono.trim() !== '' && !estaTapado(cambios.telefono);
     if (antes && recortarReserva(antes, alcance, { hoy: hoy(), propia: true }).contactoTapado) {
-      delete cambios.telefono; delete cambios.email;
+      if (!telefonoNuevo) delete cambios.telefono;
+      delete cambios.email;
     }
     if (estaTapado(cambios.telefono)) delete cambios.telefono;
     // **Una reserva que nació de una cotización se edita desde la

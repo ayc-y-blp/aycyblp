@@ -37,6 +37,7 @@
 import PastillaMesa, { PastillaShow } from './PastillaMesa';
 import AvisoFijo from './AvisoFijo';
 import { CUERPO_ABIERTO, SignoAbrir, marcoTarjeta } from './TarjetaLista';
+import EditarComprada from './EditarComprada';
 import MesaReserva, { ElegirAgregados, conPrecio } from './MesaReserva';
 import { leerAgregados, escribirAgregados, cuantosAgregados, pesosCL, leerPrecios, textoPrecios, llegadaDe, type Agregado } from '@/lib/mesa';
 import IngresoFudo, { IconoFudo, MarcaAcordado } from './IngresoFudo';
@@ -56,6 +57,8 @@ interface R {
   menuBase?: string; personasBase?: number;
   /** Lo que llegó, para que el servidor decida (`llegadaDe()`); no viene de vuelta. */
   llegada?: string;
+  /** Para ✎ Editar (2026-11-30). */
+  manual?: boolean; deCotizacion?: boolean; notaPago?: string; pagada?: boolean; fecha?: string;
   /** Cómo se ingresa en Fudo, armado por el servidor. */
   ingreso?: Ingreso | null;
   /** La mesa (2026-11-17): lo agregado, el valor final y con qué se puede agregar. */
@@ -158,6 +161,7 @@ export default function RecepcionVista() {
     }, `${ll.tipo === 'menos' ? '' : '✓ '}${r.nombre}: ${ll.frase}`);
   };
 
+  const [editando, setEditando] = useState<R | null>(null);
   const lista = useMemo(() => {
     const todas = d?.reservas ?? [];
     const q = sinTildes(busca.trim());
@@ -251,8 +255,8 @@ export default function RecepcionVista() {
       {/* Una sola vez y no en cada tarjeta: repetida era ruido. */}
       {!bloqueada && (
         <AvisoFijo clave="recepcion-avisar" className="mt-1">
-          Para cambiar personas, menús o el pago, abre la reserva con <strong>+</strong> y usa
-          {' '}<strong>📣 Avisar al jefe de turno</strong>.
+          Abre la reserva con <strong>+</strong>: <strong>✎ Editar</strong> cambia el nombre, el teléfono, el día,
+          la mesa y quiénes vienen. Para el pago, <strong>📣 Avisar al jefe de turno</strong>.
         </AvisoFijo>
       )}
 
@@ -328,8 +332,17 @@ export default function RecepcionVista() {
                       cobrar={!!d.cobrar} revisado={!!r.cobroRevisado} />
                   )}
                   {!bloqueada && (
-                    <button type="button" className="boton min-h-[48px] w-full !text-[15px]"
-                      onClick={() => setAvisando({ fila: r.fila, texto: '' })}>📣 Avisar al jefe de turno</button>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" className="boton min-h-[48px] flex-1 !text-[15px]"
+                        onClick={() => setAvisando({ fila: r.fila, texto: '' })}>📣 Avisar al jefe de turno</button>
+                      {/* **✎ Editar, también acá** (2026-11-30, lo pidió el
+                          cliente): el nombre, el teléfono, el día, la mesa, la
+                          nota y quiénes vienen. Una de cotización se cambia allá. */}
+                      {!r.deCotizacion && (
+                        <button type="button" className="boton min-h-[48px] !text-[15px] !font-semibold"
+                          onClick={() => setEditando(r)}>✎ Editar</button>
+                      )}
+                    </div>
                   )}
                 </div>
               )}
@@ -444,6 +457,11 @@ export default function RecepcionVista() {
           );
         })}
       </ul>
+      {editando && (
+        <EditarComprada r={{ ...editando, id: editando.id ?? '' }} manual={!!editando.manual} base={editando.menuBase} reservadas={editando.personasBase}
+          opciones={editando.opciones ?? []} preciosLista={preciosDelLocal} pagada={!!editando.pagada} hoy={d.fecha}
+          onCerrar={() => setEditando(null)} onGuardado={() => void cargar()} />
+      )}
     </div>
   );
 }
