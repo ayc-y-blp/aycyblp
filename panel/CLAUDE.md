@@ -259,6 +259,16 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Quién cotizó, en todas las filas de cotizaciones (2026-11-30)
+
+Lo pidió el cliente con una foto del día abierto en el calendario de
+Cotizaciones: *"se debe ver quien es el vendedor de la cotizacion"*. La Lista ya
+lo mostraba (*👤 Jorge* en la segunda línea); el día del calendario, *Sin fecha*
+y *🆕 Nuevas del sitio* no. Ahora `fila()` lo pone en la segunda línea cuando no
+le pasan otro detalle, con la misma regla de la Lista: lo ve quien ve al equipo
+(`veElEquipo()`: la gerencia, pagos y el administrador). Ninguna lectura,
+permiso ni columna; ninguna ayuda lo describe.
+
 ## La firma al pie de la cotización (2026-11-30)
 
 Lo pidió el cliente con la firma de correo de Cristóbal (nombre, *Administración

@@ -435,7 +435,13 @@ export default function CotizacionesVista() {
     return <PastillaEnvio cliente={x.cliente || p.cliente} suya={suya}
       onAbrir={toca ? () => setAbierta({ p: x, paso: PASO.envio, preguntar: true }) : undefined} />;
   };
-  const fila = (p: Presupuesto, conFecha = true, detalle?: ReactNode) => {
+  const fila = (p: Presupuesto, conFecha = true, detalleDado?: ReactNode) => {
+    // **Quién la cotizó, en todas las filas** (2026-11-30, lo pidió el cliente
+    // con una foto del día en el calendario: *"se debe ver quien es el
+    // vendedor de la cotizacion"*): *👤 Jorge*, la pieza de la Lista, para
+    // quien ve al equipo. La Lista ya lo trae en su detalle.
+    const detalle = detalleDado ?? (veElEquipo(datos.rol) && p.creadoPor
+      ? <span>👤 {p.creadoPor}</span> : undefined);
     const caerse = puedeCaerse(p);
     const envio = marcaEnvio(p);
     const alternativas = alternativasDe(p, datos.presupuestos).length;
@@ -939,7 +945,9 @@ export default function CotizacionesVista() {
             {nuevas.map((p) => fila(p, true, (
               <>
                 <PastillaNueva promo={promoDelOrigen(p.origen)} creado={p.creado ?? ''} ahora={ahora} />
-                {!String(p.creadoPor ?? '').trim() && <span className="font-semibold text-ambar-texto">sin vendedor</span>}
+                {!String(p.creadoPor ?? '').trim()
+                  ? <span className="font-semibold text-ambar-texto">sin vendedor</span>
+                  : veElEquipo(datos.rol) && <span>👤 {p.creadoPor}</span>}
                 {!soloMira && alternativasDe(p, datos.presupuestos).some((a) => puedeVerNotas(datos.rol, datos.usuario, a.creadoPor)) && (
                   <button type="button" onClick={() => setAnotando(p)}
                     className="boton relative z-10 min-h-[40px] !border-oro font-semibold">
