@@ -2737,8 +2737,11 @@ export default function CotizacionDialogo({
               {/* En el computador, las cuentas van en una fila: el
                   descuento sobre el total, y neto, IVA y total. */}
               <div className="mb-2 flex flex-wrap items-center gap-2 lg:mb-0">
+                {/* En el computador, *Descuento total* (2026-11-30): con *Sacar*
+                    el IVA en la misma fila, las cuentas no cabían al lado. */}
                 <span className="text-[13px] font-medium uppercase tracking-wide text-hueso/60">
-                  Descuento sobre el total
+                  <span className="lg:hidden">Descuento sobre el total</span>
+                  <span className="hidden lg:inline">Descuento total</span>
                 </span>
                 <AyudaCorta tema="descuentoTotal" />
                 {botonesDescuento.map((d) => (

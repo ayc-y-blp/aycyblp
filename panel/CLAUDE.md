@@ -266,9 +266,12 @@ cotización específica"*. Decidió que **el precio queda tal como está escrito
 (una línea de $44.000 queda en $44.000, no baja al neto) y que **lo marca
 cualquiera que cotiza**, sin pedirlo.
 
-- **Un botón *Sin IVA* en el paso 3**, al lado del descuento sobre el total y
-  de *🎁 Promoción…*, con su `?` (`sinIva`). Se marca y se desmarca; se guarda
-  solo, como el resto de la cotización.
+- **En el paso 3, en la fila del IVA del pie**: *IVA 19% · Sacar*; sacado,
+  *Sin IVA · ↺ Con IVA*, con su `?` (`sinIva`). Se guarda solo, como el resto
+  de la cotización. Al lado del descuento empujaba las cuentas a otra fila y la
+  ventana pasaba de 700 a 734px; para que el pie siga en una fila, en el
+  computador el rótulo dice *Descuento total* (en el celular, *Descuento sobre
+  el total*). La ventana sigue en 700px (anotada en `NO_CABEN`).
 - **La cuenta** (`cuentasDe()` con la tasa en 0, `tasaDe()`): cada línea vale
   lo escrito —también una *+ IVA*, que deja de sumar el 19%—, con sus
   descuentos, y neto y total son lo mismo. `cuentasDe()` y `totalDe()` reciben
