@@ -4409,6 +4409,26 @@ console.log('\nCotizaciones, fase 2');
        `las cuentas cuadran al peso con ${n} personas`);
   }
 
+  // **La firma al pie de la cotización** (2026-11-30): el cargo escrito manda
+  // sobre el rol, y lo que falta no sale.
+  {
+    const { firmaDe } = await import('./negocio.ts');
+    const emp = { nombre: 'Brasas de Lo Pirque', razonSocial: '', rut: '', representante: '', ciRepresentante: '',
+      domicilio: '', ciudadFirma: '', whatsapp: '+56 9 3385 8575', transferencia: 'Banco X | Cta. 1',
+      bajada: 'Restaurante y centro de eventos', sitio: 'www.brasasdelopirque.cl' };
+    const f = firmaDe({ nombre: 'Cristóbal', cargo: 'Gerente de operaciones', correo: 'c@x.cl', rolNombre: 'Encargado de operaciones' }, emp);
+    ok(f.cargoYEmpresa === 'Gerente de operaciones | Brasas de Lo Pirque Restaurante y centro de eventos.'
+       && f.contacto === 'c@x.cl | +56 9 3385 8575 | www.brasasdelopirque.cl' && f.banco === 'Banco X | Cta. 1',
+       'la firma: el cargo escrito, la empresa con su bajada, el banco y el contacto de quien cotizó');
+    const g = firmaDe({ nombre: 'Ana', rolNombre: 'Vendedor' }, { ...emp, transferencia: '', sitio: '' });
+    ok(g.cargoYEmpresa.startsWith('Vendedor | ') && g.banco === '' && g.contacto === 'contacto@lopirque.cl | +56 9 3385 8575',
+       'sin cargo sale el rol; sin correo, el general; sin banco ni sitio, no salen');
+    const U2 = await import('./usuarios.ts');
+    const ida = U2.leerUsuariosDe(U2.aFilasUsuarios([{ nombre: 'Ana', usuario: 'ana', rol: 'vendedor', activo: true,
+      huella: '', gerencia: false, avisosLeidos: [], cargo: 'Ejecutiva de eventos', correo: 'ana@x.cl' }] as never));
+    ok(ida[0].cargo === 'Ejecutiva de eventos' && ida[0].correo === 'ana@x.cl', 'el cargo y el correo van y vuelven de la planilla');
+  }
+
   // **Sin IVA** (2026-11-30): cada precio vale lo escrito, también el "+ IVA",
   // y el total no lleva impuesto. Un número solo sigue siendo el descuento.
   const sinIva = cuentasDe([li({ cantidad: 2, precio: 44000 }), li({ cantidad: 3, precio: 8000, ivaIncluido: false })],

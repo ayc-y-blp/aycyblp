@@ -465,7 +465,11 @@ export default function ConfigEditor() {
         {empresa('ciudadFirma', 'Ciudad de firma', 'El contrato empieza “En …, a”.', 'Pirque')}
         {empresa('whatsapp', 'WhatsApp de ventas', 'El que va al pie de la cotización.')}
         {empresa('transferencia', 'Datos para transferir',
-          'Banco, tipo y número de cuenta, para el anticipo y el saldo de los clientes.')}
+          'Banco, tipo y número de cuenta, para el anticipo y el saldo de los clientes. También va al pie de la cotización.',
+          'Banco Mercado Pago | Cta. Vista … | RUT Razón social')}
+        {empresa('bajada', 'Bajada en la firma',
+          'Lo que va después del nombre al pie de la cotización.', 'Restaurante y centro de eventos')}
+        {empresa('sitio', 'Sitio web', 'Va al pie de la cotización.', 'www.brasasdelopirque.cl')}
       </>
     },
     {
