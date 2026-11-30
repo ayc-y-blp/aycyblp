@@ -847,6 +847,14 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   (pagada no se toca), Fudo da un solo total y el monto sigue al precio. En
   preview hasta el *"mergea"*. **Las dos decisiones de arriba quedaron
   tomadas.** Ver `panel/CLAUDE.md`, "¿Quiénes llegaron y qué comen?".
+- **PR #397, mergeado el 29-11-2026** (la llegada reemplaza, no suma);
+  `verificar.sh` dio 15 de 15 después. **Después, en un PR: ✎ Editar también en
+  una reserva de Shopify, para la anfitriona** (30-11-2026, lo pidió el
+  cliente): su ventana lleva lo comprado con candado y *¿Quiénes vienen?*; el
+  servidor rechaza cualquier cambio a lo que vino de la tienda, y si vienen
+  menos queda una nota para decidir la devolución (sin aprobación de pagos).
+  En preview hasta el *"mergea"*. Ver `panel/CLAUDE.md`, "✎ Editar, también en
+  una reserva de Shopify".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

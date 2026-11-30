@@ -323,6 +323,17 @@ export const ESCENAS = {
   'v-reserva-recepcion': async () => { await ir('/recepcion'); await clic(boton('+ Agregar reserva')); },
   // *✎ Editar* es el de la reserva: con /^Editar/ la escena abría *Editar
   // actividades* —la ventana de los extras— y el formulario quedó sin medir.
+  // **Una de Shopify, como la anfitriona** (2026-11-30, `EditarComprada`): lo
+  // comprado con candado y *¿Quiénes vienen?* al lado.
+  'v-reserva-editar-comprada': async () => {
+    await ctx.addCookies([{ name: 'sesion', value: SESIONES.anfitrion, url: URL_PANEL }]);
+    try {
+      await ir('/dia/2026-11-14');
+      await clic(p.locator('main button[aria-expanded]:visible', { hasText: 'Shopify' }));
+      await clic(boton(/^✎ Editar$/));
+      await p.getByRole('dialog', { name: 'Editar reserva' }).waitFor();
+    } finally { await ctx.addCookies([{ name: 'sesion', value: SESIONES.admin, url: URL_PANEL }]); }
+  },
   'v-reserva-editar': async () => { await ir('/dia/2026-11-14'); await abrirPrimera(); await clic(boton(/^✎ Editar$/)); },
   // Un día cerrado: editar o borrar una reserva es corregirlo, con la lista de cambios y su casilla.
   // La anotada a mano y pagada es la más larga —los tres botones del pago y

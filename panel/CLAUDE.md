@@ -259,6 +259,50 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## ✎ Editar, también en una reserva de Shopify, para la anfitriona (2026-11-30)
+
+Lo pidió el cliente con una foto del botón *✎ Editar* de una reserva a mano:
+*"me pide este mismo botón para las reservas que entraron de Shopify… sea
+reserva Shopify o sea a mano, tiene su botoncito editar. Simplemente por detrás
+tienes que asegurarte que no pueda cambiar los datos que llegaron de Shopify y
+que tampoco influye en la próxima llamada de control a Shopify"*.
+
+- **En la página del día, la anfitriona ve *✎ Editar* en toda reserva de hoy
+  en adelante** que no venga de una cotización. En una a mano abre el
+  formulario de siempre; **en una de Shopify, su propia ventana**
+  (`EditarComprada`):
+  - ***🔒 Lo comprado en Shopify***: los menús, las personas y si pagó. Se ve,
+    no se toca.
+  - ***Quién reserva***: el nombre, la mesa y una nota. El teléfono no: a la
+    anfitriona le llega tapado.
+  - ***¿Quiénes vienen?***: parte de lo comprado y se deja lo que viene
+    (`ElegirAgregados`, con el ✎ del precio). Abajo dice lo que va a pasar.
+- **Es la cuenta de la llegada** (`llegadaDe()`, con `vienen` en `PATCH
+  /api/reservas/<fila>`): los de más, como agregados; otra composición, como
+  menú real con su marca *Antes de llegar: … → …*; lo mismo, nada. **No marca
+  asistencia** ni espera la hora de apertura. Si la reserva ya llegó, es la
+  llegada tal cual.
+- **Si vienen menos, queda una nota** (lo decidió el cliente: *"sin la lógica
+  que el encargado de pagos tenga que aprobar… solo dejar nota. Y ahí se
+  decide si se inicia un proceso de devolución o no"*): en `Nota de pago`,
+  *Vienen 8 de 10 pagados: ver si se devuelve (cuándo, quién)*. Lo comprado no
+  cambia y el panel no devuelve plata. Lo mismo en la llegada de una ya pagada
+  (*Llegaron 8 de 10…*), además del aviso al jefe de turno.
+- **El candado es del servidor**: de la anfitriona, en una de Shopify, acepta
+  solo el nombre, la mesa, la nota, quiénes vienen, el precio anotado y lo de
+  la entrada. Los menús, las personas, el monto, el pago o la fecha responden
+  403, aunque se manden por fuera de la pantalla. Mover de día sigue siendo
+  del encargado de turno.
+- **Shopify no lo pisa**: lo comprado queda en sus columnas; los cambios van
+  en `Agregados`, `Menú real`, `Personas reales`, `Mesa`, `Nota de pago` y
+  `Precios anotados`, que la tienda no escribe ni compara; el nombre queda en
+  `Cambiado en el panel`, como siempre.
+- **Lecturas de Google, permisos y columnas**: nada nuevo (sigue con
+  `asistencia`). **Ayuda**: uno nuevo, `compradoShopify`, y el `?` del
+  calendario. **Ventanas**: `v-reserva-editar-comprada`.
+- **Lo que no tiene**: el botón no está en la Recepción (ahí el día mismo se
+  resuelve con *Llegó*), y el encargado sigue con su formulario completo.
+
 ## ¿Quiénes llegaron y qué comen?: la llegada reemplaza, no suma (2026-11-29)
 
 Lo encontró el cliente en el fin de semana de prueba: una reserva de Shopify
