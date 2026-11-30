@@ -12,7 +12,7 @@ import { exigir, exigirVer, quienEs } from '@/lib/permisos';
 import { marcasDePago } from '@/lib/plata';
 import { ROL, esSuya, puede, type Rol } from '@/lib/auth';
 import { empujarDia } from '@/lib/crm-escribir';
-import { anotar } from '@/lib/datos';
+import { anotar, fichaDeReserva } from '@/lib/datos';
 import { leerPresupuestos, leerLineasPresupuesto, leerClientes, leerVendedores, leerTareas, leerComentarios } from '@/lib/datos';
 import { HOJA_VENDEDORES } from '@/lib/vendedores';
 import { HOJA_CLIENTES } from '@/lib/clientes';
@@ -217,6 +217,9 @@ export const POST = conLecturas([], async function POST(req: Request) {
       }, quien.usuario, ahoraEnChile(), puede(quien.rol as Rol, 'pagar'))
     });
     await abrirElDiaSiHaceFalta(b.fecha);
+    // **Quien reserva queda en Clientes** (2026-11-30, `fichaDeReserva()`), a
+    // nombre de quien la anotó. Si falla, la reserva ya quedó.
+    await fichaDeReserva(b, quien.usuario, 'Llegó por una reserva anotada a mano.').catch(() => '');
     // Un día abierto sin reservas no se le manda al socio; con esta pasa a
     // tener algo que informar. Va después de abrir el día, que es lo que
     // decide el estado que se publica.

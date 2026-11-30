@@ -892,6 +892,8 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *"mergea cuando pasa la prueba"* del cliente; `verificar.sh` dio 15 de 15
   después. **Después, en un PR: *Empresa* en una reserva a mano** (columna nueva
   `Empresa` en `Reservas`). Ver `panel/CLAUDE.md`.
+  En el mismo PR (#405), **quien reserva queda en Clientes**, a mano a nombre de
+  quien anotó y de Shopify sin vendedor (`fichaDeReserva()`).
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
