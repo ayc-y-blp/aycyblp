@@ -992,9 +992,9 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
   sinIva: {
     titulo: 'Sin IVA',
     texto: [
-      'Saca el IVA de esta cotización: cada precio vale tal como está escrito, también los que dicen "+ IVA". Una línea de $44.000 queda en $44.000.',
+      '"Sacar", en la fila del IVA, lo saca de esta cotización: cada precio vale tal como está escrito, también los que dicen "+ IVA". Una línea de $44.000 queda en $44.000.',
       'El pie queda en un solo total, sin la fila del IVA, y la hoja del cliente y el contrato dicen que la cotización no lleva IVA. La reserva, el anticipo y la comisión salen de ese total.',
-      'Vale solo para esta cotización; se desmarca apretándolo otra vez.'
+      'Vale solo para esta cotización; "↺ Con IVA" lo vuelve a poner.'
     ]
   },
   promoEnCotizacion: {

@@ -2776,13 +2776,6 @@ export default function CotizacionDialogo({
                     🎁 <span className="lg:hidden">Aplicar promoción…</span><span className="hidden lg:inline">Promoción…</span>
                   </button>
                 ) : null}
-                {/* **Sin IVA** (2026-11-30): al lado del descuento, que es lo
-                    otro que cambia el total entero. Se marca y se desmarca. */}
-                <button type="button" aria-pressed={sinIva} onClick={() => setSinIva((v) => !v)}
-                  className={`boton boton-angosto min-h-[40px] ${sinIva ? 'border-oro bg-oro/15 font-semibold' : ''}`}>
-                  {sinIva ? '✓ ' : ''}Sin IVA
-                </button>
-                <AyudaCorta tema="sinIva" />
               </div>
               <dl className="ml-auto max-w-xs space-y-1 text-[15px] tabular-nums lg:flex lg:max-w-none lg:items-baseline
                              lg:gap-x-5 lg:space-y-0">
@@ -2792,11 +2785,21 @@ export default function CotizacionDialogo({
                     <dt>Descuento {descuento}%</dt><dd>−{enPesos(cuentas.descuento)}</dd>
                   </div>
                 )}
-                {!sinIva && (
-                  <div className="flex justify-between lg:gap-2">
-                    <dt>IVA {Math.round(IVA * 100)}%</dt><dd>{enPesos(cuentas.iva)}</dd>
-                  </div>
-                )}
+                {/* **Sin IVA** (2026-11-30): el botón va en la fila del IVA, que
+                    es lo que saca. Al lado del descuento empujaba las cuentas a
+                    otra fila y la ventana dejaba de caber. */}
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="flex items-center gap-2">
+                    {sinIva ? <span className="font-semibold text-oro">Sin IVA</span> : <>IVA {Math.round(IVA * 100)}%</>}
+                    <button type="button" aria-pressed={sinIva} onClick={() => setSinIva((v) => !v)}
+                      aria-label={sinIva ? 'Volver a cobrar el IVA' : 'Sacar el IVA de esta cotización'}
+                      className="boton boton-angosto min-h-[36px] text-[13px]">
+                      {sinIva ? '↺ Con IVA' : 'Sacar'}
+                    </button>
+                    <AyudaCorta tema="sinIva" />
+                  </dt>
+                  {!sinIva && <dd>{enPesos(cuentas.iva)}</dd>}
+                </div>
                 <div className="flex justify-between border-t border-hueso/20 pt-1 text-[20px] font-bold lg:gap-2
                                 lg:border-0 lg:pt-0">
                   <dt>Total</dt><dd className="text-oro">{enPesos(cuentas.total)}</dd>
