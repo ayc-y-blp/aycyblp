@@ -8491,5 +8491,67 @@ console.log('\nLa agenda: cada cotización en una sola sección (2026-11-26)');
   ok(CM.ordenarComentarios([{ ...base, estado: 'Resuelto', fila: 2 }, { ...base, fila: 3 }])[0].estado === 'Nuevo', 'los nuevos primero');
 }
 
+{
+  console.log('\nGuardar sin pisar lo de otro (2026-11-30)');
+  const SP = await import('./sinPisar.ts');
+  // 1. La huella.
+  ok(SP.huellaDe({ a: 1, b: [1, 2], c: undefined }) === SP.huellaDe({ b: [1, 2], a: 1 }),
+     'la huella no depende del orden de las llaves, y una en undefined no cuenta');
+  ok(SP.huellaDe([{ nombre: 'Tradiciones', precio: 44000 }]) !== SP.huellaDe([{ nombre: 'Tradiciones', precio: 49000 }]),
+     'cualquier cambio cambia la huella');
+  ok(SP.huellaDe([1, 2]) !== SP.huellaDe([2, 1]), 'el orden de la lista sí cuenta');
+  ok(!SP.huboChoque(undefined, 'x') && !SP.huboChoque('', 'x') && !SP.huboChoque('x', 'x') && SP.huboChoque('y', 'x'),
+     'sin huella no se compara (una pantalla de antes); igual, sin choque; distinta, choque');
+  ok(/alguien más cambió la lista de productos/.test(SP.MENSAJE_CHOQUE('la lista de productos')), 'el aviso dice qué cambió');
+  // La huella de después de guardar es la que se va a leer: ida y vuelta por la planilla, sin diferencias.
+  const M = await import('./menus.ts');
+  const E = await import('./equipo.ts');
+  const OE = await import('./otrasEmpresas.ts');
+  const PR = await import('./promociones.ts');
+  const U = await import('./usuarios.ts');
+  const vuelta = <T,>(leer: (f: string[][]) => T[], aFilas: (l: T[]) => string[][], l: T[]) => leer(aFilas(l));
+  const menus1 = vuelta(M.leerMenusDe, M.aFilasMenus, M.POR_DEFECTO_MENUS);
+  ok(SP.huellaDe(vuelta(M.leerMenusDe, M.aFilasMenus, menus1)) === SP.huellaDe(menus1), 'los productos: ida y vuelta, la misma huella');
+  const puestos1 = vuelta(E.leerPuestosDe, E.aFilasPuestos, E.POR_DEFECTO_PUESTOS);
+  ok(SP.huellaDe(vuelta(E.leerPuestosDe, E.aFilasPuestos, puestos1)) === SP.huellaDe(puestos1), 'los puestos: ida y vuelta, la misma huella');
+  const empresas1 = vuelta(OE.leerOtrasEmpresasDe, OE.aFilasOtrasEmpresas,
+    [OE.limpiarOtraEmpresa({ nombre: 'Karting Pirque', rut: '76.123.456-7', telefono: '+56 9 1234 5678', activa: 'sí' })]);
+  ok(SP.huellaDe(vuelta(OE.leerOtrasEmpresasDe, OE.aFilasOtrasEmpresas, empresas1)) === SP.huellaDe(empresas1),
+     'las otras empresas: ida y vuelta, la misma huella');
+  const promos1 = vuelta(PR.leerPromocionesDe, PR.aFilasPromociones,
+    [PR.nuevaPromocion({ id: 'P-1', nombre: 'Gran Premio', sitio: 'gran-premio', menus: ['Tradiciones'], minimo: 22, descuento: 10,
+      tramos: [{ desde: 50, descuento: 15 }], mostrar: true, anticipacion: 21 })]);
+  ok(SP.huellaDe(vuelta(PR.leerPromocionesDe, PR.aFilasPromociones, promos1)) === SP.huellaDe(promos1),
+     'las promociones: ida y vuelta, la misma huella');
+  const cuentas1 = vuelta(U.leerUsuariosDe, U.aFilasUsuarios, [
+    { nombre: 'Carmen Barros', usuario: 'carmen', rol: 'vendedor', activo: true, huella: 'h', gerencia: false, avisosLeidos: [] }
+  ] as unknown as Parameters<typeof U.aFilasUsuarios>[0]);
+  ok(SP.huellaDe(vuelta(U.leerUsuariosDe, U.aFilasUsuarios, cuentas1)) === SP.huellaDe(cuentas1), 'las cuentas: ida y vuelta, la misma huella');
+  // 2. Una sola fila: las columnas tienen que estar donde el panel las espera.
+  ok(SP.encabezadoCalza(['Nombre', 'Teléfono', 'Puesto'], ['Nombre', 'Teléfono', 'Puesto']), 'el mismo encabezado calza');
+  ok(SP.encabezadoCalza(['Nombre', 'Telefono'], ['Nombre', 'Teléfono', 'Puesto']),
+     'sin tildes calza, y una columna que solo falta al final también');
+  ok(SP.encabezadoCalza(['Nombre', 'Usuario', 'Rol', 'Rol en Asados y Corderos'], ['Nombre', 'Usuario', 'Rol']),
+     'las columnas que la planilla tiene de más, después de las del panel, no estorban');
+  ok(!SP.encabezadoCalza(['Nombre', 'Puesto', 'Teléfono'], ['Nombre', 'Teléfono', 'Puesto']),
+     'una columna en otro lugar no calza: se guarda la lista entera, como antes');
+  ok(SP.encabezadoCompleto(['Nombre', 'Teléfono'], ['Nombre', 'Teléfono', 'Puesto'])?.join() === 'Nombre,Teléfono,Puesto'
+     && SP.encabezadoCompleto(['Nombre', 'Teléfono', 'Puesto'], ['Nombre', 'Teléfono', 'Puesto']) === null,
+     'la columna que falta se agrega; si está completo, no se escribe');
+  ok(SP.filaDelRango("'Clientes'!A130:K130") === 130 && SP.filaDelRango('Hoja 1!B7') === 7 && SP.filaDelRango(undefined) === null,
+     'la fila que dice Sheets al agregar');
+  // 3. El número que cede.
+  const clientes = [['ID', 'Nombre'], ['C-0001', 'Ana'], ['C-0002', 'Beto'], ['C-0002', 'Carla']];
+  ok(SP.numeroQueCede(clientes, 0, 4, 'C') === 'C-0003', 'la ficha de más abajo, con el mismo número que una de arriba, toma el siguiente libre');
+  ok(SP.numeroQueCede(clientes, 0, 3, 'C') === null, 'la de más arriba se queda con el suyo: nunca cambian las dos');
+  ok(SP.numeroQueCede([['ID'], ['C-0001'], ['C-0002']], 0, 3, 'C') === null, 'sin choque, nada');
+  ok(SP.numeroQueCede([['Usuario'], ['S-0009'], ['S-0004'], ['S-0004']], 0, 4, 'S') === 'S-0010',
+     'el siguiente libre es después del más alto, no del que chocó');
+  const tres = [['ID'], ['C-0009'], ['C-0009'], ['C-0009']];
+  ok(SP.numeroQueCede(tres, 0, 2, 'C') === null && SP.numeroQueCede(tres, 0, 3, 'C') === 'C-0010'
+     && SP.numeroQueCede(tres, 0, 4, 'C') === 'C-0011',
+     'tres a la vez con el mismo número: la primera se queda y las otras dos toman números distintos');
+}
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

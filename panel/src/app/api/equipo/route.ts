@@ -3,7 +3,9 @@ import { ahoraEnChile } from '@/lib/bitacora';
 import { cambiosDePlata, porConfirmarDespues } from '@/lib/plata';
 import { conLecturas } from '@/lib/sheets';
 import { HOJA_CIERRES } from '@/lib/cierres';
-import { HOJA_PUESTOS, HOJA_TRABAJADORES, HOJA_TURNOS } from '@/lib/equipo';
+import { HOJA_PUESTOS, HOJA_TRABAJADORES, HOJA_TURNOS, leerPuestosDe, aFilasPuestos, POR_DEFECTO_PUESTOS,
+         type Puesto as PuestoDeLaLista } from '@/lib/equipo';
+import { huellaDe, huboChoque, MENSAJE_CHOQUE } from '@/lib/sinPisar';
 import { HOJA_ACTIVIDADES } from '@/lib/extras';
 import {
   leerPuestos, guardarPuestos, leerTrabajadores, guardarTrabajadores, leerTurnos,
@@ -56,6 +58,17 @@ const recortada = (gente: Trabajador[], verLinks: boolean, verSueldos: boolean) 
     // turno, entre quiénes se reparte— y ninguna dice cuánto gana nadie.
   }));
 
+/**
+ * **La huella de los puestos** (2026-11-30, `lib/sinPisar.ts`): la pantalla la
+ * trae al cargar y la devuelve al guardar la lista. La de después de guardar
+ * sale de la lista tal como se va a volver a leer.
+ */
+const huellaPuestos = (l: PuestoDeLaLista[]) => huellaDe(l.map((p) => ({ nombre: p.nombre, cadaCuantas: p.cadaCuantas })));
+const puestosComoSeLeen = (l: PuestoDeLaLista[]) => {
+  const x = leerPuestosDe(aFilasPuestos(l));
+  return x.length ? x : POR_DEFECTO_PUESTOS;
+};
+
 export const GET = conLecturas([HOJA_PUESTOS, HOJA_TRABAJADORES, HOJA_TURNOS, HOJA_CIERRES, HOJA_ACTIVIDADES], async function GET(req: Request) {
   // **`equipo` y no `ver`** (2026-11-05). Esto devuelve la lista entera del
   // equipo —nombres, teléfonos, puesto— y quién trabaja cada día, que no es
@@ -92,7 +105,7 @@ export const GET = conLecturas([HOJA_PUESTOS, HOJA_TRABAJADORES, HOJA_TURNOS, HO
     const puedeCorregir = puede(rol, 'corregir');
     const puedeCerrar = puede(rol, 'cerrar');
     return NextResponse.json({
-      puestos,
+      puestos, huellaPuestos: huellaPuestos(puestos),
       trabajadores: recortada(trabajadores, verLinks, verSueldos),
       turnos, cierres, extras, verSueldos, verLinks, quitarLinks, editarPuestos, puedeCorregir, puedeCerrar,
       // Quién tiene turnos y no está en la lista. Pasa al renombrar a
@@ -138,7 +151,7 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
   const verLinks = puede(rol, 'enviarLink');
   try {
     const cuerpo = await req.json();
-    const salida: { puestos?: Puesto[]; trabajadores?: Trabajador[];
+    const salida: { puestos?: Puesto[]; huellaPuestos?: string; trabajadores?: Trabajador[];
                     renombrados?: (Renombre & { frase: string })[] } = {};
     /**
      * **Los puestos que cambiaron de nombre** (2026-11-24, lo pidió el
@@ -155,6 +168,11 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
       // gente hace falta, que es una decisión del negocio y no del turno.
       const noPuestos = await exigir(req, 'puestos');
       if (noPuestos) return noPuestos;
+      // **Si otro los cambió mientras estaban abiertos, no se guardan encima**
+      // (2026-11-30, `lib/sinPisar.ts`): la pantalla avisa y carga lo nuevo.
+      if (huboChoque(cuerpo.huellaPuestos, huellaPuestos(await leerPuestos()))) {
+        return NextResponse.json({ error: MENSAJE_CHOQUE('los puestos'), choque: true }, { status: 409 });
+      }
       const limpia: Puesto[] = [];
       const vistos = new Set<string>();
       for (const p of cuerpo.puestos) {
@@ -165,6 +183,7 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
       }
       await guardarPuestos(limpia);
       salida.puestos = limpia;
+      salida.huellaPuestos = huellaPuestos(puestosComoSeLeen(limpia));
       renombres = renombresDeLista(cuerpo.puestos);
       await anotar({ ...(await quienEs(req)), accion: 'Cambió los puestos',
         detalle: limpia.map((p) => p.nombre).join(', ') });

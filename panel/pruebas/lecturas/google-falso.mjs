@@ -52,13 +52,20 @@ const sheetsApi = {
       append: async ({ range, requestBody }) => {
         escrituras.push('append:' + nombre(range));
         mandado.length = 0; mandado.push(...requestBody.values);
-        hoja(range).push(...requestBody.values.map((f) => f.map(comoSheets)));
-        return { data: {} };
+        const t = hoja(range);
+        t.push(...requestBody.values.map((f) => f.map(comoSheets)));
+        // Como Sheets: dice en qué fila quedó (`lib/sinPisar.ts` lo usa).
+        return { data: { updates: { updatedRange: `'${nombre(range)}'!A${t.length}` } } };
       },
       update: async ({ range, requestBody }) => {
         escrituras.push('update:' + nombre(range));
         const t = hoja(range); let n = filaDe(range);
-        for (const f of requestBody.values) { while (t.length < n) t.push([]); t[n - 1] = f.map(comoSheets); n++; }
+        // Como Sheets: las celdas de más allá de lo que se manda quedan como estaban.
+        for (const f of requestBody.values) {
+          while (t.length < n) t.push([]);
+          const viejo = t[n - 1] ?? [];
+          t[n - 1] = [...f.map(comoSheets), ...viejo.slice(f.length)]; n++;
+        }
         return { data: {} };
       },
       batchUpdate: async ({ requestBody }) => {

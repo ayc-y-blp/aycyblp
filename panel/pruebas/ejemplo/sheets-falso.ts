@@ -103,15 +103,18 @@ const crudo = {
         let fin = t.length; while (fin > 0 && !(t[fin - 1] ?? []).some((c) => c !== '')) fin--;
         t.splice(fin, t.length - fin, ...requestBody.values.map((f: unknown[]) => f.map(texto)));
         guardar(l);
-        return { data: {} };
+        // Como Sheets: dice en qué fila quedó (`lib/sinPisar.ts` lo usa).
+        return { data: { updates: { updatedRange: `'${nombre(range)}'!A${fin + requestBody.values.length}` } } };
       },
       update: async ({ range, requestBody }: any) => {
         const l = leer();
         const t = hoja(l, range);
         let n = filaDe(range);
+        // Como Sheets: las celdas de más allá de lo que se manda quedan como estaban.
         for (const f of requestBody.values) {
           while (t.length < n) t.push([]);
-          t[n - 1] = f.map(texto); n++;
+          const viejo = t[n - 1] ?? [];
+          t[n - 1] = [...f.map(texto), ...viejo.slice(f.length)]; n++;
         }
         l.hojas[nombre(range)] = recortar(t);
         guardar(l);

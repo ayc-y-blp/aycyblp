@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
-import { leerTrabajadores, guardarTrabajadores, anotar } from '@/lib/datos';
+import { leerTrabajadores, guardarTrabajador, anotar } from '@/lib/datos';
 import { nuevoToken } from '@/lib/equipo';
 import { normalizar } from '@/lib/columnas';
 import { exigir, quienEs } from '@/lib/permisos';
@@ -61,7 +61,7 @@ export const POST = conLecturas([], async function POST(req: Request) {
 
     const token = accion === 'quitar' ? '' : nuevoToken();
     gente[i] = { ...gente[i], token };
-    await guardarTrabajadores(gente);
+    await guardarTrabajador(gente[i]);
 
     // El token NO se anota: la bitácora la lee gente, y una credencial
     // copiada ahí sería una credencial más dando vueltas.

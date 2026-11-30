@@ -1,13 +1,23 @@
 import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
 import { exigir, exigirVer, quienEs } from '@/lib/permisos';
-import { leerMenus, leerOtrasEmpresas, guardarOtrasEmpresas, renombrarEnPlanilla, anotar } from '@/lib/datos';
+import { leerMenus, leerOtrasEmpresas, guardarOtrasEmpresas, agregarOtraEmpresa, renombrarEnPlanilla, anotar } from '@/lib/datos';
 import { HOJA_MENUS } from '@/lib/menus';
-import { HOJA_OTRAS_EMPRESAS, limpiarOtraEmpresa, sinFicha, type OtraEmpresa } from '@/lib/otrasEmpresas';
+import { HOJA_OTRAS_EMPRESAS, limpiarOtraEmpresa, sinFicha, leerOtrasEmpresasDe, aFilasOtrasEmpresas,
+         type OtraEmpresa } from '@/lib/otrasEmpresas';
+import { huellaDe, huboChoque, MENSAJE_CHOQUE } from '@/lib/sinPisar';
 import { renombresDeLista, cuentaDeCambios, fraseDeCambios } from '@/lib/renombrar';
 import { normalizar } from '@/lib/columnas';
 
 export const dynamic = 'force-dynamic';
+
+/**
+ * **La huella de la lista** (2026-11-30, `lib/sinPisar.ts`): la pantalla la
+ * trae al cargar y la devuelve al guardar. La de después de guardar sale de
+ * la lista tal como se va a volver a leer.
+ */
+const huellaEmpresas = (l: OtraEmpresa[]) => huellaDe(l);
+const comoSeLee = (l: OtraEmpresa[]) => leerOtrasEmpresasDe(aFilasOtrasEmpresas(l));
 
 /**
  * **Las otras empresas** (2026-11-24, `lib/otrasEmpresas.ts`), en *Productos →
@@ -20,7 +30,7 @@ export const GET = conLecturas([HOJA_OTRAS_EMPRESAS, HOJA_MENUS], async function
   if (no) return no;
   try {
     const [empresas, menus] = await Promise.all([leerOtrasEmpresas(), leerMenus()]);
-    return NextResponse.json({ empresas, sinFicha: sinFicha(menus.map((m) => m.loCobra), empresas) });
+    return NextResponse.json({ empresas, huella: huellaEmpresas(empresas), sinFicha: sinFicha(menus.map((m) => m.loCobra), empresas) });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
@@ -36,9 +46,14 @@ export const PUT = conLecturas([HOJA_OTRAS_EMPRESAS, HOJA_MENUS], async function
   const no = await exigir(req, 'configurar');
   if (no) return no;
   try {
-    const { empresas } = await req.json();
+    const { empresas, huella } = await req.json();
     if (!Array.isArray(empresas)) {
       return NextResponse.json({ error: 'Falta la lista de empresas.' }, { status: 400 });
+    }
+    // **Si otro la cambió mientras estaba abierta, no se guarda encima**
+    // (2026-11-30, `lib/sinPisar.ts`): la pantalla avisa y carga lo nuevo.
+    if (huboChoque(huella, huellaEmpresas(await leerOtrasEmpresas()))) {
+      return NextResponse.json({ error: MENSAJE_CHOQUE('la lista de empresas'), choque: true }, { status: 409 });
     }
     const limpia: OtraEmpresa[] = [];
     const vistas = new Set<string>();
@@ -62,7 +77,8 @@ export const PUT = conLecturas([HOJA_OTRAS_EMPRESAS, HOJA_MENUS], async function
     // Los productos se leyeron antes de renombrar: se les aplica el nombre nuevo acá.
     const nuevo = (n: string) => renombres.find((r) => normalizar(r.de) === normalizar(n))?.a ?? n;
     const menus = await leerMenus();
-    return NextResponse.json({ empresas: limpia, frase, sinFicha: sinFicha(menus.map((m) => nuevo(m.loCobra)), limpia) });
+    return NextResponse.json({ empresas: limpia, huella: huellaEmpresas(comoSeLee(limpia)), frase,
+      sinFicha: sinFicha(menus.map((m) => nuevo(m.loCobra)), limpia) });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
@@ -83,7 +99,8 @@ export const POST = conLecturas([HOJA_OTRAS_EMPRESAS], async function POST(req: 
     const ya = lista.find((x) => normalizar(x.nombre) === normalizar(e.nombre));
     if (ya) return NextResponse.json({ empresas: lista, nombre: ya.nombre, yaEstaba: true });
     const nueva = [...lista, e];
-    await guardarOtrasEmpresas(nueva);
+    // Solo su fila (2026-11-30, `lib/sinPisar.ts`).
+    await agregarOtraEmpresa(e);
     await anotar({ ...(await quienEs(req)), accion: 'Agregó otra empresa', detalle: e.nombre });
     return NextResponse.json({ empresas: nueva, nombre: e.nombre });
   } catch (err) {

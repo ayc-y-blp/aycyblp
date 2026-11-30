@@ -758,8 +758,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
 - **El calendario de Reservas: lo cotizado, pegado al pie** (26-11-2026, lo
   pidió el cliente: *"dale, hazlo también, si no me gusta, lo devolvemos"*): la
   pastilla de lo cotizado va al final de cada tarjeta, encima de *Reservas ·
-  Editar · Equipo*, a la misma altura en toda la fila. En un PR, en preview
-  hasta el *"mergea"*. Si no le gusta, se revierte. Ver `panel/CLAUDE.md`,
+  Editar · Equipo*, a la misma altura en toda la fila. **PR #383, mergeado el
+  26-11-2026** con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15
+  después. Si no le gusta, se revierte. Ver `panel/CLAUDE.md`,
   "Los calendarios: lo cotizado, siempre a la misma altura".
 - **Las tareas internas** (26-11-2026, lo pidió el cliente: primera parte de
   un panel de gerencia): pantalla *Tareas* para todas las cuentas, *📋 Nueva
@@ -858,6 +859,18 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   (`desdeHoy`, como el encargado de turno; lo pidió el cliente). **PR #398,
   mergeado el 30-11-2026** con el *"mergea"* del cliente. Ver
   `panel/CLAUDE.md`, "✎ Editar, también en una reserva de Shopify".
+- **Guardar sin pisar lo de otro** (30-11-2026, el cliente preguntó si
+  convenía pasar a Supabase; se le propuso que todavía no y dijo *"dale"* a los
+  dos arreglos baratos): las cinco listas que la pantalla guarda enteras
+  (*Productos*, *Promociones*, *Otras empresas*, *Cuentas*, *Puestos*) llevan
+  una **huella**: si otro las cambió mientras estaban abiertas, no se guarda
+  encima, se avisa y se carga lo nuevo. Lo que se guarda de a uno (la ficha de
+  un trabajador o un colaborador, cerrar un aviso, la clave, una cuenta o una
+  empresa nueva) escribe **solo su fila o su celda**. Y el número de un cliente
+  o un socio nuevo **no choca**: si dos sacan el mismo, cede el de abajo.
+  Ningún permiso ni columna. **Pedir más cupo de lecturas en Google Cloud es un
+  paso del cliente** (pendiente 16). En un PR, en preview hasta el *"mergea"*.
+  Ver `panel/CLAUDE.md`, "Guardar sin pisar lo de otro".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
@@ -1789,6 +1802,9 @@ Cada una tiene su sección con fecha en `CLAUDE.md` o `panel/CLAUDE.md`.
 - **Los hooks de React van arriba, antes de cualquier `return`**, y **no se
   declara un componente dentro de otro** (se pierde el foco al escribir).
 - **Una pestaña que se reescribe entera borra lo que sobra.**
+- **Una lista que la pantalla guarda entera lleva su huella, y lo que se guarda
+  de a uno escribe su fila** (30-11-2026, `lib/sinPisar.ts`): si no, dos
+  personas que guardan a la vez se pisan sin aviso.
 - **Los permisos y el recorte de datos los hace el servidor**; la pantalla
   solo deja de dibujar.
 - **Las claves**: nunca en el chat ni en el repo; van directo a la bóveda y a
@@ -1821,7 +1837,7 @@ Cada una tiene su sección con fecha en `CLAUDE.md` o `panel/CLAUDE.md`.
 | 13 | **Decisiones abiertas** | Si un contrato firmado sin pago da preferencia (gerencia); el recargo de pequeños; el mínimo de 25 en venta directa; el desayuno y la once a $8.000 + IVA; **aclarar el tema del taller de queso** (lo pidió el cliente el 22-11-2026; hoy figura como actividad adicional en *Actividades* y en los tres landings de empresa); pintacaritas y castillo inflable en *Productos* (¿+ IVA o IVA incluido?). **Los precios, los mínimos y la condición especial de los cinco productos de promociones** (hoy de ejemplo, ver `CLAUDE.md`, "Seis promociones…"; **en pausa desde el 25-11-2026**: no se le recuerdan hasta que el cliente los traiga), y una foto de una charla para IA a las Brasas. Los dos últimos, también en la guía *Traspaso a producción* | Cliente |
 | 14 | **En pausa por datos** | Video del hero (sigue vivo en el CDN de Shopify, 63 MB); logo en SVG recoloreable; fotos de cabalgatas y de la cancha de beach tenis; Calicanto y el contrato de matrimonio (Fase 5) | Cliente |
 | 15 | ~~Ganar en un sábado que todavía no está en el calendario~~ | **Hecho el 23-11-2026** (el cliente: *"sí, cambia lo del sábado"*): nace público si la cotización no es exclusiva (`diaParaGanar()`). Las reservas a mano y lo importado siguen creándolo privado | — |
-| 16 | **Cuándo pasar a una base de datos de verdad** (23-11-2026, lo preguntó el cliente) | **Hoy no hace falta.** Se cambia cuando pase **cualquiera** de estas: (a) errores del límite de lecturas de Google con uso normal, aun después de pedir más cupo (es gratis); (b) más o menos 10 a 15 personas usando el panel a la vez; (c) cambios que se pisan: algo guardado que se pierde, una reserva duplicada o un día sobrevendido; (d) algo que la planilla no puede hacer: apartar un cupo mientras alguien paga en Shopify, informes de varios años o que crucen las dos empresas. **Antes, lo barato**: pedir más cupo en Google Cloud y pasar la bitácora de cada año a otra planilla. **Se revisa con un número cuando Asados y Corderos esté en uso real**: las dos empresas usan la misma cuenta del panel y comparten el límite. **Cuando toque**: Postgres desde la pestaña *Storage* de Vercel (hoy es Neon, por el Marketplace): se cobra en la misma cuenta, conecta sus variables al panel solo y cada versión de prueba puede tener su copia de la base, como hoy la planilla "Pruebas". No Blob ni Edge Config: guardan archivos y configuración, no datos. Los precios se revisan ese día. Lo que se pierde es abrir la planilla: conviene dejar una copia diaria de solo lectura en Google Sheets. Es un proyecto propio, en un mes tranquilo; lo facilita que todo pasa por `lib/sheets.ts` | Cliente decide; Claude mide |
+| 16 | **Cuándo pasar a una base de datos de verdad** (23-11-2026, lo preguntó el cliente) | **Hoy no hace falta.** Se cambia cuando pase **cualquiera** de estas: (a) errores del límite de lecturas de Google con uso normal, aun después de pedir más cupo (es gratis); (b) más o menos 10 a 15 personas usando el panel a la vez; (c) cambios que se pisan: algo guardado que se pierde, una reserva duplicada o un día sobrevendido; (d) algo que la planilla no puede hacer: apartar un cupo mientras alguien paga en Shopify, informes de varios años o que crucen las dos empresas. **Antes, lo barato**: pedir más cupo en Google Cloud y pasar la bitácora de cada año a otra planilla. **Se revisa con un número cuando Asados y Corderos esté en uso real**: las dos empresas usan la misma cuenta del panel y comparten el límite. **Cuando toque**: Postgres desde la pestaña *Storage* de Vercel (hoy es Neon, por el Marketplace): se cobra en la misma cuenta, conecta sus variables al panel solo y cada versión de prueba puede tener su copia de la base, como hoy la planilla "Pruebas". No Blob ni Edge Config: guardan archivos y configuración, no datos. Los precios se revisan ese día. Lo que se pierde es abrir la planilla: conviene dejar una copia diaria de solo lectura en Google Sheets. Es un proyecto propio, en un mes tranquilo; lo facilita que todo pasa por `lib/sheets.ts`. **El 30-11-2026 el cliente preguntó por Supabase**: la respuesta sigue siendo *todavía no* (Supabase o el Postgres de Vercel se elige ese día). Se hicieron los dos arreglos baratos para varias cuentas a la vez —guardar sin pisar y números que no chocan, ver `panel/CLAUDE.md`, "Guardar sin pisar lo de otro"—; **queda el tercero, del cliente: pedir más cupo de lecturas en Google Cloud** (gratis: Google Cloud Console → el proyecto de la cuenta de servicio → APIs y servicios → Google Sheets API → Cuotas → *Read requests per minute per user* → pedir un aumento) | Cliente decide; Claude mide |
 | 17 | **Encender *Traer los datos de producción a la prueba*** (24-11-2026) | En Vercel → `landing-pirque` → Settings → Environment Variables: agregar `GOOGLE_SHEET_ID_PRODUCCION` **solo en Preview**, con el id de *BBDD Produccion* (el mismo `GOOGLE_SHEET_ID` de Production: lo que va entre `/d/` y `/edit` en su link). Después, *Redeploy* de la versión de prueba y apretarlo en Configuración → Mantención. El valor no se pega en el chat | Cliente |
 
 ---

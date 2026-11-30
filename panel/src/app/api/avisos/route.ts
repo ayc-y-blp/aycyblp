@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
-import { leerCuentas, guardarUsuarios } from '@/lib/datos';
+import { leerCuentas, guardarDatoDeCuenta } from '@/lib/datos';
 import { HOJA_USUARIOS, esAvisoCerrable, cuentaDeSesion, type Usuario } from '@/lib/usuarios';
 import { quienEs } from '@/lib/permisos';
 import { cookieDe, COOKIE_SESION, leerSesion, resellarConAvisos, secretoDeSesion } from '@/lib/sesion';
@@ -43,9 +43,11 @@ export const POST = conLecturas([HOJA_USUARIOS], async function POST(req: Reques
       const lista = await leerCuentas();
       cuenta = cuentaDeSesion(lista, quien.usuario);
       if (cuenta && !cuenta.avisosLeidos.includes(clave)) {
-        const i = lista.indexOf(cuenta);
-        lista[i] = { ...cuenta, avisosLeidos: [...cuenta.avisosLeidos, clave] };
-        await guardarUsuarios(lista);
+        // **Solo la celda de sus avisos** (2026-11-30, `lib/sinPisar.ts`):
+        // cerrar un aviso lo hace cualquiera en cualquier momento, y
+        // reescribir la lista entera podía pisar un rol que un administrador
+        // cambiaba en ese mismo segundo.
+        await guardarDatoDeCuenta(cuenta.usuario, 'avisos', [...cuenta.avisosLeidos, clave].join(', '));
       }
     } catch (e) {
       falla = (e as Error).message || 'No se pudo guardar en la cuenta.';

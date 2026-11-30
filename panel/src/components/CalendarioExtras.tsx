@@ -151,21 +151,26 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
     if (!r.ok || d.error) return d.error || 'No se pudo guardar.';
   });
 
-  /** Quitar a quien no tiene días: pregunta, y guarda la lista sin esa ficha. */
+  /**
+   * Quitar a quien no tiene días: pregunta, y saca **solo esa ficha**
+   * (2026-11-30, `lib/sinPisar.ts`). Antes se mandaba la lista entera sin
+   * ella, y un colaborador que otra persona agregó mientras tanto se perdía.
+   */
   async function quitar(i: number) {
     const c = (colaboradores ?? [])[i];
     if (!confirm(`¿Quitar a ${c.nombre || 'esta ficha'} de la lista? No tiene ningún día contratado.`)) return;
     await fichas.forzar();
+    // Una ficha sin nombre todavía no está guardada: se saca de la pantalla.
+    if (!c.nombre.trim()) { setColaboradores((colaboradores ?? []).filter((_, k) => k !== i)); return; }
     setGuardando(true);
     try {
-      const resto = (colaboradores ?? []).filter((_, k) => k !== i);
-      const r = await fetch('/api/extras', {
-        method: 'PUT', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ colaboradores: resto })
+      const r = await fetch('/api/extras/colaborador', {
+        method: 'DELETE', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ nombre: c.nombre })
       });
       const d = await r.json();
       if (d.error) return setError(d.error);
-      setColaboradores(d.colaboradores ?? resto);
+      setColaboradores((colaboradores ?? []).filter((_, k) => k !== i));
       avisar(`${c.nombre || 'La ficha'} se quitó de la lista`);
     } finally { setGuardando(false); }
   }

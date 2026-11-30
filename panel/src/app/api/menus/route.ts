@@ -2,12 +2,22 @@ import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
 import { exigir, exigirVer, quienEs } from '@/lib/permisos';
 import { leerMenus, guardarMenus, anotar, leerReservas, leerLineasPresupuesto } from '@/lib/datos';
-import { limpiarProducto, usados, quitadosUsados, sinCostos, type Menu } from '@/lib/menus';
+import { limpiarProducto, usados, quitadosUsados, sinCostos, leerMenusDe, aFilasMenus, POR_DEFECTO_MENUS,
+         type Menu } from '@/lib/menus';
+import { huellaDe, huboChoque, MENSAJE_CHOQUE } from '@/lib/sinPisar';
 import { puede, type Rol } from '@/lib/auth';
 import { menusConocidos } from '@/lib/shopify';
 import { normalizar } from '@/lib/columnas';
 
 export const dynamic = 'force-dynamic';
+
+/**
+ * **La huella del catálogo, como lo ve esta cuenta** (2026-11-30,
+ * `lib/sinPisar.ts`): sin costos para quien no los ve, igual que lo que recibe.
+ * La de después de guardar sale de la lista tal como se va a volver a leer.
+ */
+const huellaMenus = (l: Menu[], veCostos: boolean) => huellaDe(veCostos ? l : sinCostos(l));
+const comoSeLee = (l: Menu[]) => { const x = leerMenusDe(aFilasMenus(l)); return x.length ? x : POR_DEFECTO_MENUS; };
 
 /**
  * Los nombres que aparecen en reservas y en líneas de cotización. Sin
@@ -32,7 +42,7 @@ export const GET = conLecturas([], async function GET(req: Request) {
     const vistos = await nombresVistos().catch(() => null);
     const veCostos = puede((await quienEs(req)).rol as Rol, 'costos');
     return NextResponse.json({
-      menus: veCostos ? menus : sinCostos(menus), veCostos,
+      menus: veCostos ? menus : sinCostos(menus), veCostos, huella: huellaMenus(menus, veCostos),
       usados: vistos ? usados(menus, vistos) : menus.map((m) => m.nombre)
     });
   } catch (e) {
@@ -56,7 +66,7 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
   const no = await exigir(req, 'configurar');
   if (no) return no;
   try {
-    const { menus } = await req.json();
+    const { menus, huella } = await req.json();
     if (!Array.isArray(menus)) {
       return NextResponse.json({ error: 'Falta la lista de menús.' }, { status: 400 });
     }
@@ -69,9 +79,16 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
       limpia.push(p);
     }
     const antes = await leerMenus();
+    const veCostos = puede((await quienEs(req)).rol as Rol, 'costos');
+    // **Si otro lo cambió mientras estaba abierto, no se guarda encima**
+    // (2026-11-30, `lib/sinPisar.ts`): un producto que agregó otra persona se
+    // habría borrado. La pantalla avisa y carga lo nuevo.
+    if (huboChoque(huella, huellaMenus(antes, veCostos))) {
+      return NextResponse.json({ error: MENSAJE_CHOQUE('la lista de productos'), choque: true }, { status: 409 });
+    }
     // **Quien no ve los costos no los puede borrar** (2026-11-23): recibió el
     // catálogo sin ellos, así que lo que manda vuelve con el costo guardado.
-    if (!puede((await quienEs(req)).rol as Rol, 'costos')) {
+    if (!veCostos) {
       const guardado = new Map(antes.map((m) => [normalizar(m.nombre), m.costo]));
       for (const m of limpia) m.costo = guardado.get(normalizar(m.nombre)) ?? 0;
     }
@@ -88,7 +105,8 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
       detalle: limpia.map((m) => `${m.nombre} ${m.precioEnLinea || '—'}/${m.precioEnLocal || '—'}`
         + (m.activo ? '' : ' (desactivado)'))
                      .join(' · ') });
-    return NextResponse.json({ menus: limpia, usados: usados(limpia, enUso) });
+    return NextResponse.json({ menus: veCostos ? limpia : sinCostos(limpia), usados: usados(limpia, enUso),
+      huella: huellaMenus(comoSeLee(limpia), veCostos) });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

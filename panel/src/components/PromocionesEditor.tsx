@@ -12,11 +12,11 @@
  * se ven sus precios. **Se guarda con su botón**, no solo: cambia lo que ve
  * el sitio público, como la Configuración.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import AyudaCorta from './AyudaCorta';
 import BotonGuardar from './BotonGuardar';
 import { Aviso } from './CalendarView';
-import { avisar, copiarConAviso } from './AvisoFlotante';
+import { avisar, avisarChoque, copiarConAviso } from './AvisoFlotante';
 import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, TITULO_GRUPO, marcoGrupo, marcoTarjeta } from './TarjetaLista';
 import { enPesos } from '@/lib/ocupacion';
 import { IVA_PRECIO, COBRO, TIPO_PRODUCTO, precioParaCotizar, type Menu } from '@/lib/menus';
@@ -225,12 +225,15 @@ export default function PromocionesEditor({ catalogo, soloMira }: { catalogo: Me
   const [guardando, setGuardando] = useState(false);
   const [abierta, setAbierta] = useState<number | null>(null);
 
-  useEffect(() => {
-    fetch('/api/promociones').then((r) => r.json()).then((d) => {
-      if (d.error) { setSinPermiso(!!d.permiso); return setError(d.error); }
-      setPromos(d.promociones); setEnElSitio(d.enElSitio ?? []);
-    }).catch((e) => setError(String(e)));
-  }, []);
+  /** La huella de la lista como se cargó (2026-11-30, `lib/sinPisar.ts`). */
+  const huella = useRef('');
+  const cargar = () => fetch('/api/promociones').then((r) => r.json()).then((d) => {
+    if (d.error) { setSinPermiso(!!d.permiso); return setError(d.error); }
+    setPromos(d.promociones); setEnElSitio(d.enElSitio ?? []); setSucio(false);
+    huella.current = d.huella ?? '';
+  }).catch((e) => setError(String(e)));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { void cargar(); }, []);
 
   const menus = useMemo(() => menusAdultoParaPromo(catalogo), [catalogo]);
   const menusNinos = useMemo(() => menusNinosParaPromo(catalogo), [catalogo]);
@@ -257,11 +260,14 @@ export default function PromocionesEditor({ catalogo, soloMira }: { catalogo: Me
     try {
       const r = await fetch('/api/promociones', {
         method: 'PUT', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ promociones: lista })
+        body: JSON.stringify({ promociones: lista, huella: huella.current })
       });
       const d = await r.json();
+      // Otra persona las cambió mientras estaban abiertas: se carga lo nuevo.
+      if (d.choque) { setAbierta(null); await cargar(); avisarChoque(d.error); return; }
       if (d.error) { setError(d.error); setSinPermiso(!!d.permiso); return; }
       setPromos(d.promociones); setEnElSitio(d.enElSitio ?? []); setSucio(false);
+      huella.current = d.huella ?? '';
       if (d.avisos?.length) avisar(d.avisos.join(' '), 'atencion');
     } finally { setGuardando(false); }
   }

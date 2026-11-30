@@ -5,10 +5,15 @@ import { leerMenus, leerPromociones, guardarPromociones, anotar } from '@/lib/da
 import { HOJA_MENUS } from '@/lib/menus';
 import {
   HOJA_PROMOCIONES, limpiarPromocion, nuevoIdPromocion, nombreEnElSitio, promocionesParaElSitio,
-  type Promocion
+  leerPromocionesDe, aFilasPromociones, type Promocion
 } from '@/lib/promociones';
+import { huellaDe, huboChoque, MENSAJE_CHOQUE } from '@/lib/sinPisar';
 
 export const dynamic = 'force-dynamic';
+
+/** La huella de la lista (2026-11-30, `lib/sinPisar.ts`), y la lista tal como se va a volver a leer. */
+const huellaPromos = (l: Promocion[]) => huellaDe(l);
+const comoSeLee = (l: Promocion[]) => leerPromocionesDe(aFilasPromociones(l));
 
 /**
  * **Las promociones del sitio** (2026-11-23), en *Productos → 🎁
@@ -24,7 +29,7 @@ export const GET = conLecturas([HOJA_PROMOCIONES, HOJA_MENUS], async function GE
   try {
     const [promociones, menus] = await Promise.all([leerPromociones(), leerMenus()]);
     return NextResponse.json({
-      promociones,
+      promociones, huella: huellaPromos(promociones),
       enElSitio: promocionesParaElSitio(promociones, menus).map((p) => p.sitio)
     });
   } catch (e) {
@@ -42,9 +47,14 @@ export const PUT = conLecturas([HOJA_PROMOCIONES, HOJA_MENUS], async function PU
   const no = await exigir(req, 'configurar');
   if (no) return no;
   try {
-    const { promociones } = await req.json();
+    const { promociones, huella } = await req.json();
     if (!Array.isArray(promociones)) {
       return NextResponse.json({ error: 'Falta la lista de promociones.' }, { status: 400 });
+    }
+    // **Si otro la cambió mientras estaba abierta, no se guarda encima**
+    // (2026-11-30, `lib/sinPisar.ts`): la pantalla avisa y carga lo nuevo.
+    if (huboChoque(huella, huellaPromos(await leerPromociones()))) {
+      return NextResponse.json({ error: MENSAJE_CHOQUE('las promociones'), choque: true }, { status: 409 });
     }
     const menus = await leerMenus();
     const limpia: Promocion[] = [];
@@ -70,7 +80,7 @@ export const PUT = conLecturas([HOJA_PROMOCIONES, HOJA_MENUS], async function PU
       detalle: limpia.map((p) => `${p.nombre}${p.sitio ? ` → ${nombreEnElSitio(p.sitio)}` : ''}`
         + (p.activa ? '' : ' (apagada)')).join(' · ') || 'sin promociones' });
     return NextResponse.json({
-      promociones: limpia, avisos,
+      promociones: limpia, avisos, huella: huellaPromos(comoSeLee(limpia)),
       enElSitio: promocionesParaElSitio(limpia, menus).map((p) => p.sitio)
     });
   } catch (e) {
