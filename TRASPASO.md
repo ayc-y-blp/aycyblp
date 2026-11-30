@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 25-11-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 30-11-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -831,12 +831,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   bien el código y el flujo para que quede estable"*): `PrecioMenu` abre con
   el precio del sistema, ✓ lo deja, ✕ no cambia y ↺ vuelve al del sistema; un
   número bajo 1.000 se lee en miles. En el formulario, *Agregar a la mesa* y la
-  llegada con gente de más. En el PR #396, en preview hasta el *"mergea"*.
-  **Por decidir (el cliente)**: si el precio anotado también cambia lo que
-  cobra Fudo en una reserva de Shopify por pagar (hoy no), y cómo evitar que
-  se use *Agregar a la mesa* para cambiar el precio de un grupo (así una
-  reserva de 8 quedó en 16). Ver `panel/CLAUDE.md`, "El precio de cada menú,
-  editable en la reserva".
+  llegada con gente de más. **PR #396, mergeado el 29-11-2026.** Las dos
+  decisiones que quedaban —el precio anotado en una reserva de Shopify por
+  pagar, y que *Agregar a la mesa* no se use para cambiar el precio de un
+  grupo— se tomaron y están en el PR #397 (abajo). Ver `panel/CLAUDE.md`, "El
+  precio de cada menú, editable en la reserva".
 - **PR #396, mergeado el 29-11-2026** (el ✎ del precio); `verificar.sh` dio 15
   de 15 después. **Después, en un PR: la llegada reemplaza, no suma**
   (29-11-2026, el cliente dijo *"sí, a los tres puntos"*): en la Recepción se
@@ -844,9 +843,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   mismo grupo con otro menú queda como menú real, los de más como agregados y
   los de menos avisan al jefe. *Agregar a la mesa* dice en cuánto queda y
   pregunta si es el mismo grupo. El precio anotado vale en Shopify por pagar
-  (pagada no se toca), Fudo da un solo total y el monto sigue al precio. En
-  preview hasta el *"mergea"*. **Las dos decisiones de arriba quedaron
-  tomadas.** Ver `panel/CLAUDE.md`, "¿Quiénes llegaron y qué comen?".
+  (pagada no se toca), Fudo da un solo total y el monto sigue al precio.
+  **Las dos decisiones de arriba quedaron tomadas.** Ver `panel/CLAUDE.md`,
+  "¿Quiénes llegaron y qué comen?".
 - **PR #397, mergeado el 29-11-2026** (la llegada reemplaza, no suma);
   `verificar.sh` dio 15 de 15 después. **Después, en un PR: ✎ Editar también en
   una reserva de Shopify, para la anfitriona** (30-11-2026, lo pidió el
