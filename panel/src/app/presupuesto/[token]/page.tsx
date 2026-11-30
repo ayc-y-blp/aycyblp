@@ -23,7 +23,9 @@
  * cliente responde por WhatsApp y el encargado lo marca en el panel.
  */
 import { enEmpresaDeLaPagina } from '@/lib/empresaPagina';
-import { leerPresupuestos, leerLineasPresupuesto, leerClientes, leerConfig, leerOtrasEmpresas } from '@/lib/datos';
+import { leerPresupuestos, leerLineasPresupuesto, leerClientes, leerConfig, leerOtrasEmpresas, leerUsuarios } from '@/lib/datos';
+import { cuentaDeSesion } from '@/lib/usuarios';
+import { NOMBRE_ROL } from '@/lib/roles';
 import type { OtraEmpresa } from '@/lib/otrasEmpresas';
 import { desglose, type ProductoDetallado } from '@/lib/detalle';
 import QueIncluye, { Producto } from '@/components/QueIncluye';
@@ -37,7 +39,7 @@ import { enPesos } from '@/lib/ocupacion';
 import { enPalabras, hoy } from '@/lib/fechas';
 import BotonImprimir from '@/components/BotonImprimir';
 import TablaCotizacion from '@/components/TablaCotizacion';
-import { negocioDe } from '@/lib/negocio';
+import { negocioDe, firmaDe } from '@/lib/negocio';
 import { vistaPrevia } from '@/lib/vistaPrevia';
 
 /** El título al llegar el link: ver `lib/vistaPrevia.ts`. */
@@ -46,9 +48,11 @@ export const metadata = vistaPrevia('Cotización', 'La cotización del evento, c
 export const dynamic = 'force-dynamic';
 
 async function PaginaDeLaEmpresa({ params }: { params: { token: string } }) {
-  const [lista, todas, clientes, cfg] = await Promise.all([
+  const [lista, todas, clientes, cfg, cuentas] = await Promise.all([
     leerPresupuestos(), leerLineasPresupuesto(),
-    leerClientes().catch(() => []), leerConfig()
+    leerClientes().catch(() => []), leerConfig(),
+    // Para la firma del pie (2026-11-30): el cargo y el correo de quien cotizó.
+    leerUsuarios().catch(() => [])
   ]);
   const negocio = negocioDe(cfg.empresa);
   const p = porToken(lista, decodeURIComponent(params.token ?? ''));
@@ -88,6 +92,12 @@ async function PaginaDeLaEmpresa({ params }: { params: { token: string } }) {
   const des = desglose(alts.map((a) => ({ id: a.id,
     lineas: lineasDe(todas, a.id).filter((l) => !String(l.loCobra ?? '').trim()) })));
   const vencido = estado === 'Vencida';
+  // **La firma al pie** (2026-11-30, `firmaDe()`): de quien hizo la cotización.
+  const cuenta = q.creadoPor ? cuentaDeSesion(cuentas, q.creadoPor) : undefined;
+  const firma = firmaDe(q.creadoPor
+    ? { nombre: cuenta?.nombre ?? q.creadoPor, cargo: cuenta?.cargo, correo: cuenta?.correo,
+        rolNombre: cuenta ? NOMBRE_ROL[cuenta.rol] : '' }
+    : null, cfg.empresa);
   // **Los datos de las otras empresas** (2026-11-24): se leen solo si alguna
   // alternativa trae algo que cobra otra empresa.
   const empresas: OtraEmpresa[] = alts.some((a) => lineasDe(todas, a.id).some((l) => String(l.loCobra ?? '').trim()))
@@ -205,6 +215,15 @@ async function PaginaDeLaEmpresa({ params }: { params: { token: string } }) {
           {negocio.nombre} · {negocio.direccion}
         </p>
       </div>
+
+      {/* **La firma** (2026-11-30, lo pidió el cliente): quien cotizó, su
+          cargo, la cuenta para transferir y cómo ubicarlo, siempre al final. */}
+      <footer className="mt-8 border-t border-hueso/20 pt-6 text-center text-[14px] leading-relaxed text-hueso/70">
+        {firma.nombre && <p className="text-[17px] font-semibold text-hueso">{firma.nombre}</p>}
+        {firma.cargoYEmpresa && <p>{firma.cargoYEmpresa}</p>}
+        {firma.banco && <p className="mt-2">{firma.banco}</p>}
+        {firma.contacto && <p className={firma.banco ? '' : 'mt-2'}>{firma.contacto}</p>}
+      </footer>
     </section>
   );
 }

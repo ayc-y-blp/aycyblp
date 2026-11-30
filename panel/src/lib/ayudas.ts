@@ -989,6 +989,14 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Con una promoción aplicada, su descuento también vale, aunque pase ese tope.'
     ]
   },
+  cargoCotizacion: {
+    titulo: 'Cargo y correo en la cotización',
+    texto: [
+      'Van al pie del documento que recibe el cliente, bajo el nombre de quien hizo la cotización: por ejemplo "Gerente de operaciones".',
+      'Texto libre. En blanco, sale el nombre del rol; sin correo, el correo general.',
+      'Los datos para transferir, la bajada y el sitio web del pie están en Configuración → La empresa.'
+    ]
+  },
   sinIva: {
     titulo: 'Sin IVA',
     texto: [

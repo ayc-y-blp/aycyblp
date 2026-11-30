@@ -259,6 +259,41 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## La firma al pie de la cotización (2026-11-30)
+
+Lo pidió el cliente con la firma de correo de Cristóbal (nombre, *Administración
+| Brasas de Lo Pirque Restaurante y centro de eventos.*, la cuenta de Mercado
+Pago y el contacto): *"al final de la cotización, en el documento, que siempre
+sale el footer con los datos mostrados… personalizado en cada cotización el
+nombre del vendedor que está haciendo la cotización. Y la posición… un campo
+público para demostrar el rol de la persona que está cotizando… que sea un campo
+libre"*.
+
+- **Al final de la hoja del cliente** (`/presupuesto/<token>`), centrada, como
+  una firma de correo (`firmaDe()` en `lib/negocio.ts`, con pruebas):
+  1. el nombre de quien hizo la cotización (`Creado por`, buscado en las
+     cuentas con `cuentaDeSesion()`);
+  2. su **cargo** y la empresa con su bajada: *Gerente de operaciones | Brasas
+     de Lo Pirque Restaurante y centro de eventos.* Sin cargo escrito, el
+     nombre de su rol;
+  3. los **datos para transferir** de Configuración → La empresa (los que ya
+     salían en las condiciones de pago);
+  4. su **correo** (o el general, `contacto@lopirque.cl`), el WhatsApp de
+     ventas y el **sitio web**.
+  Lo que falta no sale. Una cotización del sitio sin vendedor firma solo con la
+  empresa.
+- **El cargo y el correo son de cada cuenta**, en *Cuentas*, bajo el nombre:
+  texto libre (*Cargo: …*, con su `?`, `cargoCotizacion`). Dos columnas nuevas
+  en `Usuarios`, `Cargo` y `Correo`, que se leen por su nombre y se escriben al
+  final **solo cuando alguien tiene uno** (como el rol en otra empresa).
+- **La bajada y el sitio, en Configuración → La empresa** (`empresa_bajada`,
+  `empresa_sitio`, en `Config`), con *Datos para transferir* al lado. **Los
+  datos de la cuenta no van en el código**: el repo es público.
+- **El contrato no cambió**: ya trae la cuenta en su cláusula de pagos y lo
+  firma el representante legal.
+- **Lecturas de Google**: abrir la hoja del cliente lee además `Usuarios` (una
+  más). **Ningún permiso cambió.** **Ayuda**: `cargoCotizacion`, nueva.
+
 ## *Sin IVA* en una cotización (2026-11-30)
 
 Lo pidió el cliente: *"se tiene que poder sacar el IVA de los productos en una

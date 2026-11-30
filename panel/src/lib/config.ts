@@ -215,11 +215,17 @@ export interface Empresa {
   whatsapp: string;
   /** Banco, tipo y número de cuenta para el anticipo, como texto. */
   transferencia: string;
+  /**
+   * **El pie de la cotización** (2026-11-30): lo que va después del nombre de
+   * la empresa en la firma (*Restaurante y centro de eventos*) y el sitio web.
+   */
+  bajada: string;
+  sitio: string;
 }
 
 export const EMPRESA_VACIA: Empresa = {
   nombre: '', razonSocial: '', rut: '', representante: '', ciRepresentante: '',
-  domicilio: '', ciudadFirma: '', whatsapp: '', transferencia: ''
+  domicilio: '', ciudadFirma: '', whatsapp: '', transferencia: '', bajada: '', sitio: ''
 };
 
 /**
@@ -329,7 +335,9 @@ export const CLAVES = {
   empresaDomicilio: 'empresa_domicilio',
   empresaCiudadFirma: 'contrato_ciudad',
   empresaWhatsapp: 'empresa_whatsapp',
-  empresaTransferencia: 'empresa_transferencia'
+  empresaTransferencia: 'empresa_transferencia',
+  empresaBajada: 'empresa_bajada',
+  empresaSitio: 'empresa_sitio'
 } as const;
 
 /**
@@ -512,7 +520,9 @@ export function leerConfigDe(filas: string[][]): Config {
       domicilio: texto(v(CLAVES.empresaDomicilio)),
       ciudadFirma: texto(v(CLAVES.empresaCiudadFirma)),
       whatsapp: texto(v(CLAVES.empresaWhatsapp)),
-      transferencia: texto(v(CLAVES.empresaTransferencia))
+      transferencia: texto(v(CLAVES.empresaTransferencia)),
+      bajada: texto(v(CLAVES.empresaBajada)),
+      sitio: texto(v(CLAVES.empresaSitio))
     }
   };
 }
@@ -568,7 +578,9 @@ export function aFilasConfig(c: Config): string[][] {
     [CLAVES.empresaDomicilio, c.empresa.domicilio],
     [CLAVES.empresaCiudadFirma, c.empresa.ciudadFirma],
     [CLAVES.empresaWhatsapp, c.empresa.whatsapp],
-    [CLAVES.empresaTransferencia, c.empresa.transferencia]
+    [CLAVES.empresaTransferencia, c.empresa.transferencia],
+    [CLAVES.empresaBajada, c.empresa.bajada],
+    [CLAVES.empresaSitio, c.empresa.sitio]
   ];
 }
 

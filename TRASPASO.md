@@ -881,6 +881,13 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   desglosar el IVA; lo marca cualquiera que cotiza. Columna nueva al final de
   `Presupuestos`: `Sin IVA`. En un PR, en preview hasta el *"mergea"*. Ver
   `panel/CLAUDE.md`, "*Sin IVA* en una cotización".
+- **La firma al pie de la cotización** (30-11-2026, lo pidió el cliente): el
+  nombre de quien cotizó, su cargo (campo libre en *Cuentas*), la empresa con su
+  bajada, la cuenta para transferir y el contacto. Columnas nuevas `Cargo` y
+  `Correo` en `Usuarios`; *Bajada en la firma* y *Sitio web* en Configuración.
+  **El cliente tiene que llenar** los datos para transferir, la bajada, el sitio
+  y el cargo de cada cuenta. Ver `panel/CLAUDE.md`, "La firma al pie de la
+  cotización".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

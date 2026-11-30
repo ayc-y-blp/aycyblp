@@ -29,3 +29,43 @@ export function negocioDe(empresa: Empresa) {
     rut: empresa.rut
   };
 }
+
+/**
+ * **La firma al pie de la cotización** (2026-11-30, lo pidió el cliente con la
+ * firma de correo de Cristóbal: *"al final de la cotización… que siempre sale
+ * el footer con los datos mostrados… personalizado en cada cotización el
+ * nombre del vendedor que está haciendo la cotización. Y la posición"*).
+ *
+ * Cuatro renglones, como la firma de correo:
+ * 1. el nombre de quien cotizó (`Creado por`);
+ * 2. su cargo —el que escribió en *Cuentas*, o el nombre de su rol— y la
+ *    empresa con su bajada (*Brasas de Lo Pirque Restaurante y centro de
+ *    eventos.*);
+ * 3. los datos para transferir de Configuración;
+ * 4. su correo (o el general), el WhatsApp de ventas y el sitio.
+ *
+ * Lo que falta no se inventa: un renglón vacío no sale.
+ */
+export interface Firma {
+  nombre: string;
+  cargoYEmpresa: string;
+  banco: string;
+  contacto: string;
+}
+
+export function firmaDe(
+  quien: { nombre: string; cargo?: string; correo?: string; rolNombre?: string } | null,
+  empresa: Empresa
+): Firma {
+  const n = negocioDe(empresa);
+  const cargo = (quien?.cargo || quien?.rolNombre || '').trim();
+  const empresaConBajada = [n.nombre, empresa.bajada?.trim()].filter(Boolean).join(' ');
+  const cargoYEmpresa = [cargo, empresaConBajada].filter(Boolean).join(' | ');
+  return {
+    nombre: (quien?.nombre ?? '').trim(),
+    cargoYEmpresa: cargoYEmpresa ? `${cargoYEmpresa}${/[.!?]$/.test(cargoYEmpresa) ? '' : '.'}` : '',
+    banco: (empresa.transferencia ?? '').trim(),
+    contacto: [(quien?.correo || n.email).trim(), n.whatsapp, (empresa.sitio ?? '').trim()]
+      .filter(Boolean).join(' | ')
+  };
+}

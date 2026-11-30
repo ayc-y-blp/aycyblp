@@ -21,7 +21,8 @@ export const dynamic = 'force-dynamic';
  * solos (alguien cierra un aviso) y no son de esta pantalla.
  */
 const huellaCuentas = (l: Usuario[]) => huellaDe(l.map((u) => ({
-  nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: u.activo, gerencia: u.gerencia, roles: u.roles ?? {}
+  nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: u.activo, gerencia: u.gerencia, roles: u.roles ?? {},
+  cargo: u.cargo ?? '', correo: u.correo ?? ''
 })));
 
 /**
@@ -112,7 +113,10 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
         // La vista gerencia: un agregado a la cuenta, no un rol. Al
         // administrador no le suma nada —ya ve todo—, así que no se guarda.
         gerencia: u?.gerencia === true && rol !== ROL.admin,
-        ...rolesLimpios(u?.roles, previas.get(normalizar(usuario))?.roles, encendidas)
+        ...rolesLimpios(u?.roles, previas.get(normalizar(usuario))?.roles, encendidas),
+        // El cargo y el correo del pie de la cotización (2026-11-30): texto libre, corto.
+        ...(String(u?.cargo ?? '').trim() ? { cargo: String(u.cargo).trim().slice(0, 80) } : {}),
+        ...(String(u?.correo ?? '').trim() ? { correo: String(u.correo).trim().slice(0, 120) } : {})
       });
     }
 

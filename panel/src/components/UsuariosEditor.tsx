@@ -33,6 +33,10 @@ interface Fila {
   gerencia?: boolean;
   /** Su rol en las otras empresas, por id. En blanco: no entra ahí. */
   roles?: Record<string, string>;
+  /** Cómo firma en el pie de la cotización (2026-11-30). En blanco, su rol. */
+  cargo?: string;
+  /** Su correo en el pie de la cotización. En blanco, el general. */
+  correo?: string;
 }
 
 const ENTRADA =
@@ -177,6 +181,22 @@ export default function UsuariosEditor() {
                   <input type="text" value={u.nombre} className={ENTRADA}
                     placeholder="Nombre y apellido"
                     onChange={(e) => cambiar(i, 'nombre', e.target.value)} />
+                  </div>
+                  {/* **Cómo firma la cotización** (2026-11-30, lo pidió el
+                      cliente): su cargo y su correo van al pie del documento
+                      que recibe el cliente, con su nombre. */}
+                  <div className="mt-1 flex min-h-[40px] items-center gap-1">
+                    <input type="text" value={u.cargo ?? ''} className={ENTRADA}
+                      aria-label={`Cargo de ${u.nombre || 'la cuenta'} en la cotización`}
+                      placeholder={`Cargo: ${NOMBRE_ROL[u.rol] ?? 'su rol'}`}
+                      onChange={(e) => cambiar(i, 'cargo', e.target.value)} />
+                    <AyudaCorta tema="cargoCotizacion" />
+                  </div>
+                  <div className="mt-1 flex min-h-[40px] items-center">
+                    <input type="email" value={u.correo ?? ''} className={ENTRADA}
+                      aria-label={`Correo de ${u.nombre || 'la cuenta'} en la cotización`}
+                      placeholder="Correo: el general"
+                      onChange={(e) => cambiar(i, 'correo', e.target.value)} />
                   </div>
                 </td>
                 <td className="py-2 pr-3">

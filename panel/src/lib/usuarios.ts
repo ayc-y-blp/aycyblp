@@ -36,7 +36,11 @@ export const COL_USUARIOS = {
   /** Ver ↓ `gerencia`. Va al final: una planilla vieja se lee igual. */
   gerencia: 'Vista gerencia',
   /** Ver ↓ `avisosLeidos`. También al final, después de `gerencia`. */
-  avisos: 'Avisos leídos'
+  avisos: 'Avisos leídos',
+  /** Ver ↓ `cargo`. Se lee por su nombre y se escribe solo si alguien lo tiene. */
+  cargo: 'Cargo',
+  /** Ver ↓ `correo`. Igual que `cargo`. */
+  correo: 'Correo'
 } as const;
 
 export interface Usuario {
@@ -78,6 +82,15 @@ export interface Usuario {
    * dirección.** Cada una es una columna al final, `Rol <nombre>`.
    */
   roles?: Record<string, Rol>;
+  /**
+   * **Su cargo, como va al pie de la cotización** (2026-11-30, lo pidió el
+   * cliente: *"un campo público para demostrar el rol de la persona que está
+   * cotizando… Cristóbal no es vendedor, sino… gerente de operaciones… que sea
+   * un campo libre"*). Texto libre; en blanco, sale el nombre de su rol.
+   */
+  cargo?: string;
+  /** **Su correo para el pie de la cotización** (2026-11-30). En blanco, el general. */
+  correo?: string;
 }
 
 
@@ -144,6 +157,9 @@ export const OTRAS_EMPRESAS: readonly FichaEmpresa[] = empresasDe({}).filter((e)
 export function leerUsuariosDe(filas: string[][]): Usuario[] {
   const salida: Usuario[] = [];
   const deRoles = columnasDeRoles(filas[0], OTRAS_EMPRESAS);
+  const titulos = (filas[0] ?? []).map((t) => normalizar(String(t ?? '')));
+  const colCargo = titulos.indexOf(normalizar(COL_USUARIOS.cargo));
+  const colCorreo = titulos.indexOf(normalizar(COL_USUARIOS.correo));
   const vistos = new Set<string>();
   for (let i = 1; i < filas.length; i++) {
     const usuario = String(filas[i]?.[1] ?? '').trim();
@@ -162,6 +178,10 @@ export function leerUsuariosDe(filas: string[][]): Usuario[] {
       // se da a propósito, no uno que se tiene por defecto.
       gerencia: String(filas[i]?.[5] ?? '').trim() !== '' && esSi(filas[i]?.[5]),
       avisosLeidos: soloAvisosConocidos(filas[i]?.[6]),
+      ...(colCargo > -1 && String(filas[i]?.[colCargo] ?? '').trim()
+        ? { cargo: String(filas[i][colCargo]).trim() } : {}),
+      ...(colCorreo > -1 && String(filas[i]?.[colCorreo] ?? '').trim()
+        ? { correo: String(filas[i][colCorreo]).trim() } : {}),
       ...rolesDe(filas[i], deRoles)
     });
   }
@@ -185,13 +205,17 @@ function rolesDe(fila: string[] | undefined, deRoles: { id: string; col: number 
  */
 export function aFilasUsuarios(lista: Usuario[]): string[][] {
   const conRol = OTRAS_EMPRESAS.filter((e) => lista.some((u) => u.roles?.[e.id]));
+  // El cargo y el correo del pie de la cotización (2026-11-30), al final y
+  // solo si alguien los tiene: mientras tanto la pestaña queda como siempre.
+  const conPie = lista.some((u) => u.cargo || u.correo);
   return [
     [COL_USUARIOS.nombre, COL_USUARIOS.usuario, COL_USUARIOS.rol,
      COL_USUARIOS.activo, COL_USUARIOS.clave, COL_USUARIOS.gerencia, COL_USUARIOS.avisos,
-     ...conRol.map(columnaDelRol)],
+     ...conRol.map(columnaDelRol), ...(conPie ? [COL_USUARIOS.cargo, COL_USUARIOS.correo] : [])],
     ...lista.map((u) => [u.nombre, u.usuario, u.rol, u.activo ? 'Sí' : 'No', u.huella,
                          u.gerencia ? 'Sí' : 'No', (u.avisosLeidos ?? []).join(', '),
-                         ...conRol.map((e) => u.roles?.[e.id] ?? '')])
+                         ...conRol.map((e) => u.roles?.[e.id] ?? ''),
+                         ...(conPie ? [u.cargo ?? '', u.correo ?? ''] : [])])
   ];
 }
 
