@@ -20,8 +20,8 @@ import AvisoFijo from './AvisoFijo';
 import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
 import BotonGuardar from './BotonGuardar';
 import AyudaCorta from './AyudaCorta';
-import { useEffect, useMemo, useState } from 'react';
-import { avisar } from './AvisoFlotante';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { avisar, avisarChoque } from './AvisoFlotante';
 import Ayuda from './Ayuda';
 import { Aviso } from './CalendarView';
 import {
@@ -174,18 +174,27 @@ export default function MenusEditor() {
       .catch(() => {});
   }, []);
 
+  /**
+   * **La huella del catálogo como se cargó** (2026-11-30, `lib/sinPisar.ts`):
+   * vuelve al guardar, y si otra persona lo cambió mientras tanto, el servidor
+   * no guarda encima.
+   */
+  const huella = useRef('');
+  const cargarCatalogo = () => fetch('/api/menus').then((r) => r.json())
+    .then((d) => {
+      if (d.error) { setSinPermiso(!!d.permiso); return setError(d.error); }
+      setMenus(d.menus); setGuardados(d.menus); setSucio(false);
+      setVeCostos(d.veCostos === true);
+      setUsados(new Set((d.usados ?? []).map((n: string) => normalizar(n))));
+      huella.current = d.huella ?? '';
+    })
+    .catch((e) => setError(String(e)));
   useEffect(() => {
-    fetch('/api/menus').then((r) => r.json())
-      .then((d) => {
-        if (d.error) { setSinPermiso(!!d.permiso); return setError(d.error); }
-        setMenus(d.menus); setGuardados(d.menus);
-        setVeCostos(d.veCostos === true);
-        setUsados(new Set((d.usados ?? []).map((n: string) => normalizar(n))));
-      })
-      .catch((e) => setError(String(e)));
+    void cargarCatalogo();
     fetch('/api/reservas').then((r) => r.json())
       .then((d) => d.reservas && setReservas(d.reservas))
       .catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Lo que se está vendiendo y no está en la lista. Es lo que permite que la
@@ -217,13 +226,17 @@ export default function MenusEditor() {
     try {
       const r = await fetch('/api/menus', {
         method: 'PUT', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ menus: lista.map(({ nuevo: _n, ...m }) => m) })
+        body: JSON.stringify({ menus: lista.map(({ nuevo: _n, ...m }) => m), huella: huella.current })
       });
       const d = await r.json();
-      if (d.error) { setError(d.error); setSinPermiso(!!d.permiso); }
+      // **Otra persona cambió el catálogo mientras estaba abierto**: no se
+      // guardó; se carga lo nuevo y se avisa (`lib/sinPisar.ts`).
+      if (d.choque) { setAbierta(null); await cargarCatalogo(); avisarChoque(d.error); }
+      else if (d.error) { setError(d.error); setSinPermiso(!!d.permiso); }
       else {
         setMenus(d.menus); setGuardados(d.menus); setError(''); setSucio(false);
         setUsados(new Set((d.usados ?? []).map((n: string) => normalizar(n))));
+        huella.current = d.huella ?? '';
       }
     } finally { setGuardando(false); }
   }

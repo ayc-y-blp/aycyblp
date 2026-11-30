@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { ahoraEnChile } from '@/lib/bitacora';
 import { cambiosDePlata, porConfirmarDespues } from '@/lib/plata';
 import { conLecturas } from '@/lib/sheets';
-import { leerTrabajadores, guardarTrabajadores, leerTurnos, anotar, renombrarEnPlanilla } from '@/lib/datos';
+import { leerTrabajadores, guardarTrabajador, quitarTrabajador, leerTurnos, anotar, renombrarEnPlanilla } from '@/lib/datos';
 import { cuentaDeCambios, fraseDeCambios } from '@/lib/renombrar';
 import { aEntero, esContratado, esSi, MODALIDAD, type Trabajador } from '@/lib/equipo';
 import { normalizar } from '@/lib/columnas';
@@ -93,7 +93,9 @@ export const POST = conLecturas([], async function POST(req: Request) {
         puede(q.rol as Rol, 'pagar'));
     }
 
-    await guardarTrabajadores([...gente, nuevo]);
+    // Solo su fila (2026-11-30, `lib/sinPisar.ts`): si otra persona guarda
+    // otra ficha en el mismo segundo, ninguna pisa a la otra.
+    await guardarTrabajador(nuevo);
     await anotar({ ...(await quienEs(req)), accion: 'Agregó un trabajador',
       detalle: `${nuevo.nombre}${nuevo.puesto ? ` · ${nuevo.puesto}` : ''}` });
 
@@ -196,9 +198,7 @@ export const PATCH = conLecturas([], async function PATCH(req: Request) {
         ahoraEnChile(), puede(q.rol as Rol, 'pagar'));
     }
 
-    await guardarTrabajadores(
-      gente.map((t) => (normalizar(t.nombre) === normalizar(nombre) ? nueva : t))
-    );
+    await guardarTrabajador(nueva, antes.nombre);
     // **Lo guardado sigue a la persona** (2026-11-24, lo pidió el cliente:
     // *"en equipo sale correcto con Christopher Acevedo pero en los turnos me
     // aparece como Christipher"*). Después de la ficha: si esto falla, la
@@ -264,9 +264,7 @@ export const DELETE = conLecturas([], async function DELETE(req: Request) {
       }, { status: 409 });
     }
 
-    await guardarTrabajadores(
-      gente.filter((t) => normalizar(t.nombre) !== normalizar(nombre))
-    );
+    await quitarTrabajador(quien.nombre);
     await anotar({ ...(await quienEs(req)), accion: 'Quitó a un trabajador de la lista',
       detalle: quien.nombre });
 

@@ -4,7 +4,7 @@ import { HOJA_TRABAJADORES } from '@/lib/equipo';
 import { HOJA_COLABORADORES } from '@/lib/extras';
 import { normalizar } from '@/lib/columnas';
 import { exigir, quienEs } from '@/lib/permisos';
-import { leerTrabajadores, guardarTrabajadores, leerColaboradores, guardarColaboradores, anotar,
+import { leerTrabajadores, guardarTrabajador, leerColaboradores, guardarColaborador, anotar,
          leerVendedores, guardarVendedor } from '@/lib/datos';
 import { HOJA_VENDEDORES } from '@/lib/vendedores';
 import { partesMarca } from '@/lib/plata';
@@ -46,8 +46,9 @@ export const POST = conLecturas([HOJA_TRABAJADORES, HOJA_COLABORADORES, HOJA_VEN
     const m = partesMarca(gente[i].porConfirmar);
     if (!m) return NextResponse.json({ ok: true, yaEstaba: true });
     gente[i] = { ...gente[i], porConfirmar: '' };
-    if (de === 'trabajador') await guardarTrabajadores(gente as Awaited<ReturnType<typeof leerTrabajadores>>);
-    else await guardarColaboradores(gente as Awaited<ReturnType<typeof leerColaboradores>>);
+    // Solo su fila (2026-11-30, `lib/sinPisar.ts`).
+    if (de === 'trabajador') await guardarTrabajador(gente[i] as Awaited<ReturnType<typeof leerTrabajadores>>[number]);
+    else await guardarColaborador(gente[i] as Awaited<ReturnType<typeof leerColaboradores>>[number]);
     await anotar({ ...quien, accion: de === 'trabajador' ? 'Confirmó los datos de pago de un trabajador' : 'Confirmó los datos de pago de un extra',
       detalle: `${gente[i].nombre} · ${m.firma || 'datos de pago'} · lo cambió ${m.quien} el ${m.cuando}` });
     return NextResponse.json({ ok: true });

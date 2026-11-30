@@ -15,8 +15,9 @@
  *   no hay que pasar un estado por cinco componentes para decir dos palabras.
  * - **Fijo abajo al centro**, por encima de las ventanas (`z-[60]`, las
  *   ventanas van en 50): se copia también desde adentro de una.
- * - **Se va solo a los 3 segundos.** Es una confirmación, no algo que haya
- *   que cerrar; uno nuevo reemplaza al anterior y reinicia la cuenta.
+ * - **Se va solo a los 3 segundos** (el de un choque, a los 10). Es una
+ *   confirmación, no algo que haya que cerrar; uno nuevo reemplaza al
+ *   anterior y reinicia la cuenta.
  * - **`role="status"`**, así un lector de pantalla también lo dice.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -29,8 +30,17 @@ const EVENTO = 'brasas-aviso';
  * —no se descargó nada, quedó alguien fuera— no puede verse igual que uno
  * de que salió bien.
  */
-export function avisar(texto: string, tono: 'ok' | 'atencion' = 'ok') {
-  window.dispatchEvent(new CustomEvent(EVENTO, { detail: { texto, tono } }));
+export function avisar(texto: string, tono: 'ok' | 'atencion' = 'ok', ms = 3000) {
+  window.dispatchEvent(new CustomEvent(EVENTO, { detail: { texto, tono, ms } }));
+}
+
+/**
+ * **Otra persona cambió la lista mientras estaba abierta** (2026-11-30,
+ * `lib/sinPisar.ts`): el aviso ámbar, más largo que los demás —diez segundos—
+ * porque dice qué hacer, y la pantalla ya cargó lo nuevo debajo.
+ */
+export function avisarChoque(texto: string) {
+  avisar(texto, 'atencion', 10000);
 }
 
 /**
@@ -51,9 +61,10 @@ export default function AvisoFlotante() {
 
   useEffect(() => {
     const oir = (e: Event) => {
-      setAviso((e as CustomEvent<{ texto: string; tono: 'ok' | 'atencion' }>).detail);
+      const d = (e as CustomEvent<{ texto: string; tono: 'ok' | 'atencion'; ms?: number }>).detail;
+      setAviso({ texto: d.texto, tono: d.tono });
       clearTimeout(reloj.current);
-      reloj.current = setTimeout(() => setAviso(null), 3000);
+      reloj.current = setTimeout(() => setAviso(null), d.ms ?? 3000);
     };
     window.addEventListener(EVENTO, oir);
     return () => { window.removeEventListener(EVENTO, oir); clearTimeout(reloj.current); };

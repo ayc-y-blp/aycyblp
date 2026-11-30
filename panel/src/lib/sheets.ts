@@ -7,6 +7,7 @@ import type { sheets_v4 } from 'googleapis';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { celdas } from './celdas.ts';
 import { conEmpresa, empresaActual, empresaDeLaPeticion, porEmpresa } from './empresa.ts';
+import { encabezadoCalza, encabezadoCompleto, filaDelRango } from './sinPisar.ts';
 
 // La planilla, y los eventos del calendario. El segundo se agregó el
 // 2026-10-21 al jubilar el Apps Script, que era quien los creaba.
@@ -404,18 +405,23 @@ async function idDeHoja(hoja: string): Promise<number> {
   return id;
 }
 
-/** Agrega una fila al final. */
-export async function agregarFila(hoja: string, fila: unknown[]): Promise<void> {
+/**
+ * Agrega una fila al final. Devuelve en qué fila quedó (1-based), si Sheets lo
+ * dice (`updates.updatedRange`): `crearCliente()` lo usa para ver si su número
+ * chocó con el de otra ficha creada en el mismo segundo (`lib/sinPisar.ts`).
+ */
+export async function agregarFila(hoja: string, fila: unknown[]): Promise<number | null> {
   // Lo leído de esta pestaña deja de valer, antes y después de escribir.
   olvidar(hoja);
   try {
-    await conReintento(async () => sheets().spreadsheets.values.append({
+    const res = await conReintento(async () => sheets().spreadsheets.values.append({
       spreadsheetId: idPlanilla(),
       range: `'${await nombreReal(hoja)}'`,
       valueInputOption: 'USER_ENTERED',
       insertDataOption: 'INSERT_ROWS',
       requestBody: { values: [celdas(fila)] }
     }));
+    return filaDelRango(res?.data?.updates?.updatedRange);
   } catch (e) {
     if (esLimiteDeGoogle(e)) throw new Error(MENSAJE_LIMITE);
     throw e;
@@ -499,6 +505,50 @@ export async function escribirFila(hoja: string, fila: number, valores: unknown[
     if (esLimiteDeGoogle(e)) throw new Error(MENSAJE_LIMITE);
     throw e;
   } finally { olvidar(hoja); }
+}
+
+/**
+ * **Escribe UNA fila de una lista que el panel guardaba entera** (2026-11-30,
+ * `lib/sinPisar.ts`): la ficha de un trabajador o de un colaborador, una
+ * cuenta, una empresa. Antes, cambiar una ficha reescribía la pestaña entera
+ * con lo leído un segundo antes, y lo que otra persona guardó en ese segundo
+ * se perdía. Ahora solo se toca la fila de esa ficha: dos personas que guardan
+ * fichas distintas a la vez no se pisan.
+ *
+ * - `encabezado` y `fila` son los que arma el `aFilas…()` de esa lista con una
+ *   sola ficha; `buscar` dice cuál fila de la planilla es la de esa ficha
+ *   (por su nombre de antes, si se renombró). Sin `fila`, se borra la que
+ *   encuentre.
+ * - Se lee fresca: es para saber en qué fila escribir.
+ * - **Devuelve `false` sin escribir nada** si la pestaña no existe, está vacía
+ *   o sus columnas no están donde el panel las espera (`encabezadoCalza()`):
+ *   quien llama guarda la lista entera, como antes, que además arregla el
+ *   encabezado. Una columna que solo falta al final se agrega.
+ * - Las columnas que la planilla tiene de más, después de las del panel (el
+ *   rol en otra empresa de una cuenta), no se tocan.
+ */
+export async function escribirUnaFila(
+  hoja: string, encabezado: string[], fila: unknown[] | null, buscar: (f: string[]) => boolean
+): Promise<boolean> {
+  let actuales: string[][];
+  try {
+    actuales = await leerHoja(hoja, true);
+  } catch (e) {
+    if (esPestanaQueNoExiste(e)) return false;
+    throw e;
+  }
+  const enc = actuales[0] ?? [];
+  if (!enc.some((c) => String(c).trim() !== '') || !encabezadoCalza(enc, encabezado)) return false;
+  const i = actuales.findIndex((f, k) => k > 0 && buscar(f));
+  if (!fila) {
+    if (i > 0) await borrarFila(hoja, i + 1);
+    return true;
+  }
+  const completo = encabezadoCompleto(enc, encabezado);
+  if (completo) await escribirFila(hoja, 1, completo);
+  if (i > 0) await escribirFila(hoja, i + 1, fila);
+  else await agregarFila(hoja, fila);
+  return true;
 }
 
 /**

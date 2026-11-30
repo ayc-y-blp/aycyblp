@@ -20,7 +20,7 @@ import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } f
 import BotonGuardar from './BotonGuardar';
 import AvisoGuardado from './AvisoGuardado';
 import { usarGuardadoPorFicha } from './usarGuardadoPorFicha';
-import { avisar } from './AvisoFlotante';
+import { avisar, avisarChoque } from './AvisoFlotante';
 import AyudaCorta from './AyudaCorta';
 import { Pastilla } from './Pastilla';
 import MostrarDesactivados from './MostrarDesactivados';
@@ -142,12 +142,15 @@ export default function EquipoEditor() {
    * No es estado: no se dibuja, solo se compara.
    */
   const comoEstaba = useRef<Trabajador[]>([]);
+  /** La huella de los puestos como se cargaron (2026-11-30, `lib/sinPisar.ts`). */
+  const huellaPuestos = useRef('');
 
   /** Lee la pantalla entera. Al abrir, y después de algo que cambia los turnos (renombrar). */
   const cargar = () => fetch('/api/equipo').then((r) => r.json())
       .then((d) => {
         if (d.error) return setError(d.error);
         setPuestos((d.puestos as Puesto[]).map((p) => ({ ...p, antes: p.nombre })));
+        huellaPuestos.current = d.huellaPuestos ?? '';
         setSucio(false);
         setGente(d.trabajadores);
         comoEstaba.current = d.trabajadores;
@@ -184,11 +187,15 @@ export default function EquipoEditor() {
         // **Solo los puestos** (2026-11-12): las fichas se guardan solas, de
         // a una, por `/api/equipo/trabajador`. Mandar la lista entera acá
         // podría pisar un autoguardado que va en camino.
-        body: JSON.stringify({ puestos })
+        body: JSON.stringify({ puestos, huellaPuestos: huellaPuestos.current })
       });
       const d = await r.json();
-      if (d.error) setError(d.error);
+      // Otra persona cambió los puestos mientras estaban abiertos: se carga lo
+      // nuevo y se avisa (`lib/sinPisar.ts`).
+      if (d.choque) { await cargar(); avisarChoque(d.error); }
+      else if (d.error) setError(d.error);
       else {
+        if (d.huellaPuestos) huellaPuestos.current = d.huellaPuestos;
         // **Solo se reemplaza lo que el servidor dice haber guardado.** La
         // respuesta trae `puestos` únicamente si venían en la petición, o
         // sea nunca cuando guarda un encargado; tomarlo igual dejaba

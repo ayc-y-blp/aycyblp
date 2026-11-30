@@ -259,6 +259,87 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Guardar sin pisar lo de otro (2026-11-30)
+
+Lo preguntó el cliente: *"¿nos conviene cambiar a Supabase en este momento del
+proyecto… pensando también en… seguridad de duplicado de datos, manejo del
+sistema con distintas cuentas accediendo al mismo tiempo?"*. Se le propuso
+**no cambiar todavía** (los criterios están en `TRASPASO.md`, pendiente 16) y
+arreglar lo que la planilla sí permite; dijo *"dale"* a los dos arreglos. El
+tercero, pedir más cupo de lecturas en Google Cloud, es un paso suyo.
+
+**Lo que pasaba**: la planilla no tiene candados. Dos personas que guardan a la
+vez no se esperan, y había tres formas en que eso dañaba algo sin aviso
+(`lib/sinPisar.ts`, puro y con pruebas):
+
+- **Las listas que la pantalla guarda enteras** —*Productos*, *Promociones*,
+  *Otras empresas*, *Cuentas* y los *Puestos* de Equipo— mandaban la lista
+  como se cargó, y esa lista reemplazaba la pestaña. Un producto o una cuenta
+  que otro agregó mientras tanto se borraba.
+- **Lo que el servidor guarda de a uno reescribiendo la pestaña entera**: la
+  ficha de un trabajador o de un colaborador (también desde su link y al
+  confirmarla), cerrar un aviso, cambiar la clave, la cuenta nueva que crea
+  *Vendedores*, una otra empresa nueva desde un producto y quitar un
+  colaborador. Si dos lo hacían en el mismo segundo, uno de los dos cambios se
+  perdía.
+- **El número de una ficha nueva** (`C-0123`, `S-0004`) salía del más alto +
+  1: dos clientes o dos socios creados a la vez sacaban el mismo. Con un socio
+  era peor: el segundo reescribía la ficha del primero.
+
+**Lo que hace ahora**:
+
+- **La huella** (`huellaDe()`): la pantalla recibe con la lista un texto corto
+  que cambia si cambia cualquier cosa de la lista, y lo devuelve al guardar.
+  Si la de la planilla ya es otra (`huboChoque()`), el servidor no guarda y
+  responde 409; la pantalla cierra la tarjeta abierta, carga lo nuevo y avisa
+  10 segundos (`avisarChoque()` en `AvisoFlotante`): *Mientras tenías esto
+  abierto, alguien más cambió la lista de productos. Se cargó lo nuevo: vuelve
+  a hacer tu cambio.* **Lo peor que pasa es rehacer un cambio, nunca borrar el
+  de otro.** Sin huella (una pantalla abierta desde antes del cambio) se guarda
+  como siempre. La huella de después de guardar sale de la lista tal como se
+  va a volver a leer, así el siguiente guardado no choca consigo mismo.
+- **Una sola fila o una sola celda** (`escribirUnaFila()` en `sheets.ts`,
+  `unaDeLaLista()` en `datos.ts`): la ficha de un trabajador o un colaborador,
+  una cuenta nueva y una otra empresa nueva escriben solo su fila (o la
+  agregan, o la borran); cerrar un aviso y la clave, solo su celda
+  (`guardarDatoDeCuenta()`). **Cuenta con que las columnas del panel estén en
+  su lugar** (`encabezadoCalza()`: esas pestañas se leen por posición); si no,
+  o si la pestaña no existe, guarda la lista entera leída en ese momento, como
+  antes. Una columna que falta al final se agrega.
+- **El número que cede** (`numeroQueCede()`, `sinNumeroRepetido()`): ya
+  escrita la ficha nueva, se vuelve a leer la pestaña; si una de más arriba
+  tiene el mismo número, **cede la de más abajo** —la que llegó después— y
+  toma el más alto + su lugar entre las que ceden, así varias creadas a la vez
+  no vuelven a chocar entre ellas. Mira hasta cinco veces, y comprueba que la
+  fila siga siendo la suya (si se borró una de arriba, la busca por número y
+  nombre). Puede saltarse un número: *C-0043* no existe y está bien. Vale para
+  los clientes y los socios (`crearSocio()`).
+- **De paso**: crear un vendedor desde *Vendedores* con dos empresas activas
+  escribía la lista de cuentas de la empresa que se miraba en la pestaña de la
+  casa; ahora la cuenta nueva va a la casa, como toda la lista. Y el catálogo
+  que vuelve después de guardar *Productos* va sin costos a quien no los ve
+  (antes los traía).
+- ***Quitar* un colaborador** pasó a ser su propia llamada (`DELETE
+  /api/extras/colaborador`): responde 409 si tiene días agendados, en vez de
+  dejarlo suelto en los extras. Uno nuevo sin nombre se quita solo en la
+  pantalla.
+
+**Una pantalla nueva que guarde una lista entera lleva su huella**, igual que
+estas cinco: el `GET` la manda, el `PUT` la compara antes de escribir y
+devuelve la nueva. Y lo que se guarda de a uno escribe su fila, no la lista.
+
+**Lecturas de Google**: los guardados de una lista entera, ninguna más (la
+huella se compara con lo que la ruta ya leía). Guardar una ficha suelta, una
+lectura fresca de su pestaña. Un cliente o un socio nuevo, una lectura más
+(y una escritura si cede). **Ningún permiso ni columna nueva.** Ninguna ayuda
+lo describe: el aviso se explica solo.
+
+**Probado en el panel de ejemplo**: dos cuentas con *Productos* abierto, la
+segunda guarda encima y recibe el aviso sin borrar lo de la primera; lo mismo
+en las otras cuatro listas; un trabajador nuevo, cambiado y quitado, sin tocar
+a los demás; seis clientes a la vez (tres veces) y cuatro socios a la vez, con
+números distintos.
+
 ## ✎ Editar, también en una reserva de Shopify, para la anfitriona (2026-11-30)
 
 Lo pidió el cliente con una foto del botón *✎ Editar* de una reserva a mano:

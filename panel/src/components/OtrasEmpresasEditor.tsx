@@ -13,11 +13,11 @@
  * - **Los nombres que un producto ya usa y no están** (el *Karting Pirque*
  *   escrito a mano antes de la lista) salen arriba, con *+ Agregar*.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AyudaCorta from './AyudaCorta';
 import BotonGuardar from './BotonGuardar';
 import { Aviso } from './CalendarView';
-import { avisar } from './AvisoFlotante';
+import { avisar, avisarChoque } from './AvisoFlotante';
 import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
 import { normalizar } from '@/lib/columnas';
 import { datosEnFrase, limpiarOtraEmpresa, type OtraEmpresa } from '@/lib/otrasEmpresas';
@@ -49,16 +49,19 @@ export default function OtrasEmpresasEditor({ soloMira, onGuardar }: {
   const [guardando, setGuardando] = useState(false);
   const [abierta, setAbierta] = useState<number | null>(null);
 
-  const cargar = (d: { empresas: OtraEmpresa[]; sinFicha?: string[] }) => {
+  /** La huella de la lista como se cargó (2026-11-30, `lib/sinPisar.ts`). */
+  const huella = useRef('');
+  const cargar = (d: { empresas: OtraEmpresa[]; sinFicha?: string[]; huella?: string }) => {
     setLista(d.empresas.map((e) => ({ ...e, antes: e.nombre })));
     setSinFicha(d.sinFicha ?? []);
+    huella.current = d.huella ?? '';
   };
-  useEffect(() => {
-    fetch('/api/otras-empresas').then((r) => r.json()).then((d) => {
-      if (d.error) { setSinPermiso(!!d.permiso); return setError(d.error); }
-      cargar(d);
-    }).catch((e) => setError(String(e)));
-  }, []);
+  const traer = () => fetch('/api/otras-empresas').then((r) => r.json()).then((d) => {
+    if (d.error) { setSinPermiso(!!d.permiso); return setError(d.error); }
+    cargar(d); setSucio(false);
+  }).catch((e) => setError(String(e)));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { void traer(); }, []);
 
   if (error) return <Aviso error={error} permiso={sinPermiso} />;
   if (!lista) return <p className="text-hueso/50">Cargando…</p>;
@@ -85,9 +88,12 @@ export default function OtrasEmpresasEditor({ soloMira, onGuardar }: {
     setGuardando(true);
     try {
       const r = await fetch('/api/otras-empresas', {
-        method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ empresas: lista })
+        method: 'PUT', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ empresas: lista, huella: huella.current })
       });
       const d = await r.json();
+      // Otra persona la cambió mientras estaba abierta: se carga lo nuevo.
+      if (d.choque) { setAbierta(null); await traer(); avisarChoque(d.error); return; }
       if (d.error) { setError(d.error); setSinPermiso(!!d.permiso); return; }
       cargar(d); setSucio(false);
       onGuardar?.(d.empresas);

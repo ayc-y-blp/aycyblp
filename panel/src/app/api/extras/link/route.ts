@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
-import { leerColaboradores, guardarColaboradores, anotar } from '@/lib/datos';
+import { leerColaboradores, guardarColaborador, anotar } from '@/lib/datos';
 import { nuevoToken } from '@/lib/equipo';
 import { normalizar } from '@/lib/columnas';
 import { exigir, quienEs } from '@/lib/permisos';
@@ -41,7 +41,7 @@ export const POST = conLecturas([], async function POST(req: Request) {
     }
     const token = accion === 'quitar' ? '' : nuevoToken();
     gente[i] = { ...gente[i], token };
-    await guardarColaboradores(gente);
+    await guardarColaborador(gente[i]);
     await anotar({ ...(await quienEs(req)),
       accion: accion === 'quitar' ? 'Quitó un link personal'
             : accion === 'renovar' ? 'Renovó un link personal' : 'Creó un link personal',

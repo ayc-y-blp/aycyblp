@@ -10,7 +10,7 @@ import { HOJA_PAGOS, CONCEPTO, pagosEnPeriodo } from '@/lib/remuneraciones';
 import { HOJA_CLIENTES } from '@/lib/clientes';
 import { HOJA_MENUS } from '@/lib/menus';
 import { leerUsuarios, leerVendedores, guardarVendedor, leerPresupuestos, leerLineasPresupuesto,
-         leerCobros, leerPagosEquipo, leerClientes, leerMenus, anotar, guardarUsuarios } from '@/lib/datos';
+         leerCobros, leerPagosEquipo, leerClientes, leerMenus, anotar, agregarCuenta, crearSocio } from '@/lib/datos';
 import { hashDeClave } from '@/lib/usuarios';
 import { LARGO_MINIMO_CLAVE } from '@/lib/auth';
 import { ahoraEnChile } from '@/lib/bitacora';
@@ -296,8 +296,11 @@ export const POST = conLecturas([HOJA_VENDEDORES, HOJA_USUARIOS], async function
       if (fichas.some((f) => normalizar(f.usuario) === normalizar(usuario))) {
         return NextResponse.json({ error: `El usuario ${usuario} ya tiene una ficha: elige otro.` }, { status: 409 });
       }
-      await guardarUsuarios([...usuarios, { nombre, usuario, rol: ROL.vendedor, activo: true,
-        huella: hashDeClave(clave), avisosLeidos: [], gerencia: false }]);
+      // **Solo la fila de la cuenta nueva** (2026-11-30, `lib/sinPisar.ts`):
+      // antes reescribía la lista entera, y desde otra empresa, con la lista
+      // vista desde allá, que no tiene todas las cuentas.
+      await agregarCuenta({ nombre, usuario, rol: ROL.vendedor, activo: true,
+        huella: hashDeClave(clave), avisosLeidos: [], gerencia: false });
       const base = fichaVacia(usuario, nombre);
       const ficha: FichaVendedor = { ...base, ...pagoDelCuerpo(b, base) };
       await guardarVendedor(ficha);
@@ -311,7 +314,10 @@ export const POST = conLecturas([HOJA_VENDEDORES, HOJA_USUARIOS], async function
     const base = fichaSocio(nuevoIdSocio(fichas), nombre);
     const porConfirmar = puede(quien.rol as Rol, 'pagar') ? '' : `${ahoraEnChile()} · ${quien.usuario} · trato de partida`;
     const ficha: FichaVendedor = { ...base, ...pagoDelCuerpo(b, base), porConfirmar };
-    await guardarVendedor(ficha);
+    // **El número se saca y se revisa al escribir** (2026-11-30,
+    // `crearSocio()`): dos socios agregados en el mismo segundo ya no se
+    // quedan con el mismo `S-0004`, ni el segundo pisa al primero.
+    ficha.usuario = await crearSocio(ficha);
     await anotar({ ...quien, accion: 'Agregó un socio comercial',
       detalle: `${nombre} · ${ficha.usuario}${porConfirmar ? ' · trato por confirmar' : ''}` });
     return NextResponse.json({ ok: true, ficha: { usuario: ficha.usuario, nombre: ficha.nombre, activo: ficha.activo,

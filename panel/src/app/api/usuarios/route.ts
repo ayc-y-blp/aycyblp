@@ -1,17 +1,28 @@
 import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
-import { leerUsuarios, leerCuentas, guardarUsuarios, anotar } from '@/lib/datos';
+import { leerUsuarios, leerCuentas, guardarUsuarios, guardarDatoDeCuenta, anotar } from '@/lib/datos';
 import { empresaActual } from '@/lib/empresa';
 import { CASA, empresasEncendidas } from '@/lib/empresas';
 import {
-  hashDeClave, esRolDeCuenta, LARGO_MINIMO_CLAVE, type Usuario
+  hashDeClave, esRolDeCuenta, LARGO_MINIMO_CLAVE, leerUsuariosDe, aFilasUsuarios, type Usuario
 } from '@/lib/usuarios';
+import { huellaDe, huboChoque, MENSAJE_CHOQUE } from '@/lib/sinPisar';
 import { exigir, quienEs } from '@/lib/permisos';
 import { ROL, type Rol } from '@/lib/auth';
 import { esSi } from '@/lib/equipo';
 import { normalizar } from '@/lib/columnas';
 
 export const dynamic = 'force-dynamic';
+
+/**
+ * **La huella de la lista de cuentas** (2026-11-30, `lib/sinPisar.ts`): lo que
+ * se edita en *Cuentas* —nombre, usuario, rol, activa, vista gerencia y los
+ * roles en otras empresas—. La clave y los avisos cerrados no cuentan: cambian
+ * solos (alguien cierra un aviso) y no son de esta pantalla.
+ */
+const huellaCuentas = (l: Usuario[]) => huellaDe(l.map((u) => ({
+  nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: u.activo, gerencia: u.gerencia, roles: u.roles ?? {}
+})));
 
 /**
  * **Las huellas no salen de acá.** Son lo que protege las contraseñas si
@@ -33,7 +44,8 @@ export const GET = conLecturas([], async function GET(req: Request) {
       .map((e) => ({ id: e.id, nombre: e.nombre }));
     return NextResponse.json({
       usuarios: sinHuellas(await leerUsuarios()),
-      ...(aca.id === CASA ? { otrasEmpresas: otras } : { soloLectura: true, empresa: aca.nombre })
+      ...(aca.id === CASA ? { otrasEmpresas: otras, huella: huellaCuentas(await leerCuentas()) }
+                          : { soloLectura: true, empresa: aca.nombre })
     });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
@@ -70,7 +82,7 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
   if (no) return no;
   try {
     if (empresaActual().id !== CASA) return NextResponse.json({ error: SOLO_EN_LA_CASA }, { status: 409 });
-    const { usuarios } = await req.json();
+    const { usuarios, huella } = await req.json();
     if (!Array.isArray(usuarios)) {
       return NextResponse.json({ error: 'Falta la lista de usuarios.' }, { status: 400 });
     }
@@ -104,12 +116,19 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
       });
     }
 
+    // **Si otro cambió las cuentas mientras estaban abiertas, no se guarda
+    // encima** (2026-11-30, `lib/sinPisar.ts`): una cuenta creada desde
+    // *Vendedores* en ese rato se habría borrado.
+    if (huboChoque(huella, huellaCuentas([...previas.values()]))) {
+      return NextResponse.json({ error: MENSAJE_CHOQUE('las cuentas'), choque: true }, { status: 409 });
+    }
     await guardarUsuarios(limpia);
     await anotar({ ...(await quienEs(req)), accion: 'Cambió las cuentas del panel',
       detalle: limpia.map((u) => `${u.usuario} (${u.rol}${u.activo ? '' : ', inactivo'}`
                        + Object.entries(u.roles ?? {}).map(([e, r]) => `, en ${e}: ${r}`).join('') + ')')
                      .join(' · ') });
-    return NextResponse.json({ usuarios: sinHuellas(limpia) });
+    return NextResponse.json({ usuarios: sinHuellas(limpia),
+      huella: huellaCuentas(leerUsuariosDe(aFilasUsuarios(limpia))) });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
@@ -145,8 +164,9 @@ export const POST = conLecturas([], async function POST(req: Request) {
       );
     }
 
-    lista[i] = { ...lista[i], huella: hashDeClave(texto) };
-    await guardarUsuarios(lista);
+    // Solo esa celda (2026-11-30, `lib/sinPisar.ts`): cambiar una clave ya no
+    // reescribe la lista entera de cuentas.
+    await guardarDatoDeCuenta(lista[i].usuario, 'clave', hashDeClave(texto));
     await anotar({ ...(await quienEs(req)), accion: 'Cambió una contraseña',
       detalle: lista[i].usuario });
     return NextResponse.json({ listo: true });

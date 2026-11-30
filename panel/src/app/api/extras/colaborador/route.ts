@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { cambiosDePlata, porConfirmarDespues } from '@/lib/plata';
 import { ahoraEnChile } from '@/lib/bitacora';
 import { conLecturas } from '@/lib/sheets';
-import { leerColaboradores, guardarColaboradores, anotar, renombrarEnPlanilla } from '@/lib/datos';
+import { leerColaboradores, leerExtras, guardarColaborador, quitarColaborador, anotar, renombrarEnPlanilla } from '@/lib/datos';
 import { cuentaDeCambios, fraseDeCambios } from '@/lib/renombrar';
 import { aEntero, esSi } from '@/lib/equipo';
 import { normalizar } from '@/lib/columnas';
@@ -78,7 +78,8 @@ export const POST = conLecturas([], async function POST(req: Request) {
         puede(q.rol as Rol, 'pagar'));
     }
 
-    await guardarColaboradores([...gente, nuevo]);
+    // Solo su fila (2026-11-30, `lib/sinPisar.ts`).
+    await guardarColaborador(nuevo);
     await anotar({ ...(await quienEs(req)), accion: 'Agregó un colaborador',
       detalle: `${nuevo.nombre}${nuevo.actividad ? ` · ${nuevo.actividad}` : ''}` });
 
@@ -156,9 +157,7 @@ export const PATCH = conLecturas([], async function PATCH(req: Request) {
         ahoraEnChile(), puede(q.rol as Rol, 'pagar'));
     }
 
-    await guardarColaboradores(
-      gente.map((c) => (normalizar(c.nombre) === normalizar(nombre) ? nueva : c))
-    );
+    await guardarColaborador(nueva, antes.nombre);
     // **Sus días, pagos y boletas siguen a la persona** (2026-11-24, como en
     // el equipo: `lib/renombrar.ts`).
     let frase = '';
@@ -175,6 +174,36 @@ export const PATCH = conLecturas([], async function PATCH(req: Request) {
       arrastrados: frase,
       colaborador: { ...(esAdmin ? nueva : { ...nueva, banco: bancoVacio() }), token: '' }
     });
+  } catch (e) {
+    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+  }
+});
+
+/**
+ * **Saca UNA ficha de la lista** (2026-11-30, `lib/sinPisar.ts`), como
+ * `DELETE /api/equipo/trabajador`. Antes *Quitar* mandaba la lista entera sin
+ * esa ficha, y un colaborador que otra persona agregó mientras tanto se
+ * borraba también. **Solo a quien no tiene ningún día guardado**: sus días son
+ * el registro de lo que se le pagó, y se comprueba acá, no solo en la pantalla.
+ */
+export const DELETE = conLecturas([], async function DELETE(req: Request) {
+  const no = await exigir(req, 'extras');
+  if (no) return no;
+  try {
+    const b = await req.json().catch(() => ({}));
+    const nombre = String(b?.nombre ?? '').trim();
+    if (!nombre) return NextResponse.json({ error: 'Falta el nombre.' }, { status: 400 });
+    const quien = (await leerColaboradores()).find((c) => normalizar(c.nombre) === normalizar(nombre));
+    if (!quien) return NextResponse.json({ quitado: nombre });
+    const dias = (await leerExtras()).filter((e) => normalizar(e.colaborador) === normalizar(nombre)).length;
+    if (dias > 0) {
+      return NextResponse.json({
+        error: `${quien.nombre} tiene ${dias} días guardados, así que su ficha no se quita: desactívala.`
+      }, { status: 409 });
+    }
+    await quitarColaborador(quien.nombre);
+    await anotar({ ...(await quienEs(req)), accion: 'Quitó a un colaborador de la lista', detalle: quien.nombre });
+    return NextResponse.json({ quitado: quien.nombre });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

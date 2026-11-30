@@ -13,7 +13,8 @@
  */
 import AvisoFijo from './AvisoFijo';
 import BotonGuardar from './BotonGuardar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { avisarChoque } from './AvisoFlotante';
 import Ayuda from './Ayuda';
 import { Aviso } from './CalendarView';
 import Dialogo from './Dialogo';
@@ -51,16 +52,19 @@ export default function UsuariosEditor() {
   // Desde otra empresa las cuentas se ven y no se cambian.
   const [soloLectura, setSoloLectura] = useState('');
 
-  useEffect(() => {
-    fetch('/api/usuarios').then((r) => r.json())
-      .then((d) => {
-        if (d.error) { setSinPermiso(!!d.permiso); return setError(d.error); }
-        setLista(d.usuarios);
-        setOtras(d.otrasEmpresas ?? []);
-        setSoloLectura(d.soloLectura ? String(d.empresa ?? 'esta empresa') : '');
-      })
-      .catch((e) => setError(String(e)));
-  }, []);
+  /** La huella de las cuentas como se cargaron (2026-11-30, `lib/sinPisar.ts`). */
+  const huella = useRef('');
+  const cargar = () => fetch('/api/usuarios').then((r) => r.json())
+    .then((d) => {
+      if (d.error) { setSinPermiso(!!d.permiso); return setError(d.error); }
+      setLista(d.usuarios); setSucio(false);
+      setOtras(d.otrasEmpresas ?? []);
+      setSoloLectura(d.soloLectura ? String(d.empresa ?? 'esta empresa') : '');
+      huella.current = d.huella ?? '';
+    })
+    .catch((e) => setError(String(e)));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { void cargar(); }, []);
 
   async function guardar() {
     setGuardando(true);
@@ -68,11 +72,14 @@ export default function UsuariosEditor() {
     try {
       const r = await fetch('/api/usuarios', {
         method: 'PUT', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ usuarios: lista })
+        body: JSON.stringify({ usuarios: lista, huella: huella.current })
       });
       const d = await r.json();
-      if (d.error) { setError(d.error); setSinPermiso(!!d.permiso); }
-      else { setLista(d.usuarios); setSucio(false); setError(''); }
+      // Otra persona cambió las cuentas mientras estaban abiertas (una creada
+      // desde *Vendedores*): se carga lo nuevo y se avisa.
+      if (d.choque) { await cargar(); avisarChoque(d.error); }
+      else if (d.error) { setError(d.error); setSinPermiso(!!d.permiso); }
+      else { setLista(d.usuarios); setSucio(false); setError(''); huella.current = d.huella ?? ''; }
     } finally { setGuardando(false); }
   }
 

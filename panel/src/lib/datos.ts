@@ -12,7 +12,8 @@
 import { conEmpresa, empresaActual, laCasa, porEmpresa } from './empresa.ts';
 import { leerHoja, agregarFila, agregarFilas, escribirFila, borrarFila, borrarFilas,
          escribirBloque, asegurarEncabezado, asegurarColumna, asegurarHoja, leerEncabezado,
-         esPestanaQueNoExiste, escribirCeldas } from './sheets.ts';
+         esPestanaQueNoExiste, escribirCeldas, escribirUnaFila } from './sheets.ts';
+import { numeroQueCede } from './sinPisar.ts';
 import { hojasDe, cambiosDeRenombre, repetidosDespues, DONDE_FECHA,
          type CeldaNueva, type QueSeRenombra, type Renombre } from './renombrar.ts';
 import {
@@ -39,7 +40,8 @@ import {
 } from './otrasEmpresas.ts';
 import { esFecha, hoy, fechaDePlanilla, horaDePlanilla, type Fecha } from './fechas.ts';
 import { normalizar } from './columnas.ts';
-import { HOJA_USUARIOS, leerUsuariosDe, aFilasUsuarios, vistaDeEmpresa, type Usuario } from './usuarios.ts';
+import { soloAvisosConocidos } from './avisos.ts';
+import { HOJA_USUARIOS, COL_USUARIOS, leerUsuariosDe, aFilasUsuarios, vistaDeEmpresa, type Usuario } from './usuarios.ts';
 import { HOJA_CIERRES, COL_CIERRES, ENCABEZADO_CIERRES, leerCierresDe,
          type Cierre } from './cierres';
 import { HOJA_PAGOS, ENCABEZADO_PAGOS, COL_PAGOS, leerPagosDe, filaPago, nuevoIdPago,
@@ -68,7 +70,7 @@ import { HOJA_COMENTARIOS, ENCABEZADO_COMENTARIOS, leerComentariosDe, filaDeCome
          type ComentarioGuardado } from './comentarios.ts';
 import { HOJA_TAREAS, ENCABEZADO_TAREAS, leerTareasDe, filaTarea, nuevoIdTarea, type Tarea } from './tareas.ts';
 import { HOJA_NOTAS, ENCABEZADO_NOTAS, leerNotasDe, filaNota, nuevoIdNota, type Nota } from './notas.ts';
-import { HOJA_VENDEDORES, ENCABEZADO_VENDEDORES, leerVendedoresDe, filaVendedor, fichaDe, baseDeVenta,
+import { HOJA_VENDEDORES, ENCABEZADO_VENDEDORES, COL_VENDEDORES, nuevoIdSocio, leerVendedoresDe, filaVendedor, fichaDe, baseDeVenta,
          comisionDe, marcaComision, confirmadaEl, cuentasQueVenden, type FichaVendedor } from './vendedores.ts';
 import { HOJA_COBROS, ENCABEZADO_COBROS, leerCobrosDe, filaCobro, cobrosDe, estadoCobros,
          type Cobro } from './cobros.ts';
@@ -80,7 +82,7 @@ import {
   normalizarExtras, type Colaborador, type Extra
 } from './extras.ts';
 import {
-  HOJA_CLIENTES, ENCABEZADO_CLIENTES, leerClientesDe, filaCliente, nuevoIdCliente,
+  HOJA_CLIENTES, ENCABEZADO_CLIENTES, COL_CLIENTES, leerClientesDe, filaCliente, nuevoIdCliente,
   migrarAClientes, type Cliente
 } from './clientes.ts';
 
@@ -463,6 +465,17 @@ export async function guardarOtrasEmpresas(lista: OtraEmpresa[]): Promise<void> 
   await escribirBloque(HOJA_OTRAS_EMPRESAS, aFilasOtrasEmpresas(lista));
 }
 
+/**
+ * **Una empresa nueva, en su fila** (2026-11-30, `lib/sinPisar.ts`): la que
+ * se crea desde un producto (*+ Empresa nueva…*) ya no reescribe la lista.
+ */
+export async function agregarOtraEmpresa(e: OtraEmpresa): Promise<void> {
+  await unaDeLaLista({
+    hoja: HOJA_OTRAS_EMPRESAS, aFilas: aFilasOtrasEmpresas, leerDe: leerOtrasEmpresasDe,
+    guardarTodas: (l: OtraEmpresa[]) => guardarOtrasEmpresas(l), claveDe: (x: OtraEmpresa) => x.nombre, colClave: 0
+  }, e, e.nombre);
+}
+
 /* ---------- El equipo ---------- */
 
 /**
@@ -533,6 +546,50 @@ export async function leerTrabajadores(): Promise<Trabajador[]> {
 
 export async function guardarTrabajadores(gente: Trabajador[]): Promise<void> {
   await escribirBloque(HOJA_TRABAJADORES, aFilasTrabajadores(gente));
+}
+
+/**
+ * **Guarda UNA ficha de una lista que se guardaba entera, escribiendo solo su
+ * fila** (2026-11-30, `lib/sinPisar.ts`): así dos personas que guardan
+ * fichas distintas a la vez no se pisan. `antes` es la clave con que estaba
+ * (el nombre de antes, si se renombra); `ficha` en `null` la saca de la
+ * lista. Si la pestaña no tiene las columnas donde el panel las espera
+ * (`escribirUnaFila()` devuelve `false`), guarda la lista entera leída en
+ * ese momento, como antes.
+ */
+async function unaDeLaLista<T>(l: {
+  hoja: string; aFilas: (lista: T[]) => string[][]; leerDe: (filas: string[][]) => T[];
+  guardarTodas: (lista: T[]) => Promise<void>; claveDe: (t: T) => string; colClave: number;
+}, ficha: T | null, antes: string): Promise<void> {
+  const es = (k: unknown) => normalizar(String(k ?? '')) === normalizar(antes);
+  const [enc, fila] = l.aFilas(ficha ? [ficha] : []);
+  if (await escribirUnaFila(l.hoja, enc, ficha ? fila : null, (f) => es(f[l.colClave]))) return;
+  let todas: T[];
+  try {
+    todas = l.leerDe(await leerHoja(l.hoja, true));
+  } catch (e) {
+    if (!esPestanaQueNoExiste(e)) throw e;
+    todas = [];
+  }
+  const i = todas.findIndex((t) => es(l.claveDe(t)));
+  const nueva = !ficha ? todas.filter((_, k) => k !== i)
+    : i >= 0 ? todas.map((t, k) => (k === i ? ficha : t)) : [...todas, ficha];
+  await l.guardarTodas(nueva);
+}
+
+const LISTA_TRABAJADORES = {
+  hoja: HOJA_TRABAJADORES, aFilas: aFilasTrabajadores, leerDe: leerTrabajadoresDe,
+  guardarTodas: (l: Trabajador[]) => guardarTrabajadores(l), claveDe: (t: Trabajador) => t.nombre, colClave: 0
+};
+
+/** La ficha de un trabajador, sola en su fila. `antes`: su nombre de antes, si se renombra. */
+export async function guardarTrabajador(t: Trabajador, antes = t.nombre): Promise<void> {
+  await unaDeLaLista(LISTA_TRABAJADORES, t, antes);
+}
+
+/** Saca la ficha de un trabajador de la lista, sin reescribir las demás. */
+export async function quitarTrabajador(nombre: string): Promise<void> {
+  await unaDeLaLista(LISTA_TRABAJADORES, null, nombre);
 }
 
 /** Todos los turnos. Si la pestaña no existe todavía, ninguno. */
@@ -691,6 +748,21 @@ export async function guardarColaboradores(gente: Colaborador[]): Promise<void> 
   await escribirBloque(HOJA_COLABORADORES, aFilasColaboradores(gente));
 }
 
+const LISTA_COLABORADORES = {
+  hoja: HOJA_COLABORADORES, aFilas: aFilasColaboradores, leerDe: leerColaboradoresDe,
+  guardarTodas: (l: Colaborador[]) => guardarColaboradores(l), claveDe: (c: Colaborador) => c.nombre, colClave: 0
+};
+
+/** La ficha de un colaborador, sola en su fila (`lib/sinPisar.ts`). */
+export async function guardarColaborador(c: Colaborador, antes = c.nombre): Promise<void> {
+  await unaDeLaLista(LISTA_COLABORADORES, c, antes);
+}
+
+/** Saca la ficha de un colaborador de la lista, sin reescribir las demás. */
+export async function quitarColaborador(nombre: string): Promise<void> {
+  await unaDeLaLista(LISTA_COLABORADORES, null, nombre);
+}
+
 /** Todas las actividades contratadas, de todos los días. */
 export async function leerExtras(): Promise<Extra[]> {
   try {
@@ -772,6 +844,49 @@ async function leerCuentasDeLaCasa(): Promise<Usuario[]> {
 /** Guarda **la lista entera** (la de `leerCuentas()`), en la casa. */
 export async function guardarUsuarios(lista: Usuario[]): Promise<void> {
   await conEmpresa(laCasa(), () => escribirBloque(HOJA_USUARIOS, aFilasUsuarios(lista)));
+}
+
+/**
+ * **Una cuenta nueva, en su fila** (2026-11-30, `lib/sinPisar.ts`): crear un
+ * vendedor desde *Vendedores* reescribía la lista entera de cuentas. En la
+ * casa, como toda la lista de cuentas.
+ */
+export async function agregarCuenta(u: Usuario): Promise<void> {
+  await conEmpresa(laCasa(), () => unaDeLaLista({
+    hoja: HOJA_USUARIOS, aFilas: aFilasUsuarios, leerDe: leerUsuariosDe,
+    guardarTodas: (l: Usuario[]) => escribirBloque(HOJA_USUARIOS, aFilasUsuarios(l)),
+    claveDe: (x: Usuario) => x.usuario, colClave: 1
+  }, u, u.usuario));
+}
+
+/**
+ * **Un solo dato de una cuenta, en su celda** (2026-11-30, `lib/sinPisar.ts`):
+ * los avisos que cerró (`avisos`) o la huella de su clave (`clave`). Cerrar un
+ * aviso lo hace cualquiera en cualquier momento, y antes reescribía la lista
+ * entera de cuentas: si justo en ese segundo un administrador cambiaba un rol,
+ * uno de los dos cambios se perdía. Sin la columna en su lugar, o sin la
+ * cuenta, guarda la lista entera leída en ese momento, como antes.
+ */
+export async function guardarDatoDeCuenta(
+  usuario: string, campo: 'avisos' | 'clave', valor: string
+): Promise<void> {
+  await conEmpresa(laCasa(), async () => {
+    const filas = await leerHoja(HOJA_USUARIOS, true).catch(() => [] as string[][]);
+    const col = campo === 'avisos' ? 6 : 4;
+    const enc = filas[0] ?? [];
+    const i = filas.findIndex((f, k) => k > 0 && normalizar(String(f[1] ?? '')) === normalizar(usuario));
+    if (i > 0 && normalizar(String(enc[col] ?? '')) === normalizar(COL_USUARIOS[campo])) {
+      await escribirCeldas([{ hoja: HOJA_USUARIOS, fila: i + 1, col, valor }]);
+      return;
+    }
+    const lista = leerUsuariosDe(filas);
+    const k = lista.findIndex((x) => normalizar(x.usuario) === normalizar(usuario));
+    if (k < 0) return;
+    lista[k] = campo === 'avisos'
+      ? { ...lista[k], avisosLeidos: soloAvisosConocidos(valor) }
+      : { ...lista[k], huella: valor };
+    await escribirBloque(HOJA_USUARIOS, aFilasUsuarios(lista));
+  });
 }
 
 /* ---------- La bitácora ---------- */
@@ -1032,6 +1147,59 @@ export async function guardarVendedor(f: FichaVendedor): Promise<void> {
   const ya = leerVendedoresDe(filas).find((v) => normalizar(v.usuario) === normalizar(f.usuario));
   if (ya) await escribirFila(HOJA_VENDEDORES, ya.fila, filaVendedor(f, enc));
   else await agregarFila(HOJA_VENDEDORES, filaVendedor(f, enc));
+}
+
+/**
+ * **Crea la ficha de un socio con su número `S-0004`** (2026-11-30,
+ * `lib/sinPisar.ts`): el número sale de la pestaña leída justo antes, y ya
+ * escrita se mira otra vez; si otro socio creado en el mismo segundo sacó el
+ * mismo, este cede y toma el siguiente. Antes, `guardarVendedor()` con el
+ * mismo número reescribía la ficha del otro. Devuelve el número que quedó.
+ */
+export async function crearSocio(f: FichaVendedor): Promise<string> {
+  const filas = await asegurarEncabezado(HOJA_VENDEDORES, ENCABEZADO_VENDEDORES);
+  let enc = filas[0] ?? ENCABEZADO_VENDEDORES;
+  for (const c of ENCABEZADO_VENDEDORES) enc = await asegurarColumna(HOJA_VENDEDORES, enc, c);
+  const id = nuevoIdSocio(leerVendedoresDe(filas));
+  const fila = await agregarFila(HOJA_VENDEDORES, filaVendedor({ ...f, usuario: id }, enc));
+  return sinNumeroRepetido(HOJA_VENDEDORES, enc, COL_VENDEDORES.usuario, COL_VENDEDORES.nombre,
+    fila, id, f.nombre, 'S');
+}
+
+/**
+ * **El número correlativo de una ficha recién agregada, sin choque**
+ * (2026-11-30, `numeroQueCede()`): lee la pestaña y, si una ficha de más
+ * arriba tiene el mismo número, escribe el siguiente libre en la suya. Si
+ * Sheets no dijo en qué fila quedó, la busca por el número y el nombre.
+ * Cuesta una lectura; con choque, una escritura más. Cinco vueltas a lo más:
+ * con varias fichas creadas a la vez, la que cede vuelve a mirar por si otra
+ * tomó ese número entretanto.
+ */
+async function sinNumeroRepetido(
+  hoja: string, enc: string[], columnaId: string, columnaNombre: string,
+  miFila: number | null, id: string, nombre: string, prefijo: string
+): Promise<string> {
+  const col = enc.findIndex((c) => normalizar(String(c)) === normalizar(columnaId));
+  const colNombre = enc.findIndex((c) => normalizar(String(c)) === normalizar(columnaNombre));
+  if (col < 0) return id;
+  const esLaMia = (f: readonly unknown[] | undefined) => String(f?.[col] ?? '').trim() === id
+    && (colNombre < 0 || normalizar(String(f?.[colNombre] ?? '')) === normalizar(nombre));
+  for (let vuelta = 0; vuelta < 5; vuelta++) {
+    const filas = await leerHoja(hoja, true);
+    // Si entretanto se borró una fila de más arriba, la suya subió: se vuelve a buscar.
+    if (miFila && !esLaMia(filas[miFila - 1])) miFila = null;
+    if (!miFila) {
+      for (let k = filas.length - 1; k > 0; k--) {
+        if (esLaMia(filas[k])) { miFila = k + 1; break; }
+      }
+      if (!miFila) return id;
+    }
+    const nuevo = numeroQueCede(filas, col, miFila, prefijo);
+    if (!nuevo) return id;
+    await escribirCeldas([{ hoja, fila: miFila, col, valor: nuevo }]);
+    id = nuevo;
+  }
+  return id;
 }
 
 /**
@@ -1436,8 +1604,12 @@ export async function crearCliente(c: Omit<Cliente, 'fila' | 'id'>): Promise<str
   const enc = await asegurarColumnas(HOJA_CLIENTES, filas[0] ?? ENCABEZADO_CLIENTES,
     ENCABEZADO_CLIENTES);
   const id = nuevoIdCliente(leerClientesDe(filas));
-  await agregarFilas(HOJA_CLIENTES, [filaCliente(enc, { ...c, id })]);
-  return id;
+  const fila = await agregarFila(HOJA_CLIENTES, filaCliente(enc, { ...c, id }));
+  // **Si otra ficha creada en el mismo segundo sacó el mismo número, esta
+  // cede** (2026-11-30, `lib/sinPisar.ts`): una cotización del sitio y un
+  // vendedor creando un cliente a la vez dejaban dos `C-0123`, y la
+  // cotización podía mostrar el contacto del otro cliente.
+  return sinNumeroRepetido(HOJA_CLIENTES, enc, COL_CLIENTES.id, COL_CLIENTES.nombre, fila, id, c.nombre, 'C');
 }
 
 /**
