@@ -259,6 +259,49 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Quien reserva queda en Clientes (2026-11-30)
+
+Lo preguntó el cliente: *"¿se guardan los clientes con sus datos de clientes
+que se agregan en reservas a mano?"*. No se guardaban: una reserva escribía solo
+su fila. Decidió: *"sí, también las de Shopify pero con quien anotó la reserva,
+luego se puede asignar a un vendedor"*.
+
+- **Al anotar una reserva a mano y al llegar un pedido de Shopify**
+  (`fichaDeReserva()` en `lib/datos.ts`), quien reserva queda en *Clientes*:
+  - **Si ya hay una ficha con ese teléfono o correo** (`parecidos()`, la misma
+    búsqueda de la cotización), no se crea otra.
+  - **Si no**, una nueva con el nombre, el teléfono, el correo y la empresa,
+    con la nota *Llegó por una reserva anotada a mano* o *…por una compra en
+    Shopify*. El número no choca (`crearCliente()`).
+  - **A mano, a nombre de quien la anotó; de Shopify, sin vendedor**: se le
+    asigna después con *Cambiar el vendedor*, como a cualquier cliente.
+  - **Sin teléfono ni correo no se crea**: con el nombre solo no se sabe si ya
+    está.
+- **Si falla, la reserva queda igual**: la ficha se intenta después de
+  escribirla.
+- **Solo lo nuevo desde este cambio**: las reservas que ya estaban no crean su
+  ficha.
+- **Lecturas de Google**: una más al anotar una reserva a mano y al anotar un
+  pedido nuevo de Shopify (la pestaña `Clientes`, fresca), y una escritura si
+  la ficha es nueva. **Ningún permiso ni columna nueva.** Ninguna ayuda lo
+  describe.
+
+## La empresa de quien reserva, en una reserva a mano (2026-11-30)
+
+Lo pidió el cliente con una foto de *Agregar reserva*: *"agregar campo empresas
+al agregar una reserva a mano también"*.
+
+- **Un campo *Empresa*** en *Quién reserva*, bajo el nombre, de texto libre
+  (*Si viene por una empresa*). Es el mismo formulario en la página del día, la
+  Recepción y al editar.
+- **Columna nueva al final de `Reservas`: `Empresa`** (`empresaReserva`), que se
+  agrega sola la primera vez que se escribe una y que Shopify no toca.
+- **Se ve en la línea de la reserva** de la página del día: *✍ A mano ·
+  MANUAL-… · Constructora Maipo*, como la empresa de una que viene de una
+  cotización.
+- **Lecturas de Google**: ninguna más. **Ningún permiso cambió.** Ninguna ayuda
+  describe los campos del formulario.
+
 ## Quién cotizó, en todas las filas de cotizaciones (2026-11-30)
 
 Lo pidió el cliente con una foto del día abierto en el calendario de

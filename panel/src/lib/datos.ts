@@ -83,7 +83,7 @@ import {
 } from './extras.ts';
 import {
   HOJA_CLIENTES, ENCABEZADO_CLIENTES, COL_CLIENTES, leerClientesDe, filaCliente, nuevoIdCliente,
-  migrarAClientes, type Cliente
+  migrarAClientes, parecidos, type Cliente
 } from './clientes.ts';
 
 const num = (v: unknown): number => {
@@ -126,6 +126,8 @@ export async function crearReserva(r: Omit<Reserva, 'id' | 'fila' | 'creada'>): 
   if (r.pagoRevisado) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS.pagoRevisado);
   // La mesa en que se sentó (2026-11-28): solo si viene.
   if (r.numeroMesa) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS.numeroMesa);
+  // La empresa de quien reserva (2026-11-30): solo si viene.
+  if (r.empresaReserva) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS.empresaReserva);
   // El show de quien come a la carta (2026-11-28): solo si viene.
   if (r.showAparte) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS.showAparte);
   // El precio escrito de un menú (2026-11-29): solo si viene.
@@ -168,7 +170,7 @@ export async function editarReserva(fila: number, cambios: Partial<Reserva>): Pr
   }
   // El cobro en el local (2026-11-23, `cobroLocal.ts`), y si se cayó o qué se
   // cambió en el panel de una de Shopify (2026-11-25, `caida.ts`).
-  for (const k of ['cobroLocal', 'comprobanteCobro', 'cobroCerrado', 'cayo', 'cambiadoEnPanel', 'numeroMesa', 'showAparte', 'precios'] as const) {
+  for (const k of ['cobroLocal', 'comprobanteCobro', 'cobroCerrado', 'cayo', 'cambiadoEnPanel', 'numeroMesa', 'empresaReserva', 'showAparte', 'precios'] as const) {
     if (cambios[k] !== undefined) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS[k]);
   }
   const previa = filas[fila - 1];
@@ -401,6 +403,9 @@ export async function guardarPedido(
   if (!ocupaLugar(r as Reserva)) return { que: 'omitida' };
   if (!crear) return { que: 'esperaNuevo' };
   await agregarFila(HOJA_RESERVAS, filaReserva(enc, r));
+  // **Quien compra en Shopify queda en Clientes** (2026-11-30, `fichaDeReserva()`):
+  // sin vendedor, para asignarlo después. Si falla, la reserva ya quedó.
+  await fichaDeReserva(r, '', 'Llegó por una compra en Shopify.').catch(() => '');
   return { que: 'creada' };
 }
 
@@ -1598,6 +1603,38 @@ export async function leerClientes(): Promise<Cliente[]> {
  * persona creó un cliente entre que se abrió la pantalla y ahora, el número
  * correlativo ya está tomado.
  */
+/**
+ * **La ficha del cliente de una reserva** (2026-11-30, lo pidió el cliente:
+ * *"sí, también las de Shopify pero con quien anotó la reserva, luego se puede
+ * asignar a un vendedor"*). Al anotar una reserva a mano o al llegar un pedido
+ * de Shopify, quien reserva queda en *Clientes*:
+ *
+ * - **Si ya hay una ficha con ese teléfono o correo** (`parecidos()`, la misma
+ *   búsqueda de la cotización), no se crea otra.
+ * - **Si no**, se crea con el nombre, el teléfono, el correo y la empresa, a
+ *   nombre de quien anotó la reserva; la de Shopify, sin vendedor. Se le
+ *   cambia el vendedor después, como a cualquier cliente.
+ * - **Sin teléfono ni correo no se crea**: con el nombre solo no se sabe si es
+ *   alguien que ya está.
+ *
+ * Devuelve el id de la ficha, o vacío.
+ */
+export async function fichaDeReserva(
+  r: { nombre?: string; telefono?: string; email?: string; empresaReserva?: string },
+  creadoPor: string, nota: string
+): Promise<string> {
+  const nombre = String(r.nombre ?? '').trim();
+  const telefono = String(r.telefono ?? '').trim();
+  const correo = String(r.email ?? '').trim();
+  if (!nombre || (!telefono && !correo)) return '';
+  const lista = leerClientesDe(await leerHoja(HOJA_CLIENTES, true).catch(() => [] as string[][]));
+  const datos = { nombre, empresa: String(r.empresaReserva ?? '').trim(), rut: '', domicilio: '', giro: '',
+    telefono, correo, notas: nota };
+  const ya = parecidos(datos, lista)[0];
+  if (ya) return ya.id;
+  return crearCliente({ ...datos, creadoPor, creado: ahoraEnChile() });
+}
+
 export async function crearCliente(c: Omit<Cliente, 'fila' | 'id'>): Promise<string> {
   const filas = await asegurarEncabezado(HOJA_CLIENTES, ENCABEZADO_CLIENTES);
   // El giro llegó después: en una planilla vieja la columna se agrega sola.

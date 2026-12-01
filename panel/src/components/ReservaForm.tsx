@@ -100,7 +100,9 @@ export default function ReservaForm({
     notaPago: reserva?.notaPago ?? '',
     abonado: reserva?.abonado != null ? String(reserva.abonado) : '',
     // **En qué mesa se sentó** (2026-11-28): texto libre, *12* o *Terraza 3*.
-    numeroMesa: reserva?.numeroMesa ?? ''
+    numeroMesa: reserva?.numeroMesa ?? '',
+    // **La empresa de quien reserva** (2026-11-30): texto libre.
+    empresaReserva: reserva?.empresaReserva ?? ''
   });
   // **De Shopify, el pago lo pone la tienda** (2026-11-11). A mano, se elige
   // con los tres botones. Que se cayó va aparte: *✕ Se cayó…*.
@@ -341,6 +343,10 @@ export default function ReservaForm({
               <FilaCampo rotulo="Fecha"><input type="date" {...campo('fecha')} className={ENTRADA} disabled={soloHoy} /></FilaCampo>
               <FilaCampo rotulo="Nombre">
                 <input type="text" {...campo('nombre')} className={ENTRADA} autoFocus />
+              </FilaCampo>
+              <FilaCampo rotulo="Empresa">
+                <input type="text" {...campo('empresaReserva')} className={ENTRADA} maxLength={80}
+                  placeholder="Si viene por una empresa" aria-label="Empresa de quien reserva" />
               </FilaCampo>
               {/* El teléfono y el correo se ordenan al salir del campo: una
                   reserva anotada a mano queda con la misma forma que una de

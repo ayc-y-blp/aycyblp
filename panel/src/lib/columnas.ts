@@ -162,6 +162,12 @@ export const COL_RESERVAS = {
    */
   numeroMesa: 'Mesa',
   /**
+   * **La empresa de quien reserva** (2026-11-30, lo pidió el cliente:
+   * *"agregar campo empresas al agregar una reserva a mano también"*). Texto
+   * libre. Shopify no la toca (`camposDeShopify()`). Se agrega sola.
+   */
+  empresaReserva: 'Empresa',
+  /**
    * **El show ecuestre de quien come a la carta** (2026-11-28, lo pidió el
    * cliente: *"tener en la opción a la carta una casilla que dice show
    * ecuestre… a la encargada de turno le cae también la información que tiene

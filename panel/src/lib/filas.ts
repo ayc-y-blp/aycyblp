@@ -70,6 +70,7 @@ export function filaReserva(
   poner(i.cayo, r.cayo);
   poner(i.cambiadoEnPanel, r.cambiadoEnPanel);
   poner(i.numeroMesa, r.numeroMesa);
+  poner(i.empresaReserva, r.empresaReserva);
   poner(i.showAparte, r.showAparte);
   poner(i.precios, r.precios);
   return fila;
@@ -234,6 +235,7 @@ export function leerReservasDe(filas: string[][]): Reserva[] {
       cayo: String(en(f, i.cayo)),
       cambiadoEnPanel: String(en(f, i.cambiadoEnPanel)),
       numeroMesa: String(en(f, i.numeroMesa)).trim(),
+      empresaReserva: String(en(f, i.empresaReserva)).trim(),
       showAparte: String(en(f, i.showAparte)).trim(),
       precios: String(en(f, i.precios)).trim(),
       fila: n + 1                            // 1-based, y la 1 es el encabezado
