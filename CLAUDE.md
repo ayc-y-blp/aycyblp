@@ -3141,6 +3141,12 @@ siempre antes. Puedes mergear preview sin aviso pero no producción"*).
   chequeos de Vercel: se pregunta por algo que ya está listo.
 - **Un arreglo urgente de algo roto en producción también se pregunta**,
   diciendo que es urgente y qué está roto.
+- **La única excepción: `TRASPASO.md`** (2026-12-01, lo pidió el cliente:
+  *"¿y el traspaso por qué no lo mergeas siempre altiro?"*). Un PR que toca
+  **solo `TRASPASO.md`**, para dejar el estado al día, se mergea sin
+  preguntar, con los chequeos de Vercel en verde. Y para que casi nunca haga
+  falta: la línea de cada cambio se escribe en su propio PR como va a quedar
+  (*PR #N*), sin *en preview hasta el mergea*.
 - **Lo de abajo queda como historia**: del 2026-11-11 al 20 se mergeaba
   solo con Vercel en verde, y del 20 al 22 regían los dos caminos de la
   tabla. La distinción entre *chico* y *con prueba* sigue sirviendo para

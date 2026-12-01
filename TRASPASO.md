@@ -937,11 +937,25 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   jornada de preparación, sueldo de contrato, modalidad, monto habitual) la
   confirma **operaciones hacia arriba**; el trato de un socio lo siguen
   confirmando pagos o la gerencia, y el vendedor lee que lo confirme con la
-  gerencia. En un PR, en preview hasta el *"mergea"*. Ver `panel/CLAUDE.md`,
-  "Qué cambios de plata se confirman, y quién".
+  gerencia. **PR #413, mergeado el 01-12-2026** con el *"mergea cuando pasen
+  las pruebas"* del cliente; `verificar.sh` dio 15 de 15 después. La lista de
+  lo que cuenta como tarifa la confirmó el cliente (*"la tarifa está bien
+  así"*). Ver `panel/CLAUDE.md`, "Qué cambios de plata se confirman, y quién".
 - **El Informe: *📋 Total* se copia y la fila va en otro orden** (01-12-2026,
-  lo pidió el cliente): aviso · Datos bancarios · Sueldo · Propina · Total. En
-  el mismo PR #413. Ver `panel/CLAUDE.md`, "El Informe: el total se copia".
+  lo pidió el cliente): aviso · Datos bancarios · Sueldo · Propina · Total,
+  también en extras y vendedores. Mergeado en el mismo PR #413. Ver
+  `panel/CLAUDE.md`, "El Informe: el total se copia".
+- **El traspaso se mergea altiro** (01-12-2026, lo pidió el cliente: *"¿y el
+  traspaso por qué no lo mergeas siempre altiro?"*): un PR que toca solo
+  `TRASPASO.md` para dejar el estado al día se mergea sin preguntar. Y la línea
+  de cada cambio se escribe en su propio PR como va a quedar (*PR #N*), sin
+  *en preview*, para que no quede vieja al mergear. Ver `CLAUDE.md`, "Git".
+- **Propuesto y sin hacer: las notificaciones de pagos en casilleros**
+  (01-12-2026, lo pidió el cliente): trabajadores, extras y vendedores por
+  pagar, edición de datos, pagos por revisar y por aprobar, cada uno con su
+  número. Hoy no hay aviso de gente sin pagar: solo se ve en el Informe. Falta
+  su sí y tres decisiones (desde cuándo cuenta, dónde van, si los ve la
+  gerencia).
 - **El botón *⇄ Ir a Asados y Corderos* se ve en producción** (01-12-2026, lo
   preguntó el cliente): porque `AYC_GOOGLE_SHEET_ID` está en Production y la
   cuenta tiene rol allá. Dijo *"déjalo como es"*.
