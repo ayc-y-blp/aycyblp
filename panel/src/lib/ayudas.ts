@@ -713,6 +713,18 @@ export const AYUDAS: Record<string, Ayuda> = {
        + 'aparecen.'
   },
 
+  firmas: {
+    titulo: 'La firma de cada persona que cotiza',
+    cuerpo: [
+      'Al pie de cada cotización va la firma de quien la hizo: su nombre, su cargo, '
+      + 'la empresa, la dirección del local, su correo y su teléfono, y los datos para transferir.',
+      'Acá se escriben el cargo, el teléfono y el correo de cada cuenta que cotiza, y se guardan '
+      + 'con Guardar firma. El nombre es el de la cuenta. En blanco, el cargo es el nombre de su rol; '
+      + 'sin teléfono o sin correo, ese dato no sale en la cotización, y la tarjeta avisa que falta.',
+      'Lo fijo de la empresa —dirección del local, datos bancarios, bajada y sitio web— está en '
+      + 'Configuración → La empresa.'
+    ]
+  },
   vendedores: {
     titulo: 'Las ventas y lo que se le paga a cada vendedor',
     cuerpo: [
@@ -990,11 +1002,11 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     ]
   },
   cargoCotizacion: {
-    titulo: 'Cargo y correo en la cotización',
+    titulo: 'La firma en la cotización',
     texto: [
-      'Van al pie del documento que recibe el cliente, bajo el nombre de quien hizo la cotización: por ejemplo "Gerente de operaciones".',
-      'Texto libre. En blanco, sale el nombre del rol; sin correo, el correo general.',
-      'Los datos para transferir, la bajada y el sitio web del pie están en Configuración → La empresa.'
+      'Va al pie del documento que recibe el cliente, bajo el nombre de quien hizo la cotización: su cargo, su teléfono y su correo.',
+      'El nombre es el de su cuenta. El cargo es texto libre; en blanco, sale el nombre de su rol. Sin teléfono o sin correo, ese dato no sale.',
+      'La escriben operaciones, pagos, la gerencia y el administrador. La dirección del local, los datos bancarios, la bajada y el sitio web del pie están en Configuración → La empresa.'
     ]
   },
   sinIva: {

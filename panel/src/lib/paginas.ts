@@ -51,6 +51,10 @@ export const PAGINAS: {
   { href: '/informe', texto: 'Informe', accion: 'informe', tema: 'informe' },
   // El equipo de ventas (2026-11-12): el vendedor la ve como *Mi resumen*.
   { href: '/vendedores', texto: 'Vendedores', accion: 'vendedores', tema: 'vendedores' },
+  // **Firmas de cotización** (2026-12-01): el cargo, el teléfono y el correo de
+  // quien cotiza. En el menú solo le sale a quien no entra a *Vendedores*
+  // (operaciones): los demás lo tienen en la ficha de cada vendedor (`Nav`).
+  { href: '/firmas', texto: 'Firmas', accion: 'firmas', tema: 'firmas' },
   { href: '/usuarios', texto: 'Cuentas', accion: 'usuarios', tema: 'cuentas' },
   { href: '/bitacora', texto: 'Bitácora', accion: 'bitacora', tema: 'bitacora' }
 ];

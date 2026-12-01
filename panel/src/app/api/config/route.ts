@@ -1,23 +1,28 @@
 import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
 import { exigir, exigirVer, quienEs } from '@/lib/permisos';
-import { leerConfig, guardarConfig , anotar, leerUsuarios } from '@/lib/datos';
+import { leerConfig, guardarConfig , anotar, leerUsuarios, leerVendedores } from '@/lib/datos';
+import { HOJA_VENDEDORES } from '@/lib/vendedores';
+import { participantesDeLaRotacion } from '@/lib/rotacion';
 import { leerConfigDe, aFilasConfig, aDiasSemana, aDescuentos, aFechas, HOJA_CONFIG } from '@/lib/config';
 import { HOJA_USUARIOS } from '@/lib/usuarios';
 import { puede, type Rol } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-export const GET = conLecturas([HOJA_CONFIG, HOJA_USUARIOS], async function GET(req: Request) {
+export const GET = conLecturas([HOJA_CONFIG, HOJA_USUARIOS, HOJA_VENDEDORES], async function GET(req: Request) {
   const no = await exigirVer(req, 'configurar');
   if (no) return no;
   try {
     // **Las cuentas que cotizan** (2026-11-23): para elegir a quién le llegan
     // las cotizaciones del sitio. Solo el nombre y el rol.
-    const cuentas = (await leerUsuarios().catch(() => []))
+    const usuarios = await leerUsuarios().catch(() => []);
+    // **Quién participa en la rotación del sitio** (2026-12-01): solo los nombres, para leerlos.
+    const rotacion = participantesDeLaRotacion(await leerVendedores().catch(() => []), usuarios).map((u) => u.nombre || u.usuario);
+    const cuentas = usuarios
       .filter((u) => u.activo && puede(u.rol as Rol, 'presupuestos'))
       .map((u) => ({ nombre: u.nombre, rol: u.rol }));
-    return NextResponse.json({ config: await leerConfig(), cuentas });
+    return NextResponse.json({ config: await leerConfig(), cuentas, rotacion });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

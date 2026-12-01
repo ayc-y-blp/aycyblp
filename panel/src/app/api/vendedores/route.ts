@@ -24,6 +24,8 @@ import { normalizar } from '@/lib/columnas';
 import { esFecha, hoy } from '@/lib/fechas';
 import { rangoDelPeriodo } from '@/lib/equipo';
 import { nombreConEmpresa } from '@/lib/clientes';
+import { faltaEnFirma } from '@/lib/negocio';
+import { NOMBRE_ROL } from '@/lib/roles';
 
 export const dynamic = 'force-dynamic';
 
@@ -103,6 +105,12 @@ export const GET = conLecturas([HOJA_USUARIOS, HOJA_VENDEDORES, HOJA_PRESUPUESTO
       ? { desde: q.get('desde')!, hasta: q.get('hasta')! } : rangoDelPeriodo(periodo);
     const puedeEditar = puede(quien.rol as Rol, 'pagar');
     const puedeLinks = puede(quien.rol as Rol, 'links');
+    // **La firma de cotización** (2026-12-01): el cargo, el teléfono y el correo de cada cuenta.
+    const puedeFirma = puede(quien.rol as Rol, 'firmas');
+    const firmaDeCuenta = (usuario: string) => {
+      const u = usuarios.find((x) => normalizar(x.usuario) === normalizar(usuario));
+      return u ? { cargo: u.cargo ?? '', telefono: u.telefono ?? '', correo: u.correo ?? '', rolNombre: NOMBRE_ROL[u.rol] ?? u.rol } : null;
+    };
     // Quién ve los botones de agregar (2026-11-20): la ruta lo vuelve a comprobar.
     const agregar = { puedeAgregarVendedor: puede(quien.rol as Rol, 'agregarVendedores'),
       puedeAgregarSocio: puede(quien.rol as Rol, 'agregarSocios') };
@@ -128,7 +136,9 @@ export const GET = conLecturas([HOJA_USUARIOS, HOJA_VENDEDORES, HOJA_PRESUPUESTO
         total: r.total, aTransferir: d.aTransferir, pagado: pag, falta: Math.max(0, d.aTransferir - pag),
         ventas: r.cuentan.length, fijo: r.sueldoFijo, documento: f.documento,
         formaDePago: tieneFormaDePago(f), sinCuenta: puedeEditar && !sePuedeTransferir(f.banco),
-        faltaFactura: faltaParaFacturar(f).length > 0, porConfirmar: !!f.porConfirmar };
+        faltaFactura: faltaParaFacturar(f).length > 0, porConfirmar: !!f.porConfirmar,
+        // Lo que le falta a su firma, solo a quien la puede escribir y de una cuenta activa.
+        faltaFirma: puedeFirma && v.tipo === 'vendedor' && v.activo ? faltaEnFirma(firmaDeCuenta(v.usuario) ?? {}) : [] };
     });
     if (!cuenta) {
       return NextResponse.json({ vendedores: esVendedor ? [] : lista, socios, resumenes, usuario: '', desde, hasta, periodo, puedeEditar,
@@ -167,6 +177,7 @@ export const GET = conLecturas([HOJA_USUARIOS, HOJA_VENDEDORES, HOJA_PRESUPUESTO
       // El token del link solo a quien maneja links (`links`), como en Extras.
       ficha: { ...ficha, banco: verBanco ? ficha.banco : bancoVacio(), token: puedeLinks ? ficha.token : '' },
       puedeLinks,
+      firma: ficha.tipo === 'socio' ? null : firmaDeCuenta(cuenta.usuario), puedeFirma,
       formaDePago: tieneFormaDePago(ficha),
       desde, hasta, periodo, hoy: hoy(),
       // El documento del periodo y lo que se le transfiere (2026-11-20).

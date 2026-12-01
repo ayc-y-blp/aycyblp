@@ -4409,24 +4409,49 @@ console.log('\nCotizaciones, fase 2');
        `las cuentas cuadran al peso con ${n} personas`);
   }
 
-  // **La firma al pie de la cotización** (2026-11-30): el cargo escrito manda
-  // sobre el rol, y lo que falta no sale.
+  // **La firma al pie de la cotización** (2026-11-30, y de cada vendedor desde
+  // el 2026-12-01): el cargo escrito manda sobre el rol, el correo y el
+  // teléfono son los del vendedor, y lo que falta no sale.
   {
-    const { firmaDe } = await import('./negocio.ts');
-    const emp = { nombre: 'Brasas de Lo Pirque', razonSocial: '', rut: '', representante: '', ciRepresentante: '',
-      domicilio: '', ciudadFirma: '', whatsapp: '+56 9 3385 8575', transferencia: 'Banco X | Cta. 1',
+    const { firmaDe, datosBancarios, faltaEnFirma } = await import('./negocio.ts');
+    const { EMPRESA_VACIA } = await import('./config.ts');
+    const emp = { ...EMPRESA_VACIA, nombre: 'Brasas de Lo Pirque', whatsapp: '56940036228', transferencia: 'Banco X | Cta. 1',
       bajada: 'Restaurante y centro de eventos', sitio: 'www.brasasdelopirque.cl' };
-    const f = firmaDe({ nombre: 'Cristóbal', cargo: 'Gerente de operaciones', correo: 'c@x.cl', rolNombre: 'Encargado de operaciones' }, emp);
+    const f = firmaDe({ nombre: 'Cristóbal', cargo: 'Gerente de operaciones', correo: 'c@x.cl', telefono: '56912345678',
+      rolNombre: 'Encargado de operaciones' }, emp);
     ok(f.cargoYEmpresa === 'Gerente de operaciones | Brasas de Lo Pirque Restaurante y centro de eventos.'
-       && f.contacto === 'c@x.cl | +56 9 3385 8575 | www.brasasdelopirque.cl' && f.banco === 'Banco X | Cta. 1',
-       'la firma: el cargo escrito, la empresa con su bajada, el banco y el contacto de quien cotizó');
+       && f.contacto === 'c@x.cl | +56 9 1234 5678 | www.brasasdelopirque.cl' && f.banco === 'Banco X | Cta. 1',
+       'la firma: el cargo escrito, la empresa con su bajada, el banco, y el correo y el teléfono de quien cotizó, con formato');
+    ok(f.direccion === 'Casas de San Vicente, lote 4, Pirque, Región Metropolitana'
+       && firmaDe(null, { ...emp, domicilio: 'Calle 1' }).direccion === 'Calle 1'
+       && firmaDe(null, { ...emp, domicilio: 'Calle 1', direccionLocal: 'El local 2' }).direccion === 'El local 2',
+       'la dirección va en la firma: la del local, si no el domicilio, si no la de siempre');
     const g = firmaDe({ nombre: 'Ana', rolNombre: 'Vendedor' }, { ...emp, transferencia: '', sitio: '' });
-    ok(g.cargoYEmpresa.startsWith('Vendedor | ') && g.banco === '' && g.contacto === 'contacto@lopirque.cl | +56 9 3385 8575',
-       'sin cargo sale el rol; sin correo, el general; sin banco ni sitio, no salen');
+    ok(g.cargoYEmpresa.startsWith('Vendedor | ') && g.banco === '' && g.contacto === '',
+       'sin cargo sale el rol; sin correo ni teléfono del vendedor no sale ninguno: ya no hay correo ni WhatsApp general');
+    ok(!firmaDe({ nombre: 'Ana' }, emp).contacto.includes('contacto@') && !firmaDe({ nombre: 'Ana' }, emp).contacto.includes('4003'),
+       'el WhatsApp de ventas de Configuración y contacto@ ya no van en la firma');
+    const conCampos = { ...emp, banco: 'Banco Estado', tipoCuenta: 'Cuenta Vista', numeroCuenta: '123', rut: '76.111.111-1',
+      razonSocial: 'Brasas SpA', correoComprobante: 'pagos@x.cl' };
+    ok(datosBancarios(conCampos) === 'Banco Estado | Cuenta Vista 123 | RUT 76.111.111-1 | Brasas SpA | Comprobante a pagos@x.cl',
+       'los datos bancarios se arman de sus campos, y el RUT y el titular que faltan son los de la empresa');
+    ok(datosBancarios({ ...conCampos, rutCuenta: '77.2-2', titularCuenta: 'Otra SpA' }).includes('RUT 77.2-2 | Otra SpA')
+       && datosBancarios(emp) === 'Banco X | Cta. 1' && datosBancarios(EMPRESA_VACIA) === '',
+       'un RUT o titular escritos mandan; sin campos vale el texto de antes; sin nada, nada');
+    ok(faltaEnFirma({}).join() === 'teléfono,correo' && faltaEnFirma({ telefono: '9', correo: 'a@b.cl' }).length === 0,
+       'a una firma le falta el teléfono o el correo, y es solo un aviso');
     const U2 = await import('./usuarios.ts');
     const ida = U2.leerUsuariosDe(U2.aFilasUsuarios([{ nombre: 'Ana', usuario: 'ana', rol: 'vendedor', activo: true,
-      huella: '', gerencia: false, avisosLeidos: [], cargo: 'Ejecutiva de eventos', correo: 'ana@x.cl' }] as never));
-    ok(ida[0].cargo === 'Ejecutiva de eventos' && ida[0].correo === 'ana@x.cl', 'el cargo y el correo van y vuelven de la planilla');
+      huella: '', gerencia: false, avisosLeidos: [], cargo: 'Ejecutiva de eventos', correo: 'ana@x.cl', telefono: '+56 9 1234 5678' }] as never));
+    ok(ida[0].cargo === 'Ejecutiva de eventos' && ida[0].correo === 'ana@x.cl' && ida[0].telefono === '+56 9 1234 5678',
+       'el cargo, el correo y el teléfono van y vuelven de la planilla');
+    const A2 = await import('./auth.ts');
+    ok(A2.puede(A2.ROL.operaciones, 'firmas') && A2.puede(A2.ROL.pagos, 'firmas') && A2.puede(A2.ROL.gerencia, 'firmas')
+       && A2.puede(A2.ROL.admin, 'firmas') && !A2.puede(A2.ROL.vendedor, 'firmas') && !A2.puede(A2.ROL.encargado, 'firmas')
+       && !A2.puede(A2.ROL.operaciones, 'usuarios') && !A2.puede(A2.ROL.operaciones, 'vendedores'),
+       'la firma la escriben operaciones, pagos, la gerencia y el administrador, sin abrirle Cuentas ni Vendedores a operaciones');
+    const L = leerConfigDe(aFilasConfig({ ...leerConfigDe([]), empresa: conCampos }));
+    ok(L.empresa.banco === 'Banco Estado' && L.empresa.correoComprobante === 'pagos@x.cl', 'los datos bancarios van y vuelven de Config');
   }
 
   // **Sin IVA** (2026-11-30): cada precio vale lo escrito, también el "+ IVA",

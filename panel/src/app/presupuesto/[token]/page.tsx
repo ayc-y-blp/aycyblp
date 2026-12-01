@@ -39,7 +39,7 @@ import { enPesos } from '@/lib/ocupacion';
 import { enPalabras, hoy } from '@/lib/fechas';
 import BotonImprimir from '@/components/BotonImprimir';
 import TablaCotizacion from '@/components/TablaCotizacion';
-import { negocioDe, firmaDe } from '@/lib/negocio';
+import { negocioDe, firmaDe, datosBancarios } from '@/lib/negocio';
 import { vistaPrevia } from '@/lib/vistaPrevia';
 
 /** El título al llegar el link: ver `lib/vistaPrevia.ts`. */
@@ -92,10 +92,11 @@ async function PaginaDeLaEmpresa({ params }: { params: { token: string } }) {
   const des = desglose(alts.map((a) => ({ id: a.id,
     lineas: lineasDe(todas, a.id).filter((l) => !String(l.loCobra ?? '').trim()) })));
   const vencido = estado === 'Vencida';
-  // **La firma al pie** (2026-11-30, `firmaDe()`): de quien hizo la cotización.
+  // **La firma al pie** (2026-11-30, `firmaDe()`): de quien hizo la cotización,
+  // con su cargo, su correo y su teléfono (2026-12-01).
   const cuenta = q.creadoPor ? cuentaDeSesion(cuentas, q.creadoPor) : undefined;
   const firma = firmaDe(q.creadoPor
-    ? { nombre: cuenta?.nombre ?? q.creadoPor, cargo: cuenta?.cargo, correo: cuenta?.correo,
+    ? { nombre: cuenta?.nombre ?? q.creadoPor, cargo: cuenta?.cargo, correo: cuenta?.correo, telefono: cuenta?.telefono,
         rolNombre: cuenta ? NOMBRE_ROL[cuenta.rol] : '' }
     : null, cfg.empresa);
   // **Los datos de las otras empresas** (2026-11-24): se leen solo si alguna
@@ -207,22 +208,24 @@ async function PaginaDeLaEmpresa({ params }: { params: { token: string } }) {
             tanto no está reservada.
           </p>
         )}
-        <p className="mt-3">
-          ¿Lo tomamos? Escríbenos por WhatsApp al{' '}
-          <strong>{negocio.whatsapp}</strong> o a {negocio.email}.
-        </p>
-        <p className="mt-3 text-hueso/55">
-          {negocio.nombre} · {negocio.direccion}
-        </p>
       </div>
 
-      {/* **La firma** (2026-11-30, lo pidió el cliente): quien cotizó, su
-          cargo, la cuenta para transferir y cómo ubicarlo, siempre al final. */}
+      {/* **La firma** (2026-11-30, y de cada vendedor desde el 2026-12-01): quien
+          cotizó, su cargo, la dirección del local, la cuenta para transferir y
+          cómo ubicarlo. **Es el único lugar con estos datos**: la frase *¿Lo
+          tomamos?…* con el correo general y la dirección suelta se fueron (lo
+          pidió el cliente: *"se repiten datos en la cotización"*). */}
       <footer className="mt-8 border-t border-hueso/20 pt-6 text-center text-[14px] leading-relaxed text-hueso/70">
         {firma.nombre && <p className="text-[17px] font-semibold text-hueso">{firma.nombre}</p>}
         {firma.cargoYEmpresa && <p>{firma.cargoYEmpresa}</p>}
-        {firma.banco && <p className="mt-2">{firma.banco}</p>}
-        {firma.contacto && <p className={firma.banco ? '' : 'mt-2'}>{firma.contacto}</p>}
+        {firma.direccion && <p>{firma.direccion}</p>}
+        {firma.contacto && <p>{firma.contacto}</p>}
+        {firma.banco && (
+          <p className="mt-3">
+            <span className="block text-[13px] font-semibold uppercase tracking-widest text-hueso/60">Datos para transferir</span>
+            {firma.banco}
+          </p>
+        )}
       </footer>
     </section>
   );
@@ -305,8 +308,9 @@ function Alternativa({ p, letra, lineas, cfg, distintaFecha, propios, empresas }
                 : <>, {cond.dias} días antes del evento.</>}
             </p>
           )}
-          {cfg.empresa.transferencia && (
-            <p className="mt-1 text-hueso/70">Datos para transferir: {cfg.empresa.transferencia}</p>
+          {/* Los datos de la cuenta van una sola vez, en la firma del pie (2026-12-01). */}
+          {datosBancarios(cfg.empresa) && (
+            <p className="mt-1 text-hueso/70">Los datos para transferir están al pie de esta cotización.</p>
           )}
         </div>
       )}

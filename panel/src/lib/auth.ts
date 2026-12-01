@@ -465,6 +465,15 @@ export const PERMISOS = {
    */
   asignarVendedor: [ROL.admin, ROL.pagos, ROL.gerencia],
   /**
+   * **Escribir la firma de quien cotiza** (2026-12-01, lo pidió el cliente): su
+   * cargo, su teléfono y su correo, que van al pie de la cotización. *"El
+   * cargo… desde encargado de operaciones arriba"*, y el teléfono, operaciones
+   * o pagos. Antes vivían en *Cuentas*, que es solo del administrador. **No
+   * abre Cuentas, roles ni claves**, y no deja ver comisiones: operaciones lo
+   * hace en *Firmas*, sin entrar a *Vendedores*.
+   */
+  firmas: [ROL.admin, ROL.operaciones, ROL.pagos, ROL.gerencia],
+  /**
    * **Ver cuánto cuesta un producto y el margen de un evento** (2026-11-23,
    * el simulador de evento, `lib/simulador.ts`). Lo decidió el cliente: la
    * gerencia, pagos y el administrador ven los números; el vendedor, solo la

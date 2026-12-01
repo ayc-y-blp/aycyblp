@@ -55,6 +55,7 @@ import type { PagoEquipo } from '@/lib/remuneraciones';
 import { tasaEnTexto, type Desglose } from '@/lib/boletas';
 import { faltaParaFacturar, comisionPosibleYGarantizada } from '@/lib/vendedores';
 import { GrupoComision } from './GrupoTarjetas';
+import FirmaCuenta, { FaltaEnFirma, type DatosFirma } from './FirmaCuenta';
 
 type VentaConFolio = Venta & { folio: string };
 type EnCurso = { id: string; folio: string; cliente: string; fecha: string; estado: string; total: number; comision: number; detalle: string };
@@ -70,6 +71,8 @@ interface Datos {
   /** El documento del periodo: lo que va en la boleta o la factura y lo que se le transfiere (2026-11-20). */
   documento?: Desglose;
   puedeEditar: boolean; puedeLinks?: boolean; error?: string;
+  /** La firma de cotización de la cuenta (2026-12-01); un socio no tiene. */
+  firma?: (DatosFirma & { rolNombre: string }) | null; puedeFirma?: boolean;
   puedeAgregarVendedor?: boolean; puedeAgregarSocio?: boolean;
 }
 
@@ -78,6 +81,7 @@ interface Linea {
   usuario: string; nombre: string; tipo: 'vendedor' | 'socio'; activo: boolean;
   total: number; aTransferir: number; pagado: number; falta: number; ventas: number; fijo: number;
   formaDePago: boolean; sinCuenta: boolean; documento: 'boleta' | 'factura' | 'liquidacion'; faltaFactura: boolean; porConfirmar: boolean;
+  faltaFirma?: string[];
 }
 
 /** Minúsculas y sin tildes, para buscar "jose" y encontrar a José. */
@@ -214,7 +218,7 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
   /** La pestaña del detalle. */
   const [pestana, setPestana] = useState<'suma' | 'viene' | 'pagos'>('suma');
   /** Qué ventana está abierta: el trato o la transferencia. */
-  const [ventana, setVentana] = useState<'' | 'trato' | 'banco' | 'documento'>('');
+  const [ventana, setVentana] = useState<'' | 'trato' | 'banco' | 'documento' | 'firma'>('');
 
   const cargar = (u = usuario, p = periodo, inicial = false) => {
     const q = new URLSearchParams();
@@ -552,6 +556,23 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
                 )}
               </div>
             )}
+            {/* **Su firma en la cotización** (2026-12-01, lo pidió el cliente:
+                *"cada vendedor necesita su propia firma"*): el cargo, el
+                teléfono y el correo que van al pie del documento. La escribe
+                quien tiene `firmas`; el vendedor la ve. */}
+            {datos.firma && (
+              <div className="flex flex-col items-start gap-2 border-t border-hueso/10 pt-3 sm:flex-row sm:items-center sm:gap-3">
+                <p className="min-w-0 flex-1 text-[15px] leading-relaxed">
+                  <span className="block text-[13px] font-semibold uppercase tracking-widest text-hueso/65 sm:inline-block sm:w-[7.5rem] sm:text-[15px] sm:font-normal sm:normal-case sm:tracking-normal sm:text-hueso/70">Firma: </span>
+                  <span>{[datos.firma.cargo || datos.firma.rolNombre, datos.firma.telefono, datos.firma.correo].filter(Boolean).join(' · ')}</span>{' '}
+                  <FaltaEnFirma falta={[...(!datos.firma.telefono ? ['teléfono'] : []), ...(!datos.firma.correo ? ['correo'] : [])]} />{' '}
+                  <AyudaCorta tema="cargoCotizacion" />
+                </p>
+                {datos.puedeFirma && (
+                  <button type="button" className="boton !min-h-[44px] !text-[15px]" onClick={() => setVentana('firma')}>Cambiar</button>
+                )}
+              </div>
+            )}
             {/* **El link personal, también del vendedor** (2026-11-24, lo
                 pidió el cliente): su resumen, su trato y lo que boletea. */}
             {datos.puedeLinks && (
@@ -571,6 +592,16 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
               </div>
             )}
           </section>
+
+          {ventana === 'firma' && datos.firma && (
+            <Dialogo titulo={`La firma de ${datos.nombre} en la cotización`} onCerrar={() => { setVentana(''); void cargar(); }}
+              ancho="max-w-xl lg:max-w-4xl">
+              <div className="pt-3">
+                <FirmaCuenta usuario={datos.usuario} nombre={datos.nombre} rolNombre={datos.firma.rolNombre}
+                  firma={datos.firma} puedeEditar />
+              </div>
+            </Dialogo>
+          )}
 
           {/* La ventana del trato: filas de − y +, se guarda solo. */}
           {ventana === 'trato' && ficha && (
@@ -864,6 +895,7 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
                           {x.sinCuenta && (
                             <Pastilla tipo="falta">falta su cuenta</Pastilla>
                           )}
+                          <FaltaEnFirma falta={x.faltaFirma ?? []} />
                           {x.faltaFactura && (
                             <Pastilla tipo="falta">falta su factura</Pastilla>
                           )}

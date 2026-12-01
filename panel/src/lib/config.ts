@@ -221,11 +221,31 @@ export interface Empresa {
    */
   bajada: string;
   sitio: string;
+  /**
+   * **Los datos bancarios, campo por campo** (2026-12-01, lo pidió el cliente:
+   * *"dejarme campos de configuración detalladas… en una sección, datos
+   * bancarios"*). Hasta ese día era un solo texto libre (`transferencia`), y
+   * ahí terminaron escritos también un correo y un teléfono, que se repetían
+   * en la cotización. Con alguno de estos escrito, mandan sobre el texto
+   * viejo: ver `datosBancarios()` en `lib/negocio.ts`. El RUT y el titular, en
+   * blanco, son los de la empresa.
+   */
+  banco: string;
+  tipoCuenta: string;
+  numeroCuenta: string;
+  rutCuenta: string;
+  titularCuenta: string;
+  /** A qué correo manda el cliente su comprobante de transferencia. */
+  correoComprobante: string;
+  /** La dirección del local para la firma. En blanco, el domicilio. */
+  direccionLocal: string;
 }
 
 export const EMPRESA_VACIA: Empresa = {
   nombre: '', razonSocial: '', rut: '', representante: '', ciRepresentante: '',
-  domicilio: '', ciudadFirma: '', whatsapp: '', transferencia: '', bajada: '', sitio: ''
+  domicilio: '', ciudadFirma: '', whatsapp: '', transferencia: '', bajada: '', sitio: '',
+  banco: '', tipoCuenta: '', numeroCuenta: '', rutCuenta: '', titularCuenta: '',
+  correoComprobante: '', direccionLocal: ''
 };
 
 /**
@@ -337,7 +357,14 @@ export const CLAVES = {
   empresaWhatsapp: 'empresa_whatsapp',
   empresaTransferencia: 'empresa_transferencia',
   empresaBajada: 'empresa_bajada',
-  empresaSitio: 'empresa_sitio'
+  empresaSitio: 'empresa_sitio',
+  empresaBanco: 'empresa_banco',
+  empresaTipoCuenta: 'empresa_tipo_cuenta',
+  empresaNumeroCuenta: 'empresa_numero_cuenta',
+  empresaRutCuenta: 'empresa_rut_cuenta',
+  empresaTitularCuenta: 'empresa_titular_cuenta',
+  empresaCorreoComprobante: 'empresa_correo_comprobante',
+  empresaDireccionLocal: 'empresa_direccion_local'
 } as const;
 
 /**
@@ -522,7 +549,14 @@ export function leerConfigDe(filas: string[][]): Config {
       whatsapp: texto(v(CLAVES.empresaWhatsapp)),
       transferencia: texto(v(CLAVES.empresaTransferencia)),
       bajada: texto(v(CLAVES.empresaBajada)),
-      sitio: texto(v(CLAVES.empresaSitio))
+      sitio: texto(v(CLAVES.empresaSitio)),
+      banco: texto(v(CLAVES.empresaBanco)),
+      tipoCuenta: texto(v(CLAVES.empresaTipoCuenta)),
+      numeroCuenta: texto(v(CLAVES.empresaNumeroCuenta)),
+      rutCuenta: texto(v(CLAVES.empresaRutCuenta)),
+      titularCuenta: texto(v(CLAVES.empresaTitularCuenta)),
+      correoComprobante: texto(v(CLAVES.empresaCorreoComprobante)),
+      direccionLocal: texto(v(CLAVES.empresaDireccionLocal))
     }
   };
 }
@@ -580,7 +614,14 @@ export function aFilasConfig(c: Config): string[][] {
     [CLAVES.empresaWhatsapp, c.empresa.whatsapp],
     [CLAVES.empresaTransferencia, c.empresa.transferencia],
     [CLAVES.empresaBajada, c.empresa.bajada],
-    [CLAVES.empresaSitio, c.empresa.sitio]
+    [CLAVES.empresaSitio, c.empresa.sitio],
+    [CLAVES.empresaBanco, c.empresa.banco],
+    [CLAVES.empresaTipoCuenta, c.empresa.tipoCuenta],
+    [CLAVES.empresaNumeroCuenta, c.empresa.numeroCuenta],
+    [CLAVES.empresaRutCuenta, c.empresa.rutCuenta],
+    [CLAVES.empresaTitularCuenta, c.empresa.titularCuenta],
+    [CLAVES.empresaCorreoComprobante, c.empresa.correoComprobante],
+    [CLAVES.empresaDireccionLocal, c.empresa.direccionLocal]
   ];
 }
 

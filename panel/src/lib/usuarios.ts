@@ -40,7 +40,9 @@ export const COL_USUARIOS = {
   /** Ver ↓ `cargo`. Se lee por su nombre y se escribe solo si alguien lo tiene. */
   cargo: 'Cargo',
   /** Ver ↓ `correo`. Igual que `cargo`. */
-  correo: 'Correo'
+  correo: 'Correo',
+  /** Su teléfono para la firma de la cotización (2026-12-01). Igual que `cargo`. */
+  telefono: 'Teléfono'
 } as const;
 
 export interface Usuario {
@@ -91,6 +93,8 @@ export interface Usuario {
   cargo?: string;
   /** **Su correo para el pie de la cotización** (2026-11-30). En blanco, el general. */
   correo?: string;
+  /** **Su teléfono en la firma de la cotización** (2026-12-01). En blanco, no sale. */
+  telefono?: string;
 }
 
 
@@ -160,6 +164,7 @@ export function leerUsuariosDe(filas: string[][]): Usuario[] {
   const titulos = (filas[0] ?? []).map((t) => normalizar(String(t ?? '')));
   const colCargo = titulos.indexOf(normalizar(COL_USUARIOS.cargo));
   const colCorreo = titulos.indexOf(normalizar(COL_USUARIOS.correo));
+  const colTelefono = titulos.indexOf(normalizar(COL_USUARIOS.telefono));
   const vistos = new Set<string>();
   for (let i = 1; i < filas.length; i++) {
     const usuario = String(filas[i]?.[1] ?? '').trim();
@@ -182,6 +187,8 @@ export function leerUsuariosDe(filas: string[][]): Usuario[] {
         ? { cargo: String(filas[i][colCargo]).trim() } : {}),
       ...(colCorreo > -1 && String(filas[i]?.[colCorreo] ?? '').trim()
         ? { correo: String(filas[i][colCorreo]).trim() } : {}),
+      ...(colTelefono > -1 && String(filas[i]?.[colTelefono] ?? '').trim()
+        ? { telefono: String(filas[i][colTelefono]).trim() } : {}),
       ...rolesDe(filas[i], deRoles)
     });
   }
@@ -207,15 +214,15 @@ export function aFilasUsuarios(lista: Usuario[]): string[][] {
   const conRol = OTRAS_EMPRESAS.filter((e) => lista.some((u) => u.roles?.[e.id]));
   // El cargo y el correo del pie de la cotización (2026-11-30), al final y
   // solo si alguien los tiene: mientras tanto la pestaña queda como siempre.
-  const conPie = lista.some((u) => u.cargo || u.correo);
+  const conPie = lista.some((u) => u.cargo || u.correo || u.telefono);
   return [
     [COL_USUARIOS.nombre, COL_USUARIOS.usuario, COL_USUARIOS.rol,
      COL_USUARIOS.activo, COL_USUARIOS.clave, COL_USUARIOS.gerencia, COL_USUARIOS.avisos,
-     ...conRol.map(columnaDelRol), ...(conPie ? [COL_USUARIOS.cargo, COL_USUARIOS.correo] : [])],
+     ...conRol.map(columnaDelRol), ...(conPie ? [COL_USUARIOS.cargo, COL_USUARIOS.correo, COL_USUARIOS.telefono] : [])],
     ...lista.map((u) => [u.nombre, u.usuario, u.rol, u.activo ? 'Sí' : 'No', u.huella,
                          u.gerencia ? 'Sí' : 'No', (u.avisosLeidos ?? []).join(', '),
                          ...conRol.map((e) => u.roles?.[e.id] ?? ''),
-                         ...(conPie ? [u.cargo ?? '', u.correo ?? ''] : [])])
+                         ...(conPie ? [u.cargo ?? '', u.correo ?? '', u.telefono ?? ''] : [])])
   ];
 }
 

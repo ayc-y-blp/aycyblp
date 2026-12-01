@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 30-11-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 01-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -897,6 +897,18 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
 - **PR #405, mergeado el 01-12-2026** con el *"mergea"* del cliente;
   `verificar.sh` dio 15 de 15 después. **Después, en un PR: *💬 Enviar por
   WhatsApp* el link personal** de un trabajador o un colaborador (`EnviarLink`).
+- **La firma de cada vendedor, y los datos una sola vez en la cotización**
+  (01-12-2026, lo pidió el cliente): en la hoja del cliente, el contacto, la
+  dirección y los datos bancarios van solo en la firma, con el cargo, el
+  teléfono y el correo de quien cotizó (se fueron el correo general y el
+  WhatsApp de ventas). Se escriben en *Vendedores* o en la pantalla nueva
+  *Firmas* (permiso nuevo `firmas`: operaciones, pagos, gerencia y
+  administrador); columna nueva `Teléfono` en `Usuarios`. Configuración → *La
+  empresa* en tres grupos, con *Datos bancarios* campo por campo, y quién
+  participa en la rotación a la vista. **El cliente tiene que llenar** los
+  datos bancarios en sus campos nuevos y el teléfono y correo de cada vendedor.
+  En un PR, en preview hasta el *"mergea"*. Ver `panel/CLAUDE.md`, "La firma de
+  cada vendedor".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
