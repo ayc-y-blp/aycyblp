@@ -949,7 +949,8 @@ export default function DayView(
                   <IngresoFudo ingreso={r.ingreso} />
                   {conMesa && (
                     <MesaReserva r={r} fecha={fecha} reservadas={personasEfectivas(r)} opciones={opcionesDe(r)} preciosLista={preciosDelLocal} editable={puedeMesa} mesaEditable={puedeMesa || puedeAsignarMesa} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
-                      cobrar={puede(rol as Rol, 'caja')} revisado={!!r.cobroLocal && partesMarca(r.pagoRevisado)?.firma === firmaPago(r)} />
+                      cobrar={puede(rol as Rol, 'caja')} revisado={!!r.cobroLocal && partesMarca(r.pagoRevisado)?.firma === firmaPago(r)}
+                      confirmaFudo={puede(rol as Rol, 'equipo')} />
                   )}
                 </div>
               );

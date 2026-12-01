@@ -546,6 +546,15 @@ ya tomada salga **marcada pero se pueda elegir**.
   su venta.**
 - ***Cargar la reserva en Fudo*** (sigue apagado) carga en una sola mesa: la
   primera que esté abierta.
+- **La anfitriona elige las mesas igual que todos; pasar lo de Fudo al panel
+  es de la encargada de turno hacia arriba** (el mismo día, lo pidió el
+  cliente: *"ella tiene que poder editar las mesas de esta forma… confirmar que
+  se ingresan los datos desde Fudo al panel, esto queda en mano de la encargada
+  de turnos"*; eligió *solo el botón de Fudo*). La anfitriona ve la venta y
+  *↻ Traer de Fudo*; **no tiene *Usar $X como valor final* ni *Cargar la
+  reserva en Fudo*** (`confirmaFudo` de `MesaReserva`: quien tiene `equipo`), y
+  `/api/fudo/cargar` pide `equipo` en vez de `asistencia`. El valor final a
+  mano lo sigue escribiendo, como antes. Ningún permiso nuevo. PR #422.
 - **Lecturas de Google**: una (Reservas) al abrir una pantalla con las teclas,
   solo con Fudo encendido; se recuerda 30 segundos por día. **Ningún permiso ni
   columna.** **Ayuda**: `numeroMesa`, `fudoMesa` y `fudoDelDia`.

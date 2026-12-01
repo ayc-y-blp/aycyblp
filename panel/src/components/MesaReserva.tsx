@@ -284,7 +284,7 @@ export function ElegirAgregados({ opciones, valor, onCambio, precios }: {
   );
 }
 
-export default function MesaReserva({ r, opciones, editable, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false, preciosLista, reservadas = 0, fecha }: {
+export default function MesaReserva({ r, opciones, editable, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false, preciosLista, reservadas = 0, fecha, confirmaFudo = false }: {
   /** El día de la reserva: con él, la venta de su mesa en Fudo (2026-12-01, `FudoMesa`). */
   fecha?: string;
   /** Cuántos trae la reserva, sin lo agregado: para decir en cuánto queda la mesa (2026-11-29). */
@@ -308,6 +308,13 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
   editable: boolean;
   /** Si puede escribir en qué mesa va (2026-11-29): también antes de abrir, de hoy en adelante. */
   mesaEditable?: boolean;
+  /**
+   * Si pasa lo de Fudo al panel (2026-12-01, lo decidió el cliente: *"confirmar
+   * que se ingresan los datos desde Fudo al panel… queda en mano de la encargada
+   * de turnos"*): usar su total como valor final y cargar la reserva. La
+   * anfitriona ve la venta y elige las mesas, nada más.
+   */
+  confirmaFudo?: boolean;
   /** Después de guardar: recargar lo que corresponda. */
   onGuardado: () => void;
   /** Sin el título, cuando lo que la rodea ya dice que es la mesa. */
@@ -393,7 +400,7 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
       {/* **La venta de esta mesa en Fudo** (2026-12-01): sin Fudo conectado no dibuja nada. */}
       {fecha && modo === '' && !cobrando && (
         <FudoMesa fecha={fecha} fila={r.fila} id={r.id} numeroMesa={r.numeroMesa} valorFinal={r.valorFinal}
-          editable={editable} puedeValor={!r.cobroCerrado} onGuardado={onGuardado}
+          editable={editable && confirmaFudo} puedeValor={!r.cobroCerrado} onGuardado={onGuardado}
           onUsarTotal={(n) => { setValorTexto(String(n)); setModo('valor'); }} />
       )}
 
