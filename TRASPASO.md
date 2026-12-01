@@ -950,6 +950,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   `TRASPASO.md` para dejar el estado al día se mergea sin preguntar. Y la línea
   de cada cambio se escribe en su propio PR como va a quedar (*PR #N*), sin
   *en preview*, para que no quede vieja al mergear. Ver `CLAUDE.md`, "Git".
+- **Regla nueva: las dudas se preguntan con alternativas** (01-12-2026): en
+  selección múltiple, con la recomendada primero. Está en `CLAUDE.md`,
+  `cultura/` y el skill `ritual-de-trabajo`.
 - **Propuesto y sin hacer: las notificaciones de pagos en casilleros**
   (01-12-2026, lo pidió el cliente): trabajadores, extras y vendedores por
   pagar, edición de datos, pagos por revisar y por aprobar, cada uno con su
@@ -2077,6 +2080,8 @@ misma pasada.
   direcciones): si falta, se pide; mejor un hueco visible que algo plausible
   y falso.
 - **Español de Chile, tuteo, sobrio.**
+- **Las dudas se preguntan con alternativas** (01-12-2026): selección
+  múltiple, pocas opciones, la recomendada primero y marcada.
 - **Mostrar sin preguntar**: todo cambio que se ve se manda con capturas
   —computador y celular, y el estado que importa— en la misma pasada. Pocas
   preguntas: solo lo que de verdad decide el cliente.
