@@ -869,8 +869,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   empresa nueva) escribe **solo su fila o su celda**. Y el número de un cliente
   o un socio nuevo **no choca**: si dos sacan el mismo, cede el de abajo.
   Ningún permiso ni columna. **Pedir más cupo de lecturas en Google Cloud es un
-  paso del cliente** (pendiente 16). En un PR, en preview hasta el *"mergea"*.
-  Ver `panel/CLAUDE.md`, "Guardar sin pisar lo de otro".
+  paso del cliente** (pendiente 16). **PR #400, mergeado el 30-11-2026** con el
+  *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después. Ver
+  `panel/CLAUDE.md`, "Guardar sin pisar lo de otro".
 - **El ojo de la contraseña también en *Cuentas → Contraseña de …*** (PR #401,
   mergeado el 30-11-2026). **Y la etiqueta de Google Tag Manager de la agencia
   de marketing** (`GTM-5NTVSRGW`), tal como la mandaron, en las 27 páginas del
