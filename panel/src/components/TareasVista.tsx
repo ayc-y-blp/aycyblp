@@ -27,6 +27,7 @@ import { FiltroConBuscador } from './BotonPorVendedor';
 import ComentariosVista from './ComentariosVista';
 import { BOTON_VISTA } from './filaCotizacion';
 import { marcoGrupo, marcoTarjeta, TITULO_GRUPO, LISTA_TARJETAS } from './TarjetaLista';
+import CasillerosPagos from './CasillerosPagos';
 import {
   ESTADO_TAREA, estaAbierta, estaAtrasada, leToca, laMande, esParaMi, rolesDelDestino, personasDelDestino, puedeHacer, puedeEditar, destinoDelEnlace,
   tareasDePersona, LARGO_TAREA, type Tarea, type AccionTarea, type Cuenta
@@ -157,6 +158,9 @@ export default function TareasVista() {
         </div>
       </div>
       {error && <p className="text-[15px] text-rojo-texto">{error}</p>}
+
+      {/* **A quién falta pagarle**, para el encargado de pagos (2026-12-01, `CasillerosPagos`). */}
+      {d.yo.rol === 'pagos' && <CasillerosPagos soloPorPagar />}
 
       {/* Los comentarios se montan siempre (escondidos en la vista de tareas) para contar sus avisos. */}
       <div hidden={ver !== 'comentarios'}><ComentariosVista onAvisos={setAvisosComentarios} /></div>

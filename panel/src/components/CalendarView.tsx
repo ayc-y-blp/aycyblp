@@ -44,6 +44,7 @@ import { pendientesDeAprobar, pendientesDeCupo, pendientesDeSobrecupo, juntarPen
 import AvisosRecepcion from './AvisosRecepcion';
 import { MarcaAhora } from './FechaDia';
 import BandejaAprobaciones from './BandejaAprobaciones';
+import CasillerosPagos from './CasillerosPagos';
 import { usarAlDia, BarraAlDia, horaDe } from './AlDia';
 import { diferencias, MARCA_DURA } from '@/lib/cambios';
 import { QUE_RESERVAS, origenDeReserva, type Tipo } from '@/lib/estadisticas';
@@ -485,7 +486,12 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
       {/* Quien sube el cupo lo ve en la bandeja, con *Ampliar* de un toque;
           los demás roles, el aviso de siempre. */}
       {!conCupo && <AvisoSobrecupo dias={sobrecupo} />}
-      <BandejaAprobaciones pendientes={pendientes} onCambio={() => void cargar()} />
+      {/* **El encargado de pagos, en casilleros** (2026-12-01, `CasillerosPagos`):
+          lo de la bandeja repartido por tipo, más a quién falta pagarle. Los
+          demás roles, la bandeja de siempre. */}
+      {rol === 'pagos'
+        ? <CasillerosPagos pendientes={pendientes} onCambio={() => void cargar()} />
+        : <BandejaAprobaciones pendientes={pendientes} onCambio={() => void cargar()} />}
       {/* **Las tareas que te tocan** (2026-11-26): un aviso que se aprieta y
           lleva a *Mi panel*. Rojo si alguna está atrasada. */}
       {/* Las tareas y los comentarios, lado a lado en el computador (la regla del espacio). */}
