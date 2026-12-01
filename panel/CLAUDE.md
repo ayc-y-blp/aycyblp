@@ -545,9 +545,10 @@ boleta, Mercado Pago, la cocina y sus impresoras): el panel no la reemplaza.
   enciende solo con `FUDO_EJEMPLO=1`**, así las fotos de la ayuda y las medidas
   de las ventanas siguen sin Fudo, como producción sin credenciales.
 - **Ayuda**: dos nuevas, `fudoMesa` y `enFudo`.
-- **Lo que falta**: probarlo contra el Fudo de verdad con las credenciales, y
-  que los números y salones de las mesas de Fudo calcen con lo que escribe la
-  anfitriona.
+- **Las mesas de Fudo tienen un número único en todo el local** (lo confirmó
+  el cliente el 2026-12-01): la anfitriona escribe solo el número. El salón
+  queda para el caso raro de dos mesas con el mismo número.
+- **Lo que falta**: probarlo contra el Fudo de verdad con las credenciales.
 
 ## Mandar el link personal por WhatsApp (2026-12-01)
 

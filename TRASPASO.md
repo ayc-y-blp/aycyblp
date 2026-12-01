@@ -1190,7 +1190,7 @@ real. Los parámetros del negocio viven en la pestaña `Config`, no en Vercel.
 | UF del día | Productos en UF en las cotizaciones (api.boostr.cl, respaldo mindicador.cl, se guarda 6 h solo un valor bueno) | `lib/uf.ts`, `lib/ufRed.ts`, `/api/uf` |
 | Pronóstico | MET Norway (`api.met.no`), con cita de la fuente y User-Agent | `lib/clima.ts` |
 | CRM del socio | **Apagado desde el 10-11-2026** (`CRM_APAGADO` en `lib/crm.ts`); el código queda | `lib/crm.ts`, `lib/crm-escribir.ts` |
-| Fudo | El sistema de caja del restaurante. **No hay integración**: el panel dice cómo ingresar cada reserva (`lib/fudo.ts`) | — |
+| Fudo | El sistema de caja del restaurante. El panel dice cómo ingresar cada reserva (`lib/fudo.ts`) y, con `FUDO_API_KEY`/`FUDO_API_SECRET`, trae la venta de la mesa y carga la reserva en ella (desde el 01-12-2026, PR #416) | `lib/fudoVentas.ts`, `lib/fudoApi.ts`, `FudoMesa` |
 | WhatsApp | Enlaces `wa.me` / WhatsApp Web con el mensaje firmado (`saludoAlCliente()`) | `lib/contacto.ts`, `BotonWhatsApp` |
 
 ### Variables de entorno del panel (nombres, sin valores)
