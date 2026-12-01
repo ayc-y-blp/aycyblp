@@ -24,6 +24,7 @@ import { aReserva, estadoDe, telefonoDe, emailDe, nombreDe, personasDe, menuDe,
 import * as Caida from './caida.ts';
 import * as T from './tareas.ts';
 import * as CM from './comentarios.ts';
+import * as FV from './fudoVentas.ts';
 import { ESTADO_PAGO, esPrivada } from './columnas.ts';
 import { leerConfigDe, aFilasConfig, aDiasSemana, deDiasSemana, aDescuentos, aFechas,
          POR_DEFECTO, CLAVES } from './config.ts';
@@ -1161,7 +1162,7 @@ const filasMenus = aFilasMenus(POR_DEFECTO_MENUS);
 ok(filasMenus[0].slice(0, 3).join('|') === 'Menú|Precio en línea|Precio en el local',
    'las tres columnas de siempre van primero y en el mismo orden: una planilla vieja se sigue leyendo');
 ok(filasMenus[0].slice(3).join('|')
-     === 'Tipo|Sitio público|Cotización|Cobro|Precio cotización|IVA|Moneda|Activo|Bono vendedor|Costo|Lo cobra|Descripción|Bebestibles',
+     === 'Tipo|Sitio público|Cotización|Cobro|Precio cotización|IVA|Moneda|Activo|Bono vendedor|Costo|Lo cobra|Descripción|Bebestibles|En Fudo',
    'y las del catálogo van al final');
 ok(filasMenus.length === POR_DEFECTO_MENUS.length + 1, 'una fila por menu, mas el encabezado');
 ok(JSON.stringify(leerMenusDe(filasMenus)) === JSON.stringify(POR_DEFECTO_MENUS),
@@ -8648,6 +8649,112 @@ console.log('\nLa agenda: cada cotización en una sola sección (2026-11-26)');
      'tres a la vez con el mismo número: la primera se queda y las otras dos toman números distintos');
 }
 
+// **Fudo por su API** (2026-12-01, `fudoVentas.ts`): leer las ventas, juntar
+// cada reserva con la venta de su mesa y armar lo que se carga.
+{
+  const M = await import('./menus.ts');
+  const respuesta = {
+    data: [
+      { id: '10', type: 'Sale', attributes: { saleState: 'CLOSED', createdAt: '2026-11-14T16:10:00Z', total: 98000, people: 2 },
+        relationships: { table: { data: { id: 't12', type: 'Table' } }, payments: { data: [{ id: 'p1', type: 'Payment' }, { id: 'p2', type: 'Payment' }, { id: 'p3', type: 'Payment' }] },
+          tips: { data: [{ id: 'g1', type: 'Tip' }] }, items: { data: [] } } },
+      { id: '11', type: 'Sale', attributes: { saleState: 'IN-COURSE', createdAt: '2026-11-14T18:30:00Z', total: 196000, people: 4 },
+        relationships: { table: { data: { id: 't12', type: 'Table' } }, payments: { data: [] },
+          items: { data: [{ id: 'i1', type: 'Item' }] } } },
+      { id: '12', type: 'Sale', attributes: { saleState: 'IN-COURSE', createdAt: '2026-11-14T18:40:00Z', total: 0 },
+        relationships: { table: { data: { id: 't3', type: 'Table' } } } },
+      { id: '13', type: 'Sale', attributes: { saleState: 'CANCELED', createdAt: '2026-11-14T19:00:00Z', total: 5000 },
+        relationships: { table: { data: { id: 't7', type: 'Table' } } } }
+    ],
+    included: [
+      { id: 't12', type: 'Table', attributes: { number: 12 }, relationships: { room: { data: { id: 'r1', type: 'Room' } } } },
+      { id: 't3', type: 'Table', attributes: { number: 3 }, relationships: { room: { data: { id: 'r2', type: 'Room' } } } },
+      { id: 't7', type: 'Table', attributes: { number: 7 } },
+      { id: 'r1', type: 'Room', attributes: { name: 'Salón' } },
+      { id: 'r2', type: 'Room', attributes: { name: 'Terraza' } },
+      { id: 'p1', type: 'Payment', attributes: { amount: 50000 }, relationships: { paymentMethod: { data: { id: 'm1', type: 'PaymentMethod' } } } },
+      { id: 'p2', type: 'Payment', attributes: { amount: 48000 }, relationships: { paymentMethod: { data: { id: 'm1', type: 'PaymentMethod' } } } },
+      { id: 'p3', type: 'Payment', attributes: { amount: 99000, canceled: true }, relationships: { paymentMethod: { data: { id: 'm2', type: 'PaymentMethod' } } } },
+      { id: 'm1', type: 'PaymentMethod', attributes: { name: 'Tarjeta débito' } },
+      { id: 'm2', type: 'PaymentMethod', attributes: { name: 'Efectivo' } },
+      { id: 'g1', type: 'Tip', attributes: { amount: 9800 } },
+      { id: 'i1', type: 'Item', attributes: { quantity: 4, price: 49000, comment: 'Panel · MANUAL-9' }, relationships: { product: { data: { id: 'x1', type: 'Product' } } } },
+      { id: 'x1', type: 'Product', attributes: { name: 'Menú Tradiciones' } }
+    ]
+  };
+  const ventas = FV.leerVentas(respuesta as never);
+  ok(ventas.length === 4 && ventas[0].mesa === 12 && ventas[0].salon === 'Salón' && ventas[2].salon === 'Terraza',
+     'Fudo: las ventas con su mesa y su salón, de lo que viene en included');
+  const cerrada = FV.resumenVenta(ventas[0]);
+  ok(cerrada.pagado === 98000 && cerrada.pagos.length === 1 && cerrada.pagos[0].monto === 98000 && cerrada.propina === 9800
+     && cerrada.falta === 0 && !cerrada.abierta,
+     'Fudo: lo pagado sin el pago anulado, dos pagos del mismo medio en una línea, y la propina');
+  ok(FV.mesaDeTexto('12')?.numero === 12 && FV.mesaDeTexto('Terraza 3')?.salon === 'terraza'
+     && FV.mesaDeTexto('Mesa 7')?.salon === '' && FV.mesaDeTexto('barra') === null && FV.mesaDeTexto('') === null,
+     'Fudo: el número y el salón de lo que escribió la anfitriona');
+  const doce = FV.ventaDeLaReserva('12', ventas);
+  ok('venta' in doce && doce.venta.id === '11', 'Fudo: con dos ventas en la mesa, la que sigue abierta');
+  ok(FV.resumenVenta(ventas[1], 'MANUAL-9').cargados === 1 && FV.resumenVenta(ventas[1], 'MANUAL-8').cargados === 0,
+     'Fudo: los ítems con la marca de la reserva dicen que ya se cargó');
+  const terraza = FV.ventaDeLaReserva('Terraza 3', ventas);
+  ok('venta' in terraza && terraza.venta.id === '12', 'Fudo: con el salón escrito, calza');
+  const otroSalon = FV.ventaDeLaReserva('Salón 3', ventas);
+  ok('falta' in otroSalon && otroSalon.falta === 'venta', 'Fudo: con otro salón, no es esa mesa');
+  const anulada = FV.ventaDeLaReserva('7', ventas);
+  ok('falta' in anulada && anulada.falta === 'venta', 'Fudo: una venta anulada no cuenta');
+  const sinMesa = FV.ventaDeLaReserva('', ventas);
+  ok('falta' in sinMesa && sinMesa.falta === 'mesa', 'Fudo: sin mesa escrita no se adivina');
+  const dosSalones = FV.ventaDeLaReserva('3', [...ventas, { ...ventas[2], id: '14', salon: 'Salón' }]);
+  ok('falta' in dosSalones && dosSalones.falta === 'ambigua', 'Fudo: la mesa 3 en dos salones, sin salón escrito: se pregunta');
+
+  const carta = [
+    M.nuevoProducto({ nombre: 'Tradiciones', precioEnLinea: 44000, precioEnLocal: 49000, enFudo: 'Menú Tradiciones 49' }),
+    M.nuevoProducto({ nombre: 'Niños', precioEnLinea: 19000, precioEnLocal: 24000 }),
+    M.nuevoProducto({ nombre: 'Show ecuestre', tipo: M.TIPO_PRODUCTO.show, cobro: M.COBRO.fijo }),
+    M.nuevoProducto({ nombre: 'Arriendo', tipo: M.TIPO_PRODUCTO.arriendo, cobro: M.COBRO.fijo })
+  ];
+  const base = { id: 'MANUAL-5', menu: '3 × Tradiciones + 1 × Niños', tipoPago: '', estadoPago: 'pending', monto: 171000 };
+  const porPagar = FV.itemsParaFudo({ ...base, precios: 'Tradiciones=44000', agregados: '1 × Niños + 2 × A la carta', showAparte: '2|15000' } as never, carta);
+  ok(porPagar.items.map((i) => `${i.cantidad}×${i.nombre}@${i.precio}`).join() === '3×Tradiciones@44000,1×Niños@24000,1×Niños@24000,2×Show ecuestre@15000'
+     && porPagar.items[0].enFudo === 'Menú Tradiciones 49' && porPagar.items.every((i) => i.comentario.startsWith('Panel · MANUAL-5')),
+     'Fudo: por pagar, el precio anotado o el del local, lo agregado sin a la carta, el show, y la marca de la reserva');
+  const pagadaF = FV.itemsParaFudo({ ...base, estadoPago: 'paid' } as never, carta);
+  ok(pagadaF.items.every((i) => i.precio === 0) && pagadaF.items[0].comentario.endsWith('pagado'),
+     'Fudo: una reserva pagada se carga a $0 y dice pagado');
+  const abonada = FV.itemsParaFudo({ ...base, estadoPago: 'partially_paid', abonado: 50000 } as never, carta);
+  ok(abonada.items[0].precio === 49000 && abonada.avisos.some((a) => a.includes('Abonó $50.000')),
+     'Fudo: abonada, el precio entero y el aviso de lo abonado');
+  ok(!!FV.itemsParaFudo({ ...base, id: '123', tipoPago: 'Pago directo', estadoPago: 'pending' } as never, carta).rojo,
+     'Fudo: pago directo sin pagar no se carga');
+  const cot = FV.itemsParaFudo({ ...base, id: 'MANUAL-7' } as never, carta, {
+    p: { id: 'P-1', descuento: 5, sinIva: false } as never,
+    lineas: [
+      { presupuesto: 'P-1', concepto: 'Tradiciones', cantidad: 40, precio: 40000, descuento: 10, ivaIncluido: false },
+      { presupuesto: 'P-1', concepto: 'Arriendo', cantidad: 40, precio: 1000000, ivaIncluido: true },
+      { presupuesto: 'P-1', concepto: 'Karting', cantidad: 10, precio: 20000, loCobra: 'Karting SpA' },
+      { presupuesto: 'P-2', concepto: 'Otra', cantidad: 1, precio: 1 }
+    ] as never
+  });
+  ok(cot.items.map((i) => `${i.cantidad}×${i.nombre}@${i.precio}`).join() === '40×Tradiciones@42840,1×Arriendo@1000000'
+     && cot.avisos.some((a) => a.includes('5%')),
+     'Fudo: de una cotización, el precio con IVA y su descuento, el arriendo una vez, sin lo que cobra otra empresa, y el descuento total se avisa');
+  const fudo = [{ id: '1', nombre: 'Menú Tradiciones 49', activo: true }, { id: '2', nombre: 'Menu Niños', activo: false },
+    { id: '3', nombre: 'Niños', activo: true }, { id: '44', nombre: 'Show', activo: true }];
+  const unidos = FV.productosDeLosItems([
+    { nombre: 'Tradiciones', enFudo: 'Menú Tradiciones 49', cantidad: 1, precio: 1, comentario: '' },
+    { nombre: 'Niños', enFudo: 'Niños', cantidad: 1, precio: 1, comentario: '' },
+    { nombre: 'Show ecuestre', enFudo: '44', cantidad: 1, precio: 1, comentario: '' },
+    { nombre: 'Arriendo', enFudo: 'Arriendo', cantidad: 1, precio: 1, comentario: '' }
+  ], fudo);
+  ok(unidos.conProducto.map((i) => i.producto).join() === '1,3,44' && unidos.faltan.join() === 'Arriendo',
+     'Fudo: el producto por nombre (sin Menú, el activo primero) o por número, y lo que falta');
+  ok(FV.fechaChile('2026-11-15T02:30:00Z') === '2026-11-14' && FV.fechaChile('2026-11-14T13:00:00Z') === '2026-11-14',
+     'Fudo: una venta de la noche, en hora de Chile, es del día anterior en UTC');
+  ok(JSON.stringify(FV.cuerpoItem({ ...unidos.conProducto[0], comentario: 'Panel · X' }, '11', 'u')).includes('"sale":{"data":{"id":"11","type":"Sale"}}'),
+     'Fudo: el cuerpo del ítem va a la venta');
+  ok(M.leerMenusDe(M.aFilasMenus([carta[0]]))[0].enFudo === 'Menú Tradiciones 49', 'Productos: En Fudo, ida y vuelta');
+}
+
 console.log('\nA quién falta pagarle (2026-12-01)');
 {
   const PP = await import('./porPagar.ts');
@@ -8706,6 +8813,46 @@ console.log('\nA quién falta pagarle (2026-12-01)');
     avisos: { ...vacio.avisos, saldo: [{ id: 'a', monto: 1, dias: -1 }] as typeof vacio.avisos.saldo } });
   ok(con.n === 3 && con.rojo, 'el número suma cada tipo, y un saldo vencido lo pone en rojo');
   ok(!PD.cuentaDeCotizaciones({ ...vacio, sinConfirmar: 1 }).rojo, 'sin nada atrasado, va en ámbar');
+}
+
+/* ---------- Fudo: el filtro por día, en el formato que acepta (2026-12-01) ---------- */
+{
+  const FV = await import('./fudoVentas.ts');
+  const r = FV.rangoDelDia('2026-11-29');
+  const patron = /^and\(gte\.\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(Z)?)?,lte.\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(Z)?)?\)$/;
+  ok(patron.test(`and(gte.${r.desde},lte.${r.hasta})`) && r.desde === '2026-11-29T00:00:00Z' && r.hasta === '2026-11-30T04:00:00Z',
+     'el rango del día va sin milésimas, que es lo que el filtro de Fudo acepta');
+}
+
+/* ---------- la propina del día, de Fudo y aparte (2026-12-01) ---------- */
+{
+  const P = await import('./propinas.ts');
+  const filas = [P.ENCABEZADO_PROPINAS, ['2026-11-28', '47750', '20000', 'Transferencia del evento', 'Vero', '2026-12-05 10:00']];
+  const g = P.leerPropinasDe(filas);
+  ok(g.length === 1 && g[0].fudo === 47750 && g[0].aparte === 20000 && g[0].nota === 'Transferencia del evento', 'se lee la fila del día');
+  const p = P.partesDelDia(g, '2026-11-28', 67750);
+  ok(p.fudo === 47750 && p.aparte === 20000 && p.hayFila, 'con fila, las dos partes suman el total repartido');
+  ok(P.partesDelDia(g, '2026-11-28', 60000).aparte === 12250 && P.partesDelDia(g, '2026-11-28', 30000).fudo === 30000,
+     'si el total ya no calza, la diferencia va a lo aparte y lo de Fudo no pasa del total');
+  ok(P.partesDelDia(g, '2026-11-28', 0).fudo === 47750 && P.partesDelDia(g, '2026-11-28', 0).aparte === 20000,
+     'sin nadie marcado todavía, vale lo anotado: se reparte al marcar quién vino');
+  const viejo = P.partesDelDia(g, '2026-11-21', 50000);
+  ok(viejo.fudo === 0 && viejo.aparte === 50000 && !viejo.hayFila, 'un día sin fila: todo el total es aparte');
+  const f = P.propinaDeFudo([{ estado: 'CLOSED', propina: 47750 }, { estado: 'CANCELED', propina: 9000 }, { estado: 'IN-COURSE', propina: 0 },
+    { estado: 'CLOSED', propina: 5000 }]);
+  ok(f.monto === 52750 && f.mesas === 2, 'la propina de Fudo suma las ventas del día, sin las anuladas');
+  ok(P.queHacerConFudo({ cerrado: false, fudo: 0, aparte: 0, hayFila: false, fudoAhora: 52750 }) === 'llenar'
+     && P.queHacerConFudo({ cerrado: false, fudo: 47750, aparte: 20000, hayFila: true, fudoAhora: 52750 }) === 'llenar',
+     'en un día abierto, lo de Fudo se llena solo');
+  ok(P.queHacerConFudo({ cerrado: true, fudo: 47750, aparte: 0, hayFila: true, fudoAhora: 52750 }) === 'avisar', 'en un día cerrado, avisa');
+  ok(P.queHacerConFudo({ cerrado: false, fudo: 0, aparte: 50000, hayFila: false, fudoAhora: 52750 }) === 'avisar',
+     'un total escrito a mano antes de Fudo no se pisa solo');
+  ok(P.queHacerConFudo({ cerrado: true, fudo: 52750, aparte: 0, hayFila: true, fudoAhora: 52750 }) === 'nada', 'si calza, nada');
+  const t1 = P.tomarDeFudo({ fudo: 47750, aparte: 20000, hayFila: true }, 52750);
+  ok(t1.fudo === 52750 && t1.aparte === 20000, 'al tomar lo de Fudo, lo aparte no se toca');
+  const t2 = P.tomarDeFudo({ fudo: 0, aparte: 60000, hayFila: false }, 52750);
+  ok(t2.fudo === 52750 && t2.aparte === 7250, 'sobre un total escrito a mano, lo que sobra de Fudo queda aparte y el total no baja');
+  ok(P.tomarDeFudo({ fudo: 0, aparte: 40000, hayFila: false }, 52750).aparte === 0, 'y si Fudo dice más, manda Fudo');
 }
 
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');

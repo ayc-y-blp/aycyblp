@@ -54,7 +54,7 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
   const [mes, setMes] = useState(() => mesDe(dia ?? hoy()));
   const pronostico = usePronostico();
   const [equipo, setEquipo] = useState<{
-    puestos: Puesto[]; trabajadores: Trabajador[]; turnos: Turno[];
+    puestos: Puesto[]; trabajadores: Trabajador[]; turnos: Turno[]; propinas?: import('@/lib/propinas').PartesPropina[];
     cierres: Cierre[]; extras: Extra[]; verSueldos: boolean; puedeCorregir: boolean; puedeCerrar: boolean;
   } | null>(null);
   const [ocupacion, setOcupacion] = useState<Ocupacion[]>([]);
@@ -68,7 +68,7 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
         if (d.error) return setError(d.error);
         setEquipo({
           puestos: d.puestos ?? [], trabajadores: d.trabajadores ?? [],
-          turnos: d.turnos ?? [], cierres: d.cierres ?? [], extras: d.extras ?? [],
+          turnos: d.turnos ?? [], propinas: d.propinas ?? [], cierres: d.cierres ?? [], extras: d.extras ?? [],
           verSueldos: !!d.verSueldos, puedeCorregir: !!d.puedeCorregir, puedeCerrar: !!d.puedeCerrar
         });
       })
@@ -416,6 +416,7 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
           puestos={equipo.puestos}
           trabajadores={equipo.trabajadores}
           turnos={equipo.turnos}
+          propinas={equipo.propinas}
           extras={equipo.extras}
           cerrado={cerrado(planificando)}
           cierre={cierreDe(cierres, planificando)}

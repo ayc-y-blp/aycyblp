@@ -343,7 +343,7 @@ export default function RecepcionVista() {
                 <div className={`space-y-2 ${CUERPO_ABIERTO} px-3 py-2.5`}>
                   {!noVino && <IngresoFudo ingreso={r.ingreso} />}
                   {vino && (
-                    <MesaReserva r={r} reservadas={reservadas} opciones={r.opciones ?? []} preciosLista={preciosDelLocal} editable={!bloqueada} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
+                    <MesaReserva r={r} fecha={d.fecha} reservadas={reservadas} opciones={r.opciones ?? []} preciosLista={preciosDelLocal} editable={!bloqueada} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
                       cobrar={!!d.cobrar} revisado={!!r.cobroRevisado} />
                   )}
                   {!bloqueada && (

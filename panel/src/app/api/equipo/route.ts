@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { ahoraEnChile } from '@/lib/bitacora';
 import { cambiosDePlata, porConfirmarDespues } from '@/lib/plata';
 import { conLecturas } from '@/lib/sheets';
+import { HOJA_PROPINAS } from '@/lib/propinas';
+import { leerPropinas } from '@/lib/datos';
 import { HOJA_CIERRES } from '@/lib/cierres';
 import { HOJA_PUESTOS, HOJA_TRABAJADORES, HOJA_TURNOS, leerPuestosDe, aFilasPuestos, POR_DEFECTO_PUESTOS,
          type Puesto as PuestoDeLaLista } from '@/lib/equipo';
@@ -69,7 +71,7 @@ const puestosComoSeLeen = (l: PuestoDeLaLista[]) => {
   return x.length ? x : POR_DEFECTO_PUESTOS;
 };
 
-export const GET = conLecturas([HOJA_PUESTOS, HOJA_TRABAJADORES, HOJA_TURNOS, HOJA_CIERRES, HOJA_ACTIVIDADES], async function GET(req: Request) {
+export const GET = conLecturas([HOJA_PUESTOS, HOJA_TRABAJADORES, HOJA_TURNOS, HOJA_CIERRES, HOJA_ACTIVIDADES, HOJA_PROPINAS], async function GET(req: Request) {
   // **`equipo` y no `ver`** (2026-11-05). Esto devuelve la lista entera del
   // equipo —nombres, teléfonos, puesto— y quién trabaja cada día, que no es
   // el calendario de reservas. Mientras los tres roles que entraban al panel
@@ -83,8 +85,8 @@ export const GET = conLecturas([HOJA_PUESTOS, HOJA_TRABAJADORES, HOJA_TURNOS, HO
     // dos pantallas que planifican necesitan saber qué días están cerrados
     // y qué falta por confirmar. Son dos listas chicas: una fila por día
     // cerrado y una por actividad.
-    const [puestos, trabajadores, turnos, cierres, extras] = await Promise.all([
-      leerPuestos(), leerTrabajadores(), leerTurnos(), leerCierres(), leerExtras()
+    const [puestos, trabajadores, turnos, cierres, extras, propinas] = await Promise.all([
+      leerPuestos(), leerTrabajadores(), leerTurnos(), leerCierres(), leerExtras(), leerPropinas()
     ]);
     const { rol, gerencia } = await quienEs(req);
     // **Tres banderas, una por permiso**, en vez de un `esAdmin` que
@@ -107,6 +109,8 @@ export const GET = conLecturas([HOJA_PUESTOS, HOJA_TRABAJADORES, HOJA_TURNOS, HO
     return NextResponse.json({
       puestos, huellaPuestos: huellaPuestos(puestos),
       trabajadores: recortada(trabajadores, verLinks, verSueldos),
+      // De dónde salió la propina de cada día (2026-12-01): de Fudo y aparte.
+      propinas,
       turnos, cierres, extras, verSueldos, verLinks, quitarLinks, editarPuestos, puedeCorregir, puedeCerrar,
       // Quién tiene turnos y no está en la lista. Pasa al renombrar a
       // alguien que ya estaba asignado; el panel lo muestra en vez de que

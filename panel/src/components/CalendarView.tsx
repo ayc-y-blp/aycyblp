@@ -140,7 +140,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
   // todavía no tiene las pestañas del equipo, el calendario se dibuja igual.
   // Lo que no hay es el resumen, y el dorso de la tarjeta lo dice.
   const [equipo, setEquipo] = useState<{
-    puestos: Puesto[]; trabajadores: Trabajador[]; turnos: Turno[]; verSueldos: boolean;
+    puestos: Puesto[]; trabajadores: Trabajador[]; turnos: Turno[]; propinas?: import('@/lib/propinas').PartesPropina[]; verSueldos: boolean;
     cierres: Cierre[]; puedeCorregir: boolean;
   } | null>(null);
   // **Una fecha, no una Ocupacion**: a un día de preparación se le asigna
@@ -320,7 +320,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
           if (d.error) return;
           setEquipo({
             puestos: d.puestos ?? [], trabajadores: d.trabajadores ?? [],
-            turnos: d.turnos ?? [], verSueldos: !!d.verSueldos,
+            turnos: d.turnos ?? [], propinas: d.propinas ?? [], verSueldos: !!d.verSueldos,
             cierres: d.cierres ?? [], puedeCorregir: !!d.puedeCorregir
           });
         })
@@ -660,6 +660,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
           puestos={equipo.puestos}
           trabajadores={equipo.trabajadores}
           turnos={equipo.turnos}
+          propinas={equipo.propinas}
           // Un día cerrado se abre en solo lectura también desde acá: si no,
           // la pantalla dejaría escribir y el servidor rechazaría cada cambio.
           cerrado={estaCerrado(equipo.cierres, planificando.fecha)}

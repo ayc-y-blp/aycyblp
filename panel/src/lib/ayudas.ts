@@ -934,6 +934,19 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'El valor final',
     texto: ['Es el total de la cuenta de esta mesa en Fudo, con lo ya pagado incluido.']
   },
+  fudoMesa: {
+    titulo: 'La venta de esta mesa en Fudo',
+    texto: [
+      'El panel busca en Fudo la venta de la mesa que dice la reserva, ese día: el total, lo pagado por cada medio y la propina. Si la mesa tiene salón (Terraza 3), se escribe con el salón.',
+      '«Usar como valor final» copia el total de Fudo al valor final de la reserva; se guarda con su botón.',
+      '«Cargar la reserva en Fudo» agrega a la mesa abierta los menús de la reserva con el precio que corresponde: el acordado, el anotado o el del local, y $0 si ya pagó. Primero muestra la lista y se confirma. La mesa la abre el garzón en Fudo, como siempre: el panel no puede abrirla. Una reserva se carga una sola vez.',
+      'Si un producto se llama distinto en Fudo, su nombre de allá se escribe en Productos, en «En Fudo».'
+    ]
+  },
+  enFudo: {
+    titulo: 'El nombre en Fudo',
+    texto: ['Cómo se llama este producto en Fudo, o su número allá, para que «Cargar la reserva en Fudo» lo encuentre. En blanco, se busca con el mismo nombre de acá.']
+  },
   cajaAnotar: {
     titulo: 'Qué se anota en la caja',
     texto: [
@@ -1887,6 +1900,10 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Propina del día',
     texto: [
       'Se escribe el total del día. El panel lo reparte en partes iguales entre quienes vinieron y participan.',
+      'Con Fudo conectado va en dos partes. De Fudo: la suma de las propinas de todas las mesas del día; se pone sola '
+      + 'cada vez que se abre esta ventana, mientras el día esté abierto. Aparte: lo que llegó por fuera de Fudo, como '
+      + 'una transferencia días después, con una nota de qué es. El total es la suma de las dos.',
+      'En un día ya cerrado nada cambia solo: si Fudo dice otro monto se avisa, y se toma corrigiendo el día.',
       'No suma al costo del equipo: es plata que pasa por el negocio, no que sale de él.'
     ]
   },

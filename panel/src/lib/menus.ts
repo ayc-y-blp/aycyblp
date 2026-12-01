@@ -58,7 +58,10 @@ export const COL_MENUS = {
   // cotización y el contrato lo usan en vez del texto del sitio
   // (`lib/detalle.ts`). En blanco, el de siempre.
   descripcion: 'Descripción',
-  bebestibles: 'Bebestibles'
+  bebestibles: 'Bebestibles',
+  // 2026-12-01. Cómo se llama en Fudo, o su número allá, para cargarlo en la
+  // mesa (`lib/fudoVentas.ts`). En blanco, el mismo nombre.
+  enFudo: 'En Fudo'
 } as const;
 
 /**
@@ -172,6 +175,12 @@ export interface Menu {
   descripcion: string;
   /** Los bebestibles de este producto. Ver `descripcion`. */
   bebestibles: string;
+  /**
+   * **Cómo se llama en Fudo** (2026-12-01): el nombre del producto allá, o su
+   * número, para que *Cargar en Fudo* lo encuentre. En blanco, el mismo nombre
+   * de acá. Ver `lib/fudoVentas.ts`.
+   */
+  enFudo: string;
 }
 
 /**
@@ -216,7 +225,7 @@ export function nuevoProducto(p: Partial<Menu> & { nombre: string }): Menu {
     tipo: TIPO_PRODUCTO.menu, sitioPublico: true, cotizacion: false,
     cobro: COBRO.porPersona, precioCotizacion: 0,
     iva: IVA_PRECIO.incluido, moneda: MONEDA.pesos, activo: true, bonoVendedor: false, costo: 0,
-    loCobra: '', descripcion: '', bebestibles: '',
+    loCobra: '', descripcion: '', bebestibles: '', enFudo: '',
     ...resto
   };
 }
@@ -314,7 +323,8 @@ export function leerMenusDe(filas: string[][]): Menu[] {
       costo: aMonto(f[12]),
       loCobra: String(f[13] ?? '').trim(),
       descripcion: textoLargo(f[14]),
-      bebestibles: textoLargo(f[15])
+      bebestibles: textoLargo(f[15]),
+      enFudo: String(f[16] ?? '').trim().slice(0, 80)
     });
   }
   return salida;
@@ -332,7 +342,7 @@ export function aFilasMenus(menus: Menu[]): string[][] {
       m.nombre, monto(m.precioEnLinea), monto(m.precioEnLocal),
       m.tipo, siNo(m.sitioPublico), siNo(m.cotizacion), m.cobro,
       monto(m.precioCotizacion), m.iva, m.moneda, siNo(m.activo), m.bonoVendedor ? 'sí' : '', monto(m.costo), m.loCobra,
-      m.descripcion, m.bebestibles
+      m.descripcion, m.bebestibles, m.enFudo
     ])
   ];
 }
@@ -473,7 +483,8 @@ export function limpiarProducto(m: Partial<Record<keyof Menu, unknown>>): Menu {
     loCobra: unoDe(m?.tipo, Object.values(TIPO_PRODUCTO), base.tipo) === TIPO_PRODUCTO.extra
       ? String(m?.loCobra ?? '').trim().slice(0, 60) : '',
     descripcion: textoLargo(m?.descripcion),
-    bebestibles: textoLargo(m?.bebestibles)
+    bebestibles: textoLargo(m?.bebestibles),
+    enFudo: String(m?.enFudo ?? '').trim().slice(0, 80)
   };
 }
 

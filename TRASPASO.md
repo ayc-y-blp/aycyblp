@@ -965,15 +965,30 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   pantalla (`lib/pendientesDePantalla.ts`, `GET /api/pendientes`: una sola
   lectura de Google). Ver `panel/CLAUDE.md`, "🔔 Pendientes, los casilleros de
   pagos…".
-- **Fudo, conectado por su API** (01-12-2026, otra sesión; **PR #416, abierto,
-  espera el *"mergea"***): la venta de la mesa y cargar la reserva en Fudo,
-  apagado hasta que estén `FUDO_API_KEY` y `FUDO_API_SECRET` en Production (el
-  cliente las pidió a Fudo). **Lo que sigue, con las credenciales cargadas**:
-  probar contra el Fudo de verdad con una mesa abierta, ajustar `leerVentas()`
-  si la respuesta real es distinta, y recién ahí preguntar el merge.
+- **Fudo, conectado por su API** (01-12-2026; **PR #416, abierto, espera el
+  *"mergea"***): la venta de cada mesa junto a su reserva (total, pagos por
+  medio y propina) y **la propina del día en dos partes**, de Fudo —se llena
+  sola— y aparte, con su nota (pestaña nueva `Propinas`). **Probado contra el
+  Fudo de verdad en la versión de prueba**: la llave está asociada al rol
+  *Integraciones* de Fudo, al que el cliente le marcó solo permisos de ver; no
+  puede escribir. **Cargar los menús en la mesa va apagado** (`FUDO_CARGA`),
+  hasta probarlo con una mesa de prueba y dar en Fudo *Crear adiciones*. Las
+  credenciales están en Production y en Preview. Lo que sigue: el cierre del
+  día (lo cobrado en Fudo contra lo esperado). Ver `panel/CLAUDE.md`, "Fudo,
+  conectado por su API" y "La propina del día, de Fudo y aparte".
 - **El botón *⇄ Ir a Asados y Corderos* se ve en producción** (01-12-2026, lo
   preguntó el cliente): porque `AYC_GOOGLE_SHEET_ID` está en Production y la
   cuenta tiene rol allá. Dijo *"déjalo como es"*.
+- **Fudo, conectado por su API** (01-12-2026, lo pidió el cliente: *"las dos
+  partes"*): en *La mesa* de cada reserva, **la venta de su mesa en Fudo** —el
+  total, lo pagado por medio y la propina, con *Usar como valor final*— y
+  ***📤 Cargar la reserva en Fudo***, que agrega a la mesa abierta los menús con
+  su precio (la API no deja abrir una venta: la abre el garzón). La reserva y la
+  venta se juntan por lo escrito en *Mesa*. **Apagado hasta que el cliente cargue
+  `FUDO_API_KEY` y `FUDO_API_SECRET` en Production** (las pide a soporte de
+  Fudo); escribe solo en producción. Columna nueva al final de `Menús`: `En
+  Fudo`. **Antes del *"mergea"*, probarlo contra el Fudo de verdad.** PR #416.
+  Ver `panel/CLAUDE.md`, "Fudo, conectado por su API".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
@@ -1188,7 +1203,7 @@ real. Los parámetros del negocio viven en la pestaña `Config`, no en Vercel.
 | UF del día | Productos en UF en las cotizaciones (api.boostr.cl, respaldo mindicador.cl, se guarda 6 h solo un valor bueno) | `lib/uf.ts`, `lib/ufRed.ts`, `/api/uf` |
 | Pronóstico | MET Norway (`api.met.no`), con cita de la fuente y User-Agent | `lib/clima.ts` |
 | CRM del socio | **Apagado desde el 10-11-2026** (`CRM_APAGADO` en `lib/crm.ts`); el código queda | `lib/crm.ts`, `lib/crm-escribir.ts` |
-| Fudo | El sistema de caja del restaurante. **No hay integración**: el panel dice cómo ingresar cada reserva (`lib/fudo.ts`) | — |
+| Fudo | El sistema de caja del restaurante. El panel dice cómo ingresar cada reserva (`lib/fudo.ts`) y, con `FUDO_API_KEY`/`FUDO_API_SECRET`, trae la venta de la mesa y carga la reserva en ella (desde el 01-12-2026, PR #416) | `lib/fudoVentas.ts`, `lib/fudoApi.ts`, `FudoMesa` |
 | WhatsApp | Enlaces `wa.me` / WhatsApp Web con el mensaje firmado (`saludoAlCliente()`) | `lib/contacto.ts`, `BotonWhatsApp` |
 
 ### Variables de entorno del panel (nombres, sin valores)
@@ -1214,6 +1229,7 @@ detalle de cada una (qué es, en qué entorno, cómo recuperarla) está en
 | `SHOPIFY_WEBHOOK_SECRET` | secreto de la real / de la de desarrollo |
 | `CRON_SECRET` | igual |
 | `COMENTARIOS_SHEET_ID` | solo Production. **Desde el 26-11-2026 solo sirve para traer una vez los comentarios viejos de *Gran Testeo***: los nuevos van a la planilla del panel. Después se puede borrar |
+| `FUDO_API_KEY`, `FUDO_API_SECRET` | solo Production (desde el 01-12-2026; sin ellas, Fudo queda apagado) |
 | `CRM_API_KEY` | solo Production (opcional; el CRM está apagado) |
 
 El proyecto del sitio no lleva variables: es estático.
