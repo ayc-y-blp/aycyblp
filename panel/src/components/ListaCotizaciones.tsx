@@ -19,6 +19,7 @@
  *
  * El vendedor ve sus números: sin *Por vendedor*, y las tarjetas de lo suyo.
  */
+import { Gestiona } from './CotizadoDelDia';
 import { gruposPorConfirmar } from '@/lib/envio';
 import { LISTA_FILAS } from './filaCotizacion';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -302,7 +303,7 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
             {lista.map((p) => {
               const detalle = (
                 <>
-                  {equipo && p.creadoPor && <span>👤 {p.creadoPor}</span>}
+                  {p.creadoPor && <Gestiona nombre={p.creadoPor} />}
                   {p.socio && <span>🤝 {nombreSocio(p.socio)}</span>}
                   {p.tipoEvento && <span>{p.tipoEvento}</span>}
                   {/* El día elegido para recontactarlo va como la pastilla 📞,

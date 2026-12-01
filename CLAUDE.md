@@ -90,6 +90,14 @@ más abajo; esto es la lista para revisar.
   de vista al extremo derecho y con el mismo diseño) y la misma segunda fila
   (*De quién* a la izquierda, el periodo a la derecha); y una lista con los
   mismos datos que otra los ordena en las mismas columnas.
+- **Quién gestionó, a la vista en todas partes** (regla del cliente,
+  2026-12-01: *"cuando alguien revisa cotizaciones, siempre importante, da lo
+  mismo en qué lugar, quién gestionó esta cotización, esta reserva… porque así
+  es fácil… contactar directamente a la persona que ingresó esto"*). Donde se
+  muestre una cotización o una reserva, dice quién la cotizó, vendió o anotó,
+  con la misma pieza (*👤 nombre*, `Gestiona`), para todos los que la ven.
+  Una pantalla nueva que liste cotizaciones o reservas lo trae desde el primer
+  día. Detalle en `panel/CLAUDE.md`.
 - **Un cambio de diseño se lleva a sus parecidos** (regla del cliente,
   2026-11-21: *"que siempre revisas si se hacen cambios de diseño en
   secciones que… muestran similar información en similar formato, que se

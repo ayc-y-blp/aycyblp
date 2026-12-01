@@ -910,6 +910,16 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   **PR #407, mergeado el 01-12-2026** con el *"mergea"* del cliente;
   `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "La firma de
   cada vendedor".
+- **Quién gestiona, en todas partes, y las cotizaciones del día desde el
+  calendario** (01-12-2026, lo pidió el cliente; regla nueva): la pastilla *N
+  cotizaciones* del calendario de Reservas se aprieta y abre las cotizaciones
+  de ese día, con su vendedor (👤) y sus productos, para todos los que ven el
+  calendario; y el 👤 va en cada lugar que muestra una cotización o una
+  reserva. Más tres retoques: *Agregar reserva* de 44px, *← Calendario* con el
+  marco de la vista y *🗒 Notas* más marcado. El cargo público se quedó en
+  *Vendedores* y *Firmas* (el PR #409, que lo devolvía a *Cuentas*, se cerró
+  sin mergear: *"déjalo de la firma como estuvo"*). En un PR, en preview hasta
+  el *"mergea"*. Ver `panel/CLAUDE.md`, "Quién gestiona, en todas partes".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

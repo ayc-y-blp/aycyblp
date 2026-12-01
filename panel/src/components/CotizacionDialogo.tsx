@@ -1956,8 +1956,13 @@ export default function CotizacionDialogo({
           pastilla 📞: ámbar hasta ese día y rojo desde ese día. */}
       {p && veNotas && (
         <button type="button" onClick={() => setNotasAbiertas(true)} title={ultima ? ultima.nota : undefined}
+          // **Más marcado, sin moverlo ni cambiarle el tamaño** (2026-12-01, lo
+          // pidió el cliente: *"se debe destacar más el botón Notas… solo jugar
+          // más con contrastes y colores"*): el rosado del seguimiento, con
+          // un anillo por dentro —no engorda el botón— y su rótulo en color.
           className="boton mb-4 flex min-h-[48px] w-full flex-wrap items-center justify-center gap-x-2 text-[15px]
-                     font-semibold sm:w-auto lg:order-last lg:mb-0 lg:min-h-[44px] lg:min-w-[15rem] lg:max-w-[36rem]
+                     !border-rosa bg-rosa/[0.12] !text-rosa-texto ring-2 ring-inset ring-rosa/70 hover:bg-rosa/20
+                     font-bold sm:w-auto lg:order-last lg:mb-0 lg:min-h-[44px] lg:min-w-[15rem] lg:max-w-[36rem]
                      lg:flex-1 lg:flex-nowrap lg:justify-start">
           <span className="shrink-0">🗒 Notas{notasDelGrupo ? ` · ${notasDelGrupo}` : ''}</span>
           {esFecha(recontactar) && (

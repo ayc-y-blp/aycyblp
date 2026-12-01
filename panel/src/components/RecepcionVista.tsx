@@ -35,6 +35,7 @@
  * alguien marcó desde otro lado.
  */
 import PastillaMesa, { PastillaShow } from './PastillaMesa';
+import { Gestiona } from './CotizadoDelDia';
 import AvisoFijo from './AvisoFijo';
 import { CUERPO_ABIERTO, SignoAbrir, marcoTarjeta } from './TarjetaLista';
 import EditarComprada from './EditarComprada';
@@ -77,6 +78,8 @@ interface R {
   cobroRevisado?: boolean;
   /** En qué mesa se sentó (2026-11-28). */
   numeroMesa?: string;
+  /** Quién la vendió o la anotó (2026-12-01). */
+  gestiona?: string;
   showAparte?: string;
   precios?: string;
 }
@@ -308,6 +311,7 @@ export default function RecepcionVista() {
                     </span>
                   )}
                   <PastillaShow show={r.showAparte} />
+                  <Gestiona nombre={r.gestiona} className="block" />
                 </span>
                 {!noVino && <IconoFudo ingreso={r.ingreso} />}
                 {/* La gente de la mesa, con los que se sumaron: el mismo

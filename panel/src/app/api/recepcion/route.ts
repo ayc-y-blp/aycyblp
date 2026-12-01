@@ -50,8 +50,13 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
     // —los que tienen `ver`—. **La anfitriona no**: ella sigue con la caja de
     // siempre. Sale de la misma tanda de lecturas.
     const quien = await quienEs(req);
+    // **Quién gestionó cada reserva** (2026-12-01, regla *se ve en todas
+    // partes*): quien vendió la cotización o quien la anotó. `Presupuestos` ya
+    // viene en la tanda de esta ruta: ninguna lectura más.
+    const cotizaciones = await leerPresupuestos().catch(() => []);
+    const vendio = new Map(cotizaciones.filter((p) => p.idReserva).map((p) => [p.idReserva, String(p.creadoPor ?? '').trim()]));
     const acordados = puede(quien.rol, 'ver')
-      ? acordadosPorReserva(await leerPresupuestos().catch(() => []),
+      ? acordadosPorReserva(cotizaciones,
                             await leerLineasPresupuesto().catch(() => []), menus)
       : new Map<string, Acordado>();
     const apertura = fechas.find((f) => f.fecha === fecha)?.apertura || cfg.horaApertura;
@@ -74,6 +79,7 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
         agregados: r.agregados ?? '', valorFinal: r.valorFinal ?? null, mesaCerrada: r.mesaCerrada ?? '',
         // En qué mesa se sentó (2026-11-28).
         numeroMesa: r.numeroMesa ?? '',
+        gestiona: vendio.get(r.id) || String(r.anotadaPor ?? '').trim(),
         // El show de quien come a la carta, para cobrarlo (2026-11-28).
         showAparte: r.showAparte ?? '',
         // El precio escrito de un menú (2026-11-29): la mesa lo muestra en su ✎.

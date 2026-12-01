@@ -15,6 +15,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import AyudaCorta from './AyudaCorta';
 import EmpresaCliente from './EmpresaCliente';
+import { Gestiona } from './CotizadoDelDia';
 
 export type TonoPendiente = 'rojo' | 'ambar' | 'verde' | 'rosa' | 'neutro';
 
@@ -141,7 +142,9 @@ function usarCabeEnLaFila(grupo: RefObject<HTMLDivElement | null>, activo: boole
 }
 
 /** Una fila corta de una lista de pendientes: quién, el dato y *Abrir →*. */
-export function FilaPendiente({ quien, empresa, dato, rojo = false, onAbrir }: {
+export function FilaPendiente({ quien, empresa, dato, rojo = false, onAbrir, gestiona }: {
+  /** Quién gestiona esa cotización (2026-12-01): se ve en todas partes. */
+  gestiona?: string;
   quien: string;
   /** La empresa del cliente, al lado del nombre (2026-11-25): `EmpresaCliente`. */
   empresa?: string;
@@ -154,6 +157,7 @@ export function FilaPendiente({ quien, empresa, dato, rojo = false, onAbrir }: {
       <span className="text-[15px] font-semibold">{quien}</span>
       <EmpresaCliente nombre={quien} empresa={empresa} />
       <span className={`text-[14px] ${rojo ? 'font-semibold text-rojo-texto' : 'text-hueso/75'}`}>{dato}</span>
+      <Gestiona nombre={gestiona} />
       <span className="ml-auto text-[14px] font-semibold text-oro">Abrir →</span>
     </button>
   );

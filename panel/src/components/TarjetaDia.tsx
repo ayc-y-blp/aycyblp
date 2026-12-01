@@ -175,7 +175,7 @@ const BOTON = 'tecla boton boton-angosto';
 
 export default function TarjetaDia({
   d, resumen, clima, delSocio, conEquipo = true, conDias = true,
-  onEditar, onPlanificar, cambio, de = ''
+  onEditar, onPlanificar, cambio, de = '', cotizadoAbierto, onCotizado
 }: {
   d: Ocupacion;
   /**
@@ -205,6 +205,8 @@ export default function TarjetaDia({
   resumen: ResumenEquipo | null;
   onEditar: () => void;
   onPlanificar: () => void;
+  /** Abrir las cotizaciones de este día bajo la semana (2026-12-01): la pastilla pasa a ser un botón. */
+  cotizadoAbierto?: boolean; onCotizado?: () => void;
 }) {
   const [volteada, setVolteada] = useState(false);
   const alto = conEquipo ? ALTO_COMPUTADOR.conEquipo : ALTO_COMPUTADOR.sinEquipo;
@@ -424,7 +426,8 @@ export default function TarjetaDia({
           <div className="mt-auto">
           {d.presupuestos > 0 && (
             <p data-pareja="cotizado" className="mt-2 flex flex-wrap gap-2">
-              <PastillaCotizado cotizaciones={d.presupuestos} posibles={d.presupuestadas} />
+              <PastillaCotizado cotizaciones={d.presupuestos} posibles={d.presupuestadas}
+                abierta={cotizadoAbierto} onAbrir={onCotizado} />
             </p>
           )}
           {/* `pie-tarjeta`: si los tres botones no caben en una línea, pasan

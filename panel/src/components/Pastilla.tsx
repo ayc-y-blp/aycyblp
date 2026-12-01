@@ -93,15 +93,34 @@ export function Pastilla({ tipo, children, title, className = '' }: {
  * venir, en una sola pastilla rosada. `corta` deja solo la gente —o, sin
  * gente, cuántas cotizaciones— para una celda angosta como la de Turnos.
  */
-export function PastillaCotizado({ cotizaciones = 0, posibles = 0, corta = false }: {
+export function PastillaCotizado({ cotizaciones = 0, posibles = 0, corta = false, abierta, onAbrir }: {
   cotizaciones?: number; posibles?: number; corta?: boolean;
+  /**
+   * **Se aprieta y abre las cotizaciones de ese día** (2026-12-01, lo pidió el
+   * cliente: *"todos deberían poder apretar el botón una cotización
+   * pendiente"*): con `onAbrir` es un botón —la pastilla de siempre con ▾ y un
+   * área de 36px—; sin él, el aviso de antes. Ver `CotizadoDelDia`.
+   */
+  abierta?: boolean; onAbrir?: () => void;
 }) {
   if (!cotizaciones && !posibles) return null;
   const cuantas = cotizaciones > 0 && `${cotizaciones} cotizaci${cotizaciones === 1 ? 'ón' : 'ones'}`;
   const gente = posibles > 0 && <><b className="font-bold tabular-nums">{posibles}</b> posibles</>;
+  const texto = corta ? (gente || cuantas) : <>{cuantas}{cuantas && gente && ' · '}{gente}</>;
+  if (onAbrir) {
+    return (
+      <button type="button" onClick={onAbrir} aria-expanded={!!abierta}
+        title="Ver las cotizaciones de este día y quién las gestiona"
+        className="tecla -my-1.5 inline-flex min-h-[36px] items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-rosa">
+        <span className={`${PASTILLA.cotizado} ${abierta ? 'bg-rosa/15' : 'hover:bg-rosa/10'}`}>
+          {texto} <span aria-hidden className="ml-1 text-[13px]">{abierta ? '▴' : '▾'}</span>
+        </span>
+      </button>
+    );
+  }
   return (
     <span className={PASTILLA.cotizado} title="Gente que podría venir si se confirma: todavía no ocupa cupo">
-      {corta ? (gente || cuantas) : <>{cuantas}{cuantas && gente && ' · '}{gente}</>}
+      {texto}
     </span>
   );
 }

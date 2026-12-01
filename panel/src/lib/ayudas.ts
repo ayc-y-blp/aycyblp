@@ -40,6 +40,8 @@ export const AYUDAS: Record<string, Ayuda> = {
     cuerpo: [
       'Acá se ve cómo viene cada día que recibe público: cuánta gente hay '
       + 'reservada, cuánto cupo queda y qué menús pidieron.',
+      'La pastilla rosada de un día —1 cotización · 80 posibles— se aprieta: abre las cotizaciones '
+      + 'en curso de ese día, con quién gestiona cada una (👤) y lo cotizado.',
       'El punto de color y la palabra que va debajo dicen en qué está ese '
       + 'día: público es un día normal abierto en el sitio, privado es un '
       + 'día tomado por un evento, cerrado es un día que no recibe gente, y '
@@ -839,7 +841,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Lo cotizado del día',
     texto: [
       'Son cotizaciones en curso para este día: no ocupan cupo todavía, así que los números de arriba no las cuentan.',
-      'De cada cotización cuenta una sola alternativa, la de más gente.'
+      'De cada cotización cuenta una sola alternativa, la de más gente.',
+      'Cada fila dice quién la gestiona (👤), para saber a quién preguntarle, y debajo lo cotizado. En el calendario de Reservas se abren apretando la pastilla rosada del día.'
     ]
   },
   // ---------- Reservas: se cayó y la ventana de editar (2026-11-25) ----------

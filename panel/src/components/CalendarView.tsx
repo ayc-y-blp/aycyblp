@@ -19,6 +19,8 @@ import ReservaForm from './ReservaForm';
 import DiaEditor from './DiaEditor';
 import TarjetaDia from './TarjetaDia';
 import DiaCompacto from './DiaCompacto';
+import CotizadoDelDia from './CotizadoDelDia';
+import type { FilaCotizada } from '@/lib/cotizadoDelDia';
 import { usePronostico } from './Clima';
 import EquipoDialogo from './EquipoDialogo';
 import { estaCerrado, cierreDe, type Cierre } from '@/lib/cierres';
@@ -97,6 +99,14 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
   // Apagada la conexión (`CRM_APAGADO`), ni se pide.
   const conCRM = !CRM_APAGADO && puedeVer(rol as Rol, 'presupuestos', gerencia);
   const [dias, setDias] = useState<Ocupacion[] | null>(null);
+  /**
+   * **Las cotizaciones de cada día, y la del día que se abrió** (2026-12-01,
+   * `CotizadoDelDia`): llegan con la ocupación, para todos los que ven el
+   * calendario. La pastilla *N cotizaciones* de la tarjeta las abre bajo su semana.
+   */
+  const [cotizado, setCotizado] = useState<Record<string, FilaCotizada[]>>({});
+  const [abreCotizaciones, setAbreCotizaciones] = useState(false);
+  const [verCotizado, setVerCotizado] = useState('');
   // El periodo que se ve, y el último pedido: con dos flechas seguidas, solo
   // vale la respuesta del último.
   const [periodo, setPeriodo] = useState<Periodo>(periodoDeLaDireccion);
@@ -257,6 +267,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
         }
         anteriores.current = { dias: d.ocupacion ?? [], cuando: Date.now() };
         setDias(d.ocupacion);
+        setCotizado(d.cotizado ?? {}); setAbreCotizaciones(!!d.abreCotizaciones);
         if (d.config) setCfg(d.config);
         if (d.firma) setFirma(d.firma);
         // Los pedidos de liberar un día: vienen solo para quien decide.
@@ -345,6 +356,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
         if (d.error) return setError(d.error);
         anteriores.current = { dias: d.ocupacion ?? [], cuando: Date.now() };
         setDias(d.ocupacion);
+        setCotizado(d.cotizado ?? {}); setAbreCotizaciones(!!d.abreCotizaciones);
       })
       .catch((e) => { if (pedido === ultimoPedido.current) { setMoviendo(false); setError(String(e)); } });
   };
@@ -775,11 +787,19 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
                 resumen={equipo
                   ? resumenEquipo(equipo.turnos, equipo.puestos, d.fecha, d.tomadas)
                   : null}
+                cotizadoAbierto={verCotizado === d.fecha}
+                onCotizado={cotizado[d.fecha]?.length ? () => setVerCotizado((v) => (v === d.fecha ? '' : d.fecha)) : undefined}
                 onEditar={() => setEditando(d)}
                 onPlanificar={() => setPlanificando({ fecha: d.fecha, personas: d.tomadas,
                   preparacion: esPreparacion({ conEquipo: true, abierto: !d.bloqueada, personas: d.tomadas }) })} />
             ))}
             </div>
+            )}
+            {/* **Las cotizaciones del día apretado, bajo su semana** (2026-12-01,
+                `CotizadoDelDia`): con quién las gestiona, para todos. */}
+            {!chica && deLaSemana.some((d) => d.fecha === verCotizado) && (
+              <CotizadoDelDia filas={cotizado[verCotizado] ?? []} puedeAbrir={abreCotizaciones}
+                titulo={`Cotizaciones del ${enPalabras(verCotizado)}`} onCerrar={() => setVerCotizado('')} />
             )}
           </div>
         </div>

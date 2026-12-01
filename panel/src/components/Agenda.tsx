@@ -28,6 +28,7 @@ import { alternativasDe, enCarrera, grupoDe } from '@/lib/cotizar';
 import { enCorto, esFecha, type Fecha } from '@/lib/fechas';
 import type { Nota } from '@/lib/notas';
 import EmpresaCliente from './EmpresaCliente';
+import { Gestiona } from './CotizadoDelDia';
 import type { ReactNode } from 'react';
 
 const TONO = { rojo: 'font-semibold text-rojo-texto', ambar: 'font-semibold text-ambar-texto', neutro: 'text-hueso/75' } as const;
@@ -176,6 +177,8 @@ function FilaAgenda({ x, hoy, notasPorGrupo, ultimaPorGrupo, puedeTocar, puedeAn
           <span className="text-[13px] text-hueso/65">N° {folioDe(p)}</span>
           <PastillaEstado estado={estadoVisible(p, hoy)} />
           {notas > 0 && <span className="text-[13px] text-hueso/65">🗒 {notas}</span>}
+          {/* Quién la gestiona (2026-12-01): se ve en todas partes. */}
+          <Gestiona nombre={p.creadoPor} />
         </span>
         <span className={`mt-0.5 block text-[15px] ${TONO[frase.tono]}`}>
           {frase.texto}
