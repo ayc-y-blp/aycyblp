@@ -49,7 +49,12 @@ import { HOJA_OTRAS_EMPRESAS } from './otrasEmpresas.ts';
 import { HOJA_VENDEDORES } from './vendedores.ts';
 import { HOJA_CAJA } from './caja.ts';
 
-export interface PestanaProduccion { hoja: string; que: string }
+/**
+ * `con`: se vacía junto con otra y **no ocupa su propia línea en la ventana**
+ * (2026-12-01): la lista ya no admite otra fila en 1280×650, y la propina de
+ * cada día es parte de los turnos. Sus filas se suman a las de esa otra.
+ */
+export interface PestanaProduccion { hoja: string; que: string; con?: string }
 
 /** Lo que se vacía, en el orden en que se lee en la pantalla. */
 export const SE_VACIAN: PestanaProduccion[] = [
@@ -60,11 +65,11 @@ export const SE_VACIAN: PestanaProduccion[] = [
   // Las notas del vendedor (2026-11-23): son de las cotizaciones y los clientes que se borran.
   { hoja: HOJA_NOTAS, que: 'Notas de los vendedores' },
   { hoja: HOJA_COBROS, que: 'Pagos de los clientes' },
-  { hoja: HOJA_TURNOS, que: 'Turnos del equipo' },
+  { hoja: HOJA_TURNOS, que: 'Turnos y sus propinas' },
   { hoja: HOJA_AJUSTES_SUELTOS, que: 'Ajustes fuera de turno' },
   { hoja: HOJA_CIERRES, que: 'Días cerrados' },
   // De dónde salió la propina de cada día (2026-12-01): es de los turnos que se borran.
-  { hoja: HOJA_PROPINAS, que: 'Propinas de cada día (de Fudo y aparte)' },
+  { hoja: HOJA_PROPINAS, que: 'Propinas de cada día (de Fudo y aparte)', con: HOJA_TURNOS },
   { hoja: HOJA_ACTIVIDADES, que: 'Actividades extras agendadas' },
   { hoja: HOJA_PAGOS, que: 'Pagos al equipo, extras y vendedores' },
   { hoja: HOJA_BOLETAS, que: 'Boletas' },

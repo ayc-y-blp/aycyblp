@@ -15,7 +15,7 @@ import Dialogo from './Dialogo';
 import CualBase from './CualBase';
 import { usarPuede } from './SesionCliente';
 
-interface Pestana { hoja: string; que: string; filas: number | null }
+interface Pestana { hoja: string; que: string; filas: number | null; con?: string }
 interface Estado {
   /** Cómo se llama la planilla que se va a vaciar, y en qué versión del panel. */
   nombrePlanilla?: string; entorno?: 'produccion' | 'prueba' | '';
@@ -30,6 +30,14 @@ function cuantas(n: number | null): string {
   if (n === null) return 'no existe';
   if (n === 0) return 'vacía';
   return `${n.toLocaleString('es-CL')} ${n === 1 ? 'fila' : 'filas'}`;
+}
+
+/** Las que tienen su línea: una que se vacía *con* otra le suma sus filas y no se dibuja. */
+function enLista(lista: Pestana[]): Pestana[] {
+  return lista.filter((p) => !p.con).map((p) => {
+    const suyas = lista.filter((x) => x.con === p.hoja);
+    return suyas.length ? { ...p, filas: (p.filas ?? 0) + suyas.reduce((n, x) => n + (x.filas ?? 0), 0) } : p;
+  });
 }
 
 export default function PasoAProduccion() {
@@ -145,7 +153,7 @@ export default function PasoAProduccion() {
                 <div className="rounded-xl border-2 border-rojo-fuerte/60 p-3">
                   <p className="text-[15px] font-bold text-rojo-texto">✕ Se borra</p>
                   <ul className="mt-2 space-y-1 text-[14px] lg:space-y-0.5">
-                    {estado.seVacian.map((p) => (
+                    {enLista(estado.seVacian).map((p) => (
                       <li key={p.hoja} className="flex justify-between gap-3">
                         <span>{p.que}</span>
                         <span className={`shrink-0 tabular-nums ${p.filas ? 'font-semibold' : 'text-hueso/55'}`}>{cuantas(p.filas)}</span>
