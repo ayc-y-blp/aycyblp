@@ -283,8 +283,10 @@ con alternativas, **en la tarjeta, sin abrirla** y **al marcar Llegó**.
   el ancho). En una que ya llegó, junto a *🧾 Valor final* y *Cambiar*, con lo
   que llegó en su renglón. **También antes de abrir la recepción**, para
   dejarlas listas: el servidor ya dejaba guardar la mesa antes de la apertura.
-  No sale en una que no vino, en un día cerrado ni con *Ver como*. Con el botón
-  a la vista, la pastilla *Mesa 11* del nombre no se repite.
+  No sale en una que no vino, en un día cerrado ni con *Ver como*, ni en una que
+  llegó y está abierta con + (ahí la mesa está en su bloque *La mesa*, y así la
+  ficha del cobro sigue en 638px). Con el botón a la vista, la pastilla *Mesa
+  11* del nombre no se repite.
 - **Al apretar *Llegó*, lo primero es la mesa** (`ElegirMesas` con
   `siempreAbierto`, `data-mesa-llegada`): sin mesa, las teclas abiertas, y **la
   primera que se aprieta las pliega** (*🍽 Mesa 5 · Cambiar mesa*), así *✓ Sí,

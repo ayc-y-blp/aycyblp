@@ -309,7 +309,9 @@ export default function RecepcionVista() {
           // Una marcada vuelve a ofrecer Llegó / No vino solo con *Cambiar*.
           const cambiandoEsta = abierta === r.fila;
           // **La mesa, a un toque** (2026-12-01): en la tarjeta, sin abrirla.
-          const conMesa = mesaLibre && !noVino && !contandoEsta && !avisandoEsta;
+          // Abierta con + y ya llegada, la mesa está en su bloque *La mesa*:
+          // no se repite (y la ficha del cobro sigue cabiendo en 1280×650).
+          const conMesa = mesaLibre && !noVino && !contandoEsta && !avisandoEsta && !(abiertaEsta && vino);
           const mesaAbiertaEsta = conMesa && mesaAbierta === r.fila;
           const botonMesa = conMesa && (
             <BotonMesa mesa={r.numeroMesa} nombre={r.nombre} abierto={mesaAbiertaEsta}
