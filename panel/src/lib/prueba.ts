@@ -8690,5 +8690,23 @@ console.log('\nA quién falta pagarle (2026-12-01)');
      'un pago parcial deja lo que falta');
 }
 
+/* ---------- los pendientes de cada pantalla, para Mi panel (2026-12-01) ---------- */
+{
+  const PD = await import('./pendientesDePantalla.ts');
+  const base = { reservas: [], deCotizacion: {}, cuentas: [], acuerdos: [], exclusivos: [], condiciones: [], caja: [],
+    fechasHoja: [], capacidadMaxima: 200,
+    dias: [{ fecha: '2026-12-05', capacidad: 120, tomadas: 132, sobrecupo: 12 }] as unknown as import('./tipos.ts').Ocupacion[] };
+  ok(PD.pendientesDeReservas({ ...base, rol: ROL.operaciones }).length === 1
+     && PD.pendientesDeReservas({ ...base, rol: ROL.vendedor }).length === 0
+     && PD.pendientesDeReservas({ ...base, rol: ROL.encargado }).length === 0,
+     'un día sobre su cupo es un pendiente de Reservas solo para quien sube cupos');
+  const vacio = PD.pendientesDeCotizaciones({ hoy: '2026-12-01', usuario: 'jorge', rol: ROL.vendedor, presupuestos: [], lineas: [] });
+  ok(PD.cuentaDeCotizaciones(vacio).n === 0 && !PD.cuentaDeCotizaciones(vacio).rojo, 'sin cotizaciones no hay pendientes');
+  const con = PD.cuentaDeCotizaciones({ ...vacio, sinConfirmar: 2,
+    avisos: { ...vacio.avisos, saldo: [{ id: 'a', monto: 1, dias: -1 }] as typeof vacio.avisos.saldo } });
+  ok(con.n === 3 && con.rojo, 'el número suma cada tipo, y un saldo vencido lo pone en rojo');
+  ok(!PD.cuentaDeCotizaciones({ ...vacio, sinConfirmar: 1 }).rojo, 'sin nada atrasado, va en ámbar');
+}
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);
