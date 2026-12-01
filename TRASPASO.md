@@ -953,12 +953,16 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
 - **Regla nueva: las dudas se preguntan con alternativas** (01-12-2026): en
   selección múltiple, con la recomendada primero. Está en `CLAUDE.md`,
   `cultura/` y el skill `ritual-de-trabajo`.
-- **Propuesto y sin hacer: las notificaciones de pagos en casilleros**
-  (01-12-2026, lo pidió el cliente): trabajadores, extras y vendedores por
-  pagar, edición de datos, pagos por revisar y por aprobar, cada uno con su
-  número. Hoy no hay aviso de gente sin pagar: solo se ve en el Informe. Falta
-  su sí y tres decisiones (desde cuándo cuenta, dónde van, si los ve la
-  gerencia).
+- **🔔 Pendientes, los casilleros de pagos y *Mi panel* primero**
+  (01-12-2026, lo pidió el cliente; PR #415): un botón plegable *🔔 Pendientes
+  N* en Reservas y en Cotizaciones, en vez de avisos sueltos y pop-ups (el
+  pop-up queda solo para las cotizaciones nuevas del sitio); el encargado de
+  pagos —solo ese rol— ve casilleros con a quién falta pagarle (trabajadores,
+  extras, vendedores: lo trabajado hasta el domingo de la semana pasada),
+  edición de datos, pagos por revisar y por aprobar; y *Mi panel* va primero
+  en el menú y es donde se cae al entrar. **Falta una segunda etapa**: los
+  números de los pendientes de Reservas y Cotizaciones dentro de *Mi panel*.
+  Ver `panel/CLAUDE.md`, "🔔 Pendientes, los casilleros de pagos…".
 - **El botón *⇄ Ir a Asados y Corderos* se ve en producción** (01-12-2026, lo
   preguntó el cliente): porque `AYC_GOOGLE_SHEET_ID` está en Production y la
   cuenta tiene rol allá. Dijo *"déjalo como es"*.
