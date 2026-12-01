@@ -516,6 +516,10 @@ otra, y el medio de la fila quedaba vacío.
   menú a todo el ancho, y debajo un renglón con 👤 a la izquierda y
   *≠ Acordado* en una columna fija a la derecha (antes iba pegada al menú, en
   otro lugar en cada tarjeta).
+- **En el celular, la marca de la Recepción mide lo que necesita** (el mismo
+  día, en otro PR): con sus 6,5rem fijas, quién gestiona la reserva quedaba en
+  unos 60px y se partía letra a letra (*Marc / ela / Díaz*). La columna fija
+  rige desde 640px, donde las tarjetas ya tienen ancho.
 - **Lo mide `revisarColumnas()`**: las listas llevan `data-columnas`
   (*reservas del día*, *reservas que se cayeron*, *recepción*). En la
   Recepción cada columna de tarjetas mide las suyas (`gestiona-0`,
