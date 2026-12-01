@@ -939,6 +939,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   confirmando pagos o la gerencia, y el vendedor lee que lo confirme con la
   gerencia. En un PR, en preview hasta el *"mergea"*. Ver `panel/CLAUDE.md`,
   "Qué cambios de plata se confirman, y quién".
+- **El Informe: *📋 Total* se copia y la fila va en otro orden** (01-12-2026,
+  lo pidió el cliente): aviso · Datos bancarios · Sueldo · Propina · Total. En
+  el mismo PR #413. Ver `panel/CLAUDE.md`, "El Informe: el total se copia".
 - **El botón *⇄ Ir a Asados y Corderos* se ve en producción** (01-12-2026, lo
   preguntó el cliente): porque `AYC_GOOGLE_SHEET_ID` está en Production y la
   cuenta tiene rol allá. Dijo *"déjalo como es"*.

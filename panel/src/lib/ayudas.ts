@@ -435,8 +435,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       'El filtro Sin marcar dice cuántas personas tienen días sin cerrar y deja '
       + 'solo a ellas: esos días no suman, así que mientras haya, los totales '
       + 'están incompletos.',
-      'En la línea de cada persona, 📋 Sueldo y 📋 Propina copian el monto '
-      + 'que falta, solo con números, para pegarlo en la transferencia. '
+      'En la línea de cada persona, 📋 Sueldo, 📋 Propina y 📋 Total copian el '
+      + 'monto que falta, solo con números, para pegarlo en la transferencia. '
       + '🏦 Datos bancarios copia su cuenta para agregarla en Mercado Pago: '
       + 'cada dato con el nombre de su campo —Nombre y apellido, RUT, Banco, '
       + 'Tipo de cuenta, Número de cuenta y E-mail—, y el botón ✨ del '

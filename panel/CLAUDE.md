@@ -261,6 +261,30 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## El Informe: el total se copia, y el orden de la fila (2026-12-01)
+
+Lo pidió el cliente con una foto de la tarjeta de un trabajador: *"haz el total
+copiable también y pon el aviso más a la izquierda, datos bancarios próximo a
+la derecha y luego los tres botones para copiar sueldo, propina o total"*.
+
+- **El orden de la fila de cada persona, en el computador**: el nombre · el
+  aviso (*sin pagar*, *falta $…*, *✓ pagado*) · *🏦 Datos bancarios* · *📋
+  Sueldo* · *📋 Propina* · ***📋 Total***. Antes el aviso iba al final, pegado
+  al total, y los datos bancarios después de los montos.
+- ***📋 Total* copia lo que falta de sueldo y propina juntos**, solo con
+  números (`copiarTotal()`, `onCopiarTotal`). Es el número de la columna de la
+  derecha, que pasó a ser un botón de ancho fijo (10,5rem), así las filas
+  calzan. Con todo pagado, o para quien no paga, sigue siendo el número.
+- **En el celular**: *Datos bancarios* a todo el ancho, *Sueldo* y *Propina*
+  lado a lado, y *Total* a todo el ancho. El aviso sigue bajo el monto.
+- **Para que quepa a 1280px** con el aviso de días sin marcar al lado del
+  nombre: ese aviso va sin *: no suman* entre 1280 y 1535px (*⚠ 3 sin marcar ·
+  Marcar →*), y el nombre tiene un ancho mínimo (11rem). Medido a 1262, 1280,
+  1440, 1024 y 393px: ninguna fila se sale.
+- Vale para trabajadores, extras y vendedores: es la misma tarjeta.
+- **Ninguna lectura, permiso ni columna.** **Ayuda**: el `?` del Informe, su
+  aviso fijo, la misión y las fotos.
+
 ## Qué cambios de plata se confirman, y quién (2026-12-01)
 
 Lo pidió el cliente con una foto de la bandeja (*Cristóbal cambió los datos de
