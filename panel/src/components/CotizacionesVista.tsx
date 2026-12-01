@@ -784,8 +784,11 @@ export default function CotizacionesVista() {
         {/* **El periodo del calendario**, en esta fila para quien no ve al
             equipo (2026-11-24); para la gerencia, pagos y el administrador va
             en la segunda, con *👤 Por vendedor…*. */}
+        {/* **Bajo 1280px el periodo baja a su fila** (2026-12-01): con *🔔
+            Pendientes* en la fila, a 1024px los botones no cabían y *Lista*
+            bajaba sola. Por eso no va marcado como botón fijo. */}
         {vista === 'calendario' && !veElEquipo(datos.rol) && (
-          <div data-fila="fija" className="w-full lg:order-2 lg:w-auto">
+          <div className="w-full lg:order-7 lg:basis-full xl:order-2 xl:w-auto xl:basis-auto">
             <ElegirPeriodo modos={MODOS_CALENDARIO} modo={periodo.modo}
               onModo={(clave) => setPeriodo(cambiarModo(periodo, clave, hoy))}
               titulo={tituloDelPeriodo(periodo)} onMover={(n) => setPeriodo(moverPeriodo(periodo, n))} />
