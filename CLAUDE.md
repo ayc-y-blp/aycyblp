@@ -259,7 +259,10 @@ más abajo; esto es la lista para revisar.
   última palabra si se trata de plata… la regla lo deja responsable a
   él"*). Anotar un movimiento de plata y subir su comprobante lo hace quien
   corresponda; **confirmarlo —revisado, pagado, devuelto— es del encargado
-  de pagos**, y queda a su nombre. Al diseñar algo con números se pregunta
+  de pagos**, y queda a su nombre. **Excepción decidida por el cliente
+  (2026-12-01)**: la cuenta bancaria y el pago por jornada de alguien del
+  equipo se guardan sin confirmar (basta la bitácora), y una tarifa la
+  confirma operaciones hacia arriba. Al diseñar algo con números se pregunta
   primero *¿quién lo confirma?*. **Sin complicar lo que ya funciona**: la
   confirmación no frena el trabajo de los demás —ganar una cotización sigue
   dependiendo del cobro anotado, no del revisado—. El detalle, en

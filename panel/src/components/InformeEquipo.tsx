@@ -282,7 +282,7 @@ interface Dato { que: string; valor: string; tono?: 'rojo' | 'ambar' | 'fuerte' 
 function LineaPersona({
   nombre, detalle, aTransferir, estado, partes, datos, cuentan, fuera, marcarEn, palabraSinMarcar, nota, sinCuenta,
   boleta, tituloBoleta, desglose = true, sinPropina = false, puedePagar, puedeBoleta = puedePagar, abierta, onAbrir, onCopiar, onCopiarDatos, onPagar,
-  onPagarCompleto, onBoleta, anotados, onVerPagos, porConfirmar, onConfirmar, onAjustar,
+  onPagarCompleto, onBoleta, anotados, onVerPagos, porConfirmar, onConfirmar, onAjustar, onCopiarTotal,
   sueltos = [], onQuitarSuelto, antes
 }: {
   nombre: string;
@@ -341,6 +341,8 @@ function LineaPersona({
    * **Su cuenta o su tarifa, cambiada por quien no es pagos** (2026-11-13,
    * `plata.ts`): se avisa antes de transferir, y pagos la confirma acá.
    */
+  /** Copia lo que falta transferir en total, sueldo más propina (2026-12-01). */
+  onCopiarTotal?: (monto: number) => void;
   porConfirmar?: { que: string; quien: string; cuando: string; de?: string } | null;
   onConfirmar?: () => Promise<void>;
   /**
@@ -357,6 +359,8 @@ function LineaPersona({
   const pendientes = partes.filter((o) => o.parte.falta > 0);
   /** Hay algo que transferirle y no hay a dónde: se dice con la pastilla *falta su cuenta*. */
   const faltaCuenta = puedePagar && sinCuenta && pendientes.length > 0;
+  const faltaTotal = partes.reduce((s, o) => s + o.parte.falta, 0);
+  const conCopiar = puedePagar && !faltaCuenta && partes.some((o) => o.parte.debe > 0);
   // Qué parte se está guardando con "Pagado completo": mientras tanto el
   // botón se apaga, para que dos toques seguidos no anoten dos pagos.
   const [enviando, setEnviando] = useState<Concepto | null>(null);
@@ -499,7 +503,7 @@ function LineaPersona({
       <button type="button" onClick={onAbrir} aria-expanded={abierta}
         className="tecla flex w-full items-start gap-2.5 rounded-2xl px-3 pb-1.5 pt-2.5 text-left
                    focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-oro
-                   sm:gap-3 sm:px-4 sm:pb-2 sm:pt-3 order-1 md:min-w-0 md:flex-1 md:items-center md:pb-2.5 md:pt-2.5
+                   sm:gap-3 sm:px-4 sm:pb-2 sm:pt-3 order-1 md:min-w-[11rem] md:flex-1 md:items-center md:pb-2.5 md:pt-2.5
                    lg:py-1.5">
         <SignoAbrir abierta={abierta} tamano="mt-0.5 h-6 w-6 text-[14px] sm:h-7 sm:w-7 lg:mt-0 lg:h-6 lg:w-6" />
         <span className="min-w-0 flex-1">
@@ -538,7 +542,8 @@ function LineaPersona({
           <a href={`${marcarEn}?dia=${fuera.sinMarcar[0]}`}
             className="tecla boton min-h-[40px] border-2 border-ambar/60 bg-ambar/10 font-semibold text-ambar-texto
                        lg:min-h-[36px] lg:text-[13px]">
-            ⚠ {fuera.sinMarcar.length} {palabraSinMarcar}: no {fuera.sinMarcar.length === 1 ? 'suma' : 'suman'} · Marcar →
+            {/* Entre 1280 y 1535px va sin *no suman*: con el total copiable la fila no cabía (2026-12-01). */}
+            <span>⚠ {fuera.sinMarcar.length} {palabraSinMarcar}<span className="xl:hidden 2xl:inline">: no {fuera.sinMarcar.length === 1 ? 'suma' : 'suman'}</span> · Marcar →</span>
           </a>
         </div>
       )}
@@ -551,8 +556,23 @@ function LineaPersona({
       {/* La fila sigue a la vista cuando todo está pagado: dos pastillas
           verdes son la confirmación de un vistazo, y que la fila desapareciera
           se leía como que algo se había perdido. */}
-      {puedePagar && !faltaCuenta && partes.some((o) => o.parte.debe > 0) && (
-        <div className="order-2 flex flex-wrap gap-2 px-3 pb-2.5 sm:px-4 sm:pb-3 md:flex-nowrap md:py-2.5 md:pl-0 lg:py-1.5">
+      {/* **El orden de la fila** (2026-12-01, lo pidió el cliente con una foto:
+          *"haz el total copiable también y pon el aviso más a la izquierda,
+          datos bancarios próximo a la derecha y luego los tres botones para
+          copiar sueldo, propina o total"*): el aviso (*sin pagar*, *falta $…*),
+          *🏦 Datos bancarios* y después lo que se copia: Sueldo, Propina y el
+          Total, que en el computador es el número de la columna de la derecha. */}
+      {conCopiar && (
+        <div className="order-2 flex flex-wrap items-center gap-2 px-3 pb-2.5 sm:px-4 sm:pb-3 md:flex-nowrap md:py-2.5 md:pl-0 lg:py-1.5">
+          <span className="hidden md:inline-flex">{estadoPill(estado, faltaTotal)}</span>
+          {partes.some((o) => o.parte.falta > 0) && (
+            <button type="button" onClick={onCopiarDatos}
+              className="tecla flex min-h-[40px] basis-full items-center justify-center gap-2
+                         whitespace-nowrap rounded-xl border-2 border-hueso/30 bg-panel px-3 text-[14px]
+                         font-bold text-hueso/85 hover:border-oro sm:min-h-[44px] md:basis-auto">
+              <span aria-hidden>🏦</span> Datos bancarios
+            </button>
+          )}
           {partes.filter((o) => o.parte.debe > 0).map((o) => o.parte.falta <= 0 ? (
             // Ya pagada: se queda en la línea como pastilla verde, para que
             // cada persona muestre siempre sus dos partes y se vea de un
@@ -565,20 +585,19 @@ function LineaPersona({
             </span>
           ) : (
             <button key={o.concepto} type="button" onClick={() => onCopiar(o)}
-              className={`tecla flex min-h-[40px] flex-1 items-center justify-center gap-2
-                         whitespace-nowrap rounded-xl border-2 px-3 text-[14px] font-bold
+              className={`tecla flex min-h-[40px] flex-1 items-center justify-center gap-1.5
+                         whitespace-nowrap rounded-xl border-2 px-2 text-[14px] font-bold sm:gap-2 sm:px-3
                          sm:min-h-[44px] md:flex-none ${tinteDe(o.concepto).caja}`}>
               <span aria-hidden>📋</span>
               <span className={tinteDe(o.concepto).texto}>{o.concepto}</span>
               <span className="tabular-nums text-hueso/75">{enPesos(o.parte.falta)}</span>
             </button>
           ))}
-          {partes.some((o) => o.parte.falta > 0) && (
-            <button type="button" onClick={onCopiarDatos}
-              className="tecla flex min-h-[40px] basis-full items-center justify-center gap-2
-                         whitespace-nowrap rounded-xl border-2 border-hueso/30 bg-panel px-3 text-[14px]
-                         font-bold text-hueso/85 hover:border-oro sm:min-h-[44px] md:basis-auto">
-              <span aria-hidden>🏦</span> Datos bancarios
+          {faltaTotal > 0 && onCopiarTotal && (
+            <button type="button" onClick={() => onCopiarTotal(faltaTotal)}
+              className="tecla flex min-h-[40px] basis-full items-center justify-center gap-2 whitespace-nowrap rounded-xl
+                         border-2 border-hueso/40 bg-panel px-3 text-[14px] font-bold hover:border-oro sm:min-h-[44px] md:hidden">
+              <span aria-hidden>📋</span> Total <span className="tabular-nums text-hueso/75">{enPesos(faltaTotal)}</span>
             </button>
           )}
         </div>
@@ -592,12 +611,23 @@ function LineaPersona({
           **mínimo**, y alcanza para *falta $1.234.567*: así los botones de
           copiar de todas las filas siguen en la misma vertical. Con algo más
           largo todavía, la columna se ensancha y los empuja en vez de pisarlos. */}
-      <span className="hidden shrink-0 flex-col items-end gap-1 py-3 pl-2 pr-4 md:order-3 md:flex
-                       md:min-w-[10rem] lg:min-w-[16.5rem] lg:flex-row-reverse lg:items-center lg:justify-start lg:gap-2 lg:py-1.5">
-        <span className="text-[19px] font-bold tabular-nums lg:min-w-[6.5rem] lg:text-right lg:text-[17px]">
-          {aTransferir > 0 ? enPesos(aTransferir) : '—'}
-        </span>
-        {aTransferir > 0 && estadoPill(estado, partes.reduce((s, o) => s + o.parte.falta, 0))}
+      {/* Con el aviso ya a la izquierda (2026-12-01), la columna solo lleva el
+          total: mide lo del botón, de ancho fijo para que las filas calcen. */}
+      <span className={`hidden shrink-0 flex-col items-end gap-1 py-3 pl-2 pr-4 md:order-3 md:flex
+                       md:min-w-[10rem] ${conCopiar ? 'lg:min-w-0' : 'lg:min-w-[16.5rem]'} lg:flex-row-reverse lg:items-center lg:justify-start lg:gap-2 lg:py-1.5`}>
+        {conCopiar && faltaTotal > 0 && onCopiarTotal ? (
+          <button type="button" onClick={() => onCopiarTotal(faltaTotal)} title="Copiar el total que falta transferir"
+            className="tecla flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border-2
+                       border-hueso/40 bg-panel px-2.5 text-[17px] font-bold tabular-nums hover:border-oro lg:w-[10.5rem] lg:justify-between">
+            <span aria-hidden className="text-[14px]">📋</span>
+            <span className="text-[14px]">Total</span> {enPesos(faltaTotal)}
+          </button>
+        ) : (
+          <span className={`text-[19px] font-bold tabular-nums lg:text-right lg:text-[17px] ${conCopiar ? 'lg:w-[10.5rem] lg:pr-2.5' : 'lg:min-w-[6.5rem]'}`}>
+            {aTransferir > 0 ? enPesos(aTransferir) : '—'}
+          </span>
+        )}
+        {!conCopiar && aTransferir > 0 && estadoPill(estado, faltaTotal)}
       </span>
       </div>
 
@@ -1414,6 +1444,11 @@ export default function InformeEquipo() {
                    `${o.concepto} de ${quien}:`);
   }
 
+  /** **El total también se copia** (2026-12-01, lo pidió el cliente): lo que falta de sueldo y propina juntos. */
+  function copiarTotal(quien: string, monto: number) {
+    copiarConAviso(montoParaPegar(monto), `Total de ${quien} copiado: ${enPesos(monto)}`, `Total de ${quien}:`);
+  }
+
   function copiarDatosBancarios(quien: string) {
     const b = cuentaDe(quien);
     copiarConAviso(textoDatosBancarios({
@@ -1913,7 +1948,7 @@ export default function InformeEquipo() {
 
           {puedePagar && (
             <AvisoFijo clave="informe-copiar-monto" className="mb-4 max-w-2xl">
-              <strong>📋 Sueldo</strong> y <strong>📋 Propina</strong> copian el
+              <strong>📋 Sueldo</strong>, <strong>📋 Propina</strong> y <strong>📋 Total</strong> copian el
               monto de cada transferencia; <strong>🏦 Datos bancarios</strong>, la
               cuenta para agregarla en Mercado Pago. <strong>Aprieta la
               línea</strong> para registrar el pago o marcar la boleta.
@@ -2056,6 +2091,7 @@ export default function InformeEquipo() {
                       abierta={abierta === 'e-' + l.trabajador}
                       onAbrir={() => setAbierta((a) => a === 'e-' + l.trabajador ? null : 'e-' + l.trabajador)}
                       onCopiar={(o) => copiarMonto(l.trabajador, o)}
+                      onCopiarTotal={(m) => copiarTotal(l.trabajador, m)}
                       onCopiarDatos={() => copiarDatosBancarios(l.trabajador)}
                       onBoleta={(r) => void cambiarBoleta(l.trabajador, r)}
                       anotados={pagosEnPeriodo(pagos, l.trabajador, desde, hasta).length}
@@ -2132,6 +2168,7 @@ export default function InformeEquipo() {
                       abierta={abierta === 'x-' + l.colaborador}
                       onAbrir={() => setAbierta((a) => a === 'x-' + l.colaborador ? null : 'x-' + l.colaborador)}
                       onCopiar={(o) => copiarMonto(l.colaborador, o)}
+                      onCopiarTotal={(m) => copiarTotal(l.colaborador, m)}
                       onCopiarDatos={() => copiarDatosBancarios(l.colaborador)}
                       onBoleta={(r) => void cambiarBoleta(l.colaborador, r)}
                       anotados={pagosEnPeriodo(pagos, l.colaborador, desde, hasta).length}
@@ -2198,6 +2235,7 @@ export default function InformeEquipo() {
                       abierta={abierta === clave}
                       onAbrir={() => setAbierta((a) => a === clave ? null : clave)}
                       onCopiar={(o) => copiarMonto(l.nombre, o)}
+                      onCopiarTotal={(m) => copiarTotal(l.nombre, m)}
                       onCopiarDatos={() => copiarDatosBancarios(l.nombre)}
                       onBoleta={(r) => void cambiarBoleta(l.nombre, r)}
                       anotados={pagosEnPeriodo(pagos, l.nombre, desde, hasta).length}

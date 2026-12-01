@@ -261,6 +261,67 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## El Informe: el total se copia, y el orden de la fila (2026-12-01)
+
+Lo pidió el cliente con una foto de la tarjeta de un trabajador: *"haz el total
+copiable también y pon el aviso más a la izquierda, datos bancarios próximo a
+la derecha y luego los tres botones para copiar sueldo, propina o total"*.
+
+- **El orden de la fila de cada persona, en el computador**: el nombre · el
+  aviso (*sin pagar*, *falta $…*, *✓ pagado*) · *🏦 Datos bancarios* · *📋
+  Sueldo* · *📋 Propina* · ***📋 Total***. Antes el aviso iba al final, pegado
+  al total, y los datos bancarios después de los montos.
+- ***📋 Total* copia lo que falta de sueldo y propina juntos**, solo con
+  números (`copiarTotal()`, `onCopiarTotal`). Es el número de la columna de la
+  derecha, que pasó a ser un botón de ancho fijo (10,5rem), así las filas
+  calzan. Con todo pagado, o para quien no paga, sigue siendo el número.
+- **En el celular**: *Datos bancarios* a todo el ancho, *Sueldo* y *Propina*
+  lado a lado, y *Total* a todo el ancho. El aviso sigue bajo el monto.
+- **Para que quepa a 1280px** con el aviso de días sin marcar al lado del
+  nombre: ese aviso va sin *: no suman* entre 1280 y 1535px (*⚠ 3 sin marcar ·
+  Marcar →*), y el nombre tiene un ancho mínimo (11rem). Medido a 1262, 1280,
+  1440, 1024 y 393px: ninguna fila se sale.
+- Vale para trabajadores, extras y vendedores: es la misma tarjeta.
+- **Ninguna lectura, permiso ni columna.** **Ayuda**: el `?` del Informe, su
+  aviso fijo, la misión y las fotos.
+
+## Qué cambios de plata se confirman, y quién (2026-12-01)
+
+Lo pidió el cliente con una foto de la bandeja (*Cristóbal cambió los datos de
+pago de … (equipo): cuenta bancaria · ✓ Confirmar*): *"no se tiene que
+confirmar estos tipos de cambio, si quedan registrados en bitácora basta"*. A
+la pregunta de qué entraba, contestó: *"cuenta bancaria y pago por jornada sí
+se pueden cambiar… para la tarifa, que lo tenga que confirmar por lo menos… el
+encargado de operaciones. Y el trato de un socio comercial, eso tiene que
+confirmar pagos o gerencia y avisar al vendedor: por favor confirma este trato
+con la gerencia"*. **Es un cambio a la regla *la plata la cierra pagos*,
+decidido por él.**
+
+| Qué cambia | Antes | Ahora |
+|---|---|---|
+| **Cuenta bancaria** y **pago por jornada** de un trabajador o un extra | Por confirmar, lo confirmaba pagos | **Se guarda directo**; queda en la bitácora con quién lo cambió (*Editó la ficha… · cambió: cuenta bancaria*) |
+| **La tarifa**: valor hora extra, jornada de preparación, sueldo de contrato, modalidad y monto habitual de un extra | Por confirmar, lo confirmaba pagos | Por confirmar; lo confirma **operaciones, pagos, la gerencia o el administrador** (permiso `aprobar`). Si lo cambia uno de ellos, nace confirmado |
+| **El trato de un socio** que agregó un vendedor | Lo confirmaba pagos (`pagar`: pagos, gerencia, administrador) | Igual, y **el vendedor lee**: *por favor, confirma este trato con la gerencia* (en el paso Productos de la cotización y en la ficha del socio) |
+
+- **`SIN_CONFIRMAR`, `quePideConfirmar()` y `pendienteDePlata()`** en
+  `lib/plata.ts`, con pruebas. `porConfirmarDespues()` ya no anota la cuenta ni
+  la jornada.
+- **Lo que estaba pendiente desaparece solo**: una marca guardada con solo
+  *cuenta bancaria* o *pago por jornada* ya no cuenta como pendiente
+  (`pendienteDePlata()`), sin tocar la planilla; con una tarifa además, queda
+  solo la tarifa.
+- **La bandeja**: las tarifas le llegan a quien tiene `aprobar` (antes, solo
+  `pagar`); el trato de un socio, solo a `pagar`. El aviso dice *cambió la
+  tarifa de …*. `/api/equipo/confirmar` pide `aprobar`, y `pagar` para un socio.
+- **El Informe** sigue avisando *⚠ Por confirmar* arriba de la línea, solo por
+  una tarifa.
+- **Qué quedó como tarifa es una lectura**: el cliente nombró la cuenta y el
+  pago por jornada como libres y *la tarifa* como lo que se confirma; se tomó
+  por tarifa todo lo demás que `cambiosDePlata()` mira. Se le dijo así.
+- **Lecturas de Google**: ninguna más. **Permisos**: ninguno nuevo; cambia
+  quién confirma una tarifa (`aprobar` en vez de `pagar`). **Ayuda**: el `?` de
+  Equipo, el de Extras, el de Vendedores y `comisionSocio`.
+
 ## La línea de cada reserva, en columnas (2026-12-01)
 
 Lo marcó el cliente con una foto de la página del día: *"¿y aquí estás usando
@@ -6629,7 +6690,7 @@ nombre de quién. Código en `lib/plata.ts` (puro, con pruebas).
 | 2. Una reserva marcada **Pagada o Abonada a mano** | Queda a nombre de quien la marcó (`Pago anotado`) y le llega a la bandeja de pagos: **✓ Revisado** (`Pago revisado`) |
 | 3. *✓ Devolución hecha* al liberar un día | Solo `pagar`; los demás leen *"La da por hecha el encargado de pagos"*. La ruta lo exige |
 | 4. La comisión del vendedor y del socio | **Cuenta y se congela con los cobros que pagos revisó** (`confirmadaEl()`): el vendedor ve *pagó todo · esperando revisión de pagos*. Ganar sigue dependiendo del cobro anotado, no del revisado |
-| 5. La **cuenta bancaria o la tarifa** de un trabajador o un extra, cambiada por quien no es pagos | Queda *por confirmar* (columna `Por confirmar` de `Trabajadores` y `Colaboradores`), le llega a la bandeja de pagos (**✓ Confirmar**) y **el informe lo avisa arriba de la línea, antes de copiar los datos** |
+| 5. La **tarifa** de un trabajador o un extra (hora extra, jornada de preparación, sueldo de contrato, modalidad, monto habitual), cambiada por quien no puede confirmarla | Queda *por confirmar* (columna `Por confirmar`), le llega a la bandeja de **operaciones, pagos y la gerencia** (**✓ Confirmar**) y el informe lo avisa arriba de la línea. **La cuenta bancaria y el pago por jornada ya no** (2026-12-01): se guardan directo y quedan en la bitácora |
 | 6. Un descuento de rectificación **ya aplicado** (estándar o aprobado) | Le llega a la bandeja de pagos: **✓ Visto** (`Descuento revisado`) |
 | 7. Las boletas | Siguen como estaban |
 

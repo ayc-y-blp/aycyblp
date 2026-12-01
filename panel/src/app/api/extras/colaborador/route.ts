@@ -75,7 +75,7 @@ export const POST = conLecturas([], async function POST(req: Request) {
     {
       const q = await quienEs(req);
       nuevo.porConfirmar = porConfirmarDespues('', cambiosDePlata(null, nuevo), q.usuario, ahoraEnChile(),
-        puede(q.rol as Rol, 'pagar'));
+        puede(q.rol as Rol, 'aprobar'));
     }
 
     // Solo su fila (2026-11-30, `lib/sinPisar.ts`).
@@ -154,7 +154,7 @@ export const PATCH = conLecturas([], async function PATCH(req: Request) {
     {
       const q = await quienEs(req);
       nueva.porConfirmar = porConfirmarDespues(nueva.porConfirmar, cambiosDePlata(antes, nueva), q.usuario,
-        ahoraEnChile(), puede(q.rol as Rol, 'pagar'));
+        ahoraEnChile(), puede(q.rol as Rol, 'aprobar'));
     }
 
     await guardarColaborador(nueva, antes.nombre);
@@ -165,10 +165,13 @@ export const PATCH = conLecturas([], async function PATCH(req: Request) {
       const { celdas } = await renombrarEnPlanilla('colaborador', [{ de: antes.nombre, a: nueva.nombre }]);
       frase = fraseDeCambios(cuentaDeCambios(celdas));
     }
+    // **Qué cambió de la plata, en la bitácora** (2026-12-01): la cuenta y el
+    // pago por jornada ya no se confirman, así que acá queda quién los cambió.
+    const dePlata = cambiosDePlata(antes, nueva).length ? ` · cambió: ${cambiosDePlata(antes, nueva).join(', ')}` : '';
     await anotar({ ...(await quienEs(req)),
       accion: nueva.nombre !== antes.nombre ? 'Renombró a un colaborador' : 'Editó la ficha de un colaborador',
       detalle: nueva.nombre !== antes.nombre
-        ? `${antes.nombre} → ${nueva.nombre}${frase ? ` · pasaron ${frase}` : ''}` : nueva.nombre });
+        ? `${antes.nombre} → ${nueva.nombre}${frase ? ` · pasaron ${frase}` : ''}${dePlata}` : `${nueva.nombre}${dePlata}` });
 
     return NextResponse.json({
       arrastrados: frase,

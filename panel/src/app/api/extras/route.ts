@@ -74,7 +74,7 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
   if (no) return no;
   const verSueldos = puede((await quienEs(req)).rol as Rol, 'sueldos');
   const yo = await quienEs(req);
-  const esPagos = puede(yo.rol as Rol, 'pagar');
+  const esPagos = puede(yo.rol as Rol, 'aprobar'); // quien confirma una tarifa (2026-12-01, `plata.ts`)
   try {
     const cuerpo = await req.json();
     if (!Array.isArray(cuerpo?.colaboradores)) {

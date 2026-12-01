@@ -161,9 +161,11 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PR
     // **Las cuentas y tarifas por confirmar** (2026-11-13, `plata.ts`), solo
     // para pagos: las cambió alguien que no es pagos. `Trabajadores` y
     // `Colaboradores` se sumaron a la precarga: ninguna lectura más.
-    const cuentas = puede(rol as Rol, 'pagar')
+    // **Desde el 2026-12-01**: la tarifa la confirma operaciones hacia arriba
+    // (`aprobar`); el trato de un socio, solo pagos o la gerencia (`pagar`).
+    const cuentas = puede(rol as Rol, 'aprobar')
       ? pendientesDeCuenta(await leerTrabajadores().catch(() => []), await leerColaboradores().catch(() => []),
-        (await leerVendedores().catch(() => [])).filter((f) => f.tipo === 'socio'))
+        puede(rol as Rol, 'pagar') ? (await leerVendedores().catch(() => [])).filter((f) => f.tipo === 'socio') : [])
       : [];
     // **La caja chica** (2026-11-23, `caja.ts`): las entregas por recibir de
     // esta cuenta y, para pagos, cuántos movimientos faltan por revisar.

@@ -31,7 +31,7 @@ export const PALABRAS: Record<Accion, string> = {
   planilla: 'Mandar la planilla semanal al grupo',
   informe: 'Ver el informe de lo que se paga al equipo',
   estadisticas: 'Ver las estadísticas de reservas: cuántas, no-shows, plata, de dónde vienen',
-  pagar: 'Registrar pagos y confirmar la plata: comprobantes, pagos anotados, descuentos, cuentas y devoluciones',
+  pagar: 'Registrar pagos y confirmar la plata: comprobantes, pagos anotados, descuentos, el trato de un socio y devoluciones',
   sueldos: 'Ver y editar sueldos y cuentas bancarias',
   caja: 'Cobrar lo que falta de una mesa (efectivo, transferencia o tarjeta) y llevar la caja chica: gastos con su boleta y entregar la plata',
   recibirCaja: 'Recibir la plata de la caja chica y anotar qué se hizo con ella: un depósito o una compra, con su comprobante',

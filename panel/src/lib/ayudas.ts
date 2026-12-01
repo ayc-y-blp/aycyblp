@@ -194,8 +194,10 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Apreta la línea de una persona para ver y corregir su ficha.',
       'Desactivar la saca del planificador y le cierra su link, pero conserva '
       + 'todos sus turnos pasados.',
-      'Si cambias la cuenta bancaria o lo que se le paga a alguien y no haces '
-      + 'los pagos, queda por confirmar hasta que el encargado de pagos lo mire.',
+      'La cuenta bancaria y el pago por jornada se guardan directo y quedan en '
+      + 'la bitácora. La tarifa —hora extra, jornada de preparación, sueldo de '
+      + 'contrato o modalidad— queda por confirmar hasta que la mire el encargado '
+      + 'de operaciones, pagos o la gerencia.',
       'Administrar puestos abre la lista de puestos, donde también se ordenan '
       + 'con las flechas.',
       'Cambiarle el nombre a una persona o a un puesto se confirma, y sus '
@@ -261,9 +263,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'o + Sumar anotas un ajuste con su motivo y cómo se pagó, y ✓ Guardar, '
       + 'igual que en el equipo.',
       'Abajo, la lista de colaboradores guarda a los que se repiten, con su '
-      + 'monto habitual y su cuenta. Si cambias una cuenta o un monto y no '
-      + 'haces los pagos, queda por confirmar hasta que el encargado de pagos '
-      + 'lo mire.',
+      + 'monto habitual y su cuenta. La cuenta se guarda directo y queda en la '
+      + 'bitácora; un monto habitual cambiado queda por confirmar hasta que lo '
+      + 'mire el encargado de operaciones, pagos o la gerencia.',
       'Cambiarle el nombre a un colaborador se confirma, y sus días, pagos y '
       + 'boletas van con él. Si un nombre se corrigió en la planilla y quedó '
       + 'suelto, Es… le dice a quién corresponde.'
@@ -433,8 +435,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       'El filtro Sin marcar dice cuántas personas tienen días sin cerrar y deja '
       + 'solo a ellas: esos días no suman, así que mientras haya, los totales '
       + 'están incompletos.',
-      'En la línea de cada persona, 📋 Sueldo y 📋 Propina copian el monto '
-      + 'que falta, solo con números, para pegarlo en la transferencia. '
+      'En la línea de cada persona, 📋 Sueldo, 📋 Propina y 📋 Total copian el '
+      + 'monto que falta, solo con números, para pegarlo en la transferencia. '
       + '🏦 Datos bancarios copia su cuenta para agregarla en Mercado Pago: '
       + 'cada dato con el nombre de su campo —Nombre y apellido, RUT, Banco, '
       + 'Tipo de cuenta, Número de cuenta y E-mail—, y el botón ✨ del '
@@ -759,7 +761,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'Quitar lo apaga.'
     ],
     ojo: 'Un socio que agrega un vendedor desde la cotización nace con el trato '
-       + 'de partida y queda por confirmar: lo confirma el encargado de pagos.'
+       + 'de partida y queda por confirmar: lo confirman pagos o la gerencia, '
+       + 'y el vendedor tiene que confirmarlo con la gerencia.'
   },
 
   asistencia: {
@@ -1116,7 +1119,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Con un socio comercial',
     texto: [
       'El socio cobra su comisión por esta venta, y quien la vende, la parte de la suya que diga su ficha.',
-      'Un trato por confirmar lo confirma el encargado de pagos.'
+      'Un trato por confirmar lo confirman pagos o la gerencia: por favor, confírmalo con la gerencia.'
     ]
   },
   exclusivo: {

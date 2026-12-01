@@ -14,9 +14,11 @@
  *    Si el pago cambia después, la firma ya no calza y vuelve a la bandeja.
  * 2. **Un descuento de rectificación ya aplicado** (estándar o aprobado por
  *    operaciones): pagos lo ve y queda en `Descuento revisado`.
- * 3. **La cuenta bancaria o la tarifa** de alguien del equipo o de un extra,
- *    cambiada por quien no es pagos: queda *por confirmar* hasta que pagos
- *    la confirme, y el informe lo avisa antes de transferir.
+ * 3. **La tarifa** de alguien del equipo o de un extra, cambiada por quien
+ *    no puede confirmarla: queda *por confirmar* hasta que operaciones, pagos
+ *    o la gerencia la confirmen, y el informe lo avisa antes de transferir.
+ *    **La cuenta bancaria y el pago por jornada ya no** (2026-12-01): basta
+ *    la bitácora. Ver `SIN_CONFIRMAR`.
  *
  * Puro y con pruebas.
  */
@@ -102,16 +104,50 @@ export function cambiosDePlata(
 }
 
 /**
+ * **Lo que ya no se confirma** (2026-12-01, lo decidió el cliente al ver la
+ * bandeja: *"no se tiene que confirmar estos tipos de cambio, si quedan
+ * registrados en bitácora basta"*, y *"cuenta bancaria y pago por jornada sí
+ * se pueden cambiar"*). Estos dos se guardan directo y quedan en la bitácora
+ * con quién los cambió. Lo demás de `cambiosDePlata()` —la tarifa: hora extra,
+ * jornada de preparación, sueldo de contrato, modalidad, monto habitual de un
+ * extra— sigue pidiendo confirmación, **y la da el encargado de operaciones
+ * hacia arriba** (permiso `aprobar`), no solo pagos: *"para la tarifa, que lo
+ * tenga que confirmar por lo menos el encargado de operaciones"*.
+ */
+export const SIN_CONFIRMAR = ['cuenta bancaria', 'pago por jornada'];
+
+/** De lo que cambió, lo que todavía pide que alguien lo confirme. */
+export const quePideConfirmar = (que: string[]) => que.filter((x) => !SIN_CONFIRMAR.includes(x));
+
+/**
+ * **Lo que sigue pendiente de una marca guardada.** Una marca de antes del
+ * 2026-12-01 puede traer solo *cuenta bancaria* o *pago por jornada*: esa ya
+ * no está pendiente (`null`), sin tocar la planilla. Una sin detalle —el trato
+ * de un socio— se devuelve tal cual.
+ */
+export function pendienteDePlata(marca: string | undefined): { cuando: string; quien: string; firma: string } | null {
+  const m = partesMarca(marca);
+  if (!m) return null;
+  if (!m.firma) return m;
+  const queda = quePideConfirmar(m.firma.split(', ').filter(Boolean));
+  return queda.length ? { ...m, firma: queda.join(', ') } : null;
+}
+
+/**
  * **Lo que queda por confirmar después de guardar una ficha.** Si quien la
- * guarda es pagos y tocó la plata, queda confirmado: lo vio al escribirlo.
- * Si es otro, se suma a lo que ya estuviera pendiente, con su nombre.
+ * guarda puede confirmar (operaciones hacia arriba) y tocó la tarifa, queda
+ * confirmado: lo vio al escribirlo. Si es otro, se suma a lo que ya estuviera
+ * pendiente, con su nombre. La cuenta bancaria y el pago por jornada no dejan
+ * nada pendiente (`SIN_CONFIRMAR`).
  */
 export function porConfirmarDespues(previa: string, que: string[], quien: string, cuando: string,
-  esPagos: boolean): string {
-  if (!que.length) return previa ?? '';
-  if (esPagos) return '';
-  const antes = partesMarca(previa)?.firma.split(', ').filter(Boolean) ?? [];
-  const todo = [...antes, ...que.filter((x) => !antes.includes(x))];
+  confirma: boolean): string {
+  const pendiente = pendienteDePlata(previa);
+  const antes = pendiente?.firma.split(', ').filter(Boolean) ?? [];
+  const pide = quePideConfirmar(que);
+  if (!pide.length) return pendiente ? marcaPlata(pendiente.cuando, pendiente.quien, antes.join(', ')) : '';
+  if (confirma) return '';
+  const todo = [...antes, ...pide.filter((x) => !antes.includes(x))];
   return marcaPlata(cuando, quien, todo.join(', '));
 }
 

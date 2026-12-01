@@ -2340,7 +2340,9 @@ export default function CotizacionDialogo({
                   {socio && (
                     <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-hueso/70">
                       Comisión de {elegido?.nombre ?? 'el socio'} <AyudaCorta tema="comisionSocio" />
-                      {elegido?.porConfirmar && <b className="text-ambar-texto">Su trato está por confirmar.</b>}
+                      {/* **El aviso al vendedor** (2026-12-01, lo pidió el cliente: *"avisar
+                          al vendedor, por favor confirma este trato con la gerencia"*). */}
+                      {elegido?.porConfirmar && <b className="text-ambar-texto">Su trato está por confirmar: por favor, confirma este trato con la gerencia.</b>}
                     </p>
                   )}
                   {agregandoSocio && (

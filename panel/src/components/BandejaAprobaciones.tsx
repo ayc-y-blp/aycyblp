@@ -153,7 +153,7 @@ export default function BandejaAprobaciones({ pendientes, onCambio, verReserva }
     if (p.tipo === 'pago') return <><b>{p.pide}</b> anotó el pago de <b>{p.nombre}</b>{p.monto ? <> · {pesos(p.monto)}</> : null} · {dia}</>;
     if (p.tipo === 'descuentoVisto') return <><b>{p.pide}</b> aplicó <b className="text-ambar-texto">{p.porcentaje}%</b> de descuento · {p.nombre} · {dia}{p.aprobo && <> · lo aprobó {p.aprobo}</>}</>;
     if (p.tipo === 'cuenta' && p.de === 'socio') return <><b>{p.pide}</b> agregó el socio comercial <b>{p.nombre}</b>: <b className="text-ambar-texto">confirma su trato</b></>;
-    if (p.tipo === 'cuenta') return <><b>{p.pide}</b> cambió los datos de pago de <b>{p.nombre}</b> ({p.de === 'trabajador' ? 'equipo' : 'extras'}): <b className="text-ambar-texto">{p.que}</b></>;
+    if (p.tipo === 'cuenta') return <><b>{p.pide}</b> cambió la tarifa de <b>{p.nombre}</b> ({p.de === 'trabajador' ? 'equipo' : 'extras'}): <b className="text-ambar-texto">{p.que}</b></>;
     return <><b>{p.pide}</b> pide liberar {dia} para un <b className="text-morado-texto">🟣 evento exclusivo</b> · {p.cliente}</>;
   };
 
@@ -308,7 +308,7 @@ export default function BandejaAprobaciones({ pendientes, onCambio, verReserva }
                       : <>Ya rige: la reserva cuenta como {p.estado.toLowerCase()}. Revísalo contra el banco o la caja; si algo no calza, corrígelo en la reserva</>)}
                     {p.tipo === 'descuentoVisto' && <>Para <b>{p.nombre}</b> · {p.personas} {p.personas === 1 ? 'persona' : 'personas'} · ya rige en lo que se cobra</>}
                     {p.tipo === 'cuenta' && p.de === 'socio' && <>Ya se puede cotizar con él. Nació con el trato de partida —5% desde 22, 10% desde 55, 15% desde 77—: míralo en su tarjeta, <a className="text-oro underline" href={`/vendedores?usuario=${encodeURIComponent(p.id ?? '')}`}>Vendedores →</a>, y confírmalo</>}
-                    {p.tipo === 'cuenta' && p.de !== 'socio' && <>Ya rige. Antes de transferir, mira la ficha y confirma que los datos están bien</>}
+                    {p.tipo === 'cuenta' && p.de !== 'socio' && <>Ya rige. Mira la ficha y confirma que la tarifa está bien</>}
                     {p.tipo === 'caja' && p.que === 'recibir' && <>Al confirmar, queda a tu nombre: desde la caja anotas si la depositaste o compraste algo. Si recibiste otro monto, confírmalo en la caja</>}
                     {p.tipo === 'caja' && p.que === 'revisar' && <>Ya rigen: revisa en la caja las boletas, los depósitos y lo recibido</>}
                     {p.tipo === 'acuerdos' && <>Ya rige: va al contrato como la última cláusula. Si algo no corresponde, corrígelo en la cotización y avísale a {p.pide}{p.fecha ? <> · evento el {enPalabras(p.fecha)}</> : null}</>}

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { partesMarca } from '@/lib/plata';
+import { partesMarca, pendienteDePlata } from '@/lib/plata';
 import { conLecturas } from '@/lib/sheets';
 import { HOJA_TRABAJADORES, HOJA_TURNOS, HOJA_AJUSTES_SUELTOS, comoTurno } from '@/lib/equipo';
 import { HOJA_ACTIVIDADES, HOJA_COLABORADORES } from '@/lib/extras';
@@ -123,7 +123,8 @@ export const GET = conLecturas([HOJA_TURNOS, HOJA_ACTIVIDADES, HOJA_TRABAJADORES
     if (puedePagar) {
       for (const [lista, de] of [[gente, 'trabajador'], [colaboradores, 'colaborador']] as const) {
         for (const p of lista) {
-          const m = partesMarca(p.porConfirmar);
+          // Solo la tarifa: la cuenta y el pago por jornada ya no se confirman (2026-12-01).
+          const m = pendienteDePlata(p.porConfirmar);
           if (m) porConfirmar[normalizar(p.nombre)] = { que: m.firma || 'datos de pago', quien: m.quien, cuando: m.cuando, de };
         }
       }

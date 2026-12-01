@@ -354,7 +354,7 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
               <p className="min-w-[12rem] flex-1 text-[15px]">
                 <b className="text-ambar-texto">⚠ Trato por confirmar.</b>{' '}
                 Lo agregó {datos.ficha.porConfirmar.split(' · ')[1] || 'un vendedor'} con el trato de partida.
-                {datos.puedeEditar ? ' Revísalo abajo, en Cambiar el trato, y confírmalo.' : ' Lo confirma el encargado de pagos.'}
+                {datos.puedeEditar ? ' Revísalo abajo, en Cambiar el trato, y confírmalo.' : ' Lo confirman pagos o la gerencia: por favor, confirma este trato con la gerencia.'}
               </p>
               {datos.puedeEditar && (
                 <button type="button" className="boton !min-h-[44px] !border-verde-fuerte !text-[15px] !font-bold text-verde-texto"
