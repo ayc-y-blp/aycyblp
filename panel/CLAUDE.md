@@ -259,6 +259,25 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Mandar el link personal por WhatsApp (2026-12-01)
+
+Lo pidió el cliente con una foto de la ficha de un trabajador: *"agregar enviar
+por whatsapp"*.
+
+- ***💬 Enviar por WhatsApp***, al lado de *Copiar link personal*, en la ficha
+  de un trabajador (Equipo) y de un colaborador (Extras): la misma pieza,
+  `EnviarLink`. Abre WhatsApp con el teléfono de la ficha y el mensaje escrito:
+  *Hola Agustín, este es tu link personal para ver tu resumen y los próximos
+  turnos. Fíjalo en este chat para poder acceder siempre.* y el link en el
+  renglón de abajo (el texto lo dio el cliente).
+- **Sin link todavía, lo crea** (la misma llamada de *Copiar link personal*,
+  sin copiarlo) y abre el chat. La pestaña se abre al apretar, antes de
+  esperar: abierta después, el navegador la bloquea.
+- **Sin teléfono no sale.** Lo ve quien ya ve el bloque del link (`enviarLink`).
+- **El vendedor no lo tiene**: su ficha no guarda un teléfono.
+- **Ninguna lectura, permiso ni columna nueva.** Ninguna ayuda describe los
+  botones del link.
+
 ## Quien reserva queda en Clientes (2026-11-30)
 
 Lo preguntó el cliente: *"¿se guardan los clientes con sus datos de clientes

@@ -894,6 +894,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   `Empresa` en `Reservas`). Ver `panel/CLAUDE.md`.
   En el mismo PR (#405), **quien reserva queda en Clientes**, a mano a nombre de
   quien anotó y de Shopify sin vendedor (`fichaDeReserva()`).
+- **PR #405, mergeado el 01-12-2026** con el *"mergea"* del cliente;
+  `verificar.sh` dio 15 de 15 después. **Después, en un PR: *💬 Enviar por
+  WhatsApp* el link personal** de un trabajador o un colaborador (`EnviarLink`).
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
