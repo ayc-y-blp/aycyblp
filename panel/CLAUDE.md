@@ -568,7 +568,23 @@ boleta, Mercado Pago, la cocina y sus impresoras): el panel no la reemplaza.
 - **Las mesas de Fudo tienen un número único en todo el local** (lo confirmó
   el cliente el 2026-12-01): la anfitriona escribe solo el número. El salón
   queda para el caso raro de dos mesas con el mismo número.
-- **Lo que falta**: probarlo contra el Fudo de verdad con las credenciales.
+- **Cargar va apagado, también en producción** (el mismo día, lo decidió el
+  cliente: *"antes de poner algo en producción quiero un análisis… y de ahí
+  construyamos"*; eligió partir solo leyendo): `fudoEscribe()` pide además
+  `FUDO_CARGA=si`. Sin esa variable, el panel lee y muestra lo que cargaría.
+- **`GET /api/fudo/diagnostico`** (solo el administrador): qué recursos de
+  Fudo responden con esta llave, los nombres de sus roles y los nombres de los
+  campos de la última venta, **sin valores**. Los permisos son del usuario de
+  Fudo al que soporte asoció la llave, no de la llave.
+- **Cómo se prueba**: las credenciales también en *Preview*; una versión de
+  prueba lee el Fudo real y nunca escribe. La carga, con una mesa de prueba en
+  Fudo que después se anula: Fudo no tiene ambiente de prueba.
+- **Lo que la API permite** (su especificación, `api.fu.do/v1alpha1/openapi.yml`):
+  leer casi todo; agregar ítems y descuentos a una venta abierta, cambiarle el
+  comentario, el nombre, las personas, la mesa y el estado; crear clientes,
+  productos, mesas y gastos. **No deja abrir una venta ni registrar su pago.**
+- **Lo que falta**: mirar el diagnóstico con las credenciales de verdad y
+  ajustar `leerVentas()` si hace falta.
 
 ## Mandar el link personal por WhatsApp (2026-12-01)
 

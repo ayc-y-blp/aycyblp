@@ -23,8 +23,14 @@ export function fudoEncendido(): boolean {
   return !!(process.env.FUDO_API_KEY && process.env.FUDO_API_SECRET);
 }
 
+/**
+ * **Cargar en Fudo va apagado hasta probarlo** (2026-12-01, lo decidió el
+ * cliente: partir solo leyendo): además de producción, pide `FUDO_CARGA=si`.
+ * Sin esa variable el panel lee de Fudo y muestra lo que cargaría, sin
+ * escribir nada, también en producción.
+ */
 export function fudoEscribe(): boolean {
-  return fudoEncendido() && process.env.VERCEL_ENV === 'production';
+  return fudoEncendido() && process.env.VERCEL_ENV === 'production' && process.env.FUDO_CARGA === 'si';
 }
 
 const memoria: { token?: string; vence?: number } = {};
