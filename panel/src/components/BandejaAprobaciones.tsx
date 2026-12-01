@@ -151,8 +151,18 @@ export default function BandejaAprobaciones({ pendientes, onCambio, verReserva, 
     if (p.tipo === 'cupo') return <><b>{p.pide}</b> pide subir el cupo a <b className="text-ambar-texto">{p.cupoPedido}</b> · {dia}</>;
     if (p.tipo === 'sobrecupo') return <>{dia}: <b className="text-rojo-texto">{p.exceso} {p.exceso === 1 ? 'persona' : 'personas'} sobre el cupo</b> ({p.tomadas} de {p.cupoActual})</>;
     // **Cobrado en la mesa** (2026-11-23): lo que se revisa es lo cobrado ahí, no el total de la reserva.
-    if (p.tipo === 'pago' && p.cobro) return <><b>{p.pide}</b> cobró en la mesa a <b>{p.nombre}</b> · {pesos(p.cobrado ?? 0)} · {dia}</>;
-    if (p.tipo === 'pago') return <><b>{p.pide}</b> anotó el pago de <b>{p.nombre}</b>{p.monto ? <> · {pesos(p.monto)}</> : null} · {dia}</>;
+    if (p.tipo === 'pago' && p.cobro) return <><b>{p.pide}</b> cobró en la mesa a <b>{p.nombre}</b> · <b>{pesos(p.cobrado ?? 0)}</b> · {dia}</>;
+    // **Siempre con cuánto** (2026-12-01, `pagadoDe()`): sin monto en la
+    // reserva, el valor final de la mesa; si no está en ninguna parte, se dice.
+    // Una abonada sigue con su total aquí y lo abonado en la pastilla.
+    if (p.tipo === 'pago') {
+      const cuanto = p.canje ? null
+        : p.monto ? <b>{pesos(p.monto)}</b>
+        : p.deLaMesa && p.pagado ? <><b>{pesos(p.pagado)}</b> <span className="text-hueso/70">total de la mesa</span></>
+        : p.estado === 'Abonada' && p.pagado ? null
+        : <b className="text-ambar-texto">sin monto anotado</b>;
+      return <><b>{p.pide}</b> anotó el pago de <b>{p.nombre}</b>{cuanto ? <> · {cuanto}</> : null} · {dia}</>;
+    }
     if (p.tipo === 'descuentoVisto') return <><b>{p.pide}</b> aplicó <b className="text-ambar-texto">{p.porcentaje}%</b> de descuento · {p.nombre} · {dia}{p.aprobo && <> · lo aprobó {p.aprobo}</>}</>;
     if (p.tipo === 'cuenta' && p.de === 'socio') return <><b>{p.pide}</b> agregó el socio comercial <b>{p.nombre}</b>: <b className="text-ambar-texto">confirma su trato</b></>;
     if (p.tipo === 'cuenta') return <><b>{p.pide}</b> cambió la tarifa de <b>{p.nombre}</b> ({p.de === 'trabajador' ? 'equipo' : 'extras'}): <b className="text-ambar-texto">{p.que}</b></>;

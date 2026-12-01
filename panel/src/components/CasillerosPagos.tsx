@@ -28,7 +28,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import BandejaAprobaciones from './BandejaAprobaciones';
 import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
-import { DE_PAGOS, type Pendiente } from '@/lib/aprobaciones';
+import { DE_PAGOS, totalPagado, type Pendiente } from '@/lib/aprobaciones';
 import { porPagarDe, type DatosDelInforme, type PorPagar, type Seccion } from '@/lib/porPagar';
 import { enPesos } from '@/lib/ocupacion';
 import { hoy, enCorto } from '@/lib/fechas';
@@ -77,7 +77,12 @@ export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPaga
   const deLista = (l: Lista) => pendientes.filter((p) => casilleroDe(p) === l);
   const secciones = SECCIONES.map((s) => ({ ...s, r: porPagar?.[s.clave] as PorPagar | undefined }))
     .filter((s) => (s.r?.personas ?? 0) > 0);
-  const listas = soloPorPagar ? [] : LISTAS.map((l) => ({ ...l, n: deLista(l.clave).length })).filter((l) => l.n > 0);
+  // **Pagos por revisar dice cuánto se pagó** (2026-12-01, lo pidió el cliente:
+  // *"muestra también el total de lo que ha pagado en esa vista"*): la suma de
+  // los pagos de reserva de la lista (`totalPagado()`), como el monto de los
+  // casilleros de por pagar.
+  const listas = soloPorPagar ? [] : LISTAS.map((l) => ({ ...l, n: deLista(l.clave).length,
+    pagado: l.clave === 'revisar' ? totalPagado(deLista(l.clave)) : 0 })).filter((l) => l.n > 0);
 
   const cuenta = secciones.reduce((n, x) => n + (x.r?.personas ?? 0), 0) + listas.reduce((n, l) => n + l.n, 0);
   const hayRojo = secciones.some((x) => x.r?.atrasado);
@@ -116,7 +121,9 @@ export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPaga
             <span data-numero className="text-[26px] font-bold leading-none tabular-nums text-ambar-texto">{l.n}</span>
             <span className="min-w-0 flex-1">
               <span className="block text-[14px] font-bold leading-tight"><span aria-hidden>{l.icono} </span>{l.titulo}</span>
-              <span className="block text-[13px] leading-tight text-hueso/70">{l.nota} {abiertaAhora === l.clave ? '▴' : '▾'}</span>
+              <span className="block text-[13px] leading-tight text-hueso/70">
+                {l.pagado > 0 && <><b className="text-hueso">{enPesos(l.pagado)}</b> pagado · </>}{l.nota} {abiertaAhora === l.clave ? '▴' : '▾'}
+              </span>
             </span>
           </button>
         ))}

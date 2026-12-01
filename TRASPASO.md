@@ -994,6 +994,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
 - **El botón *⇄ Ir a Asados y Corderos* se ve en producción** (01-12-2026, lo
   preguntó el cliente): porque `AYC_GOOGLE_SHEET_ID` está en Production y la
   cuenta tiene rol allá. Dijo *"déjalo como es"*.
+- **Cada pago por revisar dice cuánto se pagó** (01-12-2026, lo pidió el
+  cliente con una foto de *Pagos por revisar*): el monto; sin monto, el total de
+  la mesa; si no está, *sin monto anotado*. Y el casillero *Pagos por revisar*
+  suma lo pagado. En un PR, en preview hasta el *"mergea"*. Ver
+  `panel/CLAUDE.md`, "Cada pago por revisar dice cuánto se pagó".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
