@@ -341,8 +341,13 @@ export default function RecepcionVista() {
                       marca *≠ Acordado* en su columna de ancho fijo, en un
                       renglón propio; antes la marca iba pegada al menú y
                       quedaba en otro lugar en cada tarjeta. El menú conserva
-                      todo el ancho: con tres columnas se partía letra a letra. */}
-                  <span className="grid grid-cols-[minmax(0,1fr)_6.5rem] items-center gap-x-2">
+                      todo el ancho: con tres columnas se partía letra a letra.
+                      **En el celular, la marca mide lo que necesita** (2026-12-01):
+                      con sus 6,5rem fijas, quién la gestiona quedaba en unos
+                      60px y se partía letra a letra (*Marc / ela / Díaz*). Ahí
+                      las tarjetas van una debajo de la otra: la columna fija es
+                      desde 640px. */}
+                  <span className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 sm:grid-cols-[minmax(0,1fr)_6.5rem]">
                     <span data-columna={`gestiona-${lugar % 2}`} className="block min-w-0 leading-tight">
                       <Gestiona nombre={r.gestiona} className="!whitespace-normal break-words" />
                     </span>
