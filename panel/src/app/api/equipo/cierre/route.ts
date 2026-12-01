@@ -4,6 +4,10 @@ import { exigir, quienEs } from '@/lib/permisos';
 import { cerrarDia, reabrirDia, leerTurnos, leerExtras, anotar } from '@/lib/datos';
 import { sePuedeCerrar, yaLlego } from '@/lib/cierres';
 import { esFecha, hoy } from '@/lib/fechas';
+import { fudoEncendido } from '@/lib/fudoApi';
+import { empresaActual, laCasa } from '@/lib/empresa';
+import { cierreFudoDelDia } from '@/lib/fudoCierreDelDia';
+import { porQueNoCierra } from '@/lib/fudoCierre';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,6 +71,19 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
         { error: 'Para cerrar el día no puede quedar nadie sin marcar si vino o no.' },
         { status: 400 }
       );
+    }
+
+    // **Con algo pendiente en Fudo, el día no se cierra** (2026-12-01, lo
+    // decidió el cliente): una mesa que sigue abierta allá, o una reserva
+    // que llegó y no tiene venta. Si Fudo no contesta, no frena: el cierre
+    // no puede depender de que la caja esté arriba.
+    if (fudoEncendido() && empresaActual().id === laCasa().id) {
+      let pendiente = '';
+      try { pendiente = porQueNoCierra(await cierreFudoDelDia(fecha)); } catch { /* Fudo no contestó */ }
+      if (pendiente) {
+        return NextResponse.json({ error:
+          `Todavía no se puede cerrar: ${pendiente}. Míralo en "El día en Fudo", en la página del día.` }, { status: 400 });
+      }
     }
 
     await cerrarDia(fecha, quien.usuario);

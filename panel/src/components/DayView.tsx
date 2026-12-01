@@ -32,6 +32,7 @@ import { PieCorreccion } from './Correccion';
 import { cambioDeBorrarReserva, cambioDeAsistencia, textoDeCambios } from '@/lib/correccion';
 import PastillaPago from './PastillaPago';
 import Azulejo from './Azulejo';
+import FudoDelDia from './FudoDelDia';
 import RectificarReserva from './RectificarReserva';
 import { partirAviso } from './AvisosRecepcion';
 import { BotonMias } from './BotonMias';
@@ -1254,6 +1255,14 @@ export default function DayView(
       )}
       </div>
       </div>
+
+      {/* **🧾 El día en Fudo** (2026-12-01): lo vendido y cobrado allá, y lo que
+          no calza con las reservas. Para quien planifica el equipo (el
+          encargado de turno hacia arriba); se carga solo en un día abierto
+          que ya llegó, que es el que hay que cerrar. */}
+      {conEquipo && fecha <= hoy() && todas && (
+        <FudoDelDia fecha={fecha} cargarSolo={!!equipo && !diaCerrado} version={delDia.length} />
+      )}
 
       {/* **Las mesas** (2026-11-17, lo pidió el cliente): el valor final de
           cada mesa y la gente que se sumó, para que la gerencia lo compare

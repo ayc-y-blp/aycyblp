@@ -1896,6 +1896,17 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Si algo quedó mal, lo corrige el encargado de turno, el de operaciones o quien hace los pagos —lo que cambió queda en la bitácora, con su nombre—, o se compensa con un ajuste en la semana siguiente.'
     ]
   },
+  fudoDelDia: {
+    titulo: 'El día en Fudo',
+    texto: [
+      'Lo que Fudo vendió y cobró ese día, por medio de pago, y la propina. El panel solo lo lee: no cambia nada en Fudo.',
+      'Abajo, lo que no calza con las reservas. En rojo, lo que no deja cerrar el día: una mesa que sigue abierta en '
+      + 'Fudo, o una reserva que llegó y no tiene venta (falta escribir su mesa, o el número no es el de Fudo).',
+      'En ámbar, las mesas donde Fudo cobró menos que lo esperado por su reserva: se avisa para revisarlas y no frena. '
+      + 'Que una mesa cobre más es normal, y no se marca.',
+      'Sin reserva es lo vendido a quien llegó sin reservar. Fudo no avisa los cambios: ↻ Traer de Fudo vuelve a preguntar.'
+    ]
+  },
   propinaDia: {
     titulo: 'Propina del día',
     texto: [

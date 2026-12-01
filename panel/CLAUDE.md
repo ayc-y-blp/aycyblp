@@ -506,6 +506,56 @@ agregar también… productos cotizados, sin gastar espacio de más"*.
   ya venían en esas tandas). **Ningún permiso ni columna nueva.** **Ayuda**:
   `cotizadoDia` y el `?` del calendario.
 
+## El día en Fudo, contra las reservas (2026-12-01)
+
+Lo pidió el cliente después de la propina: *"dale con el cierre del día"*.
+Eligió, en preguntas con alternativas: lo ve **también el encargado de turno**;
+una mesa se marca **solo si Fudo cobró menos** que lo esperado; y, al cerrar el
+día, **no deja cerrar** con algo pendiente (la opción recomendada era avisar sin
+frenar; eligió la estricta).
+
+- **Bloque *🧾 El día en Fudo* en la página del día** (`FudoDelDia`), sobre
+  *Las mesas*, plegado. En el botón: cuántas ventas y cuánto, y *N pendientes
+  para cerrar* en rojo, *N mesas cobraron menos* en ámbar o *✓ calza con las
+  reservas*. Abierto:
+  - **los números del día**, con `Azulejo`: vendido en Fudo, lo cobrado por
+    cada medio de pago, la propina y lo vendido sin reserva;
+  - ***Siguen abiertas en Fudo*** y ***Llegaron y no tienen venta en Fudo***
+    (falta escribir la mesa, el número no está en Fudo, o hay dos salones con
+    ese número), en rojo: **son lo que no deja cerrar**;
+  - ***Fudo cobró menos que lo esperado***, en ámbar: se avisa, no frena;
+  - *↻ Traer de Fudo*.
+- **La cuenta** (`cierreFudo()` en `lib/fudoCierre.ts`, pura y con pruebas):
+  las ventas del día sin las anuladas; cada reserva que **llegó** (*Vino*) se
+  junta con la venta de su mesa (`ventaDeLaReserva()`); lo esperado es lo que
+  el panel cargaría en Fudo (`itemsParaFudo()`: una ya pagada en Shopify
+  espera $0), **sumado por venta** si dos reservas comparten mesa; *sin
+  reserva* son las ventas que no calzan con ninguna.
+- **El día no se cierra con algo pendiente** (`/api/equipo/cierre`,
+  `porQueNoCierra()`): responde *Todavía no se puede cerrar: 1 mesa sigue
+  abierta en Fudo (…) y 2 reservas que llegaron no tienen venta en Fudo (…)*.
+  **Si Fudo no contesta, no frena**: el cierre no puede depender de que la caja
+  esté arriba. Corregir un día ya cerrado no cambia.
+- **Quién**: quien planifica el equipo (`equipo`: el encargado de turno,
+  operaciones, pagos, la gerencia y el administrador). La anfitriona y el
+  vendedor no. **Ningún permiso nuevo.**
+- **Cuándo pregunta**: sola en un día abierto que ya llegó (el que hay que
+  cerrar); en uno ya cerrado, al abrir el bloque. Un día futuro no lo trae.
+- **Lecturas de Google**: `GET /api/fudo/cierre`, una tanda (Reservas, Menús,
+  Presupuestos y sus líneas), que se suma al abrir la página de un día abierto
+  para esos roles, y otra al cerrar el día. Con Fudo apagado, ninguna.
+  **Ninguna columna.**
+- **Ayuda**: `fudoDelDia`.
+- **Probado en el panel de ejemplo con el Fudo de mentira** (viernes 13, como
+  encargado de turno, a 1280 y 393px): los números, las dos mesas abiertas y
+  la reserva sin mesa escrita. **No se vio de punta a punta el rechazo al
+  cerrar** (en el ejemplo ese día tiene gente sin marcar y lo frena antes la
+  regla de siempre): lo cubren las pruebas de `porQueNoCierra()`.
+- **Lo que puede trabar**: una reserva marcada *Vino* que en Fudo no se
+  atiende en una mesa con número (un evento grande en una sola cuenta, un
+  canje) no deja cerrar hasta escribirle la mesa de su venta. Se le dijo al
+  cliente.
+
 ## La propina del día, de Fudo y aparte (2026-12-01)
 
 Lo pidió el cliente al ver llegar la propina de una mesa desde Fudo: *"sería

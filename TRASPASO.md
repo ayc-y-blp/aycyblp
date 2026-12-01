@@ -974,9 +974,13 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *Integraciones* de Fudo, al que el cliente le marcó solo permisos de ver; no
   puede escribir. **Cargar los menús en la mesa va apagado** (`FUDO_CARGA`),
   hasta probarlo con una mesa de prueba y dar en Fudo *Crear adiciones*. Las
-  credenciales están en Production y en Preview. Lo que sigue: el cierre del
-  día (lo cobrado en Fudo contra lo esperado). Ver `panel/CLAUDE.md`, "Fudo,
-  conectado por su API" y "La propina del día, de Fudo y aparte".
+  credenciales están en Production y en Preview. **El día en Fudo, PR #419**:
+  un bloque en la página del día con lo vendido y cobrado en Fudo y lo que no
+  calza con las reservas, para el encargado de turno hacia arriba; **el día no
+  se cierra** con una mesa abierta en Fudo o una reserva que llegó sin venta
+  (si Fudo no contesta, no frena). Ver `panel/CLAUDE.md`, "Fudo,
+  conectado por su API", "La propina del día, de Fudo y aparte" y "El día en
+  Fudo, contra las reservas".
 - **El botón *⇄ Ir a Asados y Corderos* se ve en producción** (01-12-2026, lo
   preguntó el cliente): porque `AYC_GOOGLE_SHEET_ID` está en Production y la
   cuenta tiene rol allá. Dijo *"déjalo como es"*.
