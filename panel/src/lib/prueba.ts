@@ -8855,5 +8855,48 @@ console.log('\nA quién falta pagarle (2026-12-01)');
   ok(P.tomarDeFudo({ fudo: 0, aparte: 40000, hayFila: false }, 52750).aparte === 0, 'y si Fudo dice más, manda Fudo');
 }
 
+/* ---------- el día en Fudo, contra las reservas (2026-12-01) ---------- */
+{
+  const FC = await import('./fudoCierre.ts');
+  type V = import('./fudoVentas.ts').VentaFudo;
+  const v = (x: Partial<V>): V => ({ id: '1', estado: 'CLOSED', creada: '2026-11-28T17:00:00Z', mesa: 0, salon: 'Salón',
+    personas: 2, total: 0, pagos: [], propina: 0, items: [], ...x });
+  const menusF = [{ nombre: 'Tradiciones', precioEnLinea: 44000, precioEnLocal: 49000 }] as unknown as Parameters<typeof FC.cierreFudo>[2];
+  const res = (x: Record<string, unknown>) => ({ ...r({ fecha: '2026-11-28', asistencia: 'Sí', estadoPago: 'pending',
+    tipoPago: '', menu: '2 × Tradiciones', personas: 2 }), ...x }) as unknown as Parameters<typeof FC.cierreFudo>[0][number];
+  const ventasF = [
+    v({ id: 'a', mesa: 12, total: 120000, pagos: [{ medio: 'Tarjeta', monto: 100000 }, { medio: 'Efectivo', monto: 20000 }], propina: 12000 }),
+    v({ id: 'b', mesa: 5, total: 60000, pagos: [{ medio: 'Tarjeta', monto: 60000 }] }),
+    v({ id: 'c', mesa: 7, total: 30000, estado: 'IN-COURSE' }),
+    v({ id: 'd', mesa: 9, total: 99999, estado: 'CANCELED', propina: 5000 }),
+    v({ id: 'e', mesa: 20, total: 45000, pagos: [{ medio: 'Efectivo', monto: 45000 }], propina: 3000 })
+  ];
+  const c = FC.cierreFudo([
+    res({ id: 'MANUAL-1', nombre: 'Ana', numeroMesa: '12' }),
+    res({ id: 'MANUAL-2', nombre: 'Luis', numeroMesa: '5' }),
+    res({ id: 'MANUAL-3', nombre: 'Rosa', numeroMesa: '' }),
+    res({ id: 'MANUAL-4', nombre: 'Paz', numeroMesa: '33' }),
+    res({ id: 'MANUAL-5', nombre: 'No llegó', numeroMesa: '', asistencia: '' })
+  ], ventasF, menusF, { presupuestos: [], lineas: [] });
+  ok(c.ventas === 4 && c.total === 255000 && c.propina === 15000, 'los números del día salen de las ventas, sin las anuladas');
+  ok(c.pagos[0].medio === 'Tarjeta' && c.pagos[0].monto === 160000 && c.pagos[1].monto === 65000, 'lo cobrado se suma por medio de pago');
+  ok(c.abiertas.length === 1 && c.abiertas[0].mesa.includes('7'), 'una mesa que sigue abierta en Fudo');
+  ok(c.sinVenta.length === 2 && c.sinVenta[0].motivo === 'mesa' && c.sinVenta[1].motivo === 'venta',
+     'las que llegaron sin mesa escrita o con una mesa que no está en Fudo; la que no llegó no cuenta');
+  ok(c.cobroMenos.length === 1 && c.cobroMenos[0].nombres === 'Luis' && c.cobroMenos[0].esperado === 98000 && c.cobroMenos[0].enFudo === 60000,
+     'se marca solo la mesa donde Fudo cobró menos que lo esperado; la que cobró más, no');
+  ok(c.sinReserva.mesas === 2 && c.sinReserva.total === 75000, 'lo vendido sin reserva: las ventas que no calzan con ninguna');
+  ok(c.frenan === 3 && FC.porQueNoCierra(c).includes('1 mesa sigue abierta') && FC.porQueNoCierra(c).includes('2 reservas que llegaron no tienen'),
+     'frenan el cierre las mesas abiertas y las reservas sin venta');
+  ok(FC.porQueNoCierra({ abiertas: [], sinVenta: [] }) === '', 'sin nada pendiente, se puede cerrar');
+  const dos = FC.cierreFudo([res({ id: 'MANUAL-1', nombre: 'Ana', numeroMesa: '12' }), res({ id: 'MANUAL-6', nombre: 'Eva', numeroMesa: 'mesa 12' })],
+    ventasF.slice(0, 1), menusF, { presupuestos: [], lineas: [] });
+  ok(dos.cobroMenos.length === 1 && dos.cobroMenos[0].esperado === 196000 && dos.cobroMenos[0].nombres === 'Ana, Eva',
+     'dos reservas en la misma mesa: lo esperado se suma');
+  const pagada = FC.cierreFudo([res({ id: '1907', nombre: 'Pía', numeroMesa: '5', estadoPago: 'paid', tipoPago: 'Pago directo' })],
+    [v({ id: 'b', mesa: 5, total: 0 })], menusF, { presupuestos: [], lineas: [] });
+  ok(pagada.cobroMenos.length === 0 && pagada.frenan === 0, 'una ya pagada en Shopify no espera cobro en Fudo');
+}
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);
