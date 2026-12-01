@@ -1005,7 +1005,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   en cada tarjeta de la Recepción y en la línea de la página del día, sin abrir
   la reserva, y lo primero al apretar *Llegó* (se guarda con la llegada).
   También antes de la apertura. **PR #425, mergeado el 01-12-2026** con el
-  *"mergea"* del cliente. Ver `panel/CLAUDE.md`, "La mesa, a un toque". Y en el
+  *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "La mesa, a un toque". Y en el
   celular, quién gestiona la reserva ya no se parte letra a letra en la
   Recepción (PR #426).
 - **Las tareas no llegan al instante** (01-12-2026, lo preguntó el cliente): se
