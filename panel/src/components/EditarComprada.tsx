@@ -20,6 +20,7 @@ import Dialogo from './Dialogo';
 import AyudaCorta from './AyudaCorta';
 import { avisar } from './AvisoFlotante';
 import { ElegirAgregados, conPrecio } from './MesaReserva';
+import ElegirMesas from './ElegirMesas';
 import { leerAgregados, escribirAgregados, leerPrecios, textoPrecios, llegadaDe, type Agregado } from '@/lib/mesa';
 import { menuEfectivo, personasEfectivas } from '@/lib/rectificacion';
 import type { Reserva } from '@/lib/tipos';
@@ -130,8 +131,8 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
                 onChange={(e) => setTelefono(e.target.value)} /></label>
             <label className="flex items-center gap-2"><span className={ROTULO}>Día</span>
               <input type="date" className={CAMPO} value={fecha} min={hoy} onChange={(e) => e.target.value && setFecha(e.target.value)} /></label>
-            <label className="flex items-center gap-2"><span className={ROTULO}>Mesa</span>
-              <input className={CAMPO} value={mesa} maxLength={30} placeholder="12 o Terraza 3" onChange={(e) => setMesa(e.target.value)} /></label>
+            <div className="flex items-center gap-2"><span className={ROTULO}>Mesa</span>
+              <ElegirMesas className="min-w-0 flex-1" valor={mesa} fecha={fecha} propia={r.id} onCambio={setMesa} /></div>
             <label className="flex items-center gap-2"><span className={ROTULO}>Nota</span>
               <input className={CAMPO} value={nota} maxLength={200} placeholder="Traen torta, llegan tarde…" onChange={(e) => setNota(e.target.value)} /></label>
           </section>

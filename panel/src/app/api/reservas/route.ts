@@ -192,7 +192,7 @@ export const POST = conLecturas([], async function POST(req: Request) {
       // nace sin ella, que es lo que de verdad pasó.
       tipoPago: '', estadoPago: b.estadoPago ?? '',
       notaPago: String(b.notaPago ?? '').trim(),
-      numeroMesa: String(b.numeroMesa ?? '').trim().slice(0, 30),
+      numeroMesa: String(b.numeroMesa ?? '').trim().slice(0, 80),
       empresaReserva: String(b.empresaReserva ?? '').trim().slice(0, 80),
       // El show de quien come a la carta (2026-11-28): se limpia en `textoShowAparte()`.
       showAparte: textoShowAparte(showAparte(b.showAparte)),

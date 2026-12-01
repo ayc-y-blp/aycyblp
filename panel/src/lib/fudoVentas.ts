@@ -140,13 +140,66 @@ export function mesaDeTexto(escrito: string | undefined): { numero: number; salo
 }
 
 /**
- * **La venta de Fudo de esta reserva**: la de su mesa ese día. Si hay varias
+ * **Una reserva puede tener varias mesas** (2026-12-01, lo pidió el cliente:
+ * *"una reserva grande… se va a distribuir en distintas mesas… agrego mesa,
+ * escribo 11, aprieto agregar otra mesa, escribo la 12"*). Se guardan en la
+ * misma columna, separadas por coma: *"11, 12"*, *"Terraza 3, 14"*.
+ */
+export function mesasEscritas(escrito: string | undefined): string[] {
+  const vistas = new Set<string>();
+  return String(escrito ?? '').split(/[,;]|\s+y\s+/i).map((x) => x.trim()).filter((x) => {
+    const k = comparable(x);
+    if (!x || vistas.has(k)) return false;
+    vistas.add(k);
+    return true;
+  });
+}
+
+/** Las mesas, como se guardan: en el orden en que se eligieron, sin repetir. */
+export const juntarMesas = (mesas: string[]) => mesasEscritas(mesas.join(', ')).join(', ');
+
+/**
+ * **Las ventas de Fudo de una reserva**: la de cada una de sus mesas ese día
+ * (`ventaDeLaReserva()` por mesa). `faltan` trae las mesas escritas que no
+ * tienen venta, o que no se pueden identificar; sin ninguna mesa escrita,
+ * falta `mesa`.
+ */
+export function ventasDeLaReserva(mesaEscrita: string | undefined, ventas: VentaFudo[]):
+  { ventas: VentaFudo[]; faltan: { mesa: string; motivo: 'mesa' | 'venta' | 'ambigua' }[] } {
+  const mesas = mesasEscritas(mesaEscrita);
+  if (!mesas.length) return { ventas: [], faltan: [{ mesa: '', motivo: 'mesa' }] };
+  const encontradas = new Map<string, VentaFudo>();
+  const faltan: { mesa: string; motivo: 'mesa' | 'venta' | 'ambigua' }[] = [];
+  for (const m of mesas) {
+    const e = unaVenta(m, ventas);
+    if ('falta' in e) faltan.push({ mesa: m, motivo: e.falta });
+    else encontradas.set(e.venta.id, e.venta);
+  }
+  return { ventas: [...encontradas.values()], faltan };
+}
+
+/**
+ * La venta de la **primera** mesa de la reserva: es donde se carga
+ * (`/api/fudo/cargar`), que agrega los menús a una sola venta abierta.
+ */
+export function ventaDeLaReserva(mesaEscrita: string | undefined, ventas: VentaFudo[]):
+  { venta: VentaFudo } | { falta: 'mesa' | 'venta' | 'ambigua' } {
+  const mesas = mesasEscritas(mesaEscrita);
+  if (!mesas.length) return { falta: 'mesa' };
+  // Si alguna de sus mesas sigue abierta, esa: es la que se puede cargar.
+  const todas = mesas.map((m) => unaVenta(m, ventas));
+  const abierta = todas.find((e) => 'venta' in e && e.venta.estado === 'IN-COURSE');
+  return abierta ?? todas[0];
+}
+
+/**
+ * **La venta de Fudo de una mesa**: la de esa mesa ese día. Si hay varias
  * —la mesa se usó dos veces—, la que sigue abierta, y si no, la última. Una
  * anulada no cuenta. **Con el salón escrito, tiene que calzar**; sin salón,
  * vale cualquiera con ese número, salvo que haya dos salones con esa mesa:
  * ahí no se adivina y responde `ambigua`.
  */
-export function ventaDeLaReserva(mesaEscrita: string | undefined, ventas: VentaFudo[]):
+function unaVenta(mesaEscrita: string | undefined, ventas: VentaFudo[]):
   { venta: VentaFudo } | { falta: 'mesa' | 'venta' | 'ambigua' } {
   const mesa = mesaDeTexto(mesaEscrita);
   if (!mesa) return { falta: 'mesa' };
@@ -176,8 +229,62 @@ export interface ResumenVenta {
   cargados: number;
 }
 
+/** Una mesa del local, como está en Fudo. */
+export interface MesaFudo { numero: number; salon: string }
+
+/**
+ * **Las mesas que existen en Fudo** (`GET /tables?include=room`), por salón y
+ * número: son las teclas con que se elige la mesa de una reserva.
+ */
+export function leerMesas(respuesta: { data?: Recurso[]; included?: Recurso[] }): MesaFudo[] {
+  const salones = new Map((respuesta?.included ?? []).filter((x) => x.type === 'Room').map((x) => [x.id, texto(x.attributes?.name)]));
+  const mesas = (respuesta?.data ?? []).map((m) => ({
+    numero: numero(m.attributes?.number),
+    salon: salones.get(refs(m, 'room')[0]?.id ?? '') ?? ''
+  })).filter((m) => m.numero > 0);
+  return mesas.sort((a, b) => a.salon.localeCompare(b.salon, 'es') || a.numero - b.numero);
+}
+
+/**
+ * Cómo se escribe una mesa de Fudo en la reserva: **solo el número**, salvo
+ * que ese número exista en más de un salón (ahí va *"Terraza 12"*, que es lo
+ * que `ventaDeLaReserva()` necesita para no adivinar).
+ */
+export function textoDeMesa(m: MesaFudo, todas: MesaFudo[]): string {
+  const repetida = todas.filter((x) => x.numero === m.numero).length > 1;
+  return repetida && m.salon ? `${m.salon} ${m.numero}` : String(m.numero);
+}
+
+/** Si lo escrito en la reserva es esa mesa de Fudo. */
+export function esLaMesa(escrita: string, m: MesaFudo): boolean {
+  const e = mesaDeTexto(escrita);
+  if (!e || e.numero !== m.numero) return false;
+  return !e.salon || comparable(m.salon).includes(e.salon) || e.salon.includes(comparable(m.salon) || '\u0000');
+}
+
 /** La marca que deja el panel en cada ítem que carga, para no cargar dos veces. */
 export const marcaPanel = (idReserva: string) => `Panel · ${idReserva}`;
+
+/**
+ * **Varias ventas, como una sola** (2026-12-01): la de una reserva repartida
+ * en varias mesas. Suma el total, lo pagado por medio y la propina; sigue
+ * *abierta* si alguna lo está.
+ */
+export function resumenVentas(ventas: VentaFudo[], idReserva = ''): ResumenVenta {
+  const partes = ventas.map((v) => resumenVenta(v, idReserva));
+  if (partes.length === 1) return partes[0];
+  const porMedio = new Map<string, number>();
+  for (const p of partes) for (const x of p.pagos) porMedio.set(x.medio, (porMedio.get(x.medio) ?? 0) + x.monto);
+  const suma = (k: 'personas' | 'total' | 'pagado' | 'falta' | 'propina' | 'cargados') => partes.reduce((n, p) => n + p[k], 0);
+  return {
+    id: partes.map((p) => p.id).join('+'),
+    abierta: partes.some((p) => p.abierta),
+    mesa: partes.map((p) => p.mesa).join(' + '),
+    personas: suma('personas'), total: suma('total'), pagado: suma('pagado'), falta: suma('falta'),
+    pagos: [...porMedio].map(([medio, monto]) => ({ medio, monto })),
+    propina: suma('propina'), cargados: suma('cargados')
+  };
+}
 
 export function resumenVenta(v: VentaFudo, idReserva = ''): ResumenVenta {
   // Lo pagado por medio, sumado: dos pagos con tarjeta son una sola línea.

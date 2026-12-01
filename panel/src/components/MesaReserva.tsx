@@ -20,6 +20,7 @@
 import { useEffect, useState } from 'react';
 import AyudaCorta from './AyudaCorta';
 import PrecioMenu from './PrecioMenu';
+import ElegirMesas from './ElegirMesas';
 import FudoMesa from './FudoMesa';
 import { avisar } from './AvisoFlotante';
 import {
@@ -379,16 +380,8 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
         {/* Mientras se cobra se esconde: la mesa ya se anotó al llegar, y así
             la ficha del cobro sigue cabiendo en una pantalla. */}
         {cobrando ? null : (mesaEditable ?? editable) ? (
-          <label className="ml-auto flex items-center gap-2 text-[14px] font-semibold">
-            Mesa
-            <input type="text" defaultValue={r.numeroMesa ?? ''} maxLength={30} placeholder="N°"
-              aria-label={`En qué mesa se sentó ${r.nombre}`}
-              className="h-9 w-24 rounded border-2 border-hueso/25 bg-tinta px-2 text-[15px] font-normal focus:border-oro focus:outline-none"
-              onBlur={(e) => {
-                const v = e.target.value.trim();
-                if (v !== (r.numeroMesa ?? '')) void guardar({ numeroMesa: v }, v ? `${r.nombre}: mesa ${v}` : `${r.nombre}: sin mesa`);
-              }} />
-          </label>
+          <ElegirMesas className="ml-auto justify-end" derecha valor={r.numeroMesa ?? ''} fecha={fecha} propia={r.id} nombre={r.nombre}
+            onCambio={(v) => void guardar({ numeroMesa: v }, v ? `${r.nombre}: mesa ${v}` : `${r.nombre}: sin mesa`)} />
         ) : r.numeroMesa ? <span className="ml-auto text-[14px] font-bold">Mesa {r.numeroMesa}</span> : null}
       </div>
       {acordado && r.valorFinal != null && r.valorFinal < acordado.total && (
