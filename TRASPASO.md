@@ -1000,6 +1000,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   suma lo pagado. **PR #423, mergeado el 01-12-2026** con el *"mergea"* del
   cliente; `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "Cada
   pago por revisar dice cuánto se pagó".
+- **La mesa, a un toque** (01-12-2026, lo pidió el cliente: la anfitriona
+  *"lo usará bastante y al inicio de recibir los clientes"*): *🍽 Elegir mesa*
+  en cada tarjeta de la Recepción y en la línea de la página del día, sin abrir
+  la reserva, y lo primero al apretar *Llegó* (se guarda con la llegada).
+  También antes de la apertura. PR #425. Ver `panel/CLAUDE.md`, "La mesa, a un
+  toque".
+- **Las tareas no llegan al instante** (01-12-2026, lo preguntó el cliente): se
+  ven al abrir o recargar una pantalla. El cliente va a confirmar primero que le
+  llegan, y **al final quiere avisos al celular** (pendiente 18).
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
@@ -1970,6 +1979,7 @@ Cada una tiene su sección con fecha en `CLAUDE.md` o `panel/CLAUDE.md`.
 | 15 | ~~Ganar en un sábado que todavía no está en el calendario~~ | **Hecho el 23-11-2026** (el cliente: *"sí, cambia lo del sábado"*): nace público si la cotización no es exclusiva (`diaParaGanar()`). Las reservas a mano y lo importado siguen creándolo privado | — |
 | 16 | **Cuándo pasar a una base de datos de verdad** (23-11-2026, lo preguntó el cliente) | **Hoy no hace falta.** Se cambia cuando pase **cualquiera** de estas: (a) errores del límite de lecturas de Google con uso normal, aun después de pedir más cupo (es gratis); (b) más o menos 10 a 15 personas usando el panel a la vez; (c) cambios que se pisan: algo guardado que se pierde, una reserva duplicada o un día sobrevendido; (d) algo que la planilla no puede hacer: apartar un cupo mientras alguien paga en Shopify, informes de varios años o que crucen las dos empresas. **Antes, lo barato**: pedir más cupo en Google Cloud y pasar la bitácora de cada año a otra planilla. **Se revisa con un número cuando Asados y Corderos esté en uso real**: las dos empresas usan la misma cuenta del panel y comparten el límite. **Cuando toque**: Postgres desde la pestaña *Storage* de Vercel (hoy es Neon, por el Marketplace): se cobra en la misma cuenta, conecta sus variables al panel solo y cada versión de prueba puede tener su copia de la base, como hoy la planilla "Pruebas". No Blob ni Edge Config: guardan archivos y configuración, no datos. Los precios se revisan ese día. Lo que se pierde es abrir la planilla: conviene dejar una copia diaria de solo lectura en Google Sheets. Es un proyecto propio, en un mes tranquilo; lo facilita que todo pasa por `lib/sheets.ts`. **El 30-11-2026 el cliente preguntó por Supabase**: la respuesta sigue siendo *todavía no* (Supabase o el Postgres de Vercel se elige ese día). Se hicieron los dos arreglos baratos para varias cuentas a la vez —guardar sin pisar y números que no chocan, ver `panel/CLAUDE.md`, "Guardar sin pisar lo de otro"—; **queda el tercero, del cliente: pedir más cupo de lecturas en Google Cloud** (gratis: Google Cloud Console → el proyecto de la cuenta de servicio → APIs y servicios → Google Sheets API → Cuotas → *Read requests per minute per user* → pedir un aumento) | Cliente decide; Claude mide |
 | 17 | **Encender *Traer los datos de producción a la prueba*** (24-11-2026) | En Vercel → `landing-pirque` → Settings → Environment Variables: agregar `GOOGLE_SHEET_ID_PRODUCCION` **solo en Preview**, con el id de *BBDD Produccion* (el mismo `GOOGLE_SHEET_ID` de Production: lo que va entre `/d/` y `/edit` en su link). Después, *Redeploy* de la versión de prueba y apretarlo en Configuración → Mantención. El valor no se pega en el chat | Cliente |
+| 18 | **Avisos de las tareas al celular** (01-12-2026, lo pidió el cliente) | Hoy una tarea se ve al abrir o recargar una pantalla del panel. Primero el cliente confirma que las tareas le llegan; **después, proponerle en detalle las notificaciones al teléfono** (cada persona da permiso en su navegador; en iPhone, solo con el panel guardado en la pantalla de inicio). Es un proyecto más grande: se propone antes de hacerlo | Cliente confirma; Claude propone |
 
 ---
 

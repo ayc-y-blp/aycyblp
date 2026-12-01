@@ -6,6 +6,8 @@
  * no hace falta un viaje al servidor para algo que ya está en pantalla.
  */
 import PastillaMesa, { PastillaShow } from './PastillaMesa';
+import { BotonMesa, PanelMesa } from './MesaRapida';
+import { olvidarMesas } from './ElegirMesas';
 import { esCanje } from '@/lib/pagos';
 import { PASO, linkACotizacion } from '@/lib/pasos';
 import { usarAlDia, BarraAlDia } from './AlDia';
@@ -228,6 +230,8 @@ export default function DayView(
   const [marcando, setMarcando] = useState<{ r: Reserva; a: string } | null>(null);
   const [asisConfirmada, setAsisConfirmada] = useState(false);
   const [asisGuardando, setAsisGuardando] = useState(false);
+  /** **La mesa a un toque** (2026-12-01): la reserva con las teclas abiertas bajo su línea. */
+  const [mesaAbierta, setMesaAbierta] = useState('');
   const [asisError, setAsisError] = useState('');
   // *← Calendario* vuelve a la semana o al mes que se estaba mirando
   // (2026-11-24): lo anota el calendario al cambiar de periodo.
@@ -575,6 +579,18 @@ export default function DayView(
    * con el permiso `asistencia`. Apretar el que ya está la deja sin marcar.
    * **En un día cerrado es corregirlo**: se abre la lista con su casilla.
    */
+  /** La mesa elegida desde la línea, sin abrir la reserva (2026-12-01). */
+  async function guardarMesa(r: Reserva, v: string) {
+    olvidarMesas(fecha);
+    setTodas((x) => x && x.map((y) => (y.fila === r.fila ? { ...y, numeroMesa: v } : y)));
+    const res = await fetch(`/api/reservas/${r.fila}`, {
+      method: 'PATCH', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: r.id, numeroMesa: v })
+    });
+    const d = await res.json().catch(() => ({ error: 'No se pudo guardar.' }));
+    if (!res.ok || d.error) { avisar(d.error || 'No se pudo guardar.', 'atencion'); void cargar(); return; }
+    avisar(v ? `${r.nombre || 'La reserva'}: mesa ${v}` : `${r.nombre || 'La reserva'}: sin mesa`);
+  }
   function marcarAsistencia(r: Reserva, a: string) {
     const nueva = r.asistencia === a ? '' : a;
     if (diaCerrado) {
@@ -691,6 +707,11 @@ export default function DayView(
   // el día siguiente. Lo demás de la mesa (agregados, valor final) espera la
   // apertura, como siempre.
   const puedeAsignarMesa = puede(rol as Rol, 'asistencia') && fecha >= hoy() && !diaCerrado;
+  // **La mesa, a un toque en la línea** (2026-12-01, lo pidió el cliente:
+  // *"elegir mesa debería estar más visible, más accesible"*): quien la puede
+  // asignar la elige sin abrir la reserva. La columna de la mesa pasa de
+  // adentro de la línea al lado de *Vino / No vino*.
+  const mesaEnLinea = puedeMesa || puedeAsignarMesa;
   // Quién vino: desde la apertura, y en un día cerrado solo quien corrige.
   const puedeAsistencia = puede(rol as Rol, 'asistencia') && infoDia.abierto && (!diaCerrado || puedeCorregir) && !anfitrionaOtroDia;
   const verMesas = puede(rol as Rol, 'rectificar') || puede(rol as Rol, 'informe');
@@ -761,6 +782,9 @@ export default function DayView(
     const libera = !ocupaLugar(r);
     const pago = iconoPago(r);
     const aviso = (r.avisoRecepcion ?? '').trim();
+    // La mesa se elige en la línea: no a una que se cayó ni a una que no vino.
+    const mesaFila = mesaEnLinea && !libera && r.asistencia !== ASISTENCIA.noVino;
+    const mesaAbiertaEsta = mesaFila && mesaAbierta === r.id;
     // Lo que va en las columnas de la línea cerrada (y, en el celular, en la frase).
     const empresaLinea = (idCotizacion ? origen.empresa[r.id] : r.empresaReserva) ?? '';
     const gestionaLinea = idCotizacion ? (origen.vendedor[r.id] || deCotizacion?.creadoPor || '') : (r.anotadaPor ?? '');
@@ -835,7 +859,7 @@ export default function DayView(
                 ))}
               <span className="lg:hidden"><MarcaAcordado ingreso={r.ingreso} /></span>
             </span>
-            <PastillaMesa mesa={r.numeroMesa} enLinea />
+            {!mesaFila && <PastillaMesa mesa={r.numeroMesa} enLinea />}
             <PastillaShow show={r.showAparte} />
           </span>
           <span data-columna="gestiona" className="hidden w-[9rem] shrink-0 leading-tight lg:block">
@@ -847,7 +871,7 @@ export default function DayView(
             {marcasLinea}
           </span>
           <span className="contents lg:hidden">{marcasLinea}</span>
-          <PastillaMesa mesa={r.numeroMesa} />
+          {!mesaEnLinea && <PastillaMesa mesa={r.numeroMesa} />}
           <span title={pago.palabra} aria-label={pago.palabra}
             className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2
                         text-[14px] font-bold ${pago.clase}`}>{pago.icono}</span>
@@ -856,13 +880,33 @@ export default function DayView(
             <span className="ml-1 text-[13px] font-normal text-hueso/65">pers.</span>
           </span>
         </button>
-        {puedeAsistencia && !libera && (
-          <div className="w-full px-3 pb-2 lg:w-auto lg:py-2 lg:pl-0">
-            <BotonesAsistencia nombre={r.nombre} asistencia={r.asistencia ?? ''} ocupado={asisGuardando}
-              onMarcar={(a) => marcarAsistencia(r, a)} />
+        {((puedeAsistencia && !libera) || mesaEnLinea) && (
+          <div className={`w-full items-center gap-1.5 px-3 pb-2 lg:w-auto lg:py-2 lg:pl-0 ${mesaFila || (puedeAsistencia && !libera) ? 'flex' : 'hidden lg:flex'}`}>
+            {/* La mesa, en su columna: cada fila deja su lugar aunque no
+                se pueda elegir (una que no vino muestra la suya, si tiene). */}
+            {mesaEnLinea && (
+              <span data-columna="mesa" className={`shrink-0 lg:flex lg:w-[10rem] lg:justify-end ${mesaFila ? 'flex' : 'hidden'}`}>
+                {mesaFila ? (
+                  <BotonMesa mesa={r.numeroMesa} nombre={r.nombre} abierto={mesaAbiertaEsta}
+                    onClick={() => setMesaAbierta(mesaAbiertaEsta ? '' : r.id)} />
+                ) : r.numeroMesa ? <PastillaMesa mesa={r.numeroMesa} alNombre /> : null}
+              </span>
+            )}
+            {puedeAsistencia && !libera && (
+              <BotonesAsistencia nombre={r.nombre} asistencia={r.asistencia ?? ''} ocupado={asisGuardando}
+                onMarcar={(a) => marcarAsistencia(r, a)} />
+            )}
           </div>
         )}
         </div>
+
+        {/* Las teclas de la mesa, bajo la línea, sin abrir la reserva. */}
+        {mesaAbiertaEsta && (
+          <div className="border-t border-oro/30 px-3 py-2">
+            <PanelMesa valor={r.numeroMesa ?? ''} fecha={fecha} propia={r.id} nombre={r.nombre}
+              onGuardar={(v) => void guardarMesa(r, v)} onCerrar={() => setMesaAbierta('')} />
+          </div>
+        )}
 
         {/* **El aviso de la recepción, a la vista sin abrirla**
             (2026-11-11; desde el 2026-11-13 fuera del detalle y en

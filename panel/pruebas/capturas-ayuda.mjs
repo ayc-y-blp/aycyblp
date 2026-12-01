@@ -74,13 +74,14 @@ const ESCENAS = {
   // Más alta desde el 2026-11-13: con el aviso fijo en su cajita, el *Llegó*
   // de la primera reserva quedaba bajo el borde de 760.
   'anf-recepcion': { rol: 'anfitrion', ruta: '/recepcion', alto: 900,
-    puntos: [texto('personas llegaron'), campo(/Buscar por nombre/), boton(/Llegó/)] },
-  'anf-llego': { rol: 'anfitrion', ruta: '/recepcion', pasos: [clic(boton(/Llegó/))], foco: texto(/¿Llegaron las/),
+    puntos: [texto('personas llegaron'), campo(/Buscar por nombre/), boton(/Llegó/), boton(/Elegir la mesa/)] },
+  'anf-llego': { rol: 'anfitrion', ruta: '/recepcion', pasos: [clic(boton(/Llegó/))], foco: texto(/¿En qué mesa/), alto: 1000,
     // El tercer punto, *si llegaron menos*, va en el − (2026-11-21: la frase
     // fija se sacó; ahora sale solo la que aplica al número elegido).
     // Desde el 2026-11-29 es la lista de lo que llegó: cada menú con su − y +,
     // y debajo la frase de lo que va a pasar.
-    puntos: [boton(/Sí, las/), (p) => p.getByRole('button', { name: /^Una más de / }).first(),
+    // Desde el 2026-12-01 lo primero es la mesa (sin Fudo, su campo).
+    puntos: [campo(/o varias/), boton(/Sí, las/), (p) => p.getByRole('button', { name: /^Una más de / }).first(),
       (p) => p.getByRole('button', { name: /^Una menos de / }).first()] },
   // **La mesa** (2026-11-17): una reserva que ya llegó, abierta con su (+).
   'anf-mesa': { rol: 'anfitrion', ruta: '/recepcion', alto: 900,
