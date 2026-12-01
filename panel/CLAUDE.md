@@ -583,8 +583,19 @@ boleta, Mercado Pago, la cocina y sus impresoras): el panel no la reemplaza.
   leer casi todo; agregar ítems y descuentos a una venta abierta, cambiarle el
   comentario, el nombre, las personas, la mesa y el estado; crear clientes,
   productos, mesas y gastos. **No deja abrir una venta ni registrar su pago.**
-- **Lo que falta**: mirar el diagnóstico con las credenciales de verdad y
-  ajustar `leerVentas()` si hace falta.
+- **La primera prueba con el Fudo de verdad** (el mismo día, en la versión de
+  prueba): la llave estaba asociada al rol *Integraciones*, sin permisos, y
+  ventas, pagos y descuentos respondían 403. El cliente le marcó solo lo de
+  ver —*Ventas → Listar* y *Ver resumen*, *Descuentos → Ver resumen*,
+  *Propinas → Listar* y *Ver resumen*, *Salón → Listar descuentos* y
+  *Productos → Listar*— y con eso responde todo lo que se lee (los pagos
+  vienen sin abrir *Movimientos de caja*). **La llave no puede escribir.**
+  Para cargar hará falta *Salón → Crear adiciones* y *Modificar precio al
+  adicionar*.
+- **El filtro por día va sin milésimas** (`rangoDelDia()`): Fudo respondía 400
+  a `…T00:00:00.000Z`; acepta `…T00:00:00Z`. Una prueba lo fija.
+- **Lo que falta**: ver la caja con una venta de verdad y ajustar
+  `leerVentas()` si algún dato sale distinto.
 
 ## Mandar el link personal por WhatsApp (2026-12-01)
 
