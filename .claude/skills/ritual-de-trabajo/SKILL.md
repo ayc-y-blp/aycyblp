@@ -23,6 +23,9 @@ Es el orden que se repite en cada cambio. Las reglas de fondo están en el
   palabras.
 - Si hay una pregunta que decide el cliente, una sola y con nombre y
   apellido.
+- **Las dudas van con alternativas** (regla del 2026-12-01): selección
+  múltiple, con la herramienta de preguntas si la hay; pocas opciones, cada
+  una con lo que significa, la recomendada primero y marcada.
 
 ## 2. Hacer el cambio
 

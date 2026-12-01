@@ -58,6 +58,14 @@ más abajo; esto es la lista para revisar.
   importa, como una pregunta antes de confirmar— en la misma pasada en que
   se termina, sin esperar a que lo pida y sin preguntar si quiere verlo.
   Pocas preguntas: se pregunta solo lo que de verdad decide el cliente.
+- **Las dudas se preguntan con alternativas** (regla del cliente, 2026-12-01:
+  *"¿y por qué no me preguntas las dudas siempre en el formato de multiple
+  choice?… esto debería ser regla también"*). Cada pregunta que decide el
+  cliente va como **selección múltiple** —con la herramienta de preguntas
+  cuando la hay, y si no, con opciones A, B, C—: pocas opciones, cada una con
+  lo que significa, **la recomendada primero y marcada**, y siempre queda la
+  de escribir otra cosa. Nunca una pregunta abierta suelta al final de un
+  texto.
 - **Nada se mergea a producción sin preguntar** (regla del cliente,
   2026-11-22: *"eso me tienes que preguntar siempre antes. Puedes mergear
   preview sin aviso pero no producción"*). Reemplaza a los *dos caminos*
@@ -3141,6 +3149,12 @@ siempre antes. Puedes mergear preview sin aviso pero no producción"*).
   chequeos de Vercel: se pregunta por algo que ya está listo.
 - **Un arreglo urgente de algo roto en producción también se pregunta**,
   diciendo que es urgente y qué está roto.
+- **La única excepción: `TRASPASO.md`** (2026-12-01, lo pidió el cliente:
+  *"¿y el traspaso por qué no lo mergeas siempre altiro?"*). Un PR que toca
+  **solo `TRASPASO.md`**, para dejar el estado al día, se mergea sin
+  preguntar, con los chequeos de Vercel en verde. Y para que casi nunca haga
+  falta: la línea de cada cambio se escribe en su propio PR como va a quedar
+  (*PR #N*), sin *en preview hasta el mergea*.
 - **Lo de abajo queda como historia**: del 2026-11-11 al 20 se mergeaba
   solo con Vercel en verde, y del 20 al 22 regían los dos caminos de la
   tabla. La distinción entre *chico* y *con prueba* sigue sirviendo para

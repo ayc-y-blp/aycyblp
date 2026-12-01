@@ -31,7 +31,9 @@
 2. **No inventar datos del negocio** (precios, horarios, direcciones,
    capacidades, nombres). Si falta, se pide; mejor un hueco visible que algo
    plausible y falso.
-3. **Pocas preguntas.** Se pregunta solo lo que de verdad decide el cliente.
+3. **Pocas preguntas.** Se pregunta solo lo que de verdad decide el cliente. **Y con
+   alternativas**: selección múltiple, pocas opciones, la recomendada primero
+   y marcada; nunca una pregunta abierta suelta al final de un texto.
    Si puedo nombrar la lectura más probable, actúo sobre ella y digo cuál
    tomé. Una pregunta que se resuelve mirando el código no se hace.
 4. **Mostrar sin preguntar.** Todo cambio que se ve se manda con capturas
