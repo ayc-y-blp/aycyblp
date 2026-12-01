@@ -17,6 +17,7 @@
  * para un día sin reservas es justo el error que esto tiene que hacer
  * evidente.
  */
+import EnviarLink from './EnviarLink';
 import AvisoFijo from './AvisoFijo';
 import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, TITULO_GRUPO, marcoGrupo, marcoTarjeta } from './TarjetaLista';
 import AvisoGuardado from './AvisoGuardado';
@@ -259,18 +260,19 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
    * un solo botón, *Copiar link personal*, que lo crea la primera vez; y
    * *Renovar* / *Quitar link*, igual que en Equipo.
    */
-  async function link(nombre: string, accion: 'crear' | 'renovar' | 'quitar') {
-    if (accion === 'quitar' && !confirm(`¿Quitarle el acceso a ${nombre}? Su link deja de servir al instante.`)) return;
+  async function link(nombre: string, accion: 'crear' | 'renovar' | 'quitar', sinCopiar = false): Promise<string> {
+    if (accion === 'quitar' && !confirm(`¿Quitarle el acceso a ${nombre}? Su link deja de servir al instante.`)) return '';
     await fichas.forzar();
     const r = await fetch('/api/extras/link', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ nombre, accion })
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || d.error) { avisar(d.error || 'No se pudo.', 'atencion'); return; }
+    if (!r.ok || d.error) { avisar(d.error || 'No se pudo.', 'atencion'); return ''; }
     setColaboradores((lista) => (lista ?? []).map((c) => (c.nombre === d.nombre ? { ...c, token: d.token } : c)));
-    if (accion !== 'quitar') copiarLink(d.token, nombre);
+    if (accion !== 'quitar') { if (!sinCopiar) copiarLink(d.token, nombre); }
     else avisar(`${nombre} ya no tiene acceso.`);
+    return d.token ?? '';
   }
   function copiarLink(token: string, nombre: string) {
     copiarConAviso(`${window.location.origin}/mi/${token}`, `Link de ${nombre} copiado`, `Link de ${nombre}:`);
@@ -655,6 +657,8 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
                       <>
                         <button onClick={() => (c.token ? copiarLink(c.token, c.nombre) : void link(c.nombre, 'crear'))}
                           className="boton boton-relleno">Copiar link personal</button>
+                        <EnviarLink nombre={c.nombre} telefono={c.telefono ?? ''} token={c.token}
+                          crear={() => link(c.nombre, 'crear', true)} />
                         {c.token && (
                           <>
                             <button onClick={() => void link(c.nombre, 'renovar')} className="boton"

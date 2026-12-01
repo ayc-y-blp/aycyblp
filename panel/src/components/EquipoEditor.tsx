@@ -14,6 +14,7 @@
  * comensal se atiende bien es dato del negocio, y un número inventado haría
  * que el panel diera consejos que nadie dio.
  */
+import EnviarLink from './EnviarLink';
 import AvisoFijo from './AvisoFijo';
 import ElegirPuesto from './ElegirPuesto';
 import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
@@ -247,10 +248,10 @@ export default function EquipoEditor() {
    * apagan mientras haya cambios pendientes, en vez de que el trabajo
    * desaparezca sin explicación.
    */
-  async function link(nombre: string, accion: 'crear' | 'renovar' | 'quitar') {
+  async function link(nombre: string, accion: 'crear' | 'renovar' | 'quitar', sinCopiar = false): Promise<string> {
     if (accion === 'quitar' &&
         !confirm(`¿Quitarle el acceso a ${nombre}? Su link deja de servir al instante.`)) {
-      return;
+      return '';
     }
     setAvisoLink('');
     // Lo que esté en el reloj se manda antes: esta ruta reescribe la pestaña.
@@ -260,10 +261,11 @@ export default function EquipoEditor() {
       body: JSON.stringify({ nombre, accion })
     });
     const d = await r.json();
-    if (d.error) return setAvisoLink(d.error);
+    if (d.error) { setAvisoLink(d.error); return ''; }
     setGente((antes) => antes.map((t) => (t.nombre === d.nombre ? { ...t, token: d.token } : t)));
-    if (accion !== 'quitar') copiar(d.token, nombre);
+    if (accion !== 'quitar') { if (!sinCopiar) copiar(d.token, nombre); }
     else setAvisoLink(`${nombre} ya no tiene acceso.`);
+    return d.token ?? '';
   }
 
   function copiar(token: string, nombre: string) {
@@ -908,6 +910,8 @@ export default function EquipoEditor() {
                               ? copiar(t.token, t.nombre)
                               : void link(t.nombre, 'crear'))}
                             className="boton boton-relleno">Copiar link personal</button>
+                          <EnviarLink nombre={t.nombre} telefono={t.telefono ?? ''} token={t.token}
+                            crear={() => link(t.nombre, 'crear', true)} />
                           {t.token && (
                             <>
                           <button onClick={() => link(t.nombre, 'renovar')}
