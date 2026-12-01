@@ -78,8 +78,10 @@ function respuesta(p: Pendiente, aprobar: boolean, motivo = ''): { url: string; 
       : `Cupo en ${p.ampliarA}, el máximo del recinto: todavía sobran ${p.tomadas - p.ampliarA}.` };
 }
 
-export default function BandejaAprobaciones({ pendientes, onCambio, verReserva }: {
+export default function BandejaAprobaciones({ pendientes, onCambio, verReserva, dentro = false }: {
   pendientes: Pendiente[];
+  /** Dentro de un casillero de pagos (`CasillerosPagos`): sin su marco ni su título. */
+  dentro?: boolean;
   /** Después de responder: recargar lo que corresponda. */
   onCambio: () => void;
   /** En la página del día, abrir la reserva ahí mismo; si no, se va a su día. */
@@ -158,7 +160,7 @@ export default function BandejaAprobaciones({ pendientes, onCambio, verReserva }
   };
 
   return (
-    <section aria-label="Por aprobar" className={`mb-4 ${marcoGrupo('ambar')} p-2 sm:p-3 lg:px-3 lg:py-2`}>
+    <section aria-label="Por aprobar" className={dentro ? '' : `mb-4 ${marcoGrupo('ambar')} p-2 sm:p-3 lg:px-3 lg:py-2`}>
       {/* **En filas, no en tarjetas** (2026-11-13, lo pidió el cliente: dos
           tarjetas grandes medían 420px y empujaban el calendario). Cada pedido
           es una línea con su botón principal a la vista; lo que necesita más
@@ -172,7 +174,7 @@ export default function BandejaAprobaciones({ pendientes, onCambio, verReserva }
           **Y es un grupo** (2026-11-22, regla *el marco de la tarjeta manda
           sobre lo de adentro*): el marco de 3px en ámbar con su título en
           negrita, y cada aviso una tarjeta de adentro con 2px. */}
-      <h2 className={`flex flex-wrap items-baseline gap-x-2 px-1 ${TITULO_GRUPO} text-ambar-texto`}>
+      <h2 className={`flex flex-wrap items-baseline gap-x-2 px-1 ${TITULO_GRUPO} text-ambar-texto ${dentro ? 'sr-only' : ''}`}>
         <span aria-hidden>🔔</span>
         {(() => {
           // Lo de pagos se revisa, no se aprueba: el título dice lo que hay.

@@ -95,6 +95,12 @@ export const ESPACIO_ACEPTADO = {
   // de una cotización lleva debajo, a propósito, el renglón del detalle (el
   // vendedor, la empresa, el tipo). Es el segundo renglón de la misma fila, no
   // una fila suelta: subirlo al lado del N° la desordena.
+  // **La segunda fila de Cotizaciones** (*👤 Por vendedor…* y el periodo) es la
+  // misma en el calendario y en la Lista: lo pidió el cliente el 2026-11-26.
+  // Desde que los pendientes son un solo botón (2026-12-01) la fila de arriba
+  // quedó más corta y las dos cabrían en una; juntas, *Lista* bajaría sola
+  // apenas crezca un número (*Mías 12*, *Sin fecha (10)*).
+  'cotizaciones': ['y debajo "👤 Por vendedor…'],
   'cotizaciones-lista': ['"✕ Se cayó…" y debajo'],
   'cotizaciones-lista-todo': ['"✕ Se cayó…" y debajo'],
   'cotizaciones-lista-recontactar': ['"✕ Se cayó…" y debajo']

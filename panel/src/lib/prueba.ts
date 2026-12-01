@@ -8648,5 +8648,47 @@ console.log('\nLa agenda: cada cotización en una sola sección (2026-11-26)');
      'tres a la vez con el mismo número: la primera se queda y las otras dos toman números distintos');
 }
 
+console.log('\nA quién falta pagarle (2026-12-01)');
+{
+  const PP = await import('./porPagar.ts');
+  // Hoy es martes 1 de diciembre: el corte es el domingo 29 de noviembre.
+  const hoyP = '2026-12-01';
+  const tu = (fecha: string, trabajador: string, jornada: number, propina = 0) => ({
+    fecha, trabajador, puesto: 'Garzón', asistencia: 'Sí', modalidad: 'Por turno', pagoJornada: jornada, horasExtra: 0,
+    valorHora: 0, ajustes: [], propina, fila: 2 }) as Turno;
+  const pg = (quien: string, desde: string, hasta: string, monto: number) => ({
+    id: quien + desde, fecha: hasta, quien, desde, hasta, monto, nota: '', registradoPor: 'Vero', concepto: '' as const, fila: 2 });
+  const ex = (fecha: string, colaborador: string, monto: number) => ({
+    fecha, colaborador, actividad: 'Show', estado: 'Sí', monto, ajustes: [], fila: 2 }) as unknown as import('./extras.ts').Extra;
+  ok(PP.corteDePago(hoyP) === '2026-11-29' && PP.corteDePago('2026-11-30') === '2026-11-29' && PP.corteDePago('2026-11-29') === '2026-11-22',
+     'se cuenta hasta el domingo de la semana pasada: el lunes ya avisa lo de la semana recién terminada');
+  const r = PP.porPagarDe({
+    turnos: [tu('2026-11-28', 'Ana', 40000, 10000), tu('2026-11-28', 'Luis', 40000), tu('2026-11-21', 'Rosa', 35000),
+             tu('2026-12-01', 'Ana', 40000)],
+    extras: [ex('2026-11-28', 'Carlos', 250000), ex('2026-11-28', 'Paz', 60000)],
+    pagos: [pg('Luis', '2026-11-23', '2026-11-29', 40000), pg('Paz', '2026-11-23', '2026-11-29', 60000)],
+  }, hoyP);
+  ok(r.equipo.personas === 2 && r.equipo.monto === 85000 && r.equipo.quienes[0].nombre === 'Ana' && r.equipo.quienes[0].falta === 50000,
+     'falta pagarle a quien trabajó hasta el domingo y no tiene su pago; el turno de esta semana todavía no cuenta');
+  ok(r.equipo.atrasado && !r.extras.atrasado,
+     'atrasado: lo que viene de antes de la semana pasada (Rosa, del 21)');
+  ok(r.extras.personas === 1 && r.extras.quienes[0].nombre === 'Carlos' && r.extras.monto === 250000,
+     'a quien ya se le pagó la semana no se le avisa');
+  const cruza = PP.porPagarDe({ turnos: [tu('2026-11-28', 'Ana', 40000)], extras: [],
+    pagos: [pg('Ana', '2026-11-01', '2026-11-30', 40000)] }, hoyP);
+  ok(cruza.equipo.personas === 1,
+     'un pago cuyo periodo termina después del corte todavía no cuenta: es la regla del Informe, y el número es el mismo');
+  ok(r.vendedores.personas === 0 && r.desde === '2026-11-21' && r.hasta === '2026-11-29',
+     'sin vendedores, nada; el periodo va de lo más antiguo al corte');
+  const contrato = PP.porPagarDe({ turnos: [tu('2026-10-24', 'Ana', 40000)], extras: [], pagos: [],
+    contratos: [{ nombre: 'Hernán', modalidad: 'Contratado', sueldoContrato: 650000, activo: true }] }, hoyP);
+  ok(contrato.equipo.quienes.find((q) => q.nombre === 'Hernán')?.falta === 650000,
+     'el sueldo de un contratado entra una vez por cada fin de mes desde lo más antiguo que hay (octubre), no desde siempre');
+  const pagado = PP.porPagarDe({ turnos: [tu('2026-11-28', 'Ana', 40000)], extras: [],
+    pagos: [pg('Ana', '2026-11-23', '2026-11-29', 25000)] }, hoyP);
+  ok(pagado.equipo.personas === 1 && pagado.equipo.monto === 15000 && !pagado.equipo.atrasado,
+     'un pago parcial deja lo que falta');
+}
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);
