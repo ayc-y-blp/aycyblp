@@ -748,7 +748,9 @@ export default function CotizacionesVista() {
           siempre). Antes iba dentro de la banda, y al cerrarlo la banda
           quedaba y parecía que no se había cerrado. Ver `AvisoFijo`. */}
       <AvisoCotizacionesSitio key={(datos.delSitio ?? []).map((a) => a.id).join()} avisos={datos.delSitio ?? []}
-        sinConfirmar={datos.sinConfirmar ?? []} onCambio={recargarTodo}
+        // Solo las nuevas del sitio saltan al entrar (2026-12-01): las listas sin
+        // confirmar pasaron a *🔔 Pendientes*.
+        sinConfirmar={[]} onCambio={recargarTodo}
         onAbrir={(id) => { const p = datos.presupuestos.find((x) => x.id === id); if (p) setAbierta({ p, paso: PASO.envio }); }} />
       <AvisoFijo clave="cotizaciones-cupo" delServidor={datos.avisosLeidos} className="-mt-2 mb-4 lg:mb-3">
         Lo cotizado no ocupa cupo: recién al marcarla ganada se vuelve reserva.
@@ -782,8 +784,11 @@ export default function CotizacionesVista() {
         {/* **El periodo del calendario**, en esta fila para quien no ve al
             equipo (2026-11-24); para la gerencia, pagos y el administrador va
             en la segunda, con *👤 Por vendedor…*. */}
+        {/* **Bajo 1280px el periodo baja a su fila** (2026-12-01): con *🔔
+            Pendientes* en la fila, a 1024px los botones no cabían y *Lista*
+            bajaba sola. Por eso no va marcado como botón fijo. */}
         {vista === 'calendario' && !veElEquipo(datos.rol) && (
-          <div data-fila="fija" className="w-full lg:order-2 lg:w-auto">
+          <div className="w-full lg:order-7 lg:basis-full xl:order-2 xl:w-auto xl:basis-auto">
             <ElegirPeriodo modos={MODOS_CALENDARIO} modo={periodo.modo}
               onModo={(clave) => setPeriodo(cambiarModo(periodo, clave, hoy))}
               titulo={tituloDelPeriodo(periodo)} onMover={(n) => setPeriodo(moverPeriodo(periodo, n))} />
@@ -822,6 +827,19 @@ export default function CotizacionesVista() {
           empujaban el calendario). Una pastilla por tipo, en orden de
           urgencia —la plata primero—; se abre una lista a la vez. */}
       <Pendientes enFila titulo="Tus pendientes" items={[
+        // **Listas que no figuran como mandadas** (2026-12-01, lo pidió el
+        // cliente: salían en una ventana al entrar; ahora van acá, primero).
+        // Cada una abre su cotización en el Envío, con la pregunta.
+        ...((datos.sinConfirmar ?? []).length ? [{
+          clave: 'mandar', icono: '✉', tono: 'ambar' as const,
+          texto: datos.sinConfirmar!.length === 1 ? '1 lista sin confirmar el envío' : `${datos.sinConfirmar!.length} listas sin confirmar el envío`,
+          ayuda: 'Están listas y no figuran como mandadas: mientras no lo confirmes, no cuentan como gente posible en el calendario. Abre cada una y di si ya la mandaste.',
+          lista: <div className="space-y-1.5">{datos.sinConfirmar!.map((a) => {
+            const p = porId.get(a.id);
+            return p ? <FilaPendiente key={a.id} quien={a.cliente || 'Sin cliente'} empresa={a.empresa} gestiona={p.creadoPor}
+              dato={`N° ${a.folio} · ${enPesos(a.total)}`} onAbrir={() => setAbierta({ p, paso: PASO.envio, preguntar: true })} /> : null;
+          })}</div>
+        }] : []),
         ...(porDevolver.length ? [{
           clave: 'devolver', icono: '↩', tono: 'rojo' as const,
           texto: porDevolver.length === 1 ? '1 devolución por hacer' : `${porDevolver.length} devoluciones por hacer`,

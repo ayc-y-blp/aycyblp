@@ -44,6 +44,8 @@ import { pendientesDeAprobar, pendientesDeCupo, pendientesDeSobrecupo, juntarPen
 import AvisosRecepcion from './AvisosRecepcion';
 import { MarcaAhora } from './FechaDia';
 import BandejaAprobaciones from './BandejaAprobaciones';
+import CasillerosPagos from './CasillerosPagos';
+import BotonPendientes from './BotonPendientes';
 import { usarAlDia, BarraAlDia, horaDe } from './AlDia';
 import { diferencias, MARCA_DURA } from '@/lib/cambios';
 import { QUE_RESERVAS, origenDeReserva, type Tipo } from '@/lib/estadisticas';
@@ -230,6 +232,11 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
   const [deCotizacion, setDeCotizacion] = useState<Record<string, string>>({});
   // Las tareas que te tocan (2026-11-26, `lib/tareas.ts`): vienen con las reservas.
   const [tareasMias, setTareasMias] = useState({ total: 0, atrasadas: 0 });
+  /** Lo que cuentan los casilleros de pagos, para el número de *🔔 Pendientes*. */
+  const [cuentaPagos, setCuentaPagos] = useState({ n: 0, rojo: false });
+  /** `/?pendientes=1` (desde *Mi panel*) o `?casillero=…` llegan con *Pendientes* abierto. */
+  const [abrirPendientes] = useState(() => typeof window !== 'undefined'
+    && /[?&](pendientes|casillero)=/.test(window.location.search));
   const [comentariosMios, setComentariosMios] = useState({ nuevos: 0, respuestas: 0 });
   /**
    * **Los días que cambiaron de gente en la última actualización**, con
@@ -485,7 +492,18 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
       {/* Quien sube el cupo lo ve en la bandeja, con *Ampliar* de un toque;
           los demás roles, el aviso de siempre. */}
       {!conCupo && <AvisoSobrecupo dias={sobrecupo} />}
-      <BandejaAprobaciones pendientes={pendientes} onCambio={() => void cargar()} />
+      {/* **🔔 Pendientes: un solo botón con todo lo de esta pantalla**
+          (2026-12-01, lo pidió el cliente: `BotonPendientes`). Parte cerrado,
+          con su número; adentro, lo que hay que aprobar o revisar —para el
+          encargado de pagos, en casilleros (`CasillerosPagos`)— y las tareas
+          y comentarios que le tocan. */}
+      <div className="mb-3" data-fila-propia>
+      <BotonPendientes n={(rol === 'pagos' ? cuentaPagos.n : pendientes.length) + tareasMias.total + comentariosMios.nuevos + comentariosMios.respuestas}
+        rojo={tareasMias.atrasadas > 0 || (rol === 'pagos' && cuentaPagos.rojo)} claseCuerpo="mt-2"
+        abiertoAlInicio={abrirPendientes}>
+      {rol === 'pagos'
+        ? <CasillerosPagos sinMarco pendientes={pendientes} onCambio={() => void cargar()} onCuenta={(n, rojo) => setCuentaPagos({ n, rojo })} />
+        : <BandejaAprobaciones pendientes={pendientes} onCambio={() => void cargar()} />}
       {/* **Las tareas que te tocan** (2026-11-26): un aviso que se aprieta y
           lleva a *Mi panel*. Rojo si alguna está atrasada. */}
       {/* Las tareas y los comentarios, lado a lado en el computador (la regla del espacio). */}
@@ -512,6 +530,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
       )}
       </div>
       )}
+      </BotonPendientes>
+      </div>
       {conAvisos && <AvisosRecepcion reservas={reservas} />}
       {/* En el computador la frase no va: *toca un día* lo dice el `?`, y el
           rango con su enlace pasa a la fila de los botones. */}

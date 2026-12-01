@@ -38,6 +38,10 @@ export const AYUDAS: Record<string, Ayuda> = {
   calendario: {
     titulo: 'El calendario de reservas',
     cuerpo: [
+      '🔔 Pendientes, arriba, junta lo que te toca trabajar en esta pantalla: lo que hay que aprobar o revisar '
+      + 'y tus tareas. Parte cerrado, con su número, y va en rojo si algo está atrasado. Al encargado de pagos '
+      + 'le muestra además a quién falta pagarle —trabajadores, extras y vendedores—, lo trabajado hasta el '
+      + 'domingo de la semana pasada: cada casillero abre el Informe ya filtrado.',
       'Acá se ve cómo viene cada día que recibe público: cuánta gente hay '
       + 'reservada, cuánto cupo queda y qué menús pidieron.',
       'La pastilla rosada de un día —1 cotización · 80 posibles— se aprieta: abre las cotizaciones '
@@ -276,6 +280,9 @@ export const AYUDAS: Record<string, Ayuda> = {
   presupuestos: {
     titulo: 'Las cotizaciones',
     cuerpo: [
+      '🔔 Pendientes, al lado de + Cotizar, junta lo que te toca: las listas que no figuran como mandadas, '
+      + 'saldos por cobrar, cobros por revisar, tu agenda de hoy y lo que venció. Parte cerrado, con su número. '
+      + 'Al entrar solo salta una ventana si llegó una cotización nueva del sitio.',
       'Acá se cotiza para un cliente —una agencia, un matrimonio, una '
       + 'empresa— y se le manda por un link. El calendario muestra cuántos '
       + 'candidatos y cotizaciones tiene cada día.',
@@ -291,7 +298,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Si el cliente dice que no va, "✕ Se cayó…" la da por perdida con su motivo: '
       + 'está en cada paso de la cotización y al lado de cada fila de la lista. '
       + 'Una ganada no se cae: se cancela, con su devolución.',
-      'Tu agenda: en Tus pendientes, "🗓 N para hoy en tu agenda" son los clientes que toca contactar '
+      'Tu agenda: en 🔔 Pendientes, "🗓 N para hoy en tu agenda" son los clientes que toca contactar '
       + 'hoy y las cotizaciones prometidas que falta mandar. La agenda entera está en 📋 Lista → 🗓 Agenda. '
       + 'Cada cotización tiene sus 🗒 Notas: qué conversaron y cuándo volver a contactarlo (las ven solo su '
       + 'vendedor y la gerencia).',
@@ -301,7 +308,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Solo lo mandado cuenta como gente posible en los calendarios. Una cotización '
       + 'lista (con cliente y total) que no figura como mandada lleva ✉ ¿La mandaste?: '
       + 'apriétalo, se abre en el paso 4 Envío y te lo pregunta. El panel también lo '
-      + 'pregunta al abrirla y al entrar, hasta que lo confirmes.',
+      + 'pregunta al abrirla, y queda en 🔔 Pendientes hasta que lo confirmes.',
       'Cada dato de una fila abre la cotización en su paso: la fecha, en Evento; el '
       + 'total, en Productos; el estado, falta cobrar o el 📞, en Envío; un contrato sin '
       + 'volver, en Contrato. El nombre abre en Productos, como siempre.',
@@ -393,6 +400,8 @@ export const AYUDAS: Record<string, Ayuda> = {
   tareas: {
     titulo: 'Mi panel: tareas y comentarios',
     cuerpo: [
+      'Es la primera pantalla al entrar. Arriba, 🔔 Pendientes de Reservas y de Cotizaciones te llevan a lo que '
+      + 'tienes que trabajar en cada una; al encargado de pagos le muestra además a quién falta pagarle.',
       'Lo que alguien te pide hacer, y lo que tú pides a otros. No es un chat: cada tarea es una cosa por hacer, '
       + 'con su plazo si lo tiene, y se cierra cuando está hecha.',
       'Arriba, Para ti: lo que te toca ahora. Abajo, Las que mandaste, con cómo va cada una. Las atrasadas van '
@@ -1465,7 +1474,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'Una cotización lista —con cliente y total— que todavía no figura como mandada. Solo lo mandado cuenta como gente posible en los calendarios.',
       'Si ya se la mandaste (por WhatsApp, por correo, con el PDF o con el link), apriétala: se abre en el paso 4 Envío y te pregunta. Contesta ✓ Sí, la mandé: pasa a Enviada y desde hoy corre su vigencia.',
-      'El panel también lo pregunta al volver de WhatsApp, del correo o de Ver el documento, al abrir la cotización y al entrar al panel, hasta que lo confirmes. A la gerencia, pagos y el administrador les sale ✉ sin confirmar el envío: también se aprieta, abre el Envío y pregunta si ya se mandó.'
+      'El panel también lo pregunta al volver de WhatsApp, del correo o de Ver el documento, al abrir la cotización, y la deja en 🔔 Pendientes hasta que lo confirmes. A la gerencia, pagos y el administrador les sale ✉ sin confirmar el envío: también se aprieta, abre el Envío y pregunta si ya se mandó.'
     ]
   },
   listaPorCobrar: {
@@ -1569,8 +1578,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Seguimiento y envío',
     texto: [
       'WhatsApp abre el mensaje con el link y tu nombre, listo para mandar: en el celular se abre la aplicación y en el computador WhatsApp Web, directo en el chat. ✉️ Copiar correo copia la dirección del cliente, para escribirle desde tu correo con el link (📋 Copiar link).',
-      'Al volver al panel —también después de Ver el documento— te pregunta si la mandaste y la pasa a Enviada. Desde ahí corre la vigencia y aparece como posible en el calendario de reservas. Si queda lista sin confirmar, el panel te lo vuelve a preguntar al abrirla y al entrar, y la marca con ✉ ¿La mandaste? en las listas.',
-      'Después te recuerda preguntarle al cliente: en tu agenda (arriba, en Tus pendientes, y en 📋 Lista → 🗓 Agenda).',
+      'Al volver al panel —también después de Ver el documento— te pregunta si la mandaste y la pasa a Enviada. Desde ahí corre la vigencia y aparece como posible en el calendario de reservas. Si queda lista sin confirmar, el panel te lo vuelve a preguntar al abrirla, la deja en 🔔 Pendientes y la marca con ✉ ¿La mandaste? en las listas.',
+      'Después te recuerda preguntarle al cliente: en tu agenda (arriba, en 🔔 Pendientes, y en 📋 Lista → 🗓 Agenda).',
       'Si venció, "↻ Renovar la vigencia" le da los días de Configuración desde hoy, sin pasar del día antes del evento. La primera vez la renueva el vendedor; la segunda se pide con "✋ Pedir condiciones especiales…".'
     ]
   },

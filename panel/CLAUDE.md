@@ -169,6 +169,8 @@ revisan antes de cada cambio en esta carpeta.
   | Lo que le falta a una ficha para poder pagarle: *falta su cuenta*, *falta su factura* | `Pastilla` tipo `falta`: un aviso fino, nunca con forma de botón (Informe, Vendedores, Equipo y Extras) |
   | Cómo va el pago de una reserva | `PastillaPago`; la pastilla sola, para ponerla en una línea de texto, `EstadoDelPago` (la bandeja de lo que revisa pagos) |
   | Lo de la cuenta y lo de todos | `BotonMias` / `BotonTodos` |
+  | Lo que hay que trabajar en una pantalla: un botón plegable con su número | `BotonPendientes` (*🔔 Pendientes N*): Reservas y Cotizaciones; en *Mi panel*, los accesos a cada uno |
+  | A quién falta pagarle y lo que revisa el encargado de pagos, en casilleros | `CasillerosPagos`, con `porPagarDe()` de `lib/porPagar.ts` |
   | De dónde viene una reserva: *🛒 Shopify · ✍ A mano · 🤝 Cotización*, se aprieta para filtrar y otra vez para soltar | `QUE_RESERVAS` y `origenDeReserva()` de `lib/estadisticas.ts` (el calendario de Reservas, la página del día y Estadísticas) |
   | Un texto fijo que explica la pantalla | `AvisoFijo` (con su ✕) |
   | Guardar | `BotonGuardar` / `AvisoGuardado` |
@@ -260,6 +262,73 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## 🔔 Pendientes, los casilleros de pagos y *Mi panel* primero (2026-12-01)
+
+Lo pidió el cliente en dos mensajes. Para el encargado de pagos: *"¿les llegan
+notificaciones… si hay trabajadores no pagados dentro de una semana?… hay que
+estructurarlas para que él tenga fácil acceso a los distintos tipos…
+trabajadores por pagar, actividades extras por pagar, vendedores por pagar, y
+edición de datos… para que simplemente pueda trabajar pendiente tras
+pendiente"*. Y para todos: *"en vez de un pop-up, que sea un botón muy visible,
+pendientes, colapsable, y cuando abres pendientes tienes todas las
+notificaciones… aplicarlo para todas las notificaciones y por ende mi panel
+debería ser el primer botón en el menú"*. Eligió, en preguntas con
+alternativas: el botón **en cada pantalla y en Mi panel**; el pop-up, **solo
+para las nuevas del sitio**; **cerrado, con su número**; y **caer en Mi panel
+al entrar**. Y que los casilleros de pagos los vea **solo el encargado de
+pagos** (*"la gerencia no tiene que ver estos avisos… tiene que concentrarse
+en otra cosa"*), contando **desde el lunes siguiente**.
+
+- **`BotonPendientes`**: *🔔 Pendientes N*, de 48px y marco de 3px, ámbar o
+  rojo si algo está atrasado. **Parte cerrado**; lo de adentro se dibuja
+  siempre (escondido), porque hay piezas que cuentan lo suyo al montarse. Sin
+  nada, no se dibuja. `?pendientes=1` en la dirección lo trae abierto.
+- **Reservas** (`CalendarView`): adentro, la bandeja de lo que hay que aprobar
+  o revisar (`BandejaAprobaciones`) y los avisos de tareas y comentarios. El
+  número suma todo.
+- **Cotizaciones**: `Pendientes` con `enFila` dejó de ser una fila de pastillas
+  sueltas (que había que medir si cabían, `usarCabeEnLaFila()`, que se fue) y
+  es **un solo botón** en la fila; abierto, las pastillas y su lista van
+  debajo, a todo el ancho. Suma un pendiente nuevo, ***✉ N listas sin
+  confirmar el envío***, que abre cada una en el Envío con la pregunta.
+- **La ventana al entrar a Cotizaciones** (`AvisoCotizacionesSitio`) recibe
+  solo las cotizaciones nuevas del sitio: *Listas que no figuran como
+  mandadas* pasó a Pendientes.
+- **Los casilleros del encargado de pagos** (`CasillerosPagos`, solo
+  `rol === 'pagos'`; el administrador los ve con *Ver como*):
+  - ***Trabajadores · Extras · Vendedores por pagar***: a cuántas personas y
+    cuánto falta, **lo trabajado hasta el domingo de la semana pasada**
+    (`corteDePago()`), con *atrasado* en rojo si viene de antes de esa semana.
+    Cada uno abre el Informe en ese periodo, con *Por pagar* y su sección
+    (`/informe?ver=porpagar&seccion=…&desde=…&hasta=…`).
+  - ***Edición de datos*** (tarifas y tratos por confirmar), ***Pagos por
+    revisar*** (reservas, descuentos, acuerdos y caja) y ***Por aprobar***:
+    los avisos de la bandeja, repartidos (`casilleroDe()`). Apretar uno abre
+    su lista debajo, con la bandeja de siempre (`dentro`); uno a la vez.
+  - Un casillero en cero no se dibuja.
+- **La cuenta de por pagar** (`lib/porPagar.ts`, pura y con pruebas): las
+  funciones del Informe sobre un solo periodo, desde lo más antiguo que haya
+  hasta el corte, y los pagos con su misma regla (`cuentaEnPeriodo()`). **El
+  número del casillero es el del Informe en ese periodo.** Dos cosas que se
+  probaron y se descartaron: contar desde siempre (el sueldo de un contratado
+  entra por cada fin de mes: sumaba meses que nadie trabajó) y contar los
+  pagos cuyo periodo termina después del corte (se restaban de una deuda más
+  antigua y el número no calzaba con el Informe).
+- **La pantalla hace la cuenta con lo que recibe el Informe** (`GET
+  /api/informe`): ninguna cuenta nueva en el servidor.
+- ***Mi panel* va primero en el menú** (`paginas.ts`) **y es donde se cae al
+  entrar** (`Entrada.tsx`; la anfitriona, en la Recepción). Arriba trae
+  *🔔 Pendientes de Reservas →* y *🔔 Pendientes de Cotizaciones →*, que
+  llevan a cada pantalla con el botón abierto, y para pagos los tres
+  casilleros de por pagar.
+- **Lo que no hace todavía**: en *Mi panel* esos dos botones van **sin
+  número**. Contarlos ahí costaría varias lecturas en la pantalla donde ahora
+  entra todo el equipo; queda para una segunda etapa, con una sola ruta que
+  cuente.
+- **Lecturas de Google**: una tanda más (`/api/informe`) en Reservas y en Mi
+  panel, **solo para el rol de pagos**. **Ningún permiso ni columna.**
+- **Ayuda**: el `?` de Reservas, de Cotizaciones y de Mi panel.
 
 ## El Informe: el total se copia, y el orden de la fila (2026-12-01)
 

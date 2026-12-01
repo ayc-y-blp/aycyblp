@@ -12,7 +12,8 @@
  * - **La lista son filas cortas** (`FilaPendiente`): quién, lo que importa y
  *   *Abrir →*.
  */
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useState } from 'react';
+import BotonPendientes from './BotonPendientes';
 import AyudaCorta from './AyudaCorta';
 import EmpresaCliente from './EmpresaCliente';
 import { Gestiona } from './CotizadoDelDia';
@@ -68,77 +69,50 @@ export default function Pendientes({ items, titulo = 'Pendientes', enFila = fals
   items: Pendiente[]; titulo?: string; enFila?: boolean;
 }) {
   const [abierta, setAbierta] = useState('');
-  const grupo = useRef<HTMLDivElement>(null);
-  const abajo = usarCabeEnLaFila(grupo, enFila && items.length > 0);
   if (!items.length) return null;
   const abiertaItem = items.find((x) => x.clave === abierta);
-  return (
-    <div className={`mb-4 ${enFila ? 'lg:contents' : 'lg:mb-3'}`}>
-      <div ref={grupo} className={`flex flex-wrap items-center gap-2 ${enFila ? (abajo ? 'lg:order-5 lg:basis-full' : 'lg:order-2') : ''}`}
-        role="group" aria-label={titulo}>
-        <span className="text-[13px] font-semibold uppercase tracking-widest text-hueso/65">{titulo}</span>
-        {items.map((x) => (
-          <button key={x.clave} type="button" aria-expanded={abierta === x.clave}
-            onClick={() => setAbierta(abierta === x.clave ? '' : x.clave)}
-            className={`tecla inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 px-3 text-[14px] font-semibold
-              ${PASTILLA[x.tono]} ${abierta === x.clave ? 'ring-2 ring-oro/60' : ''}`}>
-            <span aria-hidden>{x.icono}</span>{x.texto}
-            {x.urgente && <span className="rounded-full bg-rojo-fuerte px-1.5 text-[13px] font-bold text-white">{x.urgente}</span>}
-            <span aria-hidden className="text-[13px] opacity-70">{abierta === x.clave ? '▴' : '▾'}</span>
-          </button>
-        ))}
-      </div>
-      {abiertaItem && (
-        <div className={`mt-2 rounded-xl border-2 p-2 ${enFila ? 'lg:order-6 lg:mt-0 lg:basis-full' : ''} ${CAJA[abiertaItem.tono]}`}>
-          {/* Qué hacer con estos, en su `?` (2026-11-21, regla *lo que explica
-              va en su ?*). */}
-          {abiertaItem.ayuda && (
-            <p className="flex items-center gap-1.5 px-1 pb-2 text-[14px] font-semibold">
-              {abiertaItem.texto} <AyudaCorta titulo={abiertaItem.texto}>{abiertaItem.ayuda}</AyudaCorta>
-            </p>
-          )}
-          {abiertaItem.lista}
-        </div>
-      )}
+  const pastillas = (
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={titulo}>
+      {!enFila && <span className="text-[13px] font-semibold uppercase tracking-widest text-hueso/65">{titulo}</span>}
+      {items.map((x) => (
+        <button key={x.clave} type="button" aria-expanded={abierta === x.clave}
+          onClick={() => setAbierta(abierta === x.clave ? '' : x.clave)}
+          className={`tecla inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 px-3 text-[14px] font-semibold
+            ${PASTILLA[x.tono]} ${abierta === x.clave ? 'ring-2 ring-oro/60' : ''}`}>
+          <span aria-hidden>{x.icono}</span>{x.texto}
+          {x.urgente && <span className="rounded-full bg-rojo-fuerte px-1.5 text-[13px] font-bold text-white">{x.urgente}</span>}
+          <span aria-hidden className="text-[13px] opacity-70">{abierta === x.clave ? '▴' : '▾'}</span>
+        </button>
+      ))}
     </div>
   );
-}
-
-/**
- * ¿Caben las pastillas en la fila de botones? Suma el ancho de los botones
- * fijos de la fila (`data-fila="fija"`), el de las pastillas y los espacios
- * entre ellos (la fila va con `gap-2`: 8px) y lo compara con el ancho de la
- * fila. **Mide el ancho natural de cada pastilla**, que es el mismo esté arriba
- * o abajo: por eso no salta de un lado a otro. Solo desde 1024px, que es donde
- * la fila existe.
- */
-function usarCabeEnLaFila(grupo: RefObject<HTMLDivElement | null>, activo: boolean): boolean {
-  const [abajo, setAbajo] = useState(false);
-  const medir = useRef<() => void>(() => {});
-  medir.current = () => {
-    const g = grupo.current;
-    const fila = g?.closest<HTMLElement>('[data-fila="barra"]');
-    if (!activo || !g || !fila || !window.matchMedia('(min-width: 1024px)').matches) { setAbajo(false); return; }
-    const ESPACIO = 8;
-    const fijos = [...fila.querySelectorAll<HTMLElement>('[data-fila="fija"]')].filter((x) => x.offsetWidth > 0);
-    const partes = [...g.children].map((x) => (x as HTMLElement).offsetWidth);
-    const pastillas = partes.reduce((a, b) => a + b, 0) + ESPACIO * Math.max(0, partes.length - 1);
-    const botones = fijos.reduce((a, x) => a + x.offsetWidth, 0);
-    // Los botones, el espacio que empuja a la derecha y las pastillas: n + 2
-    // piezas, n + 1 espacios.
-    setAbajo(botones + pastillas + ESPACIO * (fijos.length + 1) > fila.clientWidth);
-  };
-  // Después de cada dibujo: cambian las pastillas, *Mías 4* pasa a *Mías 12*…
-  useEffect(() => { medir.current(); });
-  // Y cuando cambia el ancho de la ventana.
-  useEffect(() => {
-    const fila = grupo.current?.closest('[data-fila="barra"]');
-    if (!activo || !fila || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => medir.current());
-    ro.observe(fila);
-    return () => ro.disconnect();
-  }, [activo, grupo]);
-  return abajo;
+  const lista = abiertaItem && (
+    <div className={`mt-2 rounded-xl border-2 p-2 ${CAJA[abiertaItem.tono]}`}>
+      {/* Qué hacer con estos, en su `?` (2026-11-21, regla *lo que explica
+          va en su ?*). */}
+      {abiertaItem.ayuda && (
+        <p className="flex items-center gap-1.5 px-1 pb-2 text-[14px] font-semibold">
+          {abiertaItem.texto} <AyudaCorta titulo={abiertaItem.texto}>{abiertaItem.ayuda}</AyudaCorta>
+        </p>
+      )}
+      {abiertaItem.lista}
+    </div>
+  );
+  if (!enFila) return <div className="mb-4 lg:mb-3">{pastillas}{lista}</div>;
+  // **En la fila de botones, un solo botón: 🔔 Pendientes N** (2026-12-01, lo
+  // pidió el cliente: *"un botón muy visible, pendientes, colapsable, y cuando
+  // abres pendientes tienes todas las notificaciones"*). Antes las pastillas
+  // iban sueltas en la fila y había que medir si cabían; ahora el botón mide
+  // siempre lo mismo y lo abierto va debajo, a todo el ancho.
+  const cuantos = items.reduce((n, x) => n + (parseInt(x.texto, 10) || 1), 0);
+  const rojo = items.some((x) => x.tono === 'rojo' || !!x.urgente);
+  return (
+    <div className="mb-4 lg:contents">
+      <BotonPendientes n={cuantos} rojo={rojo} clase="lg:order-2" claseCuerpo="mt-2 lg:order-6 lg:mt-0 lg:basis-full">
+        <div className="rounded-2xl border-[3px] border-ambar-fuerte/50 bg-ambar/[0.04] p-2">{pastillas}{lista}</div>
+      </BotonPendientes>
+    </div>
+  );
 }
 
 /** Una fila corta de una lista de pendientes: quién, el dato y *Abrir →*. */

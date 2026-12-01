@@ -1585,6 +1585,18 @@ export default function InformeEquipo() {
   const porPagar = useRef<string | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
+    // **Desde un casillero de pagos** (2026-12-01, `lib/porPagar.ts`):
+    // `/informe?ver=porpagar&seccion=equipo&desde=…&hasta=…` abre en ese
+    // periodo, con *Por pagar* apretado y solo esa sección.
+    if (q.get('ver') === 'porpagar') {
+      const d = q.get('desde') ?? '', h = q.get('hasta') ?? '', sec = q.get('seccion') ?? '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d) && /^\d{4}-\d{2}-\d{2}$/.test(h)) {
+        setTipo('rango'); setDesdeLibre(d); setHastaLibre(h);
+      }
+      setFiltro('porPagar');
+      if (sec === 'equipo' || sec === 'extras' || sec === 'vendedores') setSeccion(sec);
+      return;
+    }
     const quien = q.get('pagar');
     if (!quien) return;
     porPagar.current = quien;
