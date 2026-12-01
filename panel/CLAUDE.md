@@ -272,11 +272,15 @@ otra, y el medio de la fila quedaba vacío.
 
 - **Página del día (`DayView.tsx`), solo en el computador**: bajo el nombre
   quedan el origen y su número; después, cada una en su columna de ancho fijo,
-  **la empresa** (9rem), **👤 quién la gestiona** (9rem; la pieza `Gestiona`, en
+  **👤 quién la gestiona** (9rem; la pieza `Gestiona`, en
   vez de *vendió…* / *anotó…* con palabras; el socio va debajo, chico) y **las
   marcas** (7rem, centradas: *≠ Acordado*, ⚠ repetida, ✎ rectificada). Siguen
   la mesa, el pago y las personas, como antes. Cada fila deja su lugar aunque
   esté vacío. Los nombres largos se doblan dentro de su columna.
+- **La empresa va pegada al nombre, no en una columna** (el mismo día, lo
+  pidió el cliente al verla publicada: *"la empresa debe estar más cerca del
+  nombre de contacto, pertenecen juntos"*): la pieza `EmpresaCliente`, como en
+  las cotizaciones.
 - **En el celular no cambia**: la frase corrida de siempre.
 - **Recepción (`RecepcionVista.tsx`)**: sus tarjetas van de a dos por fila y
   son angostas; con tres columnas el menú se partía letra a letra. Quedó: el

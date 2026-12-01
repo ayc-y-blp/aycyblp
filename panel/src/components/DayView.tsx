@@ -68,8 +68,8 @@ import { extrasDelDia, costoExtrasDelDia, costoDeExtra,
          type Colaborador, type Extra } from '@/lib/extras';
 import { BOTON_VISTA } from './filaCotizacion';
 import CotizadoDelDia, { Gestiona } from './CotizadoDelDia';
-import type { FilaCotizada } from '@/lib/cotizadoDelDia';
 import EmpresaCliente from './EmpresaCliente';
+import type { FilaCotizada } from '@/lib/cotizadoDelDia';
 
 /**
  * El rótulo de cada fila del resumen.
@@ -802,6 +802,11 @@ export default function DayView(
           <span className="min-w-0 flex-1">
             <span className={`block break-words text-[16px] font-bold leading-tight ${libera ? 'line-through' : ''}`}>
               {r.nombre || <span className="text-hueso/50">sin nombre</span>}
+              {/* **La empresa, pegada al nombre** (2026-12-01, lo pidió el
+                  cliente: *"la empresa debe estar más cerca del nombre de
+                  contacto, pertenecen juntos"*): la pieza de las cotizaciones
+                  (`EmpresaCliente`), no una columna aparte. */}
+              <EmpresaCliente nombre={r.nombre} empresa={empresaLinea} className="ml-2 hidden lg:inline" />
             </span>
             {/* **≠ Acordado** (2026-11-20): viene de una cotización con
                 precios negociados; se cierra con esos, no con la carta. */}
@@ -835,9 +840,6 @@ export default function DayView(
             </span>
             <PastillaMesa mesa={r.numeroMesa} enLinea />
             <PastillaShow show={r.showAparte} />
-          </span>
-          <span data-columna="empresa" className="hidden w-[9rem] shrink-0 break-words text-[14px] leading-tight text-hueso/80 lg:block">
-            {empresaLinea}
           </span>
           <span data-columna="gestiona" className="hidden w-[9rem] shrink-0 leading-tight lg:block">
             <Gestiona nombre={gestionaLinea} className="!whitespace-normal break-words" />
