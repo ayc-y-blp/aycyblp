@@ -478,6 +478,8 @@ TURNOS.push({ fecha: '2026-10-24', trabajador: 'Matias Peres', puesto: 'Garzón'
 const encT = eq.ENCABEZADO_TURNOS;
 H['Turnos'] = [encT, ...TURNOS.map((x) => eq.filaTurno(encT, x))];
 
+// La propina en dos partes (2026-12-01): nace vacía; se llena al abrir un día con Fudo.
+H['Propinas'] = [['Fecha', 'De Fudo', 'Aparte', 'Nota', 'Anotado por', 'Cuándo']];
 H['Cierres'] = [cie.ENCABEZADO_CIERRES,
   ['2026-10-31', 'Tomás Herrera', '2026-10-31 19:15'],
   ['2026-11-01', 'Tomás Herrera', '2026-11-01 19:02'],
@@ -620,7 +622,7 @@ H['Tareas'] = [tar.ENCABEZADO_TAREAS,
 
 const orden = ['Reservas', 'Fechas Hábiles', 'Config', 'Menús', 'Presupuestos', 'Presupuesto Líneas', 'Clientes', 'Cobros',
   'Puestos', 'Trabajadores', 'Turnos', 'Cierres', 'Actividades', 'Colaboradores', 'Pagos', 'Boletas', 'Usuarios',
-  'Bitácora', 'Vendedores', 'Comentarios', 'Importar clientes', 'Importar cotizaciones', 'Importar reservas', 'Notas', 'Caja chica', 'Promociones', 'Otras empresas', 'Tareas'];
+  'Bitácora', 'Vendedores', 'Comentarios', 'Importar clientes', 'Importar cotizaciones', 'Importar reservas', 'Notas', 'Caja chica', 'Promociones', 'Otras empresas', 'Tareas', 'Propinas'];
 const hojas = Object.fromEntries(orden.map((k) => [k, (H[k] ?? []).map((f) => f.map((c) => (c == null ? '' : String(c))))]));
 fs.writeFileSync(SALIDA, JSON.stringify({ orden, hojas }, null, 1));
 console.log('Planilla de ejemplo:', SALIDA, Object.entries(hojas).map(([k, v]) => `${k}:${v.length - 1}`).join(' '));

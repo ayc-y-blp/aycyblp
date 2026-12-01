@@ -965,12 +965,17 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   pantalla (`lib/pendientesDePantalla.ts`, `GET /api/pendientes`: una sola
   lectura de Google). Ver `panel/CLAUDE.md`, "🔔 Pendientes, los casilleros de
   pagos…".
-- **Fudo, conectado por su API** (01-12-2026, otra sesión; **PR #416, abierto,
-  espera el *"mergea"***): la venta de la mesa y cargar la reserva en Fudo,
-  apagado hasta que estén `FUDO_API_KEY` y `FUDO_API_SECRET` en Production (el
-  cliente las pidió a Fudo). **Lo que sigue, con las credenciales cargadas**:
-  probar contra el Fudo de verdad con una mesa abierta, ajustar `leerVentas()`
-  si la respuesta real es distinta, y recién ahí preguntar el merge.
+- **Fudo, conectado por su API** (01-12-2026; **PR #416, abierto, espera el
+  *"mergea"***): la venta de cada mesa junto a su reserva (total, pagos por
+  medio y propina) y **la propina del día en dos partes**, de Fudo —se llena
+  sola— y aparte, con su nota (pestaña nueva `Propinas`). **Probado contra el
+  Fudo de verdad en la versión de prueba**: la llave está asociada al rol
+  *Integraciones* de Fudo, al que el cliente le marcó solo permisos de ver; no
+  puede escribir. **Cargar los menús en la mesa va apagado** (`FUDO_CARGA`),
+  hasta probarlo con una mesa de prueba y dar en Fudo *Crear adiciones*. Las
+  credenciales están en Production y en Preview. Lo que sigue: el cierre del
+  día (lo cobrado en Fudo contra lo esperado). Ver `panel/CLAUDE.md`, "Fudo,
+  conectado por su API" y "La propina del día, de Fudo y aparte".
 - **El botón *⇄ Ir a Asados y Corderos* se ve en producción** (01-12-2026, lo
   preguntó el cliente): porque `AYC_GOOGLE_SHEET_ID` está en Production y la
   cuenta tiene rol allá. Dijo *"déjalo como es"*.

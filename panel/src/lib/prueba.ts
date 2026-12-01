@@ -8834,6 +8834,8 @@ console.log('\nA quién falta pagarle (2026-12-01)');
   ok(p.fudo === 47750 && p.aparte === 20000 && p.hayFila, 'con fila, las dos partes suman el total repartido');
   ok(P.partesDelDia(g, '2026-11-28', 60000).aparte === 12250 && P.partesDelDia(g, '2026-11-28', 30000).fudo === 30000,
      'si el total ya no calza, la diferencia va a lo aparte y lo de Fudo no pasa del total');
+  ok(P.partesDelDia(g, '2026-11-28', 0).fudo === 47750 && P.partesDelDia(g, '2026-11-28', 0).aparte === 20000,
+     'sin nadie marcado todavía, vale lo anotado: se reparte al marcar quién vino');
   const viejo = P.partesDelDia(g, '2026-11-21', 50000);
   ok(viejo.fudo === 0 && viejo.aparte === 50000 && !viejo.hayFila, 'un día sin fila: todo el total es aparte');
   const f = P.propinaDeFudo([{ estado: 'CLOSED', propina: 47750 }, { estado: 'CANCELED', propina: 9000 }, { estado: 'IN-COURSE', propina: 0 },

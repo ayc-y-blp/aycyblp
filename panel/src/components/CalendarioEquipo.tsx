@@ -68,7 +68,7 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
         if (d.error) return setError(d.error);
         setEquipo({
           puestos: d.puestos ?? [], trabajadores: d.trabajadores ?? [],
-          turnos: d.turnos ?? [], cierres: d.cierres ?? [], extras: d.extras ?? [],
+          turnos: d.turnos ?? [], propinas: d.propinas ?? [], cierres: d.cierres ?? [], extras: d.extras ?? [],
           verSueldos: !!d.verSueldos, puedeCorregir: !!d.puedeCorregir, puedeCerrar: !!d.puedeCerrar
         });
       })

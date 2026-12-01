@@ -42,14 +42,17 @@ export function leerPropinasDe(filas: string[][]): PartesPropina[] {
 }
 
 /**
- * Las dos partes de un día, **cuadradas con el total repartido**, que es lo
- * que manda: sin fila guardada —un día de antes de Fudo— todo el total es
+ * Las dos partes de un día, **cuadradas con el total repartido** (`total`: la
+ * suma de lo que tiene cada turno), que es lo que manda: sin fila guardada —un día de antes de Fudo— todo el total es
  * *aparte*; con fila, si el total ya no calza (alguien lo cambió por otro
  * lado), la diferencia va a *aparte* y la de Fudo no pasa del total.
  */
 export function partesDelDia(guardadas: PartesPropina[], fecha: string, total: number): { fudo: number; aparte: number; nota: string; hayFila: boolean } {
   const g = guardadas.find((p) => p.fecha === fecha);
   if (!g) return { fudo: 0, aparte: Math.max(0, total), nota: '', hayFila: false };
+  // **Sin nadie a quien repartirle todavía, vale lo guardado**: la propina
+  // se anota aunque falte marcar quién vino, y se reparte al marcarlo.
+  if (total <= 0) return { fudo: g.fudo, aparte: g.aparte, nota: g.nota, hayFila: true };
   const fudo = Math.min(g.fudo, Math.max(0, total));
   return { fudo, aparte: Math.max(0, total - fudo), nota: g.nota, hayFila: true };
 }

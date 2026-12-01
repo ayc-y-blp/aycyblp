@@ -506,6 +506,54 @@ agregar también… productos cotizados, sin gastar espacio de más"*.
   ya venían en esas tandas). **Ningún permiso ni columna nueva.** **Ayuda**:
   `cotizadoDia` y el `?` del calendario.
 
+## La propina del día, de Fudo y aparte (2026-12-01)
+
+Lo pidió el cliente al ver llegar la propina de una mesa desde Fudo: *"sería
+bueno que se suma toda la propina automáticamente de lo que viene de Fudo. Pero
+probablemente tiene que haber aún la posibilidad de editar este monto final
+igual, porque llegó una extra transferencia de propina días después… y esto ya
+no se va a corregir en Fudo"*. Eligió, en preguntas con alternativas: **se
+llena sola**, **un campo aparte con su nota** y, con el día cerrado, **avisa y
+se corrige**.
+
+- **En la caja *Propina del día* de la ventana del equipo** (`EquipoDialogo`,
+  la misma desde Reservas, Turnos y la página del día), con Fudo conectado:
+  ***🧾 De Fudo $X · N mesas*** (no se escribe) · ***+ Aparte*** (el campo) ·
+  la nota de lo aparte (*De qué es lo aparte*, aparece al escribir un monto) ·
+  ***= $total***. El reparto no cambia: partes iguales del total
+  (`repartirPropina()`). En el computador va en su propia fila, sobre los
+  botones: con las dos partes no cabe al lado.
+- **De Fudo** es la suma de las propinas de todas las ventas del día, con o
+  sin reserva, sin las anuladas (`propinaDeFudo()`). **Se pregunta al abrir la
+  ventana**: Fudo no avisa cuando algo cambia.
+- **Qué pasa cuando Fudo dice otro monto que el guardado**
+  (`queHacerConFudo()`, `lib/propinas.ts`, puro y con pruebas):
+  - **día abierto**: se toma solo y se guarda;
+  - **día cerrado**: avisa *🧾 Fudo dice $Y de propina*; se toma con *Usar la
+    de Fudo* corrigiendo el día (casilla y lista de cambios, que suma *Propina
+    de Fudo: de X a Y*);
+  - **un total escrito a mano antes de Fudo** (sin fila guardada): también
+    avisa, y al tomarlo lo que sobre sobre Fudo queda como aparte, así el total
+    no baja (`tomarDeFudo()`).
+- **Pestaña nueva `Propinas`**, una fila por día: `Fecha`, `De Fudo`, `Aparte`,
+  `Nota`, `Anotado por`, `Cuándo`. Nace sola. Lo que cada persona recibe sigue
+  en su turno; acá va de dónde salió el total. *Dejar la base en cero* la
+  vacía, como los turnos.
+- **La propina queda anotada aunque falte marcar quién vino** (antes, sin
+  nadie marcado, lo escrito se perdía al recargar): con fila en `Propinas`, el
+  total sale de ahí y se reparte al marcar la asistencia (`partesDelDia()`).
+- **Sin Fudo todo sigue como antes**: un solo campo, y no se manda `partes`
+  (no cuesta nada más).
+- **Lecturas de Google**: `/api/equipo` suma `Propinas` a su tanda (ninguna
+  más). Guardar el equipo de un día con la propina en partes, una lectura
+  fresca de `Propinas` y una escritura si cambió. Traer lo de Fudo, ninguna.
+- **Permisos**: ninguno nuevo; la escribe quien ya planifica el equipo.
+- **Ayuda**: `propinaDia`.
+- **Probado en el panel de ejemplo con el Fudo de mentira** (viernes 13, día
+  abierto, a 1280 y 393px): se llena sola, lo aparte y su nota se guardan y
+  vuelven al reabrir. **El aviso de un día cerrado no se vio en pantalla** (el
+  Fudo de mentira solo tiene ese viernes): lo cubren las pruebas de lógica.
+
 ## Fudo, conectado por su API (2026-12-01)
 
 Lo pidió el cliente al preguntar si Fudo tenía API: *"conectarse mediante la

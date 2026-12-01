@@ -83,7 +83,9 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
     if (partes && typeof partes === 'object') {
       const total = turnos.reduce((n: number, t: { propina?: unknown }) => n + aEntero(t?.propina), 0);
       const fudo = aEntero(partes.fudo), aparte = aEntero(partes.aparte);
-      if (fudo + aparte === total) {
+      // Con gente a quien repartirle, tiene que sumar lo repartido; sin
+      // nadie marcado todavía, se anota igual y se reparte al marcar.
+      if (fudo + aparte === total || total === 0) {
         await guardarPropinaDelDia({ fecha, fudo, aparte, nota: String(partes.nota ?? '').trim().slice(0, 200) },
           (await quienEs(req)).usuario);
       }

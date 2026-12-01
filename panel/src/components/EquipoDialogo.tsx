@@ -151,11 +151,16 @@ export default function EquipoDialogo({
   // es tan posible como agregarlo. Se conserva el turno entero, no solo
   // nombre y puesto: si alguien ya pasó lista, replanificar el día no puede
   // borrarle la asistencia ni el monto.
-  const [inicial] = useState(() => ({
-    plan: turnos.filter((t) => t.fecha === fecha).map(({ fila, ...resto }) => resto),
-    propina: propinaDelDia(turnos.filter((t) => t.fecha === fecha), fecha),
-    partes: partesDelDia(propinas, fecha, propinaDelDia(turnos.filter((t) => t.fecha === fecha), fecha))
-  }));
+  const [inicial] = useState(() => {
+    const partes = partesDelDia(propinas, fecha, propinaDelDia(turnos.filter((t) => t.fecha === fecha), fecha));
+    return {
+      plan: turnos.filter((t) => t.fecha === fecha).map(({ fila, ...resto }) => resto),
+      // El total sale de las partes: con la propina anotada y nadie marcado
+      // todavía, lo repartido es cero y lo anotado está en `Propinas`.
+      propina: partes.fudo + partes.aparte,
+      partes
+    };
+  });
   const [plan, setPlan] = useState<Omit<Turno, 'fila'>[]>(() => inicial.plan);
   const [error, setError] = useState('');
   const [cerrando, setCerrando] = useState(false);
@@ -183,6 +188,8 @@ export default function EquipoDialogo({
   /** Lo que Fudo dice ahora de este día; `null` si Fudo está apagado o no contestó. */
   const [fudoAhora, setFudoAhora] = useState<{ monto: number; mesas: number } | null>(null);
   const aparte = Math.max(0, propina - deFudo);
+  /** Con Fudo conectado, o con algo ya anotado en partes, la propina va en sus dos partes. */
+  const conPartes = !!fudoAhora || deFudo > 0 || hayFilaPropina;
 
   /**
    * **Un día cerrado está en solo lectura, y se corrige, no se reabre**
@@ -407,7 +414,9 @@ export default function EquipoDialogo({
         method: 'PUT', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           fecha, turnos: repartirPropina(v.plan, v.propina, participa),
-          partes: { fudo: Math.min(v.deFudo, v.propina), aparte: Math.max(0, v.propina - v.deFudo), nota: v.notaPropina }
+          // Solo con Fudo, o con algo ya anotado en partes: sin eso el día se
+          // guarda como siempre y no cuesta una lectura más.
+          ...(conPartes ? { partes: { fudo: Math.min(v.deFudo, v.propina), aparte: Math.max(0, v.propina - v.deFudo), nota: v.notaPropina } } : {})
         })
       });
       const d = await r.json();
@@ -505,7 +514,7 @@ export default function EquipoDialogo({
         method: 'PUT', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           fecha, turnos: repartirPropina(plan, propina, participa),
-          partes: { fudo: Math.min(deFudo, propina), aparte, nota: notaPropina },
+          ...(conPartes ? { partes: { fudo: Math.min(deFudo, propina), aparte, nota: notaPropina } } : {}),
           correccion: { motivo: m }
         })
       });
@@ -586,7 +595,6 @@ export default function EquipoDialogo({
         }} />
     </label>
   );
-  /** Con Fudo conectado, o con algo ya tomado de Fudo, la propina va en sus dos partes. */
   const enPartes = !!fudoAhora || deFudo > 0;
   const cajaPropina = (clase: string) => (
     <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded border border-hueso/15 bg-panel px-3 py-2 ${clase}`}>
@@ -601,7 +609,7 @@ export default function EquipoDialogo({
           </span>
           {campoPropina('+ Aparte', aparte, (n) => setPropina(deFudo + n), 'Propina aparte de Fudo')}
           {(aparte > 0 || notaPropina) && (
-            <input type="text" maxLength={200} className={`${ENTRADA} min-w-[10rem] flex-1`} value={notaPropina}
+            <input type="text" maxLength={200} className={`${ENTRADA} min-w-[10rem] max-w-[20rem] flex-1`} value={notaPropina}
               disabled={bloqueado} placeholder="De qué es lo aparte" aria-label="Nota de la propina aparte"
               onChange={(e) => setNotaPropina(e.target.value)} />
           )}
@@ -1118,9 +1126,14 @@ export default function EquipoDialogo({
           lista de cambios. */}
       {corrigiendo && cara === 'equipo' && (
         <div className="mt-2 hidden items-center gap-3 lg:flex">
-          {plan.length > 0 && <div className="shrink-0">{cajaPropina('lg:py-1')}</div>}
+          {plan.length > 0 && <div className={enPartes ? 'min-w-0 flex-1' : 'shrink-0'}>{cajaPropina('lg:py-1')}</div>}
           <div className="min-w-0">{avisosDeCierre(false)}{cuantosVinieron('')}</div>
         </div>
+      )}
+      {/* **En dos partes, la propina va en su propia fila** (2026-12-01): con
+          lo de Fudo, lo aparte y su nota no cabe al lado de los botones. */}
+      {!corrigiendo && enPartes && cara === 'equipo' && plan.length > 0 && (
+        <div className="mt-2 hidden lg:block">{cajaPropina('lg:py-1')}</div>
       )}
       {corrigiendo ? (
         <PieCorreccion cambios={cambios} confirmado={confirmado} onConfirmado={setConfirmado}
@@ -1143,7 +1156,7 @@ export default function EquipoDialogo({
       <div className="mt-3 flex flex-nowrap items-center gap-2 lg:mt-2 lg:gap-3">
         {/* En el computador, la propina del día y el resumen van acá, en la
             fila de los botones: tres filas menos. */}
-        {cara === 'equipo' && plan.length > 0 && <div className="hidden shrink-0 lg:block">{cajaPropina('lg:py-1')}</div>}
+        {cara === 'equipo' && plan.length > 0 && !enPartes && <div className="hidden shrink-0 lg:block">{cajaPropina('lg:py-1')}</div>}
         {cara === 'equipo' && <div className="hidden min-w-0 lg:block">{avisosDeCierre(false)}{cuantosVinieron('')}</div>}
         {!cerrado && !soloMira && (
           <AvisoGuardado estado={guardado.estado} error={guardado.error}

@@ -320,7 +320,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
           if (d.error) return;
           setEquipo({
             puestos: d.puestos ?? [], trabajadores: d.trabajadores ?? [],
-            turnos: d.turnos ?? [], verSueldos: !!d.verSueldos,
+            turnos: d.turnos ?? [], propinas: d.propinas ?? [], verSueldos: !!d.verSueldos,
             cierres: d.cierres ?? [], puedeCorregir: !!d.puedeCorregir
           });
         })

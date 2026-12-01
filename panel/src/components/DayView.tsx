@@ -382,7 +382,7 @@ export default function DayView(
         if (d.error) return;
         setEquipo({
           puestos: d.puestos ?? [], trabajadores: d.trabajadores ?? [],
-          turnos: d.turnos ?? [], cierres: d.cierres ?? [], verSueldos: !!d.verSueldos,
+          turnos: d.turnos ?? [], propinas: d.propinas ?? [], cierres: d.cierres ?? [], verSueldos: !!d.verSueldos,
           puedeCorregir: !!d.puedeCorregir
         });
       })

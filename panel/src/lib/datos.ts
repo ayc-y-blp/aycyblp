@@ -1027,18 +1027,20 @@ export async function leerPropinas(): Promise<PartesPropina[]> {
   try {
     return leerPropinasDe(await leerHoja(HOJA_PROPINAS));
   } catch (e) {
-    if (esPestanaQueNoExiste(e)) return [];
-    throw e;
+    if (!esPestanaQueNoExiste(e)) throw e;
+    // La pestaña nace la primera vez que se pregunta por ella: sin eso, cada
+    // visita a Equipo gastaba una lectura de más buscándola.
+    try { await asegurarEncabezado(HOJA_PROPINAS, ENCABEZADO_PROPINAS); } catch { /* la próxima vez */ }
+    return [];
   }
 }
 
 /**
  * Deja escrito de dónde salió la propina de un día: una fila por día, como
- * los cierres. Sin nada de Fudo ni nota, la fila se va (el total sigue en los
- * turnos): un día sin Fudo no necesita la pestaña.
+ * los cierres. Sin nada, la fila se va.
  */
 export async function guardarPropinaDelDia(p: PartesPropina, quien: string): Promise<void> {
-  const vacia = !p.fudo && !p.nota;
+  const vacia = !p.fudo && !p.aparte && !p.nota;
   let filas: string[][];
   try {
     filas = vacia ? await leerHoja(HOJA_PROPINAS, true) : await asegurarEncabezado(HOJA_PROPINAS, ENCABEZADO_PROPINAS);
