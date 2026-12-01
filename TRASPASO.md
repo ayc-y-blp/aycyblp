@@ -869,8 +869,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   empresa nueva) escribe **solo su fila o su celda**. Y el número de un cliente
   o un socio nuevo **no choca**: si dos sacan el mismo, cede el de abajo.
   Ningún permiso ni columna. **Pedir más cupo de lecturas en Google Cloud es un
-  paso del cliente** (pendiente 16). En un PR, en preview hasta el *"mergea"*.
-  Ver `panel/CLAUDE.md`, "Guardar sin pisar lo de otro".
+  paso del cliente** (pendiente 16). **PR #400, mergeado el 30-11-2026** con el
+  *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después. Ver
+  `panel/CLAUDE.md`, "Guardar sin pisar lo de otro".
 - **El ojo de la contraseña también en *Cuentas → Contraseña de …*** (PR #401,
   mergeado el 30-11-2026). **Y la etiqueta de Google Tag Manager de la agencia
   de marketing** (`GTM-5NTVSRGW`), tal como la mandaron, en las 27 páginas del
@@ -993,6 +994,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
 - **El botón *⇄ Ir a Asados y Corderos* se ve en producción** (01-12-2026, lo
   preguntó el cliente): porque `AYC_GOOGLE_SHEET_ID` está en Production y la
   cuenta tiene rol allá. Dijo *"déjalo como es"*.
+- **Cada pago por revisar dice cuánto se pagó** (01-12-2026, lo pidió el
+  cliente con una foto de *Pagos por revisar*): el monto; sin monto, el total de
+  la mesa; si no está, *sin monto anotado*. Y el casillero *Pagos por revisar*
+  suma lo pagado. En un PR, en preview hasta el *"mergea"*. Ver
+  `panel/CLAUDE.md`, "Cada pago por revisar dice cuánto se pagó".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

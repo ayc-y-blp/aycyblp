@@ -264,6 +264,36 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Cada pago por revisar dice cuánto se pagó (2026-12-01)
+
+Lo pidió el cliente con una foto de *Pagos por revisar* (*Anfitriona anotó el
+pago de Danae Gamboa · sábado 28 de noviembre ✓ Pagada*): *"muestra también el
+total de lo que ha pagado en esa vista"*. La fila ponía el monto solo si la
+reserva lo tenía; una sin monto —quien comió a la carta, o una anotada sin
+precio— salía sin cifra, y pagos no sabía qué estaba revisando.
+
+- **Cada pago de reserva dice cuánto** (`pagadoDe()` en `lib/aprobaciones.ts`,
+  con pruebas), en negrita al lado del nombre:
+  - **el monto** de la reserva, como antes;
+  - **sin monto, el valor final de la mesa**, con *total de la mesa* al lado
+    (lo que anotó quien cerró la mesa);
+  - **si no está en ninguna parte**, ***sin monto anotado*** en ámbar: se
+    corrige en la reserva (*Ver la reserva →*). No se calcula uno.
+  - Una **abonada** sigue con su total ahí y lo abonado en la pastilla; un
+    **canje** no lleva cifra (su nota dice *Canje*); lo **cobrado en la mesa**,
+    como antes, ahora en negrita.
+- **El casillero *Pagos por revisar* suma lo pagado** (`totalPagado()`): *$274.000
+  pagado · reservas, descuentos, acuerdos y caja*, como el monto de los
+  casilleros de por pagar. Suma lo que pagaron las reservas de la lista (lo
+  abonado, lo cobrado en la mesa, el monto o el total de la mesa); una sin monto
+  no suma. **A 1280px ese casillero usa dos renglones** para su nota; los cuatro
+  siguen del mismo alto.
+- **Es la misma pieza en todas partes** (`BandejaAprobaciones`): la fila sale
+  igual en los casilleros de pagos, en la bandeja de la portada para la
+  gerencia y el administrador, y en la página del día.
+- **Ninguna lectura, permiso ni columna**: el valor final ya venía con la
+  reserva. **Ayuda**: el `?` del calendario.
+
 ## 🔔 Pendientes, los casilleros de pagos y *Mi panel* primero (2026-12-01)
 
 Lo pidió el cliente en dos mensajes. Para el encargado de pagos: *"¿les llegan

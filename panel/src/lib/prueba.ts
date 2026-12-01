@@ -5972,6 +5972,23 @@ console.log('\nLa plata la confirma pagos');
   const pagos = pendientesDePago([anotado, revisado, { ...anotado, fila: 9, id: 'MANUAL-2' }], { 'MANUAL-2': 'P-1' });
   ok(pagos.length === 1 && pagos[0].pide === 'Tomás' && pagos[0].estado === 'Pagada' && DE_PAGOS.has(pagos[0].tipo),
      'la bandeja de pagos lista los pagos por revisar, sin los de una cotización');
+  // **Lo que pagó** (2026-12-01): sin monto, el valor final de la mesa; si no
+  // está en ninguna parte, `null` (la fila lo avisa).
+  {
+    const { pagadoDe, totalPagado } = await import('./aprobaciones.ts');
+    const sinMonto = { ...anotado, monto: null };
+    ok(pagadoDe(anotado).pagado === 176000 && !pagadoDe(anotado).deLaMesa
+       && pagadoDe({ ...sinMonto, valorFinal: 98000 }).pagado === 98000 && pagadoDe({ ...sinMonto, valorFinal: 98000 }).deLaMesa === true
+       && pagadoDe(sinMonto).pagado === null
+       && pagadoDe({ ...anotado, estadoPago: 'partially_paid', abonado: 50000 }).pagado === 50000
+       && pagadoDe({ ...sinMonto, notaPago: 'Canje · influencer' }).canje === true
+       && pagadoDe({ ...sinMonto, notaPago: 'Canje · influencer' }).pagado === 0,
+       'lo que pagó: el monto, sin monto el valor final de la mesa, lo abonado, un canje en 0 y si no está, nada');
+    const varios = pendientesDePago([anotado, { ...anotado, fila: 10, id: 'MANUAL-3', monto: null, valorFinal: 60000 },
+      { ...anotado, fila: 11, id: 'MANUAL-4', monto: null }]);
+    ok(totalPagado(varios) === 236000 && varios.find((p) => p.fila === 11)?.pagado === null,
+       'el casillero suma lo que pagaron; una sin monto no suma');
+  }
   const conDesc = { ...base, personasReales: 4, descuento: 10, rectificacion: '2026-11-14 18:00 · Tomás · Cortesía · Llegaron tarde', aprobacion: '' } as unknown as Reserva;
   ok(descuentoPorVer(conDesc) && !descuentoPorVer({ ...conDesc, descuentoRevisado: marcaPlata('x', 'Verónica', firmaDescuento(conDesc)) })
      && !descuentoPorVer({ ...conDesc, aprobacion: 'Por aprobar' } as Reserva)

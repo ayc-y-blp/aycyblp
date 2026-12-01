@@ -23,6 +23,7 @@ import { pagoPorRevisar, descuentoPorVer, partesMarca, pendienteDePlata } from '
 import { condicionesEspecialesDe, leerPedido, frasePedido, type Topes } from './condiciones.ts';
 import { acuerdosPorRevisar, huellaDe } from './acuerdos.ts';
 import { ESTADO_PAGO } from './columnas.ts';
+import { esCanje } from './pagos.ts';
 import { porRecibirDe, porRevisarCaja, partesRecibido, type Movimiento } from './caja.ts';
 import { leerCobroLocal, sumaCobro, fraseCobro } from './cobroLocal.ts';
 import { nombreConEmpresa } from './clientes.ts';
@@ -107,6 +108,16 @@ export interface PendientePago extends Base {
   /** Si se cobró en la mesa (2026-11-23, `cobroLocal.ts`): cuánto y cómo. */
   cobrado?: number;
   cobro?: string;
+  /**
+   * **Lo que pagó** (2026-12-01, `pagadoDe()`): lo cobrado en la mesa, lo
+   * abonado, el monto o, sin monto, el valor final de la mesa. `null` si no
+   * está anotado en ninguna parte.
+   */
+  pagado: number | null;
+  /** Si `pagado` es el valor final de la mesa, porque la reserva no tiene monto. */
+  deLaMesa?: boolean;
+  /** Un canje: pagada sin monto, a propósito (`esCanje()`). */
+  canje?: boolean;
 }
 
 /** Un descuento ya aplicado —estándar o aprobado— que pagos todavía no vio. */
@@ -266,6 +277,38 @@ export function pendientesDeExclusivo(
 }
 
 /**
+ * **Lo que pagó, para revisarlo** (2026-12-01, lo pidió el cliente con una foto
+ * de *Pagos por revisar*: *"muestra también el total de lo que ha pagado en
+ * esa vista"*). La fila decía *anotó el pago de Danae Gamboa* sin el monto
+ * cuando la reserva no lo tenía (una que comió a la carta, o anotada sin
+ * precio).
+ *
+ * - **Cobrada en la mesa**: lo cobrado ahí (`sumaCobro()`).
+ * - **Abonada**: lo abonado.
+ * - **Pagada**: el monto; **sin monto, el valor final de la mesa** (el total
+ *   de su cuenta en Fudo), y lo dice (`deLaMesa`).
+ * - **Un canje** paga $0, a propósito.
+ * - Si no está en ninguna parte, `null`: la fila lo avisa, no se inventa.
+ */
+export function pagadoDe(r: Pick<Reserva, 'estadoPago' | 'monto' | 'abonado' | 'notaPago' | 'valorFinal' | 'cobroLocal'>):
+  { pagado: number | null; deLaMesa?: boolean; canje?: boolean } {
+  if (String(r.cobroLocal ?? '').trim()) return { pagado: sumaCobro(leerCobroLocal(r.cobroLocal)) };
+  if (esCanje(r)) return { pagado: 0, canje: true };
+  if (r.estadoPago === ESTADO_PAGO.abonado) return { pagado: (r.abonado ?? 0) > 0 ? Number(r.abonado) : null };
+  if ((r.monto ?? 0) > 0) return { pagado: Number(r.monto) };
+  if ((r.valorFinal ?? 0) > 0) return { pagado: Number(r.valorFinal), deLaMesa: true };
+  return { pagado: null };
+}
+
+/**
+ * **Cuánto suman los pagos de reserva por revisar** (2026-12-01): lo que dice
+ * el casillero *Pagos por revisar*. Los que no tienen monto no suman.
+ */
+export function totalPagado(pendientes: readonly Pendiente[]): number {
+  return pendientes.reduce((n, p) => n + (p.tipo === 'pago' ? p.pagado ?? 0 : 0), 0);
+}
+
+/**
  * **Los pagos de reserva por revisar** (2026-11-13). `deCotizacion`: los ids
  * de las reservas que salieron de una cotización, que se revisan por sus
  * cobros.
@@ -281,6 +324,7 @@ export function pendientesDePago(reservas: Reserva[], deCotizacion: Set<string> 
       cuando: m.cuando, motivo: '', comentario: '', nombre: r.nombre || 'sin nombre',
       estado: r.estadoPago === ESTADO_PAGO.abonado ? 'Abonada' : 'Pagada',
       monto: r.monto ?? null, abonado: r.abonado ?? null, nota: String(r.notaPago ?? '').trim(),
+      ...pagadoDe(r),
       ...(String(r.cobroLocal ?? '').trim() ? {
         cobrado: sumaCobro(leerCobroLocal(r.cobroLocal)), cobro: fraseCobro(leerCobroLocal(r.cobroLocal)),
         pide: partesMarca(r.cobroCerrado)?.quien || m.quien || 'alguien'
