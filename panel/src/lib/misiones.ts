@@ -45,14 +45,16 @@ const ANFITRION: Mision[] = [
     puntos: [
       'Cuánta gente llegó de la que se espera hoy. Se pone al día solo cada minuto.',
       'Busca a quien llega por su nombre: no hace falta bajar por toda la lista.',
-      'Cada reserva es una fila con Llegó y No vino a la vista. El círculo dice cómo viene el pago; con + ves el detalle.'
+      'Cada reserva es una fila con Llegó y No vino a la vista. El círculo dice cómo viene el pago; con + ves el detalle.',
+      '🍽 Elegir mesa, al lado, abre las mesas del local: marcas la suya y Listo. Puedes ir dejándolas listas antes de que lleguen.'
     ],
     probar: { texto: 'Abrir la recepción', url: '/recepcion' }
   },
   {
     id: 'llego', emoji: '✅', titulo: 'Llegó: ¿llegaron todos?', escena: 'anf-llego',
-    intro: 'Al apretar Llegó te muestra cómo ingresarla en Fudo y te pregunta si llegaron todas las personas de esa reserva.',
+    intro: 'Al apretar Llegó, lo primero es la mesa; después te muestra cómo ingresarla en Fudo y te pregunta si llegaron todas las personas de esa reserva.',
     puntos: [
+      'La mesa: aprieta la suya y las teclas se pliegan. Si ya tenía una (la elegiste con 🍽 Elegir mesa en la tarjeta), se ve arriba y se cambia con Cambiar mesa.',
       'Si llegaron todas, un toque y listo.',
       'Si llegó otra cosa, deja lo que llegó: cada menú con su − y +, partiendo de lo reservado. Reemplaza, no suma: el mismo grupo con un niño más y un adulto menos sigue siendo el mismo grupo.',
       'Abajo dice lo que va a pasar antes de guardar. Si llegaron menos, la reserva no cambia: le avisa al jefe de turno, que decide.'

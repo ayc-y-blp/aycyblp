@@ -690,7 +690,12 @@ export const AYUDAS: Record<string, Ayuda> = {
     cuerpo: [
       'La pantalla de la entrada: solo las reservas de hoy, en grande, para '
       + 'recibir a la gente con un tablet o el celular en la mano.',
-      'Al apretar Llegó te pregunta si llegaron todos. Si llegó otra cosa, '
+      '🍽 Elegir mesa, en cada tarjeta y sin abrirla, abre las mesas del '
+      + 'local: se marca la suya y Listo. Se puede hacer antes de que lleguen, '
+      + 'también antes de abrir la recepción.',
+      'Al apretar Llegó, lo primero es la mesa: si no tenía, aprieta la suya '
+      + 'y las teclas se pliegan; si ya tenía, se ve y se cambia con Cambiar '
+      + 'mesa. Después te pregunta si llegaron todos. Si llegó otra cosa, '
       + 'dejas lo que llegó: cada menú con su − y +, partiendo de lo reservado, '
       + 'y abajo dice lo que va a pasar. Reemplaza, no suma: el mismo grupo con '
       + 'otro menú sigue siendo el mismo grupo; los de más se suman a la mesa; '
@@ -1854,9 +1859,9 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
   numeroMesa: {
     titulo: 'La mesa',
     texto: [
-      'En qué mesa se sentó. Con Fudo conectado, «+ Elegir mesa» abre las mesas del local y se marca la suya; sin Fudo, se escribe el número. Sale en la línea de la reserva, en la Recepción y en la página del día.',
+      'En qué mesa se sentó. Con Fudo conectado, «🍽 Elegir mesa» abre las mesas del local y se marca la suya; sin Fudo, se escribe el número. El botón está en cada tarjeta de la Recepción y en la línea de cada reserva de la página del día, sin abrirla, y es lo primero al apretar Llegó.',
       'Un grupo grande puede tener varias mesas: se marcan todas (11 y 12), o se escriben separadas por coma. Una mesa que ya tiene otra reserva ese día sale con su nombre, y se puede elegir igual si la comparten.',
-      'La anota quien recibe —la anfitriona o el encargado de turno— al anotar la reserva o después, en su mesa.'
+      'La anota quien recibe —la anfitriona o el encargado de turno—, de hoy en adelante y también antes de la hora de apertura: así se preparan las mesas antes de que llegue la gente.'
     ]
   },
   sueldoContrato: {
