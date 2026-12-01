@@ -894,6 +894,38 @@ export async function guardarDatoDeCuenta(
   });
 }
 
+/**
+ * **La firma de una cuenta para la cotización** (2026-12-01): su cargo, su
+ * correo y su teléfono. Solo sus tres celdas cuando las columnas ya existen
+ * (`lib/sinPisar.ts`: lo que se guarda de a uno no reescribe la lista); si
+ * falta alguna —nadie tenía firma todavía—, la lista entera leída en ese
+ * momento, que es la que las crea. En la casa, como toda la lista de cuentas.
+ * Devuelve `false` si la cuenta no existe.
+ */
+export async function guardarFirmaDeCuenta(
+  usuario: string, firma: { cargo: string; correo: string; telefono: string }
+): Promise<boolean> {
+  return conEmpresa(laCasa(), async () => {
+    const filas = await leerHoja(HOJA_USUARIOS, true).catch(() => [] as string[][]);
+    const enc = (filas[0] ?? []).map((t) => normalizar(String(t ?? '')));
+    const i = filas.findIndex((f, k) => k > 0 && normalizar(String(f[1] ?? '')) === normalizar(usuario));
+    if (i < 1) return false;
+    const cols = (['cargo', 'correo', 'telefono'] as const).map((c) => ({ c, col: enc.indexOf(normalizar(COL_USUARIOS[c])) }));
+    if (cols.every((x) => x.col > -1)) {
+      await escribirCeldas(cols.map((x) => ({ hoja: HOJA_USUARIOS, fila: i + 1, col: x.col, valor: firma[x.c] })));
+      return true;
+    }
+    const lista = leerUsuariosDe(filas);
+    const k = lista.findIndex((x) => normalizar(x.usuario) === normalizar(usuario));
+    if (k < 0) return false;
+    const { cargo: _c, correo: _e, telefono: _t, ...resto } = lista[k];
+    lista[k] = { ...resto, ...(firma.cargo ? { cargo: firma.cargo } : {}),
+      ...(firma.correo ? { correo: firma.correo } : {}), ...(firma.telefono ? { telefono: firma.telefono } : {}) };
+    await escribirBloque(HOJA_USUARIOS, aFilasUsuarios(lista));
+    return true;
+  });
+}
+
 /* ---------- La bitácora ---------- */
 
 /** Si esta instancia ya comprobó que la bitácora de esa empresa tiene encabezado. */

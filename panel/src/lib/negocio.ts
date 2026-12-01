@@ -11,6 +11,7 @@
  * CLAUDE.md.
  */
 import type { Empresa } from './config.ts';
+import { telefonoNormal } from './contacto.ts';
 
 export const NEGOCIO = {
   nombre: 'Brasas de Lo Pirque',
@@ -31,30 +32,53 @@ export function negocioDe(empresa: Empresa) {
 }
 
 /**
+ * **Los datos para transferir, armados de sus campos** (2026-12-01).
+ *
+ * Con el banco o el número de cuenta escritos en *Configuración → La empresa →
+ * Datos bancarios*, salen de ahí, y **el RUT y el titular que falten son los
+ * de la empresa** (lo dijo el cliente: *"ciertas cosas no cambian… el RUT, que
+ * ya está puesto en la empresa"*). Sin ninguno, vale el texto libre de antes
+ * (`transferencia`), para que nada desaparezca el día del cambio.
+ */
+export function datosBancarios(empresa: Empresa): string {
+  const t = (v: string | undefined) => (v ?? '').trim();
+  const cuenta = [t(empresa.tipoCuenta), t(empresa.numeroCuenta)].filter(Boolean).join(' ');
+  if (!t(empresa.banco) && !cuenta) return t(empresa.transferencia);
+  const rut = t(empresa.rutCuenta) || t(empresa.rut);
+  const correo = t(empresa.correoComprobante);
+  return [t(empresa.banco), cuenta, rut ? `RUT ${rut}` : '',
+    t(empresa.titularCuenta) || t(empresa.razonSocial),
+    correo ? `Comprobante a ${correo}` : ''].filter(Boolean).join(' | ');
+}
+
+/**
  * **La firma al pie de la cotización** (2026-11-30, lo pidió el cliente con la
- * firma de correo de Cristóbal: *"al final de la cotización… que siempre sale
- * el footer con los datos mostrados… personalizado en cada cotización el
- * nombre del vendedor que está haciendo la cotización. Y la posición"*).
+ * firma de correo de Cristóbal), **y de cada vendedor desde el 2026-12-01**
+ * (*"cada vendedor necesita su propia firma… el número de teléfono del
+ * vendedor también debería ser obviamente individualizado"*, y sobre el correo
+ * general: *"el correo se tiene que ir"*).
  *
- * Cuatro renglones, como la firma de correo:
- * 1. el nombre de quien cotizó (`Creado por`);
- * 2. su cargo —el que escribió en *Cuentas*, o el nombre de su rol— y la
- *    empresa con su bajada (*Brasas de Lo Pirque Restaurante y centro de
- *    eventos.*);
- * 3. los datos para transferir de Configuración;
- * 4. su correo (o el general), el WhatsApp de ventas y el sitio.
+ * Es el único lugar de la hoja con estos datos; antes se repetían arriba.
+ * 1. el nombre de quien cotizó (el de su cuenta, no se edita acá);
+ * 2. su cargo —el escrito en su ficha de *Vendedores*, o el nombre de su rol—
+ *    y la empresa con su bajada;
+ * 3. la dirección del local;
+ * 4. los datos para transferir (`datosBancarios()`);
+ * 5. **su** correo y **su** teléfono, y el sitio web.
  *
- * Lo que falta no se inventa: un renglón vacío no sale.
+ * Lo que falta no se inventa: sin correo o sin teléfono del vendedor, ese dato
+ * no sale. Ya no hay un correo ni un WhatsApp general de respaldo.
  */
 export interface Firma {
   nombre: string;
   cargoYEmpresa: string;
+  direccion: string;
   banco: string;
   contacto: string;
 }
 
 export function firmaDe(
-  quien: { nombre: string; cargo?: string; correo?: string; rolNombre?: string } | null,
+  quien: { nombre: string; cargo?: string; correo?: string; telefono?: string; rolNombre?: string } | null,
   empresa: Empresa
 ): Firma {
   const n = negocioDe(empresa);
@@ -64,8 +88,18 @@ export function firmaDe(
   return {
     nombre: (quien?.nombre ?? '').trim(),
     cargoYEmpresa: cargoYEmpresa ? `${cargoYEmpresa}${/[.!?]$/.test(cargoYEmpresa) ? '' : '.'}` : '',
-    banco: (empresa.transferencia ?? '').trim(),
-    contacto: [(quien?.correo || n.email).trim(), n.whatsapp, (empresa.sitio ?? '').trim()]
+    direccion: (empresa.direccionLocal ?? '').trim() || n.direccion,
+    banco: datosBancarios(empresa),
+    contacto: [(quien?.correo ?? '').trim(), telefonoNormal(quien?.telefono ?? ''), (empresa.sitio ?? '').trim()]
       .filter(Boolean).join(' | ')
   };
+}
+
+/**
+ * **Qué le falta a la firma de un vendedor** (2026-12-01): no bloquea nada
+ * —lo decidió el cliente: *"no obligar teléfono"*—, es un aviso para quien
+ * mantiene los datos (operaciones, pagos, la gerencia).
+ */
+export function faltaEnFirma(u: { correo?: string; telefono?: string }): string[] {
+  return [...(!(u.telefono ?? '').trim() ? ['teléfono'] : []), ...(!(u.correo ?? '').trim() ? ['correo'] : [])];
 }

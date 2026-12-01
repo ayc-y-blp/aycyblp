@@ -43,7 +43,9 @@ export default function Nav({ rol, gerencia = false }: { rol: string; gerencia?:
     // *Caja* el menú del administrador ya no cabía en una fila a 1280px.
     <nav className="flex flex-wrap gap-2 lg:gap-1.5">
       {/* Con vista gerencia aparecen también las que solo se miran. */}
-      {PAGINAS.filter((p) => !p.fueraDelMenu && puedeVer(rol as Rol, p.accion, gerencia))
+      {PAGINAS.filter((p) => !p.fueraDelMenu && puedeVer(rol as Rol, p.accion, gerencia)
+                              // *Firmas* (2026-12-01): quien entra a *Vendedores* lo tiene ahí, en cada ficha.
+                              && !(p.href === '/firmas' && puedeVer(rol as Rol, 'vendedores', gerencia)))
               .map(({ href, texto: rotulo }) => {
         const texto = href === '/vendedores' && rol === ROL.vendedor ? 'Mi resumen' : rotulo;
         // La raíz calza exacto; las demás también con lo que cuelgue de

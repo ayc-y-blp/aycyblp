@@ -331,7 +331,88 @@ le pasan otro detalle, con la misma regla de la Lista: lo ve quien ve al equipo
 (`veElEquipo()`: la gerencia, pagos y el administrador). Ninguna lectura,
 permiso ni columna; ninguna ayuda lo describe.
 
+## La firma de cada vendedor, y los datos una sola vez (2026-12-01)
+
+Lo pidió el cliente al ver una cotización: *"se repiten datos en la cotización.
+La dirección también debería ir abajo en el footer, el local, y no repetir la
+información de los datos bancarios"*. Y al proponerle el arreglo: *"la firma
+debería ser absolutamente editable y cada vendedor necesita su propia firma…
+tú tienes que detectar automáticamente los datos que sí se pueden detectar… y
+dejarme campos de configuración detalladas… en una sección, datos bancarios…
+sacar también esta frase donde sale contacto@lopirque… el número de teléfono
+del vendedor también debería ser obviamente individualizado"*. Después precisó:
+los nombres vienen del sistema; el cargo lo escribe *"desde encargado de
+operaciones arriba"*; el teléfono **no se obliga** (*"es solo… que se mantenga
+la base de datos"*); y el correo general *"se tiene que ir"*.
+
+- **En la hoja del cliente** (`/presupuesto/<token>`) los datos van **una sola
+  vez, en la firma** (`firmaDe()` en `lib/negocio.ts`, con pruebas):
+  1. el nombre de quien cotizó (el de su cuenta);
+  2. su cargo —o el nombre de su rol— y la empresa con su bajada;
+  3. **la dirección del local** (antes iba suelta arriba de la firma);
+  4. **su** correo y **su** teléfono (*+56 9 1234 5678*) y el sitio web;
+  5. *Datos para transferir*, con su rótulo.
+  Se fueron la frase *¿Lo tomamos? Escríbenos por WhatsApp al … o a
+  contacto@…*, la línea suelta de la dirección y los datos de la cuenta de
+  *Condiciones de pago*, que ahora dice *Los datos para transferir están al pie
+  de esta cotización*. **Ya no hay un correo ni un WhatsApp general de
+  respaldo**: sin correo o teléfono del vendedor, ese dato no sale. *Válido
+  hasta…* sigue.
+- **La firma de cada cuenta: cargo, teléfono y correo** (`FirmaCuenta`, una
+  sola pieza). Viven en `Usuarios` (`Cargo`, `Correo` y la columna nueva
+  **`Teléfono`**, al final y solo si alguien tiene uno). Se guardan con
+  *Guardar firma* (le llega al cliente: no se autoguarda) y escriben solo sus
+  celdas (`guardarFirmaDeCuenta()`).
+  - **En *Vendedores***, en la ficha de cada vendedor: la línea *Firma: cargo ·
+    teléfono · correo* con *Cambiar*, que abre la ventanita. El vendedor la ve
+    y no la cambia.
+  - **En *Firmas*** (`/firmas`, `FirmasEditor`): todas las cuentas activas que
+    cotizan, una debajo de la otra. **En el menú le sale solo a quien no entra
+    a *Vendedores*** (operaciones, que no ve comisiones); los demás lo tienen
+    en la ficha (`Nav`).
+  - **Ya no están en *Cuentas***: guardar *Cuentas* conserva la firma que la
+    cuenta tenía.
+- **Lo que falta, como aviso** (`faltaEnFirma()`, `FaltaEnFirma`: `Pastilla
+  tipo="falta"`): *falta su teléfono y su correo*, en la tarjeta cerrada de
+  cada vendedor y en *Firmas*, para quien puede escribirla. No bloquea nada.
+- **Permiso nuevo, `firmas`**: operaciones, pagos, la gerencia y el
+  administrador. No abre *Cuentas*, roles ni claves, ni *Vendedores* a
+  operaciones. Rutas `GET` y `PATCH /api/firmas`; en la bitácora queda qué
+  cambió (el teléfono y el correo, sin su valor).
+- **Configuración → *La empresa*, en tres grupos**:
+  - *Para el contrato*: lo de siempre.
+  - ***Datos bancarios***: banco, tipo de cuenta, número, RUT de la cuenta,
+    titular y correo para el comprobante (claves `empresa_banco`,
+    `empresa_tipo_cuenta`, `empresa_numero_cuenta`, `empresa_rut_cuenta`,
+    `empresa_titular_cuenta`, `empresa_correo_comprobante`). **El RUT y el
+    titular en blanco son los de la empresa** (`datosBancarios()`). Con el
+    banco o el número escritos, mandan sobre el texto libre de antes
+    (`empresa_transferencia`), que se sigue mostrando como *Texto de antes*
+    hasta entonces, para copiarlo. El contrato usa lo mismo en su cláusula de
+    pagos.
+  - *Para la firma*: bajada, **dirección del local** (`empresa_direccion_local`;
+    en blanco, el domicilio) y sitio web.
+  - **El campo *WhatsApp de ventas* se fue de la pantalla**: ya no se usa (su
+    clave queda en `Config`).
+- **Quién participa en la rotación del sitio**, a la vista en Configuración →
+  Cotizaciones, bajo *Las del sitio van a* (lo preguntó el cliente: *"no veo esa
+  parte… ¿quién participa?"*): los nombres, solo para leer, con *Ir a
+  Vendedores*. La casilla sigue en la ficha de cada vendedor (*Cambiar el trato
+  → Cotizaciones del sitio*).
+- **Los datos de la cuenta no van en el código**: los escribe el cliente en
+  Configuración. El repo es público.
+- **Lecturas de Google**: `GET /api/config` suma `Vendedores` a su tanda;
+  `/api/firmas`, una tanda (`Usuarios`) y, al guardar, una lectura fresca y una
+  escritura. La hoja del cliente, ninguna más.
+- **Ayuda**: `firmas` (el `?` de la pantalla nueva), `cargoCotizacion` y lo que
+  puede cada rol. **Ventanas**: `v-firma-del-vendedor` y la pantalla `firmas`.
+- **El panel de ejemplo**: Jorge con su firma completa; a Daniela le falta el
+  teléfono.
+
 ## La firma al pie de la cotización (2026-11-30)
+
+> **Cambió el 2026-12-01**: la firma es de cada vendedor y los datos van una
+> sola vez. Ver la sección de arriba.
 
 Lo pidió el cliente con la firma de correo de Cristóbal (nombre, *Administración
 | Brasas de Lo Pirque Restaurante y centro de eventos.*, la cuenta de Mercado

@@ -142,7 +142,7 @@ export const PANTALLAS = [
     await p.locator('button:visible', { hasText: /^Jorge/ }).first().click(); await p.waitForTimeout(300);
   }],
   ['cotizaciones-sin-fecha', '/presupuestos', async (p) => { await p.locator('button:visible', { hasText: /^Sin fecha/ }).first().click(); }],
-  ['clientes', '/clientes'], ['vendedores', '/vendedores'], ['equipo', '/equipo'], ['turnos', '/turnos'],
+  ['clientes', '/clientes'], ['vendedores', '/vendedores'], ['firmas', '/firmas'], ['equipo', '/equipo'], ['turnos', '/turnos'],
   ['extras', '/extras'], ['informe', '/informe'], ['estadisticas', '/estadisticas'], ['recepcion', '/recepcion'],
   ['dia', '/dia/2026-11-14'], ['dia-con-caidas', '/dia/2026-11-22'], ['productos', '/menus'], ['configuracion', '/config'], ['configuracion-abierta', '/config#extras-arriendo'], ['configuracion-mantencion', '/config#mantencion'], ['cuentas', '/usuarios'],
   ['bitacora', '/bitacora'],
@@ -518,6 +518,8 @@ export const ESCENAS = {
   // Vendedores.
   'v-vendedor-nuevo': async () => { await ir('/vendedores'); await clic(boton(/Agregar vendedor/)); },
   'v-trato': async () => { await vendedor(); await clic(boton(/Cambiar el trato/)); },
+  // La firma de cotización de un vendedor (2026-12-01): cargo, teléfono y correo.
+  'v-firma-del-vendedor': async () => { await vendedor(); await clic(p.locator('div:has(> p:has-text("Firma:")) > button')); },
   'v-documento-del-vendedor': async () => { await vendedor(); await clic(boton('Cambiar', true), 0); },
   'v-transferencia-del-vendedor': async () => { await vendedor(); await clic(boton('Cambiar', true), 1); },
   // Administración.

@@ -55,7 +55,10 @@ const usuarios = [
   ['Paula Fuentes', 'paula', 'admin', true, false],
   ['Ignacio Reyes', 'ignacio', 'encargado', false, false]
 ].map(([nombre, usuario, rol, activo, gerencia]) =>
-  ({ nombre, usuario, rol, activo, huella: CLAVE, gerencia, avisosLeidos: [] }));
+  ({ nombre, usuario, rol, activo, huella: CLAVE, gerencia, avisosLeidos: [],
+     // La firma de cotización (2026-12-01): Jorge completa, a Daniela le falta el teléfono.
+     ...(usuario === 'jorge' ? { cargo: 'Ejecutivo de eventos', correo: 'jorge@ejemplo.cl', telefono: '+56 9 5555 0101' } : {}),
+     ...(usuario === 'daniela' ? { correo: 'daniela@ejemplo.cl' } : {}) }));
 H['Usuarios'] = usu.aFilasUsuarios(usuarios);
 
 /* ---------- Config ---------- */

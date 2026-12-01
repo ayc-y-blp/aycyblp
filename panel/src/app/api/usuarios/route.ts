@@ -114,9 +114,12 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
         // administrador no le suma nada —ya ve todo—, así que no se guarda.
         gerencia: u?.gerencia === true && rol !== ROL.admin,
         ...rolesLimpios(u?.roles, previas.get(normalizar(usuario))?.roles, encendidas),
-        // El cargo y el correo del pie de la cotización (2026-11-30): texto libre, corto.
-        ...(String(u?.cargo ?? '').trim() ? { cargo: String(u.cargo).trim().slice(0, 80) } : {}),
-        ...(String(u?.correo ?? '').trim() ? { correo: String(u.correo).trim().slice(0, 120) } : {})
+        // **La firma de la cotización no se edita acá** (2026-12-01): el cargo, el
+        // correo y el teléfono pasaron a la ficha de cada vendedor (permiso
+        // `firmas`). Se conservan los que la cuenta ya tenía, vengan o no.
+        ...(previas.get(normalizar(usuario))?.cargo ? { cargo: previas.get(normalizar(usuario))!.cargo } : {}),
+        ...(previas.get(normalizar(usuario))?.correo ? { correo: previas.get(normalizar(usuario))!.correo } : {}),
+        ...(previas.get(normalizar(usuario))?.telefono ? { telefono: previas.get(normalizar(usuario))!.telefono } : {})
       });
     }
 

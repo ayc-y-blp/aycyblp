@@ -65,6 +65,8 @@ export default function ConfigEditor() {
   const [resumen, setResumen] = useState('');
   /** Las cuentas que cotizan, para elegir a quién van las cotizaciones del sitio (2026-11-23). */
   const [cuentas, setCuentas] = useState<{ nombre: string; rol: string }[]>([]);
+  /** Quiénes participan hoy en la rotación de las cotizaciones del sitio (2026-12-01). Solo se lee. */
+  const [rotacion, setRotacion] = useState<string[]>([]);
   const [eligiendoVendedor, setEligiendoVendedor] = useState(false);
   /** Vista gerencia sin `configurar`: se mira y no se toca. */
   const soloMira = usarSoloMira('configurar');
@@ -101,7 +103,7 @@ export default function ConfigEditor() {
     const r = await fetch('/api/config');
     const d = await r.json();
     if (d.error) { setError(d.error); setSinPermiso(!!d.permiso); }
-    else { setConfig(d.config); setCuentas(d.cuentas ?? []); }
+    else { setConfig(d.config); setCuentas(d.cuentas ?? []); setRotacion(d.rotacion ?? []); }
   }
   useEffect(() => { cargar(); }, []);
 
@@ -292,6 +294,16 @@ export default function ConfigEditor() {
               <span className="ml-2 text-[13px] text-hueso/70">· Cambiar…</span>
             </button>
           ))}
+        {/* **Quién participa en la rotación** (2026-12-01, lo preguntó el cliente:
+            *"no veo esa parte de la configuración en rotación. ¿Quién participa?"*).
+            Solo se lee: la casilla está en la ficha de cada vendedor. */}
+        {campo('rotacion', 'En la rotación del sitio',
+          'Los vendedores con la casilla «Participa en la rotación», en el orden en que les toca. ' +
+          'La casilla se marca en Vendedores, al abrir a cada uno, en Cambiar el trato → Cotizaciones del sitio.',
+          <p className="flex min-h-[40px] flex-wrap items-center gap-x-2 gap-y-1 text-[15px]">
+            {rotacion.length ? <strong>{rotacion.join(' · ')}</strong> : <span className="text-hueso/70">Nadie todavía</span>}
+            <a href="/vendedores" className="text-[14px] text-oro underline">Ir a Vendedores</a>
+          </p>)}
         {campo('vigencia', 'Vigencia',
           'Cuántos días vale una cotización desde que se manda al cliente. Nunca pasa del día ' +
           'antes del evento. En 0 no vence.',
@@ -456,20 +468,38 @@ export default function ConfigEditor() {
       para: 'Quién vende: sale en el encabezado de la cotización y del contrato, y donde se ' +
             'firma. Este panel es de una sola empresa; la otra tendrá el suyo.',
       cuerpo: <>
+        {/* **En tres grupos** (2026-12-01, lo pidió el cliente: *"dejarme campos de
+            configuración detalladas… en una sección, datos bancarios… organiza
+            ahí bien… la sección empresa"*). El WhatsApp de ventas se fue: en la
+            firma va el teléfono de cada vendedor (*Vendedores* o *Firmas*). */}
+        {grupo('Para el contrato', <>
         {empresa('nombre', 'Nombre comercial', 'Como la conocen los clientes.')}
         {empresa('razonSocial', 'Razón social', 'Como figura en el SII.')}
         {empresa('rut', 'RUT de la empresa', '')}
-        {empresa('domicilio', 'Domicilio', '')}
+        {empresa('domicilio', 'Domicilio', 'El domicilio legal, para el contrato.')}
         {empresa('representante', 'Representante legal', 'Su nombre completo, como firma el contrato.')}
         {empresa('ciRepresentante', 'Cédula del representante', 'Su RUT, para el contrato.')}
         {empresa('ciudadFirma', 'Ciudad de firma', 'El contrato empieza “En …, a”.', 'Pirque')}
-        {empresa('whatsapp', 'WhatsApp de ventas', 'El que va al pie de la cotización.')}
-        {empresa('transferencia', 'Datos para transferir',
-          'Banco, tipo y número de cuenta, para el anticipo y el saldo de los clientes. También va al pie de la cotización.',
-          'Banco Mercado Pago | Cta. Vista … | RUT Razón social')}
+        </>)}
+        {grupo('Datos bancarios', <>
+        {empresa('banco', 'Banco', 'La cuenta donde los clientes transfieren el anticipo y el saldo. Va al pie de la cotización y en el contrato. Solo los datos de la cuenta: sin teléfonos.', 'Banco …')}
+        {empresa('tipoCuenta', 'Tipo de cuenta', '', 'Cuenta corriente')}
+        {empresa('numeroCuenta', 'Número de cuenta', '')}
+        {empresa('rutCuenta', 'RUT de la cuenta', 'En blanco, el RUT de la empresa.', config.empresa.rut)}
+        {empresa('titularCuenta', 'Titular', 'En blanco, la razón social.', config.empresa.razonSocial)}
+        {empresa('correoComprobante', 'Correo para el comprobante', 'A dónde manda el cliente su comprobante de transferencia.', 'pagos@…')}
+        {/* El texto libre de antes: sigue valiendo solo mientras no haya banco ni
+            número arriba. Se muestra para poder copiarlo a sus campos. */}
+        {config.empresa.transferencia && !config.empresa.banco && !config.empresa.numeroCuenta
+          && empresa('transferencia', 'Texto de antes',
+            'Lo que estaba escrito en “Datos para transferir”. Vale hasta que llenes el banco o el número de cuenta de arriba; desde ahí deja de usarse.')}
+        </>)}
+        {grupo('Para la firma', <>
         {empresa('bajada', 'Bajada en la firma',
           'Lo que va después del nombre al pie de la cotización.', 'Restaurante y centro de eventos')}
+        {empresa('direccionLocal', 'Dirección del local', 'Va en la firma de la cotización. En blanco, el domicilio de arriba.', config.empresa.domicilio)}
         {empresa('sitio', 'Sitio web', 'Va al pie de la cotización.', 'www.brasasdelopirque.cl')}
+        </>)}
       </>
     },
     {

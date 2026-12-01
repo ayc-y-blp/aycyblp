@@ -13,7 +13,7 @@ import { tranquilidadDeCotizacion } from '@/lib/cancelacion';
 import { fechaDelContrato } from '@/lib/condiciones';
 import { hoy } from '@/lib/fechas';
 import { clausulasDe, comparecencia, horarioDe, aliasDe, RAYA, type Parrafo } from '@/lib/contrato';
-import { negocioDe } from '@/lib/negocio';
+import { negocioDe, datosBancarios } from '@/lib/negocio';
 import type { Config } from '@/lib/config';
 import type { Cliente } from '@/lib/clientes';
 import BotonImprimir from '@/components/BotonImprimir';
@@ -125,7 +125,7 @@ export default function HojaContrato({ p, lista, lineas, clientes, cfg, empresas
                 Los pagos deben realizarse a la siguiente cuenta por medio de transferencia:
               </p>
               <p className="mt-1 whitespace-pre-line rounded border border-hueso/30 p-3">
-                {cfg.empresa.transferencia || RAYA}
+                {datosBancarios(cfg.empresa) || RAYA}
               </p>
             </>
           )}
