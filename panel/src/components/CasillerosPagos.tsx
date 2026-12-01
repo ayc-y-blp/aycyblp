@@ -22,8 +22,8 @@
  * Un casillero en cero no se dibuja; uno con algo atrasado va en rojo. Sin
  * ninguno, no se dibuja nada.
  *
- * Con `soloPorPagar` (en *Mi panel*) trae los tres de por pagar y un botón a
- * la portada para lo demás: los avisos de la bandeja se arman allá.
+ * Con `soloPorPagar` (en *Mi panel*) trae solo los tres de por pagar: lo demás
+ * se arma en la portada, y *Mi panel* lleva allá con su propio botón.
  */
 import { useEffect, useMemo, useState } from 'react';
 import BandejaAprobaciones from './BandejaAprobaciones';
@@ -52,7 +52,11 @@ const LISTAS: { clave: Lista; icono: string; titulo: string; nota: string }[] = 
 
 const CASILLERO = 'tecla flex min-h-[64px] min-w-0 items-center gap-2.5 rounded-xl border-2 bg-panel px-3 py-2 text-left';
 
-export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPagar = false }: {
+export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPagar = false, onCuenta, sinMarco = false }: {
+  /** Cuántos pendientes hay y si alguno está atrasado: para el número de *🔔 Pendientes*. */
+  onCuenta?: (n: number, rojo: boolean) => void;
+  /** Dentro de *🔔 Pendientes*: sin su propio marco ni título. */
+  sinMarco?: boolean;
   pendientes?: Pendiente[];
   onCambio?: () => void;
   soloPorPagar?: boolean;
@@ -74,14 +78,17 @@ export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPaga
   const secciones = SECCIONES.map((s) => ({ ...s, r: porPagar?.[s.clave] as PorPagar | undefined }))
     .filter((s) => (s.r?.personas ?? 0) > 0);
   const listas = soloPorPagar ? [] : LISTAS.map((l) => ({ ...l, n: deLista(l.clave).length })).filter((l) => l.n > 0);
-  if (!secciones.length && !listas.length) return null;
 
-  const total = secciones.length + listas.length + (soloPorPagar ? 1 : 0);
+  const cuenta = secciones.reduce((n, x) => n + (x.r?.personas ?? 0), 0) + listas.reduce((n, l) => n + l.n, 0);
+  const hayRojo = secciones.some((x) => x.r?.atrasado);
+  useEffect(() => { onCuenta?.(cuenta, hayRojo); }, [cuenta, hayRojo]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!secciones.length && !listas.length) return null;
+  const total = secciones.length + listas.length;
   const abiertaAhora = listas.some((l) => l.clave === abierta) ? abierta : '';
   return (
-    <section aria-label="Pendientes de pagos" className={`mb-4 ${marcoGrupo('ambar')} p-2 sm:p-3 lg:px-3 lg:py-2`} data-fila-propia>
+    <section aria-label="Pendientes de pagos" className={sinMarco ? 'mb-2' : `mb-4 ${marcoGrupo('ambar')} p-2 sm:p-3 lg:px-3 lg:py-2`} data-fila-propia>
       <h2 className={`flex flex-wrap items-baseline gap-x-2 px-1 ${TITULO_GRUPO} text-ambar-texto`}>
-        <span aria-hidden>🔔</span> Tus pendientes
+        <span aria-hidden>{sinMarco ? '💵' : '🔔'}</span> {sinMarco ? 'Pagos' : 'Tus pendientes'}
         {porPagar && secciones.length > 0 && (
           <span className="text-[13px] font-normal text-hueso/65">
             <span aria-hidden className="hidden sm:inline">· </span>por pagar: lo trabajado hasta el {enCorto(porPagar.hasta)}
@@ -113,15 +120,6 @@ export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPaga
             </span>
           </button>
         ))}
-        {soloPorPagar && (
-          <a href="/" className={`${CASILLERO} border-hueso/35`}>
-            <span aria-hidden className="text-[22px] leading-none">🔔</span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-bold leading-tight">Lo que hay que revisar y aprobar</span>
-              <span className="block text-[13px] leading-tight text-hueso/70">está en Reservas →</span>
-            </span>
-          </a>
-        )}
       </div>
       {abiertaAhora && (
         <div className="mt-2">

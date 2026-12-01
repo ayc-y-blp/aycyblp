@@ -28,6 +28,8 @@ import ComentariosVista from './ComentariosVista';
 import { BOTON_VISTA } from './filaCotizacion';
 import { marcoGrupo, marcoTarjeta, TITULO_GRUPO, LISTA_TARJETAS } from './TarjetaLista';
 import CasillerosPagos from './CasillerosPagos';
+import { BOTON_PENDIENTES } from './BotonPendientes';
+import { puede, type Rol } from '@/lib/auth';
 import {
   ESTADO_TAREA, estaAbierta, estaAtrasada, leToca, laMande, esParaMi, rolesDelDestino, personasDelDestino, puedeHacer, puedeEditar, destinoDelEnlace,
   tareasDePersona, LARGO_TAREA, type Tarea, type AccionTarea, type Cuenta
@@ -159,8 +161,23 @@ export default function TareasVista() {
       </div>
       {error && <p className="text-[15px] text-rojo-texto">{error}</p>}
 
-      {/* **A quién falta pagarle**, para el encargado de pagos (2026-12-01, `CasillerosPagos`). */}
+      {/* **Los pendientes de cada pantalla, desde acá** (2026-12-01, lo pidió
+          el cliente: *Mi panel* los junta). Cada botón lleva a su pantalla con
+          *🔔 Pendientes* ya abierto; al encargado de pagos, además, a quién
+          falta pagarle (`CasillerosPagos`). */}
       {d.yo.rol === 'pagos' && <CasillerosPagos soloPorPagar />}
+      <div className="flex flex-wrap gap-2" data-fila-propia>
+        {puede(d.yo.rol as Rol, 'ver') && (
+          <a href="/?pendientes=1" className={`${BOTON_PENDIENTES} border-ambar-fuerte/80 bg-ambar/[0.10] text-ambar-texto`}>
+            <span aria-hidden>🔔</span> Pendientes de Reservas <span aria-hidden>→</span>
+          </a>
+        )}
+        {puede(d.yo.rol as Rol, 'presupuestos') && (
+          <a href="/presupuestos?pendientes=1" className={`${BOTON_PENDIENTES} border-ambar-fuerte/80 bg-ambar/[0.10] text-ambar-texto`}>
+            <span aria-hidden>🔔</span> Pendientes de Cotizaciones <span aria-hidden>→</span>
+          </a>
+        )}
+      </div>
 
       {/* Los comentarios se montan siempre (escondidos en la vista de tareas) para contar sus avisos. */}
       <div hidden={ver !== 'comentarios'}><ComentariosVista onAvisos={setAvisosComentarios} /></div>

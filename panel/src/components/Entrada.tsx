@@ -39,7 +39,7 @@ export default function Entrada({ empresa = 'Brasas de Lo Pirque' }: { empresa?:
       // **La anfitriona entra a la Recepción** (2026-11-29): desde ese día
       // también ve el calendario, pero su pantalla de trabajo es la entrada.
       window.location.href = volver && volver.startsWith('/') ? volver
-        : d.rol === 'anfitrion' ? '/recepcion' : '/';
+        : d.rol === 'anfitrion' ? '/recepcion' : '/tareas'; // Mi panel primero (2026-12-01, lo pidió el cliente)
     } catch (err) {
       setError(String(err));
     } finally {

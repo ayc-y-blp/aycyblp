@@ -26,12 +26,14 @@ export const PAGINAS: {
    */
   fueraDelMenu?: true;
 }[] = [
-  // *Reservas* (2026-11-28, lo pidió el cliente: *"quiero que el botón calendario se llame reservas"*); la banda ya decía *Reservas*.
-  { href: '/', texto: 'Reservas', accion: 'ver', tema: 'calendario' },
   // **Mi panel** (2026-11-26, `lib/tareas.ts`): las tareas y los comentarios
   // de cada cuenta. Se llamó *Tareas* hasta que el cliente pidió *"debería
   // llamarse mi panel, no tareas"*; la dirección sigue siendo /tareas.
+  // **Va primero en el menú** (2026-12-01, lo pidió el cliente: *"mi panel
+  // debería ser el primer botón en el menú y luego reservas y el resto"*).
   { href: '/tareas', texto: 'Mi panel', accion: 'tareas', tema: 'tareas' },
+  // *Reservas* (2026-11-28, lo pidió el cliente: *"quiero que el botón calendario se llame reservas"*); la banda ya decía *Reservas*.
+  { href: '/', texto: 'Reservas', accion: 'ver', tema: 'calendario' },
   // Las estadísticas de reservas (2026-11-19): por *📊 Estadísticas* del calendario.
   { href: '/estadisticas', texto: 'Estadísticas', accion: 'estadisticas', tema: 'estadisticas', fueraDelMenu: true },
   // La pantalla de la entrada, el día de apertura (2026-11-11).
