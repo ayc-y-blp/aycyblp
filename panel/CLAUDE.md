@@ -181,7 +181,7 @@ revisan antes de cada cambio en esta carpeta.
   | Una tarjeta de una lista que se abre: el marco, el + / − y el pie *▴ Cerrar* | `marcoTarjeta`, `SignoAbrir`, `PieCerrar` y `LISTA_TARJETAS` de `TarjetaLista` (Informe, Equipo, Extras, Vendedores, Clientes, Productos, Recepción, las reservas del día y las ventanas del equipo y de extras del día) |
   | Un grupo de tarjetas (un puesto en la ventana del equipo, *Actividades del día* en la de extras, los bloques de la página del día, la bandeja de lo que hay que aprobar o revisar): **el marco más marcado**, su título y las tarjetas de adentro | `marcoGrupo`, `TITULO_GRUPO` y `marcoTarjeta(…, dentro)` de `TarjetaLista`; en la página del día, `BLOQUE` y `ACCION_BLOQUE` |
   | Una sección de una ventana con su color —el pago en verde, el contrato en cielo, el seguimiento en rosado— y el próximo paso | `marcoGrupo(tono)` + `TITULO_GRUPO`: `Seccion` e `Hito` de la ventana de cotizar (pasos 2, 4 y 5); en el paso 3, *Menús*, *Extras y arriendo* y *En la cotización* |
-  | La mesa —o las mesas— de una reserva | `ElegirMesas`: fichas con ✕ y las teclas con las mesas de Fudo (el formulario de reserva, *La mesa* y *✎ Editar* de la anfitriona); se muestra con `PastillaMesa` |
+  | La mesa —o las mesas— de una reserva | `ElegirMesas`: fichas con ✕ y las teclas con las mesas de Fudo (el formulario de reserva, *La mesa* y *✎ Editar* de la anfitriona); se muestra con `PastillaMesa`. **A un toque, sin abrir la reserva**: `BotonMesa` (*🍽 Elegir mesa* / *🍽 Mesa 11 ✎*) y `PanelMesa` (las teclas bajo la tarjeta o la línea), en la Recepción y la página del día; en el paso *Llegó*, `ElegirMesas` con `siempreAbierto` |
   | Elegir el puesto habitual de una persona | `ElegirPuesto`: un desplegable con los puestos que existen (la ficha de `/equipo` y la ficha que se abre desde el día) |
   | Lo de adentro de la línea de una persona en un día: campos, ajustes, total, *Ficha / Sacar del día*, *+ Nuevo …* | `CampoAlLado`, `AjustesDelDia`, `TotalDelDia`, `BotonesDeLaLinea` y `BotonNuevaPersona` de `LineaDelDia` (ventana del equipo y de las actividades extras) |
   | El nombre de un campo, al lado de su valor y en columna | `CampoAlLado` y `COLUMNA_ROTULO` de `LineaDelDia` |
@@ -263,6 +263,83 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## La mesa, a un toque: en la tarjeta y al marcar *Llegó* (2026-12-01)
+
+Lo pidió el cliente con una foto de la página del día: *"elegir mesa debería
+estar más visible, más accesible, sobre todo también para anfitriona, lo usará
+bastante y al inicio de recibir los clientes"*. Hasta ahí, la mesa se elegía
+dentro de la reserva abierta, en el bloque *La mesa*, que en la Recepción salía
+recién después de marcar *Llegó* y abrir la tarjeta con +. Eligió, en preguntas
+con alternativas, **en la tarjeta, sin abrirla** y **al marcar Llegó**.
+
+- **`BotonMesa`** (`components/MesaRapida.tsx`): ***🍽 Elegir mesa***, con borde
+  dorado para que se vea que falta, o ***🍽 Mesa 11 ✎*** si ya tiene. Abre
+  **`PanelMesa`** bajo la tarjeta o la línea: las teclas con las mesas de Fudo,
+  por salón, y ***Listo***, que guarda una sola vez (también Escape). No flota:
+  las tarjetas recortan lo que sale de su borde.
+- **En la Recepción**, en cada tarjeta, al lado de *✓ Llegó / ✕ No vino* (en
+  el computador, en la misma fila; en el celular, en su propio renglón, a todo
+  el ancho). En una que ya llegó, junto a *🧾 Valor final* y *Cambiar*, con lo
+  que llegó en su renglón. **También antes de abrir la recepción**, para
+  dejarlas listas: el servidor ya dejaba guardar la mesa antes de la apertura.
+  No sale en una que no vino, en un día cerrado ni con *Ver como*, ni en una que
+  llegó y está abierta con + (ahí la mesa está en su bloque *La mesa*, y así la
+  ficha del cobro sigue en 638px). Con el botón a la vista, la pastilla *Mesa
+  11* del nombre no se repite.
+- **Al apretar *Llegó*, lo primero es la mesa** (`ElegirMesas` con
+  `siempreAbierto`, `data-mesa-llegada`): sin mesa, las teclas abiertas, y **la
+  primera que se aprieta las pliega** (*🍽 Mesa 5 · Cambiar mesa*), así *✓ Sí,
+  las N* queda a la vista; con *Cambiar mesa* se quedan abiertas para sumar
+  otra. Si ya tenía mesa, se ve plegada. **Se guarda con la llegada**, en la
+  misma escritura (`llegoCon()`), solo si cambió; el aviso dice *· mesa 5*.
+- **En la página del día**, en la línea de cada reserva, antes de *✓ Vino / ✕
+  No vino*, para quien asigna mesas (`puedeMesa` o `puedeAsignarMesa`: la
+  anfitriona de hoy en adelante, el encargado de turno y los de arriba). **La
+  columna de la mesa pasa de adentro de la línea a ese lugar**
+  (`data-columna="mesa"`, 10rem), y una que no vino muestra la suya ahí, sin
+  botón. Para quien no asigna, la columna sigue como estaba.
+- **`ElegirMesas` ganó `siempreAbierto`**: solo las teclas, sin botón, fichas
+  ni *Listo*, y avisa en cada toque (`onCambio(valor, deTecla)`). Sin Fudo, el
+  campo de siempre. *La mesa* (al lado del valor final), el formulario y *✎
+  Editar* siguen igual.
+- **Lecturas de Google**: ninguna más que antes al abrir las teclas (la de las
+  mesas tomadas del día, solo con Fudo encendido). **Ningún permiso ni
+  columna.** **Ayuda**: `numeroMesa`, el `?` de la Recepción y dos misiones con
+  su foto (*Tu pantalla: la recepción* y *Llegó*).
+- **Probado en el panel de ejemplo con el Fudo de mentira**, como anfitriona, a
+  1280 y 393px: elegir la mesa desde la tarjeta, la llegada con la mesa (se
+  pliega al elegir y se guarda con *Sí, las N*) y la línea de la página del día.
+
+## Cada pago por revisar dice cuánto se pagó (2026-12-01)
+
+Lo pidió el cliente con una foto de *Pagos por revisar* (*Anfitriona anotó el
+pago de Danae Gamboa · sábado 28 de noviembre ✓ Pagada*): *"muestra también el
+total de lo que ha pagado en esa vista"*. La fila ponía el monto solo si la
+reserva lo tenía; una sin monto —quien comió a la carta, o una anotada sin
+precio— salía sin cifra, y pagos no sabía qué estaba revisando.
+
+- **Cada pago de reserva dice cuánto** (`pagadoDe()` en `lib/aprobaciones.ts`,
+  con pruebas), en negrita al lado del nombre:
+  - **el monto** de la reserva, como antes;
+  - **sin monto, el valor final de la mesa**, con *total de la mesa* al lado
+    (lo que anotó quien cerró la mesa);
+  - **si no está en ninguna parte**, ***sin monto anotado*** en ámbar: se
+    corrige en la reserva (*Ver la reserva →*). No se calcula uno.
+  - Una **abonada** sigue con su total ahí y lo abonado en la pastilla; un
+    **canje** no lleva cifra (su nota dice *Canje*); lo **cobrado en la mesa**,
+    como antes, ahora en negrita.
+- **El casillero *Pagos por revisar* suma lo pagado** (`totalPagado()`): *$274.000
+  pagado · reservas, descuentos, acuerdos y caja*, como el monto de los
+  casilleros de por pagar. Suma lo que pagaron las reservas de la lista (lo
+  abonado, lo cobrado en la mesa, el monto o el total de la mesa); una sin monto
+  no suma. **A 1280px ese casillero usa dos renglones** para su nota; los cuatro
+  siguen del mismo alto.
+- **Es la misma pieza en todas partes** (`BandejaAprobaciones`): la fila sale
+  igual en los casilleros de pagos, en la bandeja de la portada para la
+  gerencia y el administrador, y en la página del día.
+- **Ninguna lectura, permiso ni columna**: el valor final ya venía con la
+  reserva. **Ayuda**: el `?` del calendario.
 
 ## 🔔 Pendientes, los casilleros de pagos y *Mi panel* primero (2026-12-01)
 
@@ -439,6 +516,10 @@ otra, y el medio de la fila quedaba vacío.
   menú a todo el ancho, y debajo un renglón con 👤 a la izquierda y
   *≠ Acordado* en una columna fija a la derecha (antes iba pegada al menú, en
   otro lugar en cada tarjeta).
+- **En el celular, la marca de la Recepción mide lo que necesita** (el mismo
+  día, en otro PR): con sus 6,5rem fijas, quién gestiona la reserva quedaba en
+  unos 60px y se partía letra a letra (*Marc / ela / Díaz*). La columna fija
+  rige desde 640px, donde las tarjetas ya tienen ancho.
 - **Lo mide `revisarColumnas()`**: las listas llevan `data-columnas`
   (*reservas del día*, *reservas que se cayeron*, *recepción*). En la
   Recepción cada columna de tarjetas mide las suyas (`gestiona-0`,
@@ -528,7 +609,8 @@ ya tomada salga **marcada pero se pueda elegir**.
   había solo dos salones; ahora el Fudo de mentira trae cinco. **La ventana no
   está en `ESCENAS`**: `npm run ventanas` corre sin Fudo, y sin Fudo no hay
   teclas; con cinco salones mide 650px de alto a 1280 y se desliza en el
-  celular.
+  celular. **El modo `siempreAbierto`** (`PanelMesa` y el paso *Llegó*,
+  PR #425) **no abre la ventana**: sus teclas van en la página, como antes.
 - **Una mesa que ya tiene otra reserva ese día** va con borde punteado ámbar y
   el primer nombre de esa reserva; al marcarla dice *La 11 ya la tiene Martín
   Araya: quedan compartiéndola*. No se bloquea.

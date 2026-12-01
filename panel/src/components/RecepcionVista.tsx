@@ -40,6 +40,9 @@ import AvisoFijo from './AvisoFijo';
 import { CUERPO_ABIERTO, SignoAbrir, marcoTarjeta } from './TarjetaLista';
 import EditarComprada from './EditarComprada';
 import MesaReserva, { ElegirAgregados, conPrecio } from './MesaReserva';
+import ElegirMesas, { olvidarMesas } from './ElegirMesas';
+import { BotonMesa, PanelMesa } from './MesaRapida';
+import { juntarMesas, mesasEscritas } from '@/lib/fudoVentas';
 import { leerAgregados, escribirAgregados, cuantosAgregados, pesosCL, leerPrecios, textoPrecios, llegadaDe, type Agregado } from '@/lib/mesa';
 import IngresoFudo, { IconoFudo, MarcaAcordado } from './IngresoFudo';
 import { usarSoloMira } from './SesionCliente';
@@ -106,7 +109,11 @@ export default function RecepcionVista() {
   const [error, setError] = useState('');
   const [busca, setBusca] = useState('');
   /** La reserva a la que se le está preguntando "¿llegaron las N?". */
-  const [contando, setContando] = useState<{ fila: number; agregados: Agregado[]; precios: Record<string, number> } | null>(null);
+  const [contando, setContando] = useState<{ fila: number; agregados: Agregado[]; precios: Record<string, number>;
+    /** La mesa al llegar (2026-12-01): parte con la que tenía; `verMesas`, las teclas abiertas. */
+    mesa: string; verMesas: boolean } | null>(null);
+  /** **La mesa a un toque** (2026-12-01): la tarjeta con las teclas abiertas. */
+  const [mesaAbierta, setMesaAbierta] = useState(0);
   /** La reserva a la que se le está escribiendo un aviso. */
   const [avisando, setAvisando] = useState<{ fila: number; texto: string } | null>(null);
   const [guardando, setGuardando] = useState(0);
@@ -156,14 +163,25 @@ export default function RecepcionVista() {
    * el servidor decide con `llegadaDe()` si es gente de más, otra composición
    * o menos. La frase es la misma que se vio antes de apretar.
    */
-  const llegoCon = (r: R, real: Agregado[], precios: Record<string, number>) => {
+  const llegoCon = (r: R, real: Agregado[], precios: Record<string, number>, mesa?: string) => {
     setAbierta(0);
     const ll = llegadaDe(r.menuBase ?? r.menu, real);
     const preciosNuevos = textoPrecios(precios);
+    // **La mesa va con la llegada** (2026-12-01): se elige al apretar Llegó y
+    // se guarda en la misma escritura, solo si cambió.
+    const mesaNueva = mesa === undefined ? undefined : juntarMesas([mesa]);
+    const cambiaMesa = mesaNueva !== undefined && mesaNueva !== juntarMesas([r.numeroMesa ?? '']);
+    if (cambiaMesa) olvidarMesas(d?.fecha ?? '');
     return guardar(r, {
       llegada: escribirAgregados(real),
-      ...(preciosNuevos !== textoPrecios(leerPrecios(r.precios)) ? { precios: preciosNuevos } : {})
-    }, `${ll.tipo === 'menos' ? '' : '✓ '}${r.nombre}: ${ll.frase}`);
+      ...(preciosNuevos !== textoPrecios(leerPrecios(r.precios)) ? { precios: preciosNuevos } : {}),
+      ...(cambiaMesa ? { numeroMesa: mesaNueva } : {})
+    }, `${ll.tipo === 'menos' ? '' : '✓ '}${r.nombre}: ${ll.frase}${cambiaMesa && mesaNueva ? ` · mesa ${mesaNueva}` : ''}`);
+  };
+  /** La mesa elegida desde la tarjeta, sin abrirla. */
+  const guardarMesa = (r: R, v: string) => {
+    olvidarMesas(d?.fecha ?? '');
+    return guardar(r, { numeroMesa: v }, v ? `${r.nombre}: mesa ${v}` : `${r.nombre}: sin mesa`);
   };
 
   const [editando, setEditando] = useState<R | null>(null);
@@ -189,6 +207,9 @@ export default function RecepcionVista() {
   const porLlegar = cuentan.filter((r) => !r.asistencia).length;
   const noVinieron = cuentan.filter((r) => r.asistencia === ASISTENCIA.noVino).length;
   const bloqueada = !d.abierta || d.cerrado || soloMira;
+  // **La mesa se asigna también antes de abrir** (2026-12-01): la anfitriona
+  // prepara las mesas mientras espera; solo un día cerrado o *ver como* no.
+  const mesaLibre = !d.cerrado && !soloMira;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -288,6 +309,15 @@ export default function RecepcionVista() {
           const avisandoEsta = avisando?.fila === r.fila;
           // Una marcada vuelve a ofrecer Llegó / No vino solo con *Cambiar*.
           const cambiandoEsta = abierta === r.fila;
+          // **La mesa, a un toque** (2026-12-01): en la tarjeta, sin abrirla.
+          // Abierta con + y ya llegada, la mesa está en su bloque *La mesa*:
+          // no se repite (y la ficha del cobro sigue cabiendo en 1280×650).
+          const conMesa = mesaLibre && !noVino && !contandoEsta && !avisandoEsta && !(abiertaEsta && vino);
+          const mesaAbiertaEsta = conMesa && mesaAbierta === r.fila;
+          const botonMesa = conMesa && (
+            <BotonMesa mesa={r.numeroMesa} nombre={r.nombre} abierto={mesaAbiertaEsta}
+              onClick={() => setMesaAbierta(mesaAbiertaEsta ? 0 : r.fila)} />
+          );
           return (
             // La misma tarjeta de las demás listas (`TarjetaLista`), con el
             // fondo teñido si llegó o no vino.
@@ -303,7 +333,7 @@ export default function RecepcionVista() {
                 <span className="min-w-0 flex-1">
                   <span className={`block break-words text-[18px] font-bold leading-tight ${noVino ? 'line-through opacity-70' : ''}`}>
                     {r.nombre || 'Sin nombre'}
-                    <PastillaMesa mesa={r.numeroMesa} alNombre />
+                    {!conMesa && <PastillaMesa mesa={r.numeroMesa} alNombre />}
                   </span>
                   {r.menu && <span className="block min-w-0 break-words text-[14px] text-hueso/70">{base}</span>}
                   <PastillaShow show={r.showAparte} />
@@ -312,8 +342,13 @@ export default function RecepcionVista() {
                       marca *≠ Acordado* en su columna de ancho fijo, en un
                       renglón propio; antes la marca iba pegada al menú y
                       quedaba en otro lugar en cada tarjeta. El menú conserva
-                      todo el ancho: con tres columnas se partía letra a letra. */}
-                  <span className="grid grid-cols-[minmax(0,1fr)_6.5rem] items-center gap-x-2">
+                      todo el ancho: con tres columnas se partía letra a letra.
+                      **En el celular, la marca mide lo que necesita** (2026-12-01):
+                      con sus 6,5rem fijas, quién la gestiona quedaba en unos
+                      60px y se partía letra a letra (*Marc / ela / Díaz*). Ahí
+                      las tarjetas van una debajo de la otra: la columna fija es
+                      desde 640px. */}
+                  <span className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 sm:grid-cols-[minmax(0,1fr)_6.5rem]">
                     <span data-columna={`gestiona-${lugar % 2}`} className="block min-w-0 leading-tight">
                       <Gestiona nombre={r.gestiona} className="!whitespace-normal break-words" />
                     </span>
@@ -366,12 +401,35 @@ export default function RecepcionVista() {
               {/* El segundo piso. */}
               {contandoEsta ? (
                 <div className="mx-3 mb-3 mt-1 rounded-xl border-2 border-verde/50 p-3">
+                  {/* **Lo primero al llegar, la mesa** (2026-12-01, lo pidió el
+                      cliente: la anfitriona *"lo usará bastante y al inicio de
+                      recibir los clientes"*). Sin mesa, las teclas abiertas; con
+                      una ya elegida, se ve y se cambia con un toque. Se guarda
+                      con la llegada. */}
+                  <div className="mb-3" data-mesa-llegada>
+                    {contando.mesa && !contando.verMesas ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-[17px] font-semibold">🍽 {mesasEscritas(contando.mesa).length > 1 ? 'Mesas' : 'Mesa'} {mesasEscritas(contando.mesa).join(', ')}</p>
+                        <button type="button" className="boton min-h-[44px]" onClick={() => setContando({ ...contando, verMesas: true })}>Cambiar mesa</button>
+                      </div>
+                    ) : (
+                      <>
+                        <p className="mb-1.5 text-[17px] font-semibold">🍽 ¿En qué mesa?</p>
+                        {/* La primera tecla elige y pliega las teclas, así *Sí,
+                            las N* queda a la vista; con *Cambiar mesa* se
+                            quedan abiertas para sumar otra. Escribir no pliega. */}
+                        <ElegirMesas siempreAbierto valor={contando.mesa} fecha={d.fecha} propia={r.id} nombre={r.nombre}
+                          onCambio={(v, deTecla) => setContando({ ...contando, mesa: v,
+                            verMesas: !(deTecla && !mesasEscritas(contando.mesa).length) })} />
+                      </>
+                    )}
+                  </div>
                   {/* Al apretar Llegó se abre la mesa: lo que hay que
                       ingresar en Fudo va acá mismo, sin abrir nada. */}
                   <IngresoFudo ingreso={r.ingreso} compacto />
                   <p className="mt-3 text-[18px] font-semibold">¿Llegaron las {reservadas}?</p>
                   <button type="button" disabled={!!guardando}
-                    onClick={() => { setContando(null); void llegoCon(r, leerAgregados(base), leerPrecios(r.precios)); }}
+                    onClick={() => { const me = contando.mesa; setContando(null); void llegoCon(r, leerAgregados(base), leerPrecios(r.precios), me); }}
                     className="tecla mt-2 min-h-[60px] w-full rounded-xl border-2 border-verde-fuerte bg-verde-fuerte
                                text-[19px] font-bold text-tinta">
                     ✓ Sí, las {reservadas}
@@ -398,7 +456,7 @@ export default function RecepcionVista() {
                         <p data-llegada={ll.tipo} className={`mt-2 text-[15px] font-semibold ${ll.tipo === 'menos' ? 'text-ambar-texto'
                           : ll.tipo === 'igual' ? 'text-hueso/65' : 'text-cielo-texto'}`}>{ll.frase}</p>
                         <button type="button" disabled={!!guardando || ll.personas < 1 || (ll.tipo === 'igual' && !cambioPrecio)}
-                          onClick={() => { const ag = contando.agregados; const pr = contando.precios; setContando(null); void llegoCon(r, ag, pr); }}
+                          onClick={() => { const ag = contando.agregados; const pr = contando.precios; const me = contando.mesa; setContando(null); void llegoCon(r, ag, pr, me); }}
                           className="boton boton-relleno boton-hito mt-2 w-full disabled:opacity-40">
                           {ll.tipo === 'igual' && cambioPrecio ? `Llegaron ${ll.personas} · con este precio` : `Llegaron ${ll.personas}`}
                         </button>
@@ -424,8 +482,10 @@ export default function RecepcionVista() {
                 </div>
               ) : marcada && !cambiandoEsta ? (
                 // Ya recibida: lo que quedó, y *Cambiar* por si fue un error.
-                <div className="flex items-center gap-2 px-3 pb-2.5">
-                  <span className={`flex-1 text-[16px] font-bold ${vino
+                <div className="flex flex-wrap items-center gap-2 px-3 pb-2.5">
+                  {/* Con la mesa, lo que llegó va en su renglón y los botones
+                      debajo: los tres juntos no caben al lado. */}
+                  <span className={`min-w-[10rem] flex-1 text-[16px] font-bold ${botonMesa ? 'basis-full' : ''} ${vino
                     ? (n !== reservadas + cuantosAgregados(r.agregados) ? 'text-ambar-texto' : 'text-verde-texto') : 'text-rojo-texto'}`}>
                     {vino ? `✓ Llegaron ${n}${n < r.personas ? ` de ${r.personas}` : ''}` : '✕ No vino'}
                     {vino && cuantosAgregados(r.agregados) > 0 && (
@@ -439,18 +499,22 @@ export default function RecepcionVista() {
                     <button type="button" className="boton min-h-[44px] shrink-0 !border-oro/70 !font-semibold text-oro"
                       onClick={() => alternar(r.fila)}>🧾 Valor final</button>
                   )}
+                  {botonMesa}
                   {!bloqueada && (
                     <button type="button" className="boton min-h-[44px] shrink-0"
                       onClick={() => setAbierta(r.fila)}>Cambiar</button>
                   )}
                 </div>
-              ) : !bloqueada && (
-                <div className="grid grid-cols-2 gap-2 px-3 pb-3">
+              ) : bloqueada ? (
+                // Antes de abrir la recepción: solo la mesa, para prepararlas.
+                botonMesa && <div className="px-3 pb-3">{botonMesa}</div>
+              ) : (
+                <div className={`grid grid-cols-2 gap-2 px-3 pb-3 ${botonMesa ? 'lg:grid-cols-[1fr_1fr_auto]' : ''}`}>
                   <button type="button" disabled={!!guardando}
-                    onClick={() => setContando({ fila: r.fila,
+                    onClick={() => { setMesaAbierta(0); setContando({ fila: r.fila,
                       // Lo reservado, con lo ya agregado si se vuelve a contar.
                       agregados: leerAgregados([r.menuBase ?? r.menu, r.agregados].filter(Boolean).join(' + ')),
-                      precios: leerPrecios(r.precios) })}
+                      precios: leerPrecios(r.precios), mesa: r.numeroMesa ?? '', verMesas: false }); }}
                     className={`tecla min-h-[52px] rounded-xl border-2 text-[18px] font-bold ${vino
                       ? 'border-verde-fuerte bg-verde-fuerte text-tinta'
                       : 'border-verde-fuerte text-verde-texto hover:bg-verde/10'}`}>
@@ -464,9 +528,19 @@ export default function RecepcionVista() {
                       : 'border-rojo-fuerte/70 text-rojo-texto hover:bg-rojo/10'}`}>
                     ✕ No vino
                   </button>
+                  {/* En el celular, la mesa en su propio renglón, a todo el ancho. */}
+                  {botonMesa && <span className="col-span-2 grid lg:col-span-1">{botonMesa}</span>}
                   {cambiandoEsta && (
-                    <button type="button" className="boton col-span-2 min-h-[44px]" onClick={() => setAbierta(0)}>Listo</button>
+                    <button type="button" className={`boton col-span-2 min-h-[44px] ${botonMesa ? 'lg:col-span-3' : ''}`} onClick={() => setAbierta(0)}>Listo</button>
                   )}
+                </div>
+              )}
+
+              {/* Las teclas de la mesa, bajo los botones de la tarjeta. */}
+              {mesaAbiertaEsta && (
+                <div className="mx-3 mb-3">
+                  <PanelMesa valor={r.numeroMesa ?? ''} fecha={d.fecha} propia={r.id} nombre={r.nombre}
+                    onGuardar={(v) => void guardarMesa(r, v)} onCerrar={() => setMesaAbierta(0)} />
                 </div>
               )}
             </li>
