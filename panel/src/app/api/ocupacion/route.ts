@@ -3,6 +3,7 @@ import { conLecturas } from '@/lib/sheets';
 import { HOJA_FECHAS, HOJA_RESERVAS } from '@/lib/columnas';
 import { HOJA_CONFIG } from '@/lib/config';
 import { HOJA_LINEAS, HOJA_PRESUPUESTOS, folioDe } from '@/lib/presupuestos';
+import { cotizadoPorDia } from '@/lib/cotizadoDelDia';
 import { avisosDelSitio } from '@/lib/promociones';
 import { avisosSinConfirmar } from '@/lib/envio';
 import { HOJA_CLIENTES } from '@/lib/clientes';
@@ -186,7 +187,17 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PR
         };
       })().catch(() => ({ delSitio: [], sinConfirmar: [] }))
       : { delSitio: [], sinConfirmar: [] };
-    return NextResponse.json({ ocupacion, config: cfg, firma: firmaDe(reservas, fechas), exclusivos, cuentas, condiciones, acuerdos, caja, delSitio, sinConfirmar });
+    // **Lo cotizado de cada día, cotización por cotización** (2026-12-01,
+    // `lib/cotizadoDelDia.ts`): lo que se abre al apretar la pastilla *N
+    // cotizaciones · N posibles*, con quién la gestiona. Para todos los que ven
+    // el calendario (lo decidió el cliente). `Presupuestos`, sus líneas y
+    // `Clientes` ya venían en la tanda: ninguna lectura más.
+    const cotizado = await (async () => {
+      const [pres, clientes, lineas] = await Promise.all([leerPresupuestos(), leerClientes(), leerLineasPresupuesto()]);
+      return cotizadoPorDia(pres.map((p) => conCliente(p, clientes)), lineas, hoy());
+    })().catch(() => ({}));
+    return NextResponse.json({ ocupacion, config: cfg, firma: firmaDe(reservas, fechas), exclusivos, cuentas, condiciones, acuerdos, caja, delSitio, sinConfirmar,
+      cotizado, abreCotizaciones: puede(rol as Rol, 'presupuestos') });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

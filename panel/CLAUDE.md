@@ -162,7 +162,9 @@ revisan antes de cada cambio en esta carpeta.
   | El título de una sección | `BandaSeccion` (con su tono) |
   | La fecha de un día, y *hoy* / *esta semana* | `FechaDia` + `MarcaAhora` (*HOY* relleno) y `MARCO_HOY` alrededor de la tarjeta o celda de hoy, con el fondo apenas iluminado (`.fondo-hoy`) |
   | El estado del día (público, privado, exclusivo, cerrado…) | `PuntoDia` / `PuntoYPalabra` y `COLOR_TARJETA` |
-  | Lo cotizado (solo lo mandado) y la gente posible, ganadas, esperando, lo tuyo sin mandar | `Pastilla` / `PastillaCotizado` |
+  | Lo cotizado (solo lo mandado) y la gente posible, ganadas, esperando, lo tuyo sin mandar | `Pastilla` / `PastillaCotizado` (con `onAbrir`, se aprieta y abre las cotizaciones del día) |
+  | Las cotizaciones en curso de un día, una por fila, con sus productos | `CotizadoDelDia` (el calendario de Reservas y la página del día), con `cotizadoPorDia()` |
+  | Quién gestiona una cotización o una reserva | `Gestiona` (*👤 Jorge*): se ve donde sea que se muestre una |
   | En las celdas de Turnos y Extras: el equipo del día y lo que cuesta (👥, dorado; el costo también arriba de la ventana del día) y las actividades y su costo (🎠, añil) | `Pastilla` tipo `equipo` / `extras` |
   | Lo que le falta a una ficha para poder pagarle: *falta su cuenta*, *falta su factura* | `Pastilla` tipo `falta`: un aviso fino, nunca con forma de botón (Informe, Vendedores, Equipo y Extras) |
   | Cómo va el pago de una reserva | `PastillaPago`; la pastilla sola, para ponerla en una línea de texto, `EstadoDelPago` (la bandeja de lo que revisa pagos) |
@@ -258,6 +260,67 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## Quién gestiona, en todas partes, y las cotizaciones del día desde el calendario (2026-12-01)
+
+Lo pidió el cliente con dos fotos. De *1 cotización en curso* en la página del
+día: *"también se debería ver el vendedor. En verdad, cuando alguien revisa
+cotizaciones, siempre importante, da lo mismo en qué lugar, quién gestionó esta
+cotización, esta reserva… porque así es fácil para el gerente o el encargado de
+pagos contactar directamente a la persona"*. Y de la pastilla *1 cotización ·
+14 posibles* del calendario de Reservas: *"todos deberían poder apretar el
+botón… abajo se muestran las cotizaciones en una fila con las mismas
+informaciones, quién es el vendedor… para que hasta cada vendedor y también los
+cargos superiores siempre saben, ah, mira, aquí está cotizando esta persona… y
+así me puedo coordinar"*. Eligió que el encargado de turno y la anfitriona vean
+**lo mismo que todos, con el monto** (opción B), y sumó: *"en una fila chica…
+agregar también… productos cotizados, sin gastar espacio de más"*.
+
+- **Regla: quién gestionó una cotización o una reserva se ve donde sea que se
+  muestre**, con la misma pieza, **👤 Jorge** (`Gestiona`, en
+  `components/CotizadoDelDia.tsx`). **Para todos**, también los otros
+  vendedores (hasta ese día, solo quien veía al equipo).
+- **La pastilla *N cotizaciones · N posibles* del calendario de Reservas se
+  aprieta** (`PastillaCotizado` con `onAbrir`: la misma pastilla con ▾ y un
+  área de 36px) y abre, bajo su semana, ***Cotizaciones del sábado 28 de
+  noviembre*** (`CotizadoDelDia`): una fila por cotización —el cliente y su
+  empresa · N° · personas · total (o *N alternativas, de $X a $Y*) · en qué va ·
+  **👤 quién la gestiona** · *Abrir*— y debajo, en chico, **lo cotizado** (*70 ×
+  Tradiciones · 10 × Niños · Show ecuestre*). Apretarla otra vez, o *Cerrar ▴*,
+  la cierra. En una semana achicada, primero *+ Ampliar*.
+- **Las mismas que cuenta la pastilla** (`cotizadoPorDia()` en
+  `lib/cotizadoDelDia.ts`, pura y con pruebas): solo lo mandado y vivo, y las
+  alternativas de un cliente como una sola fila, la de más gente. Una prueba
+  fija que la lista y la pastilla cuentan lo mismo.
+- **Lo ven todos los que ven el calendario**, con el monto. *Abrir* sale solo a
+  quien entra a Cotizaciones (`abreCotizaciones`); el encargado de turno y la
+  anfitriona ven la fila y saben a quién preguntarle. Por eso viaja con
+  `/api/ocupacion` y con `/api/reservas` (`cotizado`, por fecha), no con
+  `/api/presupuestos`.
+- **La página del día usa la misma pieza** en *N cotizaciones en curso*, y
+  ahora el bloque le sale también a quien no entra a Cotizaciones.
+- **👤 en los demás lugares**: cada fila de cotización (la Lista, el día del
+  calendario de Cotizaciones, *Sin fecha* y *🆕 Nuevas*), la Agenda, *Tus
+  pendientes*, las cotizaciones de la ficha de un cliente y cada reserva de la
+  Recepción (quien la vendió o la anotó). En la página del día, la línea
+  cerrada de una reserva a mano dice *anotó …* (antes solo al abrirla); la que
+  viene de una cotización ya decía *vendió …*.
+- **Turnos no cambia**: ahí la celda entera es un botón que abre el día, y un
+  botón no va dentro de otro. La bandeja tampoco: sus avisos ya nombran a quien
+  pidió.
+- **Tres retoques que pidió el mismo día, con fotos**:
+  - ***Agregar reserva* y *Exportar CSV*, de 44px** (*"debe tener el mismo
+    tamaño como los otros botones por lo menos"*): *Agregar reserva* con letra
+    de 16px en negrita.
+  - ***← Calendario*, con el marco de la vista** (*"lo mismo aún con los
+    botones orientadores como calendario"*): `BOTON_VISTA`, el de *← Volver* de
+    Cotizaciones y Estadísticas.
+  - ***🗒 Notas* de la cotización, más marcado** (*"no cambiar posición ni
+    tamaño, solo jugar más con contrastes y colores"*): el rosado del
+    seguimiento, con un anillo por dentro y su rótulo en negrita.
+- **Lecturas de Google**: ninguna más (`Presupuestos`, sus líneas y `Clientes`
+  ya venían en esas tandas). **Ningún permiso ni columna nueva.** **Ayuda**:
+  `cotizadoDia` y el `?` del calendario.
 
 ## Mandar el link personal por WhatsApp (2026-12-01)
 

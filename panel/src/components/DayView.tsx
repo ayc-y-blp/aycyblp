@@ -7,13 +7,12 @@
  */
 import PastillaMesa, { PastillaShow } from './PastillaMesa';
 import { esCanje } from '@/lib/pagos';
-import { PASO, pasoDelEstado, linkACotizacion } from '@/lib/pasos';
+import { PASO, linkACotizacion } from '@/lib/pasos';
 import { usarAlDia, BarraAlDia } from './AlDia';
 import AyudaCorta from './AyudaCorta';
 import { LISTA_TARJETAS, SignoAbrir, marcoGrupo, marcoTarjeta, TITULO_GRUPO } from './TarjetaLista';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CRM_APAGADO } from '@/lib/crm';
-import { grupoDe, principalDe } from '@/lib/cotizar';
 import Ayuda from './Ayuda';
 import type { Reserva } from '@/lib/tipos';
 import { TIPO_PAGO, ESTADO_PAGO, ASISTENCIA, esManual } from '@/lib/columnas';
@@ -23,8 +22,7 @@ import { pagoEnEspanol, liberaCupo } from '@/lib/pagos';
 import { menusDe, menusConocidos } from '@/lib/shopify';
 import { POR_DEFECTO_MENUS, paraReservar, type Menu } from '@/lib/menus';
 import { enPalabras, cuandoSeReservo, hoy } from '@/lib/fechas';
-import { cuentaEnElCalendario, estadoVisible, lineasDe, totalDe, personasDe,
-         folioDe, gentePosible, type Presupuesto, type LineaPresupuesto } from '@/lib/presupuestos';
+import { lineasDe, personasDe, folioDe, type Presupuesto, type LineaPresupuesto } from '@/lib/presupuestos';
 import { aCSV } from '@/lib/csv';
 import { ocupaLugar, faltaCobrar, estaAbonada, enPesos } from '@/lib/ocupacion';
 import { Aviso, VOLVER_CALENDARIO } from './CalendarView';
@@ -68,6 +66,9 @@ import { planDelDia, costoDelDia, propinaDelDia, pagoDe, VINO, esPreparacion,
          faltantesDe, textoFaltantes, type Puesto, type Trabajador, type Turno } from '@/lib/equipo';
 import { extrasDelDia, costoExtrasDelDia, costoDeExtra,
          type Colaborador, type Extra } from '@/lib/extras';
+import { BOTON_VISTA } from './filaCotizacion';
+import CotizadoDelDia from './CotizadoDelDia';
+import type { FilaCotizada } from '@/lib/cotizadoDelDia';
 import EmpresaCliente from './EmpresaCliente';
 
 /**
@@ -332,6 +333,12 @@ export default function DayView(
   const pronostico = usePronostico();
   /** Si la línea de lo cotizado está abierta (2026-11-12: cerrada por defecto). */
   const [verCotizado, setVerCotizado] = useState(false);
+  /**
+   * **Las cotizaciones en curso de este día, con quién las gestiona**
+   * (2026-12-01, `CotizadoDelDia`): llegan con las reservas, para todos los
+   * que ven el día, también quien no entra a Cotizaciones.
+   */
+  const [enCurso, setEnCurso] = useState<{ filas: FilaCotizada[]; abre: boolean }>({ filas: [], abre: false });
 
   /** Quita el aviso de la recepción: el jefe de turno ya lo vio y lo atendió. */
   async function resolverAviso(r: Reserva) {
@@ -357,6 +364,7 @@ export default function DayView(
         if (d.capacidadMaxima) setCapacidadMaxima(d.capacidadMaxima);
         setEmpresa(d.empresa ?? '');
         if (d.deCotizacion) setDeCotizacionIds(d.deCotizacion);
+        setEnCurso({ filas: d.cotizado?.[fecha] ?? [], abre: !!d.abreCotizaciones });
         setOrigen({ vendedor: d.vendedorDe ?? {}, folio: d.folioDeReserva ?? {}, empresa: d.empresaDeReserva ?? {},
           socio: d.socioDeReserva ?? {} });
         setInfoDia({ apertura: d.apertura ?? '', abierto: !!d.abierto,
@@ -795,7 +803,10 @@ export default function DayView(
                    [`vendió ${origen.vendedor[r.id] || deCotizacion?.creadoPor || 'sin vendedor'}`, false],
                    [origen.socio[r.id] ? `socio ${origen.socio[r.id]}` : '', false]] as [string, boolean][]
                 : [[palabraDeOrigen(origenDeReserva(r, false)), true], [r.id, true],
-                   [r.empresaReserva ?? '', false]] as [string, boolean][])
+                   [r.empresaReserva ?? '', false],
+                   // **Quién la anotó, ya en la línea cerrada** (2026-12-01, regla
+                   // *quién gestionó se ve en todas partes*): antes salía solo al abrirla.
+                   [r.anotadaPor ? `anotó ${r.anotadaPor}` : '', false]] as [string, boolean][])
                 .filter(([t]) => t)
                 .map(([t, entero], k) => (
                   <span key={k} className={entero ? 'whitespace-nowrap' : 'break-words'}>{k ? '· ' : ''}{t}</span>
@@ -1129,7 +1140,11 @@ export default function DayView(
                 se aprieta en esta página, así que va en 44px, con borde de 2px
                 y letra de 15px en negrita. Sigue sin relleno: el único dorado
                 de la pantalla es *Agregar reserva*. */}
-            <a href={volverA} className="tecla boton !min-h-[44px] !border-2 !border-hueso/40 !px-4 !text-[15px] !font-semibold !text-hueso">
+            {/* **Con el marco de la vista** (2026-12-01, lo pidió el cliente con una
+                foto: *"lo mismo aún con los botones orientadores como
+                calendario"*): `BOTON_VISTA`, el de *← Volver* de Cotizaciones y
+                Estadísticas. Es por donde se sale de esta página. */}
+            <a href={volverA} className={`tecla ${BOTON_VISTA} !px-4`}>
               ← Calendario
             </a>
             <h1 className="mt-3 text-xl font-bold uppercase tracking-wide lg:mt-0 lg:text-lg">
@@ -1530,29 +1545,10 @@ export default function DayView(
           **las alternativas de un mismo cliente cuentan una sola vez**, con
           la de más gente —la misma regla de `posiblesPorDia()`—: tres
           alternativas de 12 personas son 12 posibles, no 36. */}
-      {cotizado && (() => {
-        const vivos = cotizado.presupuestos.filter(
-          (p) => p.fecha === fecha && cuentaEnElCalendario(p, cotizado.hoy));
-        if (vivos.length === 0) return null;
-        const grupos = new Map<string, Presupuesto[]>();
-        for (const p of vivos) {
-          const g = grupoDe(p);
-          if (!grupos.has(g)) grupos.set(g, []);
-          grupos.get(g)!.push(p);
-        }
-        const gente = (p: Presupuesto) => gentePosible(p, lineasDe(cotizado.lineas, p.id));
-        const total = (p: Presupuesto) => totalDe(lineasDe(cotizado.lineas, p.id), p);
-        const filas = [...grupos.values()].map((alts) => {
-          const principal = principalDe(alts, () => true);
-          const totales = alts.map(total);
-          return {
-            p: principal, n: alts.length,
-            personas: Math.max(...alts.map(gente)),
-            min: Math.min(...totales), max: Math.max(...totales)
-          };
-        });
+      {enCurso.filas.length > 0 && (() => {
+        const filas = enCurso.filas;
         const posibles = filas.reduce((n, f) => n + f.personas, 0);
-        const clientes = new Set(filas.map((f) => f.p.cliente || f.p.id)).size;
+        const clientes = new Set(filas.map((f) => f.cliente || f.id)).size;
         return (
           <div className="mt-3">
             <button type="button" onClick={() => setVerCotizado((v) => !v)} aria-expanded={verCotizado}
@@ -1566,32 +1562,9 @@ export default function DayView(
               <span className="flex-1" />
               <span className="text-hueso/70">{verCotizado ? 'Cerrar ▴' : 'Ver ▾'}</span>
             </button>
-            {verCotizado && (
-              <div className="mt-1 rounded-lg border border-rosa/30 px-3 py-2">
-                <ul className="divide-y divide-hueso/10">
-                  {filas.map((f) => (
-                    <li key={f.p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-[14px]">
-                      <span className="font-semibold">{f.p.cliente || 'Sin cliente'}</span>
-                      <EmpresaCliente nombre={f.p.cliente} empresa={f.p.empresaCliente} />
-                      <span className="text-hueso/70">
-                        N° {folioDe({ id: grupoDe(f.p) })}
-                        {' · '}{f.personas} personas
-                        {' · '}{f.n > 1
-                          ? `${f.n} alternativas, de ${enPesos(f.min)} a ${enPesos(f.max)}`
-                          : enPesos(f.max)}
-                        {' · '}{estadoVisible(f.p, cotizado.hoy).toLowerCase()}
-                      </span>
-                      <span className="flex-1" />
-                      <a href={linkACotizacion(f.p.id, pasoDelEstado(estadoVisible(f.p, cotizado.hoy)))} className="tecla boton">Abrir</a>
-                    </li>
-                  ))}
-                </ul>
-                {/* El porqué, en su `?` (2026-11-21, regla *lo que explica va en su ?*). */}
-                <p className="mt-1 flex items-center gap-1.5 border-t border-hueso/10 pt-2 text-[13px] text-hueso/70">
-                  No ocupan cupo todavía. <AyudaCorta tema="cotizadoDia" />
-                </p>
-              </div>
-            )}
+            {/* La lista, con quién gestiona cada una y lo cotizado (2026-12-01):
+                la misma pieza del calendario de Reservas. */}
+            {verCotizado && <CotizadoDelDia filas={filas} puedeAbrir={enCurso.abre} />}
           </div>
         );
       })()}
@@ -1695,11 +1668,14 @@ export default function DayView(
           })}
         </span>
         <span className="flex-1" />
-        <button onClick={exportar} className="boton">Exportar CSV</button>
+        {/* **Del tamaño de los demás botones de la página, por lo menos**
+            (2026-12-01, lo pidió el cliente con una foto: *Agregar reserva* se
+            veía más chico que *Planificar equipo*): 44px y letra de 15px. */}
+        <button onClick={exportar} className="boton !min-h-[44px] !px-4 !text-[15px]">Exportar CSV</button>
         {conAnotar ? (
           <button onClick={() => { setEditando(null); setCreando(true); }}
             disabled={diaCerrado && !puedeCorregir}
-            className="boton boton-relleno">
+            className="boton boton-relleno !min-h-[44px] !px-5 !text-[16px] !font-bold">
             Agregar reserva
           </button>
         ) : conReservas && conPresupuestos && (

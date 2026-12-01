@@ -13,6 +13,7 @@
  * la vez con `+`. Abierta, se guarda sola salvo el nombre, que se confirma
  * (`EditarCliente`, la misma pieza de *✎ Editar cliente* en la cotización).
  */
+import { Gestiona } from './CotizadoDelDia';
 import AvisoFijo from './AvisoFijo';
 import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
 import { useEffect, useMemo, useState } from 'react';
@@ -41,6 +42,8 @@ import FechaDia from './FechaDia';
 /** Una cotización en el historial de un cliente. */
 interface EnHistorial {
   id: string; folio: string; fecha: string; periodo: string; estado: string;
+  /** Quién la gestiona (2026-12-01). */
+  vendedor?: string;
   total: number; grupo: string;
   /** El día elegido para volver a contactarlo (2026-11-25), o `''`. */
   recontactar?: string;
@@ -570,6 +573,9 @@ export default function ClientesEditor() {
                                   <span data-paso={PASO.evento} className="text-[14px] text-hueso/70">
                                     {/* Como en la lista de cotizaciones (2026-11-22): *DOM 22 nov 2026*. */}
                                     {h.fecha ? <FechaDia fecha={h.fecha} tamano="aviso" conAno /> : h.periodo}
+                                  </span>
+                                  <span>
+                                    <Gestiona nombre={h.vendedor} />
                                   </span>
                                 </span>
                                 {/* Los avisos, en la columna del medio: ✉ (que

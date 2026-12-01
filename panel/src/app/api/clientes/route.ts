@@ -80,6 +80,8 @@ export const GET = conLecturas([HOJA_CLIENTES, HOJA_PRESUPUESTOS, HOJA_LINEAS, H
     const historial: Record<string, {
       id: string; folio: string; fecha: string; periodo: string; estado: string;
       total: number; grupo: string;
+      /** Quién la gestiona (2026-12-01). */
+      vendedor?: string;
       /** El día elegido para volver a contactarlo, si sigue valiendo (`recontactoDe()`, 2026-11-25). */
       recontactar: string;
       /** Si esta cuenta lee y escribe las notas de esa cotización (`puedeVerNotas()`). */
@@ -126,7 +128,9 @@ export const GET = conLecturas([HOJA_CLIENTES, HOJA_PRESUPUESTOS, HOJA_LINEAS, H
           envio: !porConfirmar.has(p.id) ? '' : esSuya(quien.usuario, p.creadoPor) ? 'pregunta'
             : !veEquipo ? '' : puedeTocarPresupuesto(quien.rol as Rol, quien.usuario, p.creadoPor) ? 'abre' : 'aviso',
           nueva: esNuevaDelSitio(p, notasDelGrupo.get(grupoDe(p)) ?? 0, h) && esNuevaPara(p, quien.usuario, asigna),
-          promo: esDelSitio(p) ? promoDelOrigen(p.origen) : '', creado: p.creado ?? ''
+          promo: esDelSitio(p) ? promoDelOrigen(p.origen) : '', creado: p.creado ?? '',
+          // Quién la gestiona (2026-12-01): se ve en todas partes.
+          vendedor: String(p.creadoPor ?? '').trim()
         });
       }
       for (const k of Object.keys(historial)) {

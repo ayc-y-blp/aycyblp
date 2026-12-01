@@ -4454,6 +4454,36 @@ console.log('\nCotizaciones, fase 2');
     ok(L.empresa.banco === 'Banco Estado' && L.empresa.correoComprobante === 'pagos@x.cl', 'los datos bancarios van y vuelven de Config');
   }
 
+  // **Lo cotizado de cada día, cotización por cotización** (2026-12-01): las
+  // mismas que cuenta la pastilla, con quién las gestiona y sus productos.
+  {
+    const { cotizadoPorDia, productosEnCorto } = await import('./cotizadoDelDia.ts');
+    const base = { ...pre({}), fecha: '2026-12-05', validoHasta: '2026-12-20' };
+    const lista = [
+      { ...base, id: 'P1', grupo: 'G1', creadoPor: 'Carmen', cliente: 'Simón', empresaCliente: 'CEO Consultores' },
+      { ...base, id: 'P2', grupo: 'G1', creadoPor: 'Carmen', cliente: 'Simón', empresaCliente: 'CEO Consultores' },
+      { ...base, id: 'P3', grupo: '', creadoPor: 'Jorge', cliente: 'Ana', estado: ESTADO_PRESUPUESTO.borrador },
+      { ...base, id: 'P4', grupo: '', creadoPor: '', cliente: 'Luis', fecha: '2026-12-06' }
+    ];
+    const ls = [
+      { ...li({ concepto: 'Tradiciones', cantidad: 70, precio: 44000, personas: 70 }), presupuesto: 'P1' },
+      { ...li({ concepto: 'Tradiciones', cantidad: 75, precio: 44000, personas: 75 }), presupuesto: 'P2' },
+      { ...li({ concepto: 'Show ecuestre', cantidad: 1, precio: 0, personas: 0 }), presupuesto: 'P2' },
+      { ...li({ concepto: 'Niños', cantidad: 5, precio: 19000, personas: 5 }), presupuesto: 'P4' }
+    ];
+    const c = cotizadoPorDia(lista as never, ls as never, '2026-12-01');
+    const pos = posiblesPorDia(lista as never, ls as never, '2026-12-01');
+    ok(c['2026-12-05']?.length === 1 && c['2026-12-05'][0].id === 'P2' && c['2026-12-05'][0].alternativas === 2
+       && c['2026-12-05'][0].personas === 75 && c['2026-12-05'][0].vendedor === 'Carmen',
+       'lo cotizado del día: las alternativas de un cliente son una fila, la de más gente, con su vendedor; un borrador no sale');
+    ok(c['2026-12-05'].length === pos.get('2026-12-05')?.presupuestos && c['2026-12-06'].length === pos.get('2026-12-06')?.presupuestos
+       && c['2026-12-05'][0].personas === pos.get('2026-12-05')?.personas,
+       'la lista del día cuenta lo mismo que la pastilla');
+    ok(c['2026-12-05'][0].productos === '75 × Tradiciones · Show ecuestre' && c['2026-12-06'][0].vendedor === ''
+       && productosEnCorto([]) === '',
+       'los productos van en un renglón corto, y una sin vendedor lo dice');
+  }
+
   // **Sin IVA** (2026-11-30): cada precio vale lo escrito, también el "+ IVA",
   // y el total no lleva impuesto. Un número solo sigue siendo el descuento.
   const sinIva = cuentasDe([li({ cantidad: 2, precio: 44000 }), li({ cantidad: 3, precio: 8000, ivaIncluido: false })],

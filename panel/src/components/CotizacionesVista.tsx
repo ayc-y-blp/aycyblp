@@ -68,6 +68,7 @@ import AvisoSobrecupo, { type SobrecupoCorto } from './AvisoSobrecupo';
 import Pendientes, { FilaPendiente } from './Pendientes';
 import AvisoFijo from './AvisoFijo';
 import { BotonMias, BotonTodos } from './BotonMias';
+import { Gestiona } from './CotizadoDelDia';
 import { Pastilla, PastillaCotizado, PastillaContacto, PastillaNueva } from './Pastilla';
 import ListaCotizaciones from './ListaCotizaciones';
 import { vendedoresDe } from '@/lib/listaCotizaciones';
@@ -440,8 +441,10 @@ export default function CotizacionesVista() {
     // con una foto del día en el calendario: *"se debe ver quien es el
     // vendedor de la cotizacion"*): *👤 Jorge*, la pieza de la Lista, para
     // quien ve al equipo. La Lista ya lo trae en su detalle.
-    const detalle = detalleDado ?? (veElEquipo(datos.rol) && p.creadoPor
-      ? <span>👤 {p.creadoPor}</span> : undefined);
+    // **Para todos desde el 2026-12-01** (lo pidió el cliente: *"hasta cada
+    // vendedor y también los cargos superiores siempre saben… aquí está
+    // cotizando esta persona… y así me puedo coordinar"*): `Gestiona`.
+    const detalle = detalleDado ?? (p.creadoPor ? <Gestiona nombre={p.creadoPor} /> : undefined);
     const caerse = puedeCaerse(p);
     const envio = marcaEnvio(p);
     const alternativas = alternativasDe(p, datos.presupuestos).length;
@@ -824,7 +827,7 @@ export default function CotizacionesVista() {
           texto: porDevolver.length === 1 ? '1 devolución por hacer' : `${porDevolver.length} devoluciones por hacer`,
           ayuda: 'Eventos cancelados con plata acordada para devolver. Ábrelo y anota la devolución al transferir.',
           lista: <div className="space-y-1.5">{porDevolver.map(({ p, falta }) => (
-            <FilaPendiente key={p.id} quien={p.cliente || 'Sin cliente'} empresa={p.empresaCliente} dato={`devolver ${enPesos(falta)}`} rojo
+            <FilaPendiente key={p.id} quien={p.cliente || 'Sin cliente'} empresa={p.empresaCliente} gestiona={p.creadoPor} dato={`devolver ${enPesos(falta)}`} rojo
               onAbrir={() => setAbierta({ p, paso: 4 })} />))}</div>
         }] : []),
         ...(avisos.saldo.length ? (() => {
@@ -835,7 +838,7 @@ export default function CotizacionesVista() {
             urgente: vencidos ? (vencidos === 1 ? '1 vencido' : `${vencidos} vencidos`) : undefined,
             lista: <div className="space-y-1.5">{avisos.saldo.map((a) => {
               const p = porId.get(a.id)!;
-              return <FilaPendiente key={a.id} quien={p.cliente} empresa={p.empresaCliente} rojo={a.dias < 0}
+              return <FilaPendiente key={a.id} quien={p.cliente} empresa={p.empresaCliente} gestiona={p.creadoPor} rojo={a.dias < 0}
                 dato={`${enPesos(a.monto)} · ${a.dias < 0 ? `venció hace ${-a.dias} ${a.dias === -1 ? 'día' : 'días'}`
                   : a.dias === 0 ? 'vence hoy' : a.dias === 1 ? 'vence mañana' : `vence en ${a.dias} días`}`}
                 onAbrir={() => setAbierta({ p, paso: PASO.envio })} />;
@@ -848,7 +851,7 @@ export default function CotizacionesVista() {
           ayuda: 'Comprueba que la plata llegó y márcalos revisados.',
           lista: <div className="space-y-1.5">{[...sinRevisar].map(([id, r]) => {
             const p = porId.get(id)!;
-            return <FilaPendiente key={id} quien={p.cliente} empresa={p.empresaCliente}
+            return <FilaPendiente key={id} quien={p.cliente} empresa={p.empresaCliente} gestiona={p.creadoPor}
               dato={`${r.n === 1 ? '1 cobro' : `${r.n} cobros`} · ${enPesos(r.monto)}`} onAbrir={() => setAbierta({ p, paso: PASO.envio })} />;
           })}</div>
         }] : []),
@@ -858,7 +861,7 @@ export default function CotizacionesVista() {
           ayuda: 'Ya pagaron el anticipo. Mientras no esté ganada, otro puede tomar ese día.',
           lista: <div className="space-y-1.5">{avisos.anticipoSinGanar.map((a) => {
             const p = porId.get(a.id)!;
-            return <FilaPendiente key={a.id} quien={p.cliente} empresa={p.empresaCliente} dato={`pagó ${enPesos(a.monto)}`}
+            return <FilaPendiente key={a.id} quien={p.cliente} empresa={p.empresaCliente} gestiona={p.creadoPor} dato={`pagó ${enPesos(a.monto)}`}
               onAbrir={() => setAbierta({ p, paso: 4 })} />;
           })}</div>
         }] : []),
@@ -878,7 +881,7 @@ export default function CotizacionesVista() {
           texto: pronto.length === 1 ? '1 vence pronto' : `${pronto.length} vencen pronto`,
           lista: <div className="space-y-1.5">{pronto.map((p) => {
             const n = diasParaVencer(p, hoy);
-            return <FilaPendiente key={p.id} quien={p.cliente} empresa={p.empresaCliente}
+            return <FilaPendiente key={p.id} quien={p.cliente} empresa={p.empresaCliente} gestiona={p.creadoPor}
               dato={n === 0 ? 'vence hoy' : n === 1 ? 'vence mañana' : `vence en ${n} días`} onAbrir={() => setAbierta({ p, paso: PASO.envio })} />;
           })}</div>
         }] : []),
@@ -887,7 +890,7 @@ export default function CotizacionesVista() {
           texto: porCoordinarMias.length === 1 ? '1 por coordinar con otra empresa' : `${porCoordinarMias.length} por coordinar con otras empresas`,
           ayuda: 'Llevan algo que cobra otra empresa, como el karting. Cuando lo tengas coordinado, márcalo con 🤝 Ya lo coordiné bajo el total de la cotización.',
           lista: <div className="space-y-1.5">{porCoordinarMias.map(({ p, faltan }) => (
-            <FilaPendiente key={p.id} quien={p.cliente} empresa={p.empresaCliente}
+            <FilaPendiente key={p.id} quien={p.cliente} empresa={p.empresaCliente} gestiona={p.creadoPor}
               dato={faltan.map((f) => `${f.conceptos.join(', ')} · ${f.empresa}`).join(' · ')}
               onAbrir={() => setAbierta({ p, paso: 3 })} />))}</div>
         }] : []),
@@ -896,7 +899,7 @@ export default function CotizacionesVista() {
           texto: vencidas.length === 1 ? '1 venció sin cerrar' : `${vencidas.length} vencieron sin cerrar`,
           ayuda: 'Ya no cuentan como gente posible: márcalas perdidas o renueva la vigencia.',
           lista: <div className="space-y-1.5">{vencidas.map((p) => (
-            <FilaPendiente key={p.id} quien={p.cliente} empresa={p.empresaCliente} dato={`N° ${folioDe(p)}`} onAbrir={() => setAbierta({ p, paso: PASO.envio })} />))}</div>
+            <FilaPendiente key={p.id} quien={p.cliente} empresa={p.empresaCliente} gestiona={p.creadoPor} dato={`N° ${folioDe(p)}`} onAbrir={() => setAbierta({ p, paso: PASO.envio })} />))}</div>
         }] : [])
       ]} />
       </div>
@@ -947,7 +950,7 @@ export default function CotizacionesVista() {
                 <PastillaNueva promo={promoDelOrigen(p.origen)} creado={p.creado ?? ''} ahora={ahora} />
                 {!String(p.creadoPor ?? '').trim()
                   ? <span className="font-semibold text-ambar-texto">sin vendedor</span>
-                  : veElEquipo(datos.rol) && <span>👤 {p.creadoPor}</span>}
+                  : <Gestiona nombre={p.creadoPor} />}
                 {!soloMira && alternativasDe(p, datos.presupuestos).some((a) => puedeVerNotas(datos.rol, datos.usuario, a.creadoPor)) && (
                   <button type="button" onClick={() => setAnotando(p)}
                     className="boton relative z-10 min-h-[40px] !border-oro font-semibold">
