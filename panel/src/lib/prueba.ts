@@ -8666,16 +8666,24 @@ console.log('\nA quién falta pagarle (2026-12-01)');
     turnos: [tu('2026-11-28', 'Ana', 40000, 10000), tu('2026-11-28', 'Luis', 40000), tu('2026-11-21', 'Rosa', 35000),
              tu('2026-12-01', 'Ana', 40000)],
     extras: [ex('2026-11-28', 'Carlos', 250000), ex('2026-11-28', 'Paz', 60000)],
-    pagos: [pg('Luis', '2026-11-23', '2026-11-29', 40000), pg('Paz', '2026-11-01', '2026-11-30', 60000)],
+    pagos: [pg('Luis', '2026-11-23', '2026-11-29', 40000), pg('Paz', '2026-11-23', '2026-11-29', 60000)],
   }, hoyP);
   ok(r.equipo.personas === 2 && r.equipo.monto === 85000 && r.equipo.quienes[0].nombre === 'Ana' && r.equipo.quienes[0].falta === 50000,
      'falta pagarle a quien trabajó hasta el domingo y no tiene su pago; el turno de esta semana todavía no cuenta');
   ok(r.equipo.atrasado && !r.extras.atrasado,
      'atrasado: lo que viene de antes de la semana pasada (Rosa, del 21)');
   ok(r.extras.personas === 1 && r.extras.quienes[0].nombre === 'Carlos' && r.extras.monto === 250000,
-     'un pago por el mes entero cuenta aunque su periodo termine después del corte: no avisa de quien ya se pagó');
+     'a quien ya se le pagó la semana no se le avisa');
+  const cruza = PP.porPagarDe({ turnos: [tu('2026-11-28', 'Ana', 40000)], extras: [],
+    pagos: [pg('Ana', '2026-11-01', '2026-11-30', 40000)] }, hoyP);
+  ok(cruza.equipo.personas === 1,
+     'un pago cuyo periodo termina después del corte todavía no cuenta: es la regla del Informe, y el número es el mismo');
   ok(r.vendedores.personas === 0 && r.desde === '2026-11-21' && r.hasta === '2026-11-29',
      'sin vendedores, nada; el periodo va de lo más antiguo al corte');
+  const contrato = PP.porPagarDe({ turnos: [tu('2026-10-24', 'Ana', 40000)], extras: [], pagos: [],
+    contratos: [{ nombre: 'Hernán', modalidad: 'Contratado', sueldoContrato: 650000, activo: true }] }, hoyP);
+  ok(contrato.equipo.quienes.find((q) => q.nombre === 'Hernán')?.falta === 650000,
+     'el sueldo de un contratado entra una vez por cada fin de mes desde lo más antiguo que hay (octubre), no desde siempre');
   const pagado = PP.porPagarDe({ turnos: [tu('2026-11-28', 'Ana', 40000)], extras: [],
     pagos: [pg('Ana', '2026-11-23', '2026-11-29', 25000)] }, hoyP);
   ok(pagado.equipo.personas === 1 && pagado.equipo.monto === 15000 && !pagado.equipo.atrasado,

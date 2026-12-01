@@ -10,13 +10,16 @@
  * semana en curso no avisa: se paga el lunes.
  *
  * **La cuenta es la del Informe**, con las mismas funciones, sobre un solo
- * periodo: desde lo más antiguo que haya hasta ese domingo. Lo que se le debe
+ * periodo: desde lo más antiguo que haya hasta ese domingo (el mismo con
+ * que se abre el Informe desde el casillero). Lo que se le debe
  * a cada persona en ese periodo menos lo que se le pagó por él.
  *
- * **Un pago cuenta si su periodo empieza hasta ese domingo**, aunque termine
- * después (alguien pagado por el mes entero antes de que cierre). Es menos
- * estricto que el Informe, a propósito: acá un aviso de *falta pagarle* a
- * quien ya se le pagó es peor que avisar un par de días tarde.
+ * **Un pago cuenta con la regla del Informe**: si el periodo por el que se
+ * pagó cabe entero en ese (`cuentaEnPeriodo()`). Se probó contar también el
+ * que empieza antes del corte y termina después, para no avisar de alguien
+ * pagado por el mes entero; pero ese pago se restaba de una deuda más antigua
+ * que no era la suya, y el casillero decía menos que el Informe al que lleva.
+ * **El número del casillero es siempre el del Informe en ese periodo.**
  *
  * Puro y con pruebas. Lo usa la pantalla con lo mismo que recibe el Informe
  * (`GET /api/informe`): ninguna cuenta nueva en el servidor.
@@ -27,7 +30,7 @@ import { semanaDe, sumarDias } from './fechas.ts';
 import { informeDelPeriodo, sumarSueldosDeContrato, type Turno, type Trabajador } from './equipo.ts';
 import { informeDeExtras, type Extra } from './extras.ts';
 import { resumenDelPeriodo, type Venta, type FichaVendedor } from './vendedores.ts';
-import { aTransferirDe, type PagoEquipo } from './remuneraciones.ts';
+import { aTransferirDe, pagadoDe, type PagoEquipo } from './remuneraciones.ts';
 import { desgloseDocumento, retencionDelAno, fechaDeEmision } from './boletas.ts';
 
 /** El domingo de la semana pasada: hasta ahí se cuenta lo que falta pagar. */
@@ -57,20 +60,11 @@ export interface DatosDelInforme {
   }[];
 }
 
-const INICIO: Fecha = '2000-01-01';
-
-/** Lo pagado a una persona por periodos que empiezan hasta el corte. */
-function pagadoHasta(pagos: PagoEquipo[], quien: string, corte: Fecha): number {
-  const clave = normalizar(quien);
-  return pagos.filter((p) => normalizar(p.quien) === clave && !!p.desde && p.desde <= corte)
-    .reduce((s, p) => s + p.monto, 0);
-}
-
-function resumir(lista: { nombre: string; debe: number; debeAntes: number }[], pagos: PagoEquipo[], corte: Fecha): PorPagar {
+function resumir(lista: { nombre: string; debe: number; debeAntes: number }[], pagos: PagoEquipo[], desde: Fecha, corte: Fecha): PorPagar {
   const quienes: PorPagar['quienes'] = [];
   let atrasado = false;
   for (const l of lista) {
-    const pagado = pagadoHasta(pagos, l.nombre, corte);
+    const pagado = pagadoDe(pagos, l.nombre, desde, corte);
     const falta = Math.max(0, l.debe - pagado);
     if (falta <= 0) continue;
     quienes.push({ nombre: l.nombre, falta });
@@ -92,6 +86,18 @@ export function porPagarDe(d: DatosDelInforme, hoy: Fecha): Record<Seccion, PorP
   // Antes de la semana pasada: hasta el domingo anterior.
   const antes = sumarDias(hasta, -7);
   const turnos = d.turnos ?? [], extras = d.extras ?? [], pagos = d.pagos ?? [];
+  // **Desde lo más antiguo que haya**, no desde siempre: el sueldo de un
+  // contratado y el fijo de un vendedor entran una vez por cada fin de mes del
+  // periodo, y con un inicio inventado se contaban meses que nadie trabajó.
+  const fechas = [
+    ...turnos.map((t) => t.fecha), ...extras.map((e) => e.fecha),
+    ...(d.vendedores ?? []).flatMap((v) => v.ventas.map((x) => x.pagadaEl ?? '')),
+  ].filter((f) => !!f && f <= hasta).sort();
+  const primera: Fecha = fechas[0] ?? hasta;
+  // Y si un pago de esos días se registró por un periodo que parte antes (la
+  // semana o el mes entero), el periodo parte ahí: si no, ese pago no cabría.
+  const INICIO: Fecha = pagos.filter((p) => !!p.desde && !!p.hasta && p.hasta >= primera && p.hasta <= hasta)
+    .reduce((m, p) => (p.desde < m ? p.desde : m), primera);
 
   const equipoEn = (h: Fecha) => new Map(
     sumarSueldosDeContrato(informeDelPeriodo(turnos, INICIO, h), d.contratos ?? [], turnos, INICIO, h)
@@ -107,17 +113,12 @@ export function porPagarDe(d: DatosDelInforme, hoy: Fecha): Record<Seccion, PorP
   }));
 
   const armar = (ahora: Map<string, { nombre: string; debe: number }>, previo: Map<string, { nombre: string; debe: number }>) =>
-    resumir([...ahora.entries()].map(([k, l]) => ({ ...l, debeAntes: previo.get(k)?.debe ?? 0 })), pagos, hasta);
-
-  const fechas = [
-    ...turnos.map((t) => t.fecha), ...extras.map((e) => e.fecha),
-    ...(d.vendedores ?? []).flatMap((v) => v.ventas.map((x) => x.pagadaEl ?? '')),
-  ].filter((f) => !!f && f <= hasta).sort();
+    resumir([...ahora.entries()].map(([k, l]) => ({ ...l, debeAntes: previo.get(k)?.debe ?? 0 })), pagos, INICIO, hasta);
 
   return {
     equipo: armar(equipoEn(hasta), equipoEn(antes)),
     extras: armar(extrasEn(hasta), extrasEn(antes)),
     vendedores: armar(vendedoresEn(hasta), vendedoresEn(antes)),
-    desde: fechas[0] ?? hasta, hasta,
+    desde: INICIO, hasta,
   };
 }
