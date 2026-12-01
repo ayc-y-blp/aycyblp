@@ -907,7 +907,8 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   empresa* en tres grupos, con *Datos bancarios* campo por campo, y quién
   participa en la rotación a la vista. **El cliente tiene que llenar** los
   datos bancarios en sus campos nuevos y el teléfono y correo de cada vendedor.
-  En un PR, en preview hasta el *"mergea"*. Ver `panel/CLAUDE.md`, "La firma de
+  **PR #407, mergeado el 01-12-2026** con el *"mergea"* del cliente;
+  `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "La firma de
   cada vendedor".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
