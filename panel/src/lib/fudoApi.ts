@@ -1,0 +1,111 @@
+/**
+ * **La llamada a Fudo** (2026-12-01). Lo que se lee y se arma está en
+ * `fudoVentas.ts`, que es puro; acá solo se pide.
+ *
+ * - **Apagado hasta que estén las credenciales**: `FUDO_API_KEY` y
+ *   `FUDO_API_SECRET` en Vercel (las da soporte de Fudo, para un usuario de la
+ *   API). Sin ellas, `fudoEncendido()` es falso y el panel no muestra nada de
+ *   esto.
+ * - **El token dura 24 horas**: se pide a `auth.fu.do` con la llave y el
+ *   secreto, y se guarda en la memoria de la instancia hasta 10 minutos antes
+ *   de que venza. No se guarda en la planilla.
+ * - **Escribir, solo en producción** (`fudoEscribe()`): una versión de prueba
+ *   arma lo que cargaría y lo muestra, pero no toca la caja de verdad. Fudo no
+ *   tiene una cuenta de prueba como la tienda de desarrollo de Shopify.
+ * - **Solo Lo Pirque**: Asados y Corderos no usa Fudo.
+ */
+import { leerVentas, leerProductos, rangoDelDia, fechaChile, type VentaFudo, type ProductoFudo } from './fudoVentas.ts';
+
+const API = 'https://api.fu.do/v1alpha1';
+const AUTH = 'https://auth.fu.do/api';
+
+export function fudoEncendido(): boolean {
+  return !!(process.env.FUDO_API_KEY && process.env.FUDO_API_SECRET);
+}
+
+export function fudoEscribe(): boolean {
+  return fudoEncendido() && process.env.VERCEL_ENV === 'production';
+}
+
+const memoria: { token?: string; vence?: number } = {};
+
+async function token(): Promise<string> {
+  if (memoria.token && (memoria.vence ?? 0) > Date.now() + 10 * 60 * 1000) return memoria.token;
+  const r = await fetch(AUTH, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ apiKey: process.env.FUDO_API_KEY, apiSecret: process.env.FUDO_API_SECRET })
+  });
+  if (!r.ok) throw new Error(`Fudo no aceptó las credenciales (${r.status}).`);
+  const j = await r.json() as { token?: string; exp?: number };
+  if (!j.token) throw new Error('Fudo no devolvió un token.');
+  memoria.token = j.token;
+  // `exp` viene en segundos desde 1970; sin él, se asumen las 24 horas.
+  memoria.vence = j.exp ? j.exp * 1000 : Date.now() + 24 * 3600 * 1000;
+  return j.token;
+}
+
+/** Una llamada a la API, con el token. Un 401 renueva el token una vez. */
+export async function pedirFudo(ruta: string, opciones: { method?: string; body?: unknown } = {}, otraVez = true): Promise<unknown> {
+  const r = await fetch(API + ruta, {
+    method: opciones.method ?? 'GET',
+    headers: {
+      Authorization: `Bearer ${await token()}`,
+      Accept: 'application/json',
+      ...(opciones.body ? { 'Content-Type': 'application/json' } : {})
+    },
+    body: opciones.body ? JSON.stringify(opciones.body) : undefined,
+    cache: 'no-store'
+  });
+  if (r.status === 401 && otraVez) { memoria.token = undefined; return pedirFudo(ruta, opciones, false); }
+  if (r.status === 429) throw new Error('Fudo pidió esperar un momento (demasiadas consultas). Prueba en un minuto.');
+  if (!r.ok) {
+    const detalle = await r.text().catch(() => '');
+    throw new Error(`Fudo respondió ${r.status}${detalle ? ': ' + detalle.slice(0, 200) : ''}`);
+  }
+  return r.status === 204 ? null : r.json();
+}
+
+/** Lo que se pide de cada venta: la mesa con su salón, los pagos con su medio, la propina y los ítems. */
+const INCLUIR = 'table.room,payments.paymentMethod,tips,items.product';
+
+/**
+ * **Las ventas de un día de Chile**, de a 500 (el máximo de Fudo), hasta 4
+ * páginas: un día del restaurante no llega a 2.000 ventas.
+ */
+export async function ventasDelDia(fecha: string): Promise<VentaFudo[]> {
+  const { desde, hasta } = rangoDelDia(fecha);
+  const salida: VentaFudo[] = [];
+  for (let pagina = 1; pagina <= 4; pagina++) {
+    const q = new URLSearchParams({
+      'filter[createdAt]': `and(gte.${desde},lte.${hasta})`,
+      include: INCLUIR,
+      sort: 'createdAt',
+      'page[size]': '500',
+      'page[number]': String(pagina)
+    });
+    const r = await pedirFudo('/sales?' + q.toString()) as { data?: unknown[] };
+    const ventas = leerVentas(r as Parameters<typeof leerVentas>[0]);
+    salida.push(...ventas);
+    if ((r?.data?.length ?? 0) < 500) break;
+  }
+  return salida.filter((v) => fechaChile(v.creada) === fecha);
+}
+
+/** Una venta sola, con lo mismo incluido: para mirarla justo antes de cargar. */
+export async function ventaFudo(id: string): Promise<VentaFudo | null> {
+  const r = await pedirFudo(`/sales/${encodeURIComponent(id)}?include=${INCLUIR}`);
+  return leerVentas(r as Parameters<typeof leerVentas>[0])[0] ?? null;
+}
+
+/** El catálogo de Fudo, para encontrar cada producto por su nombre. */
+export async function productosFudo(): Promise<ProductoFudo[]> {
+  const salida: ProductoFudo[] = [];
+  for (let pagina = 1; pagina <= 6; pagina++) {
+    const q = new URLSearchParams({ 'page[size]': '500', 'page[number]': String(pagina), 'fields[product]': 'name,active' });
+    const r = await pedirFudo('/products?' + q.toString()) as { data?: unknown[] };
+    salida.push(...leerProductos(r as Parameters<typeof leerProductos>[0]));
+    if ((r?.data?.length ?? 0) < 500) break;
+  }
+  return salida;
+}

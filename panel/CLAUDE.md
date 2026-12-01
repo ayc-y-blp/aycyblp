@@ -417,6 +417,69 @@ agregar también… productos cotizados, sin gastar espacio de más"*.
   ya venían en esas tandas). **Ningún permiso ni columna nueva.** **Ayuda**:
   `cotizadoDia` y el `?` del calendario.
 
+## Fudo, conectado por su API (2026-12-01)
+
+Lo pidió el cliente al preguntar si Fudo tenía API: *"conectarse mediante la
+API al Fudo y hacer lo que propusiste. Trae datos, si deja crear venta, ok"*, y
+*"las dos partes, voy a pedir las credenciales"*. Fudo sigue siendo la caja (la
+boleta, Mercado Pago, la cocina y sus impresoras): el panel no la reemplaza.
+
+- **La API** (v1alpha1, formato JSON:API): un token de 24 horas que se pide con
+  la llave y el secreto, `GET /sales` con la mesa, los pagos, la propina y los
+  ítems, y `POST /items`. **No deja abrir una venta**: la mesa la abre el garzón
+  en Fudo, como siempre, y el panel le agrega lo de la reserva. No manda avisos
+  (no hay webhooks): el panel pregunta cuando alguien mira.
+- **Dónde**: en *La mesa* (`MesaReserva`) de la página del día y la Recepción,
+  la caja ***🧾 La venta en Fudo*** (`FudoMesa`):
+  - **lo que pasó en la mesa**: el salón y la mesa, si sigue abierta, el total,
+    lo pagado por cada medio (sin los pagos anulados) y la propina;
+  - ***🧾 Usar $X como valor final***: copia el total al valor final, que se
+    guarda con su botón de siempre;
+  - ***📤 Cargar la reserva en Fudo…***: con la mesa abierta, muestra lo que va
+    a cargar —cada menú con su precio y la suma— y se confirma con *✓ Cargar en
+    Fudo · $X* (le llega a la cuenta del cliente). Una reserva se carga una sola
+    vez: cada ítem lleva en el comentario *Panel · <id de la reserva>*
+    (`marcaPanel()`), y si la venta ya los tiene, no se vuelve a cargar.
+  - ***↻ Traer de Fudo*** vuelve a preguntar. Las ventas del día se piden una vez
+    para todas las mesas de la pantalla y se recuerdan 30 segundos.
+- **La reserva y la venta se juntan por la mesa** (`ventaDeLaReserva()`): lo que
+  escribe la anfitriona en *Mesa* (*12*, *Terraza 3*) contra el número de la
+  mesa en Fudo y, si lo dice, su salón. Con dos ventas en esa mesa, la abierta;
+  una anulada no cuenta. Sin salón escrito y con la misma mesa en dos salones,
+  pide escribir el salón. Sin mesa escrita, lo dice.
+- **Qué se carga** (`itemsParaFudo()`, los mismos precios de *Cómo ingresarla
+  en Fudo*): de una cotización, cada línea con su precio con IVA y su
+  descuento, un monto fijo una vez, sin lo que cobra otra empresa, y el
+  descuento sobre el total se avisa (no es un ítem); pagada o canje, los menús a
+  $0 con *pagado* o *canje*; por pagar o abonada, el precio anotado o el del
+  local, y lo abonado se avisa para registrarlo como pago. Lo agregado a la mesa
+  y el show a la carta, con su precio; *a la carta* no. Pago directo sin pagar,
+  no se carga.
+- **El producto de Fudo de cada menú** (`productosDeLosItems()`): por el
+  nombre, sin tildes ni *Menú* adelante, el activo primero. Si allá se llama
+  distinto, se escribe en *Productos*, en el campo nuevo ***En Fudo*** (el
+  nombre o el número del producto allá). **Si falta uno, no se carga nada**: una
+  mesa a medio cargar es peor.
+- **Apagado hasta que estén las credenciales** (`fudoEncendido()`):
+  `FUDO_API_KEY` y `FUDO_API_SECRET`, solo en Production. Sin ellas, la caja no
+  se dibuja. **Escribe solo en producción** (`fudoEscribe()`): en una versión de
+  prueba muestra lo que cargaría y dice *Versión de prueba*. Solo Lo Pirque.
+- **Quién**: quien marca quién vino (`asistencia`: la anfitriona, el encargado
+  de turno y los de arriba). La carga queda en la bitácora con cada ítem.
+  **Ningún permiso nuevo.**
+- **Columna nueva al final de `Menús`: `En Fudo`.**
+- **Lecturas de Google**: traer las ventas, ninguna; cargar, una tanda
+  (Reservas, Menús, Presupuestos y sus líneas). Fudo admite páginas de 500 y
+  puede pedir esperar (429): se avisa.
+- **El panel de ejemplo** trae un Fudo de mentira (`pruebas/ejemplo/fudo-falso.ts`):
+  el viernes 13, la mesa 11 cerrada y las mesas 5 y Terraza 12 abiertas. **Se
+  enciende solo con `FUDO_EJEMPLO=1`**, así las fotos de la ayuda y las medidas
+  de las ventanas siguen sin Fudo, como producción sin credenciales.
+- **Ayuda**: dos nuevas, `fudoMesa` y `enFudo`.
+- **Lo que falta**: probarlo contra el Fudo de verdad con las credenciales, y
+  que los números y salones de las mesas de Fudo calcen con lo que escribe la
+  anfitriona.
+
 ## Mandar el link personal por WhatsApp (2026-12-01)
 
 Lo pidió el cliente con una foto de la ficha de un trabajador: *"agregar enviar

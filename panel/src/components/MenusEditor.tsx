@@ -497,6 +497,13 @@ export default function MenusEditor() {
                   <Elegir etiqueta="Tipo de producto" valores={Object.values(TIPO_PRODUCTO)}
                     valor={m.tipo} onElegir={(v) => cambiar(i, { tipo: v })} />
                 </div>
+                {/* **Cómo se llama en Fudo** (2026-12-01): para *Cargar la
+                    reserva en Fudo*. En blanco, el mismo nombre. */}
+                <Campo etiqueta="En Fudo" ancho="w-full sm:w-[14rem]" ayuda="enFudo">
+                  <input type="text" value={m.enFudo} className={ENTRADA} maxLength={80}
+                    placeholder="el mismo nombre" aria-label="Cómo se llama en Fudo"
+                    onChange={(e) => cambiar(i, { enFudo: e.target.value })} />
+                </Campo>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

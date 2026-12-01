@@ -20,6 +20,7 @@
 import { useEffect, useState } from 'react';
 import AyudaCorta from './AyudaCorta';
 import PrecioMenu from './PrecioMenu';
+import FudoMesa from './FudoMesa';
 import { avisar } from './AvisoFlotante';
 import {
   A_LA_CARTA, leerAgregados, escribirAgregados, limpiarValorFinal, partesMarcaMesa,
@@ -282,7 +283,9 @@ export function ElegirAgregados({ opciones, valor, onCambio, precios }: {
   );
 }
 
-export default function MesaReserva({ r, opciones, editable, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false, preciosLista, reservadas = 0 }: {
+export default function MesaReserva({ r, opciones, editable, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false, preciosLista, reservadas = 0, fecha }: {
+  /** El día de la reserva: con él, la venta de su mesa en Fudo (2026-12-01, `FudoMesa`). */
+  fecha?: string;
   /** Cuántos trae la reserva, sin lo agregado: para decir en cuánto queda la mesa (2026-11-29). */
   reservadas?: number;
   /** El precio del local de cada menú, de *Productos*: con él, cada menú agregado lleva su ✎ (2026-11-29). */
@@ -392,6 +395,13 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
         <p className="mt-1 text-[14px] font-semibold text-ambar-texto">
           ⚠ Bajo lo acordado en la cotización N° {acordado.folio} ({pesosCL(acordado.total)})
         </p>
+      )}
+
+      {/* **La venta de esta mesa en Fudo** (2026-12-01): sin Fudo conectado no dibuja nada. */}
+      {fecha && modo === '' && !cobrando && (
+        <FudoMesa fecha={fecha} fila={r.fila} id={r.id} numeroMesa={r.numeroMesa} valorFinal={r.valorFinal}
+          editable={editable} puedeValor={!r.cobroCerrado} onGuardado={onGuardado}
+          onUsarTotal={(n) => { setValorTexto(String(n)); setModo('valor'); }} />
       )}
 
       {editable && modo === '' && !cobrando && (

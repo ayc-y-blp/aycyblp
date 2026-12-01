@@ -962,6 +962,16 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
 - **El botón *⇄ Ir a Asados y Corderos* se ve en producción** (01-12-2026, lo
   preguntó el cliente): porque `AYC_GOOGLE_SHEET_ID` está en Production y la
   cuenta tiene rol allá. Dijo *"déjalo como es"*.
+- **Fudo, conectado por su API** (01-12-2026, lo pidió el cliente: *"las dos
+  partes"*): en *La mesa* de cada reserva, **la venta de su mesa en Fudo** —el
+  total, lo pagado por medio y la propina, con *Usar como valor final*— y
+  ***📤 Cargar la reserva en Fudo***, que agrega a la mesa abierta los menús con
+  su precio (la API no deja abrir una venta: la abre el garzón). La reserva y la
+  venta se juntan por lo escrito en *Mesa*. **Apagado hasta que el cliente cargue
+  `FUDO_API_KEY` y `FUDO_API_SECRET` en Production** (las pide a soporte de
+  Fudo); escribe solo en producción. Columna nueva al final de `Menús`: `En
+  Fudo`. **Antes del *"mergea"*, probarlo contra el Fudo de verdad.** PR #415.
+  Ver `panel/CLAUDE.md`, "Fudo, conectado por su API".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
@@ -1202,6 +1212,7 @@ detalle de cada una (qué es, en qué entorno, cómo recuperarla) está en
 | `SHOPIFY_WEBHOOK_SECRET` | secreto de la real / de la de desarrollo |
 | `CRON_SECRET` | igual |
 | `COMENTARIOS_SHEET_ID` | solo Production. **Desde el 26-11-2026 solo sirve para traer una vez los comentarios viejos de *Gran Testeo***: los nuevos van a la planilla del panel. Después se puede borrar |
+| `FUDO_API_KEY`, `FUDO_API_SECRET` | solo Production (desde el 01-12-2026; sin ellas, Fudo queda apagado) |
 | `CRM_API_KEY` | solo Production (opcional; el CRM está apagado) |
 
 El proyecto del sitio no lleva variables: es estático.

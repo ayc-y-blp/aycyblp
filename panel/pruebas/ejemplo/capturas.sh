@@ -78,6 +78,27 @@ cambiar("export async function leerComprobante(id: string): Promise<{ tipo: stri
         "    return { tipo, nombre, datos: fs.readFileSync(base) }; }\n")
 open(p, 'w').write(s)
 PY
+# **Fudo de mentira** (2026-12-01): `pedirFudo()` le pregunta a
+# `fudo-falso.ts`, que guarda lo cargado al lado de la planilla. Escribe, para
+# probar *Cargar en Fudo* de punta a punta. **Se enciende solo con
+# `FUDO_EJEMPLO=1`**: como en producción sin credenciales, las fotos de la
+# ayuda y las medidas de las ventanas salen sin Fudo.
+cp "$E/fudo-falso.ts" "$W/panel/src/lib/fudo-falso.ts"
+python3 - "$W/panel/src/lib/fudoApi.ts" <<'PY'
+import sys
+p = sys.argv[1]; s = open(p).read()
+def cambiar(a, b):
+    global s
+    assert s.count(a) == 1, 'capturas.sh: no encontré en fudoApi.ts: ' + a.strip()[:60]
+    s = s.replace(a, b)
+cambiar("const API = ", "import { pedirFudoFalso } from './fudo-falso.ts';\nconst API = ")
+cambiar("export function fudoEncendido(): boolean {\n", "export function fudoEncendido(): boolean {\n  return process.env.FUDO_EJEMPLO === '1';\n")
+cambiar("export function fudoEscribe(): boolean {\n", "export function fudoEscribe(): boolean {\n  return process.env.FUDO_EJEMPLO === '1';\n")
+cambiar("export async function pedirFudo(ruta: string, opciones: { method?: string; body?: unknown } = {}, otraVez = true): Promise<unknown> {\n",
+        "export async function pedirFudo(ruta: string, opciones: { method?: string; body?: unknown } = {}, otraVez = true): Promise<unknown> {\n"
+        "  if (otraVez) return pedirFudoFalso(ruta, opciones);\n")
+open(p, 'w').write(s)
+PY
 # Sin StrictMode: el doble montaje de desarrollo dispara autoguardados al
 # abrir una ventana y mueve los datos (en producción no pasa).
 echo "export default { reactStrictMode: false };" > "$W/panel/next.config.mjs"
