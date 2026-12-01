@@ -8815,5 +8815,14 @@ console.log('\nA quién falta pagarle (2026-12-01)');
   ok(!PD.cuentaDeCotizaciones({ ...vacio, sinConfirmar: 1 }).rojo, 'sin nada atrasado, va en ámbar');
 }
 
+/* ---------- Fudo: el filtro por día, en el formato que acepta (2026-12-01) ---------- */
+{
+  const FV = await import('./fudoVentas.ts');
+  const r = FV.rangoDelDia('2026-11-29');
+  const patron = /^and\(gte\.\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(Z)?)?,lte.\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(Z)?)?\)$/;
+  ok(patron.test(`and(gte.${r.desde},lte.${r.hasta})`) && r.desde === '2026-11-29T00:00:00Z' && r.hasta === '2026-11-30T04:00:00Z',
+     'el rango del día va sin milésimas, que es lo que el filtro de Fudo acepta');
+}
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

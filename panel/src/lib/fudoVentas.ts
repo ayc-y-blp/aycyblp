@@ -365,7 +365,10 @@ export function cuerpoItem(i: ItemParaCargar & { producto: string }, venta: stri
  */
 export function rangoDelDia(fecha: string): { desde: string; hasta: string } {
   const base = Date.parse(fecha + 'T00:00:00Z');
-  return { desde: new Date(base).toISOString(), hasta: new Date(base + 28 * 3600 * 1000).toISOString() };
+  // **Sin milésimas** (2026-12-01, lo mostró la primera prueba con el Fudo de
+  // verdad: respondió 400): su filtro acepta `2026-11-29T00:00:00Z`, no `…00.000Z`.
+  const iso = (t: number) => new Date(t).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  return { desde: iso(base), hasta: iso(base + 28 * 3600 * 1000) };
 }
 
 /** La fecha de Chile de un instante de Fudo. */
