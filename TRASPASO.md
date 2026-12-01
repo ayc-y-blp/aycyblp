@@ -965,8 +965,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   pantalla (`lib/pendientesDePantalla.ts`, `GET /api/pendientes`: una sola
   lectura de Google). Ver `panel/CLAUDE.md`, "🔔 Pendientes, los casilleros de
   pagos…".
-- **Fudo, conectado por su API** (01-12-2026; **PR #416, abierto, espera el
-  *"mergea"***): la venta de cada mesa junto a su reserva (total, pagos por
+- **Fudo, conectado por su API** (01-12-2026; **PR #416, mergeado el
+  01-12-2026** con el *"en pruebas funciona, mergea"* del cliente;
+  `verificar.sh` dio 15 de 15 después): la venta de cada mesa junto a su reserva (total, pagos por
   medio y propina) y **la propina del día en dos partes**, de Fudo —se llena
   sola— y aparte, con su nota (pestaña nueva `Propinas`). **Probado contra el
   Fudo de verdad en la versión de prueba**: la llave está asociada al rol
