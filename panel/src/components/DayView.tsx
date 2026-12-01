@@ -67,7 +67,7 @@ import { planDelDia, costoDelDia, propinaDelDia, pagoDe, VINO, esPreparacion,
 import { extrasDelDia, costoExtrasDelDia, costoDeExtra,
          type Colaborador, type Extra } from '@/lib/extras';
 import { BOTON_VISTA } from './filaCotizacion';
-import CotizadoDelDia from './CotizadoDelDia';
+import CotizadoDelDia, { Gestiona } from './CotizadoDelDia';
 import type { FilaCotizada } from '@/lib/cotizadoDelDia';
 import EmpresaCliente from './EmpresaCliente';
 
@@ -760,6 +760,25 @@ export default function DayView(
     const libera = !ocupaLugar(r);
     const pago = iconoPago(r);
     const aviso = (r.avisoRecepcion ?? '').trim();
+    // Lo que va en las columnas de la línea cerrada (y, en el celular, en la frase).
+    const empresaLinea = (idCotizacion ? origen.empresa[r.id] : r.empresaReserva) ?? '';
+    const gestionaLinea = idCotizacion ? (origen.vendedor[r.id] || deCotizacion?.creadoPor || '') : (r.anotadaPor ?? '');
+    const socioLinea = idCotizacion ? (origen.socio[r.id] ?? '') : '';
+    const marcasLinea = (
+      <>
+        {repetida && (
+          <span title="Pedido repetido en la planilla" className="shrink-0 text-[15px] font-bold
+            text-ambar-texto">⚠</span>
+        )}
+        {estaRectificada(r) && (
+          <span title={porAprobar(r) ? 'Rectificada · descuento por aprobar' : 'Rectificada'}
+            className={`shrink-0 rounded-full border-2 px-2 py-0.5 text-[13px] font-bold ${porAprobar(r)
+              ? 'border-ambar-fuerte/60 bg-ambar/10 text-ambar-texto' : 'border-cielo-fuerte/50 bg-cielo/10 text-cielo-texto'}`}>
+            {porAprobar(r) ? '⏳' : '✎'}
+          </span>
+        )}
+      </>
+    );
     return (
       <li key={r.fila} id={`reserva-${r.fila}`}
         className={`scroll-mt-24 overflow-hidden transition-colors ${
@@ -794,39 +813,41 @@ export default function DayView(
                 *🤝 Cotización N° … · la empresa del cliente · vendió … · socio …*
                 (el socio, si vino por uno). Se
                 dobla en vez de cortarse (regla: un nombre no se corta). */}
+            {/* **En columnas** (2026-12-01, lo marcó el cliente con una foto:
+                *"¿aquí estás usando la regla de columnas? aún no se ve bien
+                distribuido"*). En el computador, bajo el nombre quedan el
+                origen y su número; la empresa, quién la gestiona y las marcas
+                van cada una en su columna de ancho fijo, en la misma vertical
+                en todas las filas. En el celular sigue la frase corrida. */}
             <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[13px] text-hueso/65">
-              {/* En trozos que bajan enteros: en el celular, *🛒 Shopify* y su
-                  número no se parten a la mitad. La empresa y el vendedor se
-                  doblan si hace falta. */}
               {(idCotizacion
-                ? [[`${palabraDeOrigen('cotizacion')} N° ${folio}`, true], [origen.empresa[r.id] ?? '', false],
-                   [`vendió ${origen.vendedor[r.id] || deCotizacion?.creadoPor || 'sin vendedor'}`, false],
-                   [origen.socio[r.id] ? `socio ${origen.socio[r.id]}` : '', false]] as [string, boolean][]
-                : [[palabraDeOrigen(origenDeReserva(r, false)), true], [r.id, true],
-                   [r.empresaReserva ?? '', false],
-                   // **Quién la anotó, ya en la línea cerrada** (2026-12-01, regla
-                   // *quién gestionó se ve en todas partes*): antes salía solo al abrirla.
-                   [r.anotadaPor ? `anotó ${r.anotadaPor}` : '', false]] as [string, boolean][])
+                ? [[`${palabraDeOrigen('cotizacion')} N° ${folio}`, true, true], [empresaLinea, false, false],
+                   [`vendió ${gestionaLinea || 'sin vendedor'}`, false, false],
+                   [socioLinea ? `socio ${socioLinea}` : '', false, false]] as [string, boolean, boolean][]
+                : [[palabraDeOrigen(origenDeReserva(r, false)), true, true], [r.id, true, true],
+                   [empresaLinea, false, false],
+                   [gestionaLinea ? `anotó ${gestionaLinea}` : '', false, false]] as [string, boolean, boolean][])
                 .filter(([t]) => t)
-                .map(([t, entero], k) => (
-                  <span key={k} className={entero ? 'whitespace-nowrap' : 'break-words'}>{k ? '· ' : ''}{t}</span>
+                .map(([t, entero, siempre], k) => (
+                  <span key={k} className={`${entero ? 'whitespace-nowrap' : 'break-words'} ${siempre ? '' : 'lg:hidden'}`}>{k ? '· ' : ''}{t}</span>
                 ))}
-              <MarcaAcordado ingreso={r.ingreso} />
+              <span className="lg:hidden"><MarcaAcordado ingreso={r.ingreso} /></span>
             </span>
             <PastillaMesa mesa={r.numeroMesa} enLinea />
             <PastillaShow show={r.showAparte} />
           </span>
-          {repetida && (
-            <span title="Pedido repetido en la planilla" className="shrink-0 text-[15px] font-bold
-              text-ambar-texto">⚠</span>
-          )}
-          {estaRectificada(r) && (
-            <span title={porAprobar(r) ? 'Rectificada · descuento por aprobar' : 'Rectificada'}
-              className={`shrink-0 rounded-full border-2 px-2 py-0.5 text-[13px] font-bold ${porAprobar(r)
-                ? 'border-ambar-fuerte/60 bg-ambar/10 text-ambar-texto' : 'border-cielo-fuerte/50 bg-cielo/10 text-cielo-texto'}`}>
-              {porAprobar(r) ? '⏳' : '✎'}
-            </span>
-          )}
+          <span data-columna="empresa" className="hidden w-[9rem] shrink-0 break-words text-[14px] leading-tight text-hueso/80 lg:block">
+            {empresaLinea}
+          </span>
+          <span data-columna="gestiona" className="hidden w-[9rem] shrink-0 leading-tight lg:block">
+            <Gestiona nombre={gestionaLinea} className="!whitespace-normal break-words" />
+            {socioLinea && <span className="block break-words text-[13px] text-hueso/65">socio {socioLinea}</span>}
+          </span>
+          <span data-columna="marcas" data-eje="centro" className="hidden w-[7rem] shrink-0 flex-wrap items-center justify-center gap-1 lg:flex">
+            <MarcaAcordado ingreso={r.ingreso} />
+            {marcasLinea}
+          </span>
+          <span className="contents lg:hidden">{marcasLinea}</span>
           <PastillaMesa mesa={r.numeroMesa} />
           <span title={pago.palabra} aria-label={pago.palabra}
             className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2
@@ -1699,7 +1720,7 @@ export default function DayView(
            lado. Lo que no puede quedar escondido —un aviso de la recepción,
            un pedido repetido— lleva su marca también en la línea cerrada. */}
         {enPie.length > 0 ? (
-          <ul className={`mt-5 ${LISTA_TARJETAS}`}>
+          <ul className={`mt-5 ${LISTA_TARJETAS}`} data-columnas="reservas del día">
             {enPie.map(tarjetaDeReserva)}
           </ul>
         ) : (
@@ -1717,7 +1738,7 @@ export default function DayView(
               Se cayeron <span className="tabular-nums text-hueso/65">({caidas.length})</span>
             </button>
             {verCaidas && (
-              <ul className={`mt-3 ${LISTA_TARJETAS}`}>
+              <ul className={`mt-3 ${LISTA_TARJETAS}`} data-columnas="reservas que se cayeron">
                 {caidas.map(tarjetaDeReserva)}
               </ul>
             )}
