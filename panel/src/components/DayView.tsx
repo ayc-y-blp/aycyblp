@@ -802,11 +802,6 @@ export default function DayView(
           <span className="min-w-0 flex-1">
             <span className={`block break-words text-[16px] font-bold leading-tight ${libera ? 'line-through' : ''}`}>
               {r.nombre || <span className="text-hueso/50">sin nombre</span>}
-              {/* **La empresa, pegada al nombre** (2026-12-01, lo pidió el
-                  cliente: *"la empresa debe estar más cerca del nombre de
-                  contacto, pertenecen juntos"*): la pieza de las cotizaciones
-                  (`EmpresaCliente`), no una columna aparte. */}
-              <EmpresaCliente nombre={r.nombre} empresa={empresaLinea} className="ml-2 hidden lg:inline" />
             </span>
             {/* **≠ Acordado** (2026-11-20): viene de una cotización con
                 precios negociados; se cierra con esos, no con la carta. */}
@@ -821,16 +816,17 @@ export default function DayView(
             {/* **En columnas** (2026-12-01, lo marcó el cliente con una foto:
                 *"¿aquí estás usando la regla de columnas? aún no se ve bien
                 distribuido"*). En el computador, bajo el nombre quedan el
-                origen y su número; la empresa, quién la gestiona y las marcas
+                origen, su número y la empresa (pegada al contacto, donde
+                estaba: lo pidió el cliente); quién la gestiona y las marcas
                 van cada una en su columna de ancho fijo, en la misma vertical
                 en todas las filas. En el celular sigue la frase corrida. */}
             <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[13px] text-hueso/65">
               {(idCotizacion
-                ? [[`${palabraDeOrigen('cotizacion')} N° ${folio}`, true, true], [empresaLinea, false, false],
+                ? [[`${palabraDeOrigen('cotizacion')} N° ${folio}`, true, true], [empresaLinea, false, true],
                    [`vendió ${gestionaLinea || 'sin vendedor'}`, false, false],
                    [socioLinea ? `socio ${socioLinea}` : '', false, false]] as [string, boolean, boolean][]
                 : [[palabraDeOrigen(origenDeReserva(r, false)), true, true], [r.id, true, true],
-                   [empresaLinea, false, false],
+                   [empresaLinea, false, true],
                    [gestionaLinea ? `anotó ${gestionaLinea}` : '', false, false]] as [string, boolean, boolean][])
                 .filter(([t]) => t)
                 .map(([t, entero, siempre], k) => (
