@@ -983,6 +983,13 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   (si Fudo no contesta, no frena). Ver `panel/CLAUDE.md`, "Fudo,
   conectado por su API", "La propina del día, de Fudo y aparte" y "El día en
   Fudo, contra las reservas".
+- **Una reserva puede tener varias mesas** (01-12-2026, lo pidió el cliente
+  para los eventos grandes; PR #421): las mesas se eligen con teclas, las de
+  Fudo por salón; una ya tomada ese día sale marcada con su nombre y se puede
+  compartir. La venta de la reserva es la suma de sus mesas, y para cerrar el
+  día cada mesa anotada tiene que tener su venta. Misma columna `Mesa`,
+  separadas por coma. Ver `panel/CLAUDE.md`, "Una reserva puede tener varias
+  mesas".
 - **El botón *⇄ Ir a Asados y Corderos* se ve en producción** (01-12-2026, lo
   preguntó el cliente): porque `AYC_GOOGLE_SHEET_ID` está en Production y la
   cuenta tiene rol allá. Dijo *"déjalo como es"*.

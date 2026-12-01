@@ -7,8 +7,9 @@
  * reserva"*; eligió *botones con las mesas de Fudo*).
  *
  * - Cada mesa elegida es una ficha con su ✕, y ***+ Mesa*** abre las teclas con
- *   las mesas que existen en Fudo, por salón: se marcan varias. Flota bajo el
- *   botón, sin empujar la página (como `FiltroConBuscador`).
+ *   las mesas que existen en Fudo, por salón: se marcan varias. En el computador
+ *   flota bajo el botón, sin empujar la página (como `FiltroConBuscador`); en
+ *   el celular va en la página, a todo el ancho (flotando se salía del borde).
  * - **Una mesa que ya tiene otra reserva ese día va marcada con su nombre y se
  *   puede elegir igual** (lo decidió el cliente): dos grupos pueden compartir
  *   una mesa larga.
@@ -124,7 +125,7 @@ export default function ElegirMesas({ valor, onCambio, fecha = '', propia, nombr
       </button>
       {abierto && (
         <div role="dialog" aria-label="Las mesas"
-          className={`absolute top-full z-40 mt-1 w-[min(22rem,calc(100vw-2rem))] rounded-xl border-[3px] border-oro bg-panel p-2.5 shadow-xl ${derecha ? 'right-0' : 'left-0'}`}>
+          className={`mt-1 w-full basis-full rounded-xl border-[3px] border-oro bg-panel p-2.5 text-left shadow-xl sm:absolute sm:top-full sm:z-40 sm:w-[22rem] ${derecha ? 'sm:right-0' : 'sm:left-0'}`}>
           {salones.map((s) => (
             <div key={s} className="mb-2">
               {(salones.length > 1 || s) && <p className="mb-1 text-[13px] font-semibold uppercase tracking-widest text-hueso/60">{s || 'Mesas'}</p>}
