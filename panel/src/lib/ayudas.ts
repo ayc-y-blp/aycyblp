@@ -401,7 +401,8 @@ export const AYUDAS: Record<string, Ayuda> = {
     titulo: 'Mi panel: tareas y comentarios',
     cuerpo: [
       'Es la primera pantalla al entrar. Arriba, 🔔 Pendientes de Reservas y de Cotizaciones te llevan a lo que '
-      + 'tienes que trabajar en cada una; al encargado de pagos le muestra además a quién falta pagarle.',
+      + 'tienes que trabajar en cada una, con cuántos son —en rojo si algo está atrasado—; si no hay ninguno, '
+      + 'ese botón no sale. Al encargado de pagos le muestra además a quién falta pagarle.',
       'Lo que alguien te pide hacer, y lo que tú pides a otros. No es un chat: cada tarea es una cosa por hacer, '
       + 'con su plazo si lo tiene, y se cierra cuando está hecha.',
       'Arriba, Para ti: lo que te toca ahora. Abajo, Las que mandaste, con cómo va cada una. Las atrasadas van '

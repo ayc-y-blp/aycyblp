@@ -46,6 +46,7 @@ import { MarcaAhora } from './FechaDia';
 import BandejaAprobaciones from './BandejaAprobaciones';
 import CasillerosPagos from './CasillerosPagos';
 import BotonPendientes from './BotonPendientes';
+import { pendientesDeReservas } from '@/lib/pendientesDePantalla';
 import { usarAlDia, BarraAlDia, horaDe } from './AlDia';
 import { diferencias, MARCA_DURA } from '@/lib/cambios';
 import { QUE_RESERVAS, origenDeReserva, type Tipo } from '@/lib/estadisticas';
@@ -400,24 +401,12 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
    * reservas ya cargadas: no cuesta una lectura más.
    */
   const conCupo = puede(rol as Rol, 'cupo');
-  const pendientes = useMemo(() => {
-    // **Los pedidos de evento exclusivo** (2026-11-12) los arma el servidor:
-    // solo vienen para quien tiene `exclusividad`.
-    // **La plata la confirma pagos** (2026-11-13, `plata.ts`): los pagos
-    // anotados a mano, los descuentos ya aplicados y las cuentas cambiadas
-    // le llegan solo a quien tiene `pagar`, en esta misma bandeja.
-    const dePagos = puede(rol as Rol, 'pagar')
-      ? juntarPendientes(pendientesDePago(reservas, deCotizacion), pendientesDeDescuentoVisto(reservas), cuentas, acuerdos) : [];
-    const descuentos = juntarPendientes(puede(rol as Rol, 'aprobar') ? pendientesDeAprobar(reservas) : [], exclusivos, dePagos,
-      condiciones, caja);
-    if (!conCupo) return descuentos;
-    // **Subir el cupo es del gerente o más arriba** (2026-11-12): los
-    // pedidos del encargado y los días sobre su cupo llegan acá.
-    const tomadas = Object.fromEntries((dias ?? []).map((d) => [d.fecha, d.tomadas]));
-    const pedidos = pendientesDeCupo(fechasHoja, tomadas);
-    const conPedido = new Set(pedidos.map((p) => p.fecha));
-    return juntarPendientes(descuentos, pedidos, pendientesDeSobrecupo(dias ?? [], cfg.capacidadMaxima, conPedido));
-  }, [reservas, rol, conCupo, fechasHoja, dias, cfg.capacidadMaxima, exclusivos, cuentas, deCotizacion, condiciones, acuerdos, caja]);
+  // La cuenta vive en `lib/pendientesDePantalla.ts` (2026-12-01): la misma
+  // le da su número al acceso de *Mi panel*.
+  const pendientes = useMemo(() => pendientesDeReservas({
+    rol, reservas, deCotizacion, cuentas, acuerdos, exclusivos, condiciones, caja,
+    fechasHoja, dias: dias ?? [], capacidadMaxima: cfg.capacidadMaxima
+  }), [reservas, rol, conCupo, fechasHoja, dias, cfg.capacidadMaxima, exclusivos, cuentas, deCotizacion, condiciones, acuerdos, caja]);
 
   /** Los avisos de la recepción sin resolver, de hoy y de antes (2026-11-13). */
   const conAvisos = puede(rol as Rol, 'asistencia');

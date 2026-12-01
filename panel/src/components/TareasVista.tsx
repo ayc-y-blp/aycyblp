@@ -56,6 +56,27 @@ function diaCorto(f: string): string {
 /** `2026-11-26 14:05` → `jue 26 nov · 14:05`. */
 const cuandoCorto = (c: string) => (c.length > 10 ? `${diaCorto(c)} · ${c.slice(11, 16)}` : diaCorto(c));
 
+type CuentaPendientes = { n: number; rojo: boolean };
+
+/**
+ * **El acceso a los pendientes de una pantalla, con su número** (2026-12-01):
+ * el mismo número del botón *🔔 Pendientes* de esa pantalla, en rojo si algo
+ * está atrasado. Sin nada pendiente no se dibuja, como el botón; sin la
+ * cuenta (cargando, o falló), va sin número.
+ */
+function AccesoPendientes({ href, donde, cuenta }: { href: string; donde: string; cuenta?: CuentaPendientes | null }) {
+  if (cuenta && cuenta.n <= 0) return null;
+  const rojo = !!cuenta?.rojo;
+  return (
+    <a href={href} data-acceso-pendientes
+      className={`${BOTON_PENDIENTES} ${rojo ? 'border-rojo-fuerte/80 bg-rojo/[0.08] text-rojo-texto' : 'border-ambar-fuerte/80 bg-ambar/[0.10] text-ambar-texto'}`}>
+      <span aria-hidden>🔔</span> Pendientes de {donde}
+      {cuenta && <span className={`rounded-full px-2 text-[15px] tabular-nums text-white ${rojo ? 'bg-rojo-fuerte' : 'bg-ambar-fuerte'}`}>{cuenta.n}</span>}
+      <span aria-hidden>→</span>
+    </a>
+  );
+}
+
 export default function TareasVista() {
   const [d, setD] = useState<Datos | null>(null);
   const [error, setError] = useState('');
@@ -87,6 +108,13 @@ export default function TareasVista() {
     }
   };
   useEffect(() => { void cargar(); }, []);
+  // **Los números de los dos accesos** (2026-12-01, segunda etapa): una sola
+  // llamada, que cuesta una lectura de Google. Mientras llega —o si falla—
+  // los accesos van sin número; con cero, no se dibujan.
+  const [cuentas, setCuentas] = useState<{ reservas: CuentaPendientes | null; cotizaciones: CuentaPendientes | null } | null>(null);
+  useEffect(() => {
+    fetch('/api/pendientes').then((r) => (r.ok ? r.json() : null)).then((j) => j && setCuentas(j)).catch(() => {});
+  }, []);
 
   if (!d) {
     return (
@@ -166,16 +194,12 @@ export default function TareasVista() {
           *🔔 Pendientes* ya abierto; al encargado de pagos, además, a quién
           falta pagarle (`CasillerosPagos`). */}
       {d.yo.rol === 'pagos' && <CasillerosPagos soloPorPagar />}
-      <div className="flex flex-wrap gap-2" data-fila-propia>
+      <div className="flex flex-wrap gap-2 empty:hidden" data-fila-propia>
         {puede(d.yo.rol as Rol, 'ver') && (
-          <a href="/?pendientes=1" className={`${BOTON_PENDIENTES} border-ambar-fuerte/80 bg-ambar/[0.10] text-ambar-texto`}>
-            <span aria-hidden>🔔</span> Pendientes de Reservas <span aria-hidden>→</span>
-          </a>
+          <AccesoPendientes href="/?pendientes=1" donde="Reservas" cuenta={cuentas?.reservas} />
         )}
         {puede(d.yo.rol as Rol, 'presupuestos') && (
-          <a href="/presupuestos?pendientes=1" className={`${BOTON_PENDIENTES} border-ambar-fuerte/80 bg-ambar/[0.10] text-ambar-texto`}>
-            <span aria-hidden>🔔</span> Pendientes de Cotizaciones <span aria-hidden>→</span>
-          </a>
+          <AccesoPendientes href="/presupuestos?pendientes=1" donde="Cotizaciones" cuenta={cuentas?.cotizaciones} />
         )}
       </div>
 

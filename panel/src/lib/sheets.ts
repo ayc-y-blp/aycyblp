@@ -261,7 +261,10 @@ const ambito = new AsyncLocalStorage<Map<string, Promise<string[][]>>>();
 export function conLecturas<A extends unknown[], R>(
   precargar: string[], fn: (...a: A) => Promise<R>
 ): (...a: A) => Promise<R> {
-  const correr = (...a: A) => ambito.run(new Map(), () => {
+  // **Anidado, comparte lo leído** (2026-12-01): `/api/pendientes` llama a
+  // otras rutas dentro de su propia petición, y lo que una ya leyó no lo
+  // vuelve a leer la otra. Una ruta suelta abre su ámbito, como siempre.
+  const correr = (...a: A) => ambito.run(ambito.getStore() ?? new Map(), () => {
     for (const h of precargar) leerHoja(h).catch(() => {});
     return fn(...a);
   });

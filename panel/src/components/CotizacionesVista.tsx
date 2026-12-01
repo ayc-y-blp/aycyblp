@@ -66,6 +66,7 @@ import { BarraDia, COLOR_TARJETA } from './TarjetaDia';
 
 import AvisoSobrecupo, { type SobrecupoCorto } from './AvisoSobrecupo';
 import Pendientes, { FilaPendiente } from './Pendientes';
+import { pendientesDeCotizaciones } from '@/lib/pendientesDePantalla';
 import AvisoFijo from './AvisoFijo';
 import { BotonMias, BotonTodos } from './BotonMias';
 import { Gestiona } from './CotizadoDelDia';
@@ -305,25 +306,14 @@ export default function CotizacionesVista() {
   };
 
 
-  /**
-   * **Los pendientes son de cada cuenta** (2026-11-13, lo pidió el cliente:
-   * *"que solo le aparecen las reservas que él mismo tiene que arreglar,
-   * separado por cuenta"*). Los de una cotización —por vencer, esperando
-   * respuesta, vencidas, saldos y *pagó y falta ganarla*— salen de **las
-   * suyas** (`mias`: las que creó esa cuenta, con su grupo de alternativas
-   * entero), y no cambian con *Mías / De todos*, que sigue filtrando el
-   * calendario y las listas. Los del rol —cobros por revisar y devoluciones—
-   * son de quien paga, de todas las cotizaciones: ver más abajo.
-   */
-  const propias = mias;
-  const pronto = propias.filter((p) => porVencer(p, hoy));
+  // **Los pendientes son de cada cuenta** (2026-11-13) y se cuentan en
+  // `lib/pendientesDePantalla.ts` (2026-12-01): la misma cuenta le da su
+  // número al acceso de *Mi panel*. No cambian con *Mías / De todos*.
+  const { propias, pronto, agendaMia, deHoyMia, vencidas, porCoordinarMias, avisos, porId, sinRevisar, porDevolver } = pendientesDeCotizaciones(datos);
   // **La agenda** (2026-11-23, `lib/agenda.ts`): reemplaza a *Esperando
   // respuesta*, que se fusionó acá. Lo de hoy de la cuenta va en *Tus
   // pendientes*; la agenda entera, en la Lista → *🗓 Agenda*.
   const cfgSeg = { seguimientoDias: datos.seguimiento?.dias ?? 5, avisoEvento: datos.seguimiento?.antesEvento ?? 14 };
-  // Cada cotización en una sola sección (2026-11-26, `agendaDe(…, { unaVez })`).
-  const agendaMia = agendaDe(propias, hoy, cfgSeg, { unaVez: true, listas: gruposPorConfirmar(datos.presupuestos, datos.lineas, hoy) });
-  const deHoyMia = [...agendaMia.contactar, ...agendaMia.redactar].filter(paraHoy);
   // La marca de la tarjeta del día sigue a lo que se está mirando: a quién
   // hay que contactar hoy por una cotización de ese día.
   const seguirIds = new Set(agendaDe(visibles, hoy, cfgSeg).contactar.filter(paraHoy).map((x) => grupoDe(x.p)));
@@ -353,50 +343,6 @@ export default function CotizacionesVista() {
       marcaEnvio={(p) => marcaEnvio(p)}
       onCambio={() => void cargar()} />
   );
-  const vencidas = propias.filter((p) => vencidoSinCerrar(p, hoy));
-  // **Lo que falta coordinar con otras empresas** (2026-11-23): el karting o
-  // el taller de queso de una cotización viva o ganada, con el evento por
-  // venir, que nadie marcó *🤝 Ya lo coordiné*.
-  const porCoordinarMias = propias
-    .filter((p) => ['Candidato', 'Borrador', 'Enviada', 'Negociación', 'Ganada'].includes(p.estado) && (!p.fecha || p.fecha >= hoy))
-    .map((p) => ({ p, faltan: porCoordinar(p, datos.lineas) }))
-    .filter((x) => x.faltan.length > 0);
-  // **Los avisos de plata** (2026-11-10): anticipo pagado sin ganar, y el
-  // saldo de una ganada que vence pronto o ya venció. Ver `avisosDeCobro()`.
-  const avisos = avisosDeCobro(
-    propias.map((p) => ({ ...p, total: totalDe(lineasDe(datos.lineas, p.id), p) })),
-    datos.cobros ?? [], datos.condiciones ?? { anticipoPct: 30, saldoDias: 3 }, hoy,
-    [ESTADO_PRESUPUESTO.rechazado, ESTADO_PRESUPUESTO.noElegida]);
-  const porId = new Map(datos.presupuestos.map((p) => [p.id, p]));
-  // **Cobros por revisar** (2026-11-10): solo para quien hace los pagos,
-  // que es quien los revisa. Uno por cotización, con cuántos y cuánto. Son
-  // de su rol, así que van **todas** las cotizaciones, mire *Mías* o *De
-  // todos* (2026-11-13).
-  const sinRevisar = new Map<string, { n: number; monto: number }>();
-  if (puede(datos.rol as Rol, 'pagar')) {
-    for (const c of porRevisar((datos.cobros ?? []).map((c) => ({ ...c, revisadoPor: c.revisadoPor ?? '' })))) {
-      const p = porId.get(c.presupuesto);
-      if (!p) continue;
-      // Una cancelada ya no pide revisar lo cobrado: lo que queda es la
-      // devolución, que tiene su propio aviso (2026-11-11).
-      if (estadoDe(p) === ESTADO_PRESUPUESTO.cancelada) continue;
-      const a = sinRevisar.get(c.presupuesto) ?? { n: 0, monto: 0 };
-      sinRevisar.set(c.presupuesto, { n: a.n + 1, monto: a.monto + c.monto });
-    }
-  }
-
-  // **Devoluciones por hacer** (2026-11-11): las canceladas con algo
-  // acordado devolver que todavía no se anotó. Solo para quien paga, que es
-  // quien transfiere.
-  const porDevolver = puede(datos.rol as Rol, 'pagar')
-    ? datos.presupuestos
-      .filter((p) => estadoDe(p) === ESTADO_PRESUPUESTO.cancelada && p.devolucion > 0)
-      .map((p) => ({ p, falta: faltaDevolver(p.devolucion,
-        (datos.cobros ?? []).filter((c) => c.presupuesto === p.id)
-          .map((c) => ({ monto: c.monto, concepto: c.concepto ?? '' }))).falta }))
-      .filter((x) => x.falta > 0)
-    : [];
-
   /** Una cotización como línea, para las listas. */
   /**
    * **La fila de una cotización**, la misma en *Sin fecha*, la franja de un

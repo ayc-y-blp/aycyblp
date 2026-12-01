@@ -47,6 +47,9 @@ const TOPE = {
   // Traer los datos de producción a la prueba (2026-11-24): la lista de
   // pestañas de producción, sus pestañas juntas y las de la prueba juntas.
   'mantencion/traer-produccion': 3,
+  // Los números de los accesos de *Mi panel* (2026-12-01): llama por dentro a
+  // ocupacion, reservas, fechas y presupuestos, todo en una tanda.
+  'pendientes': 1,
   'estadisticas': 1                // las estadísticas de reservas (2026-11-19)
 };
 

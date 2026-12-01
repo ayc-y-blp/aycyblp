@@ -322,12 +322,32 @@ en otra cosa"*), contando **desde el lunes siguiente**.
   *🔔 Pendientes de Reservas →* y *🔔 Pendientes de Cotizaciones →*, que
   llevan a cada pantalla con el botón abierto, y para pagos los tres
   casilleros de por pagar.
-- **Lo que no hace todavía**: en *Mi panel* esos dos botones van **sin
-  número**. Contarlos ahí costaría varias lecturas en la pantalla donde ahora
-  entra todo el equipo; queda para una segunda etapa, con una sola ruta que
-  cuente.
+- **Los dos accesos de *Mi panel* llevan su número** (segunda etapa, el mismo
+  día; el cliente: *"dale con la segunda etapa"*): *🔔 Pendientes de
+  Cotizaciones 2 →*, en rojo si algo está atrasado. **Con cero, el acceso no
+  se dibuja**, como el botón; mientras carga, o si la cuenta falla, va sin
+  número.
+  - **Es el número del botón de cada pantalla, no otra cuenta**: lo que cada
+    pantalla armaba por dentro pasó a `lib/pendientesDePantalla.ts`
+    (`pendientesDeReservas()`, `pendientesDeCotizaciones()` y
+    `cuentaDeCotizaciones()`, con pruebas), y lo usan `CalendarView`,
+    `CotizacionesVista` y la ruta nueva.
+  - **`GET /api/pendientes`** llama por dentro a `/api/ocupacion`,
+    `/api/reservas`, `/api/fechas` y `/api/presupuestos`, con la sesión de
+    quien pregunta (cada una recorta lo suyo por rol), y cuenta. **Cuesta una
+    sola lectura de Google**: `conLecturas()` anidado comparte lo leído en la
+    petición (antes abría un ámbito nuevo cada vez), así que las pestañas de
+    las cuatro van en una tanda. `npm run lecturas` lo fija en 1.
+  - **El de Reservas cuenta la bandeja** (lo que hay que aprobar o revisar).
+    No suma las tareas ni los comentarios —están en *Mi panel* mismo— ni, para
+    pagos, los casilleros de por pagar, que también están ahí. Por eso el
+    botón de Reservas puede decir un número mayor.
+  - Probado en el panel de ejemplo con seis roles: el número de Cotizaciones
+    es el del botón de la pantalla en todos. La bandeja de Reservas del
+    ejemplo está vacía; esa mitad la cubren las pruebas.
 - **Lecturas de Google**: una tanda más (`/api/informe`) en Reservas y en Mi
-  panel, **solo para el rol de pagos**. **Ningún permiso ni columna.**
+  panel, **solo para el rol de pagos**; y una (`/api/pendientes`) al entrar a
+  Mi panel, para todos. **Ningún permiso ni columna.**
 - **Ayuda**: el `?` de Reservas, de Cotizaciones y de Mi panel.
 
 ## El Informe: el total se copia, y el orden de la fila (2026-12-01)

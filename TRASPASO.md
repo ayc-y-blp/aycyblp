@@ -960,9 +960,17 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   pagos —solo ese rol— ve casilleros con a quién falta pagarle (trabajadores,
   extras, vendedores: lo trabajado hasta el domingo de la semana pasada),
   edición de datos, pagos por revisar y por aprobar; y *Mi panel* va primero
-  en el menú y es donde se cae al entrar. **Falta una segunda etapa**: los
-  números de los pendientes de Reservas y Cotizaciones dentro de *Mi panel*.
-  Ver `panel/CLAUDE.md`, "🔔 Pendientes, los casilleros de pagos…".
+  en el menú y es donde se cae al entrar. **Segunda etapa, PR #417**: los
+  dos accesos de *Mi panel* llevan su número, el mismo del botón de cada
+  pantalla (`lib/pendientesDePantalla.ts`, `GET /api/pendientes`: una sola
+  lectura de Google). Ver `panel/CLAUDE.md`, "🔔 Pendientes, los casilleros de
+  pagos…".
+- **Fudo, conectado por su API** (01-12-2026, otra sesión; **PR #416, abierto,
+  espera el *"mergea"***): la venta de la mesa y cargar la reserva en Fudo,
+  apagado hasta que estén `FUDO_API_KEY` y `FUDO_API_SECRET` en Production (el
+  cliente las pidió a Fudo). **Lo que sigue, con las credenciales cargadas**:
+  probar contra el Fudo de verdad con una mesa abierta, ajustar `leerVentas()`
+  si la respuesta real es distinta, y recién ahí preguntar el merge.
 - **El botón *⇄ Ir a Asados y Corderos* se ve en producción** (01-12-2026, lo
   preguntó el cliente): porque `AYC_GOOGLE_SHEET_ID` está en Production y la
   cuenta tiene rol allá. Dijo *"déjalo como es"*.
