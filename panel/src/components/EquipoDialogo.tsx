@@ -43,6 +43,7 @@ import ReservasDelDia from './ReservasDelDia';
 import { AvisoCierre, PieCorreccion } from './Correccion';
 import { cambioDeReserva, cambiosDelEquipo, textoDeCambios } from '@/lib/correccion';
 import { usarAutoguardado } from './usarAutoguardado';
+import { partesDelDia, propinaDeFudo, queHacerConFudo, tomarDeFudo, type PartesPropina } from '@/lib/propinas';
 import { usarSoloMira, AvisoSoloMira } from './SesionCliente';
 
 
@@ -64,7 +65,7 @@ function enColumnas<T>(lista: T[], peso: (x: T) => number, n: number): T[][] {
 }
 
 export default function EquipoDialogo({
-  fecha, personas, puestos, trabajadores, turnos, extras = [], cerrado = false,
+  fecha, personas, puestos, trabajadores, turnos, propinas = [], extras = [], cerrado = false,
   conCierre = false, verSueldos = false, enfocarPropina = false,
   conReservas = false, conAsistencia = false, cierre, puedeCorregir = false, puedeCerrar = false, onListo, onCancelar,
   preparacion = false
@@ -81,6 +82,8 @@ export default function EquipoDialogo({
   trabajadores: Trabajador[];
   /** Todos los turnos, de todos los días. Acá se filtra el de esta fecha. */
   turnos: Turno[];
+  /** De dónde salió la propina de cada día (2026-12-01): de Fudo y aparte. */
+  propinas?: PartesPropina[];
   /** Las actividades extras, para avisar si quedan sin confirmar. */
   extras?: Extra[];
   /** Si el día ya fue cerrado por alguien. */
@@ -150,7 +153,8 @@ export default function EquipoDialogo({
   // borrarle la asistencia ni el monto.
   const [inicial] = useState(() => ({
     plan: turnos.filter((t) => t.fecha === fecha).map(({ fila, ...resto }) => resto),
-    propina: propinaDelDia(turnos.filter((t) => t.fecha === fecha), fecha)
+    propina: propinaDelDia(turnos.filter((t) => t.fecha === fecha), fecha),
+    partes: partesDelDia(propinas, fecha, propinaDelDia(turnos.filter((t) => t.fecha === fecha), fecha))
   }));
   const [plan, setPlan] = useState<Omit<Turno, 'fila'>[]>(() => inicial.plan);
   const [error, setError] = useState('');
@@ -168,6 +172,17 @@ export default function EquipoDialogo({
   // La propina del día, que se escribe UNA vez y el panel reparte. Lo que
   // se guarda es la parte de cada uno, no el pozo: ver `repartirPropina`.
   const [propina, setPropina] = useState(() => inicial.propina);
+  /**
+   * **La propina, en dos partes** (2026-12-01, `lib/propinas.ts`): lo de Fudo
+   * y lo aparte, con su nota. `propina` sigue siendo el total, que es lo que
+   * se reparte; lo aparte es la diferencia.
+   */
+  const [deFudo, setDeFudo] = useState(() => inicial.partes.fudo);
+  const [notaPropina, setNotaPropina] = useState(() => inicial.partes.nota);
+  const [hayFilaPropina, setHayFilaPropina] = useState(() => inicial.partes.hayFila);
+  /** Lo que Fudo dice ahora de este día; `null` si Fudo está apagado o no contestó. */
+  const [fudoAhora, setFudoAhora] = useState<{ monto: number; mesas: number } | null>(null);
+  const aparte = Math.max(0, propina - deFudo);
 
   /**
    * **Un día cerrado está en solo lectura, y se corrige, no se reabre**
@@ -193,6 +208,32 @@ export default function EquipoDialogo({
   const soloMira = usarSoloMira('equipo');
   const bloqueado = (cerrado && !corrigiendo) || soloMira;
 
+  // **Lo que Fudo dice de la propina de este día** (2026-12-01): se pregunta
+  // al abrir la ventana —Fudo no avisa cuando algo cambia—. Apagado, o si no
+  // contesta, la caja queda como siempre.
+  useEffect(() => {
+    let vivo = true;
+    fetch(`/api/fudo/dia?fecha=${fecha}`).then((r) => r.json()).then((d) => {
+      if (vivo && d?.encendido && Array.isArray(d.ventas)) setFudoAhora(propinaDeFudo(d.ventas));
+    }).catch(() => {});
+    return () => { vivo = false; };
+  }, [fecha]);
+  /** Toma lo que dice Fudo: sola en un día abierto, con su botón en los demás casos. */
+  const tomarFudo = () => {
+    if (!fudoAhora) return;
+    const n = tomarDeFudo({ fudo: deFudo, aparte, hayFila: hayFilaPropina }, fudoAhora.monto);
+    setDeFudo(n.fudo);
+    setPropina(n.fudo + n.aparte);
+    setHayFilaPropina(true);
+  };
+  const conFudo = fudoAhora
+    ? queHacerConFudo({ cerrado, fudo: deFudo, aparte, hayFila: hayFilaPropina, fudoAhora: fudoAhora.monto }) : 'nada';
+  useEffect(() => {
+    if (conFudo === 'llenar' && !soloMira) tomarFudo();
+    // Solo cuando llega lo de Fudo: después manda lo que la persona escriba.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fudoAhora]);
+
   /**
    * **Lo que cambió en esta corrección, con palabras** (2026-11-21): el día
    * como estaba cerrado contra el día como queda. Es lo que se muestra antes
@@ -200,9 +241,11 @@ export default function EquipoDialogo({
    */
   const cambios = useMemo(() => (!corrigiendo ? [] : [
     ...cambiosDelEquipo(inicial.plan, plan, inicial.propina, propina),
+    ...(deFudo !== inicial.partes.fudo ? [`Propina de Fudo: de ${enPesos(inicial.partes.fudo)} a ${enPesos(deFudo)}`] : []),
+    ...(notaPropina.trim() !== inicial.partes.nota ? [`Nota de la propina aparte: ${notaPropina.trim() || 'sin nota'}`] : []),
     ...Object.entries(pendientes).map(([fila, v]) => cambioDeReserva(
       dePendientes[Number(fila)]?.quien ?? '', dePendientes[Number(fila)]?.antes ?? '', v))
-  ]), [corrigiendo, inicial, plan, propina, pendientes, dePendientes]);
+  ]), [corrigiendo, inicial, plan, propina, deFudo, notaPropina, pendientes, dePendientes]);
   // Lo confirmado era esa lista: si cambia, se confirma de nuevo.
   const firmaDeCambios = cambios.join('\n');
   useEffect(() => { setConfirmado(false); }, [firmaDeCambios]);
@@ -210,6 +253,8 @@ export default function EquipoDialogo({
   function descartarCorreccion() {
     setPlan(inicial.plan);
     setPropina(inicial.propina);
+    setDeFudo(inicial.partes.fudo);
+    setNotaPropina(inicial.partes.nota);
     setPendientes({});
     setDePendientes({});
     setConfirmado(false);
@@ -356,12 +401,13 @@ export default function EquipoDialogo({
    * escribe las nuevas, sin tocar los otros días.
    */
   const guardado = usarAutoguardado(
-    useMemo(() => ({ plan, propina, gente }), [plan, propina, gente]),
+    useMemo(() => ({ plan, propina, gente, deFudo, notaPropina }), [plan, propina, gente, deFudo, notaPropina]),
     async (v) => {
       const r = await fetch('/api/equipo/turnos', {
         method: 'PUT', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          fecha, turnos: repartirPropina(v.plan, v.propina, participa)
+          fecha, turnos: repartirPropina(v.plan, v.propina, participa),
+          partes: { fudo: Math.min(v.deFudo, v.propina), aparte: Math.max(0, v.propina - v.deFudo), nota: v.notaPropina }
         })
       });
       const d = await r.json();
@@ -459,6 +505,7 @@ export default function EquipoDialogo({
         method: 'PUT', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           fecha, turnos: repartirPropina(plan, propina, participa),
+          partes: { fudo: Math.min(deFudo, propina), aparte, nota: notaPropina },
           correccion: { motivo: m }
         })
       });
@@ -527,27 +574,59 @@ export default function EquipoDialogo({
    * en el pie: junto al resumen y a los botones, o en una fila sobre la lista
    * de cambios mientras se corrige un día cerrado.
    */
+  const campoPropina = (rotulo: string, valor: number, alCambiar: (n: number) => void, nombre: string) => (
+    <label className="flex items-center gap-2 text-sm">
+      <span className="shrink-0 whitespace-nowrap text-hueso/70">{rotulo}</span>
+      <input type="number" min={0} step={1000}
+        className={`${ENTRADA} w-32`} value={valor || ''} placeholder="0"
+        autoFocus={enfocarPropina} disabled={bloqueado} aria-label={nombre}
+        onChange={(e) => {
+          const n = Number(String(e.target.value).replace(/[^\d]/g, ''));
+          alCambiar(Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0);
+        }} />
+    </label>
+  );
+  /** Con Fudo conectado, o con algo ya tomado de Fudo, la propina va en sus dos partes. */
+  const enPartes = !!fudoAhora || deFudo > 0;
   const cajaPropina = (clase: string) => (
-    <div className={`flex flex-wrap items-center gap-3 rounded border border-hueso/15 bg-panel px-3 py-2 ${clase}`}>
-            <label className="flex items-center gap-2 text-sm">
-              <span className="shrink-0 whitespace-nowrap text-hueso/70">Propina del día</span>
-              <input type="number" min={0} step={1000}
-                className={`${ENTRADA} w-32`} value={propina || ''} placeholder="0"
-                autoFocus={enfocarPropina} disabled={bloqueado}
-                aria-label="Propina del día, en total"
-                onChange={(e) => {
-                  const n = Number(String(e.target.value).replace(/[^\d]/g, ''));
-                  setPropina(Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0);
-                }} />
-            </label>
-            <AyudaCorta tema="propinaDia" />
-            {/* A cuántos se reparte es un dato; cómo funciona, su `?`. */}
-            {propina > 0 && (
-              <span className="text-[13px] text-hueso/60">
-                se reparte entre {reciben} {reciben === 1 ? 'persona' : 'personas'}, en partes iguales
-              </span>
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded border border-hueso/15 bg-panel px-3 py-2 ${clase}`}>
+      {!enPartes ? campoPropina('Propina del día', propina, setPropina, 'Propina del día, en total') : (
+        <>
+          <span className="shrink-0 whitespace-nowrap text-sm text-hueso/70">Propina del día</span>
+          <span className="whitespace-nowrap text-[14px]" data-propina-fudo>
+            <span aria-hidden>🧾</span> De Fudo <strong className="tabular-nums">{enPesos(deFudo)}</strong>
+            {fudoAhora && conFudo === 'nada' && fudoAhora.mesas > 0 && (
+              <span className="text-[13px] text-hueso/60"> · {fudoAhora.mesas} {fudoAhora.mesas === 1 ? 'mesa' : 'mesas'}</span>
             )}
-          </div>
+          </span>
+          {campoPropina('+ Aparte', aparte, (n) => setPropina(deFudo + n), 'Propina aparte de Fudo')}
+          {(aparte > 0 || notaPropina) && (
+            <input type="text" maxLength={200} className={`${ENTRADA} min-w-[10rem] flex-1`} value={notaPropina}
+              disabled={bloqueado} placeholder="De qué es lo aparte" aria-label="Nota de la propina aparte"
+              onChange={(e) => setNotaPropina(e.target.value)} />
+          )}
+          <span className="whitespace-nowrap text-[14px]">= <strong className="tabular-nums">{enPesos(propina)}</strong></span>
+        </>
+      )}
+      <AyudaCorta tema="propinaDia" />
+      {/* A cuántos se reparte es un dato; cómo funciona, su `?`. */}
+      {propina > 0 && (
+        <span className="text-[13px] text-hueso/60">
+          se reparte entre {reciben} {reciben === 1 ? 'persona' : 'personas'}, en partes iguales
+        </span>
+      )}
+      {/* **Fudo dice otra cosa que lo guardado** (2026-12-01): en un día
+          cerrado, o sobre un total escrito a mano, se avisa y se toma con su
+          botón; en un día cerrado pasa por la corrección de siempre. */}
+      {fudoAhora && conFudo === 'avisar' && (
+        <span className="flex basis-full flex-wrap items-center gap-2 text-[14px] font-semibold text-ambar-texto" data-propina-aviso>
+          <span>🧾 Fudo dice {enPesos(fudoAhora.monto)} de propina{fudoAhora.mesas ? ` (${fudoAhora.mesas} ${fudoAhora.mesas === 1 ? 'mesa' : 'mesas'})` : ''}</span>
+          {bloqueado
+            ? <span className="font-normal text-hueso/70">· para tomarla, corrige el día</span>
+            : <button type="button" className="boton min-h-[36px] px-3 text-[14px]" onClick={tomarFudo}>Usar la de Fudo</button>}
+        </span>
+      )}
+    </div>
   );
 
   /** Cuántos hay en el equipo y cuántos vinieron: bajo los puestos, o en el pie del computador. */

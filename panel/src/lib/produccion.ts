@@ -37,6 +37,7 @@ import { HOJA_NOTAS } from './notas.ts';
 import { HOJA_TAREAS } from './tareas.ts';
 import { HOJA_COMENTARIOS } from './comentarios.ts';
 import { HOJA_CIERRES } from './cierres.ts';
+import { HOJA_PROPINAS } from './propinas.ts';
 import { HOJA_ACTIVIDADES, HOJA_COLABORADORES } from './extras.ts';
 import { HOJA_PAGOS, HOJA_BOLETAS } from './remuneraciones.ts';
 import { HOJA_BITACORA } from './bitacora.ts';
@@ -62,6 +63,8 @@ export const SE_VACIAN: PestanaProduccion[] = [
   { hoja: HOJA_TURNOS, que: 'Turnos del equipo' },
   { hoja: HOJA_AJUSTES_SUELTOS, que: 'Ajustes fuera de turno' },
   { hoja: HOJA_CIERRES, que: 'Días cerrados' },
+  // De dónde salió la propina de cada día (2026-12-01): es de los turnos que se borran.
+  { hoja: HOJA_PROPINAS, que: 'Propinas de cada día (de Fudo y aparte)' },
   { hoja: HOJA_ACTIVIDADES, que: 'Actividades extras agendadas' },
   { hoja: HOJA_PAGOS, que: 'Pagos al equipo, extras y vendedores' },
   { hoja: HOJA_BOLETAS, que: 'Boletas' },

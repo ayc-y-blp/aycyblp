@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
 import { exigir, quienEs } from '@/lib/permisos';
-import { guardarEquipoDelDia, leerTurnos, anotar } from '@/lib/datos';
+import { guardarEquipoDelDia, leerTurnos, anotar, guardarPropinaDelDia } from '@/lib/datos';
 import { esFecha, hoy } from '@/lib/fechas';
 import { yaLlego } from '@/lib/cierres';
 import { aEntero, esContratado, MODALIDAD } from '@/lib/equipo';
@@ -28,7 +28,7 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
   const no = await exigir(req, 'equipo');
   if (no) return no;
   try {
-    const { fecha, turnos, correccion } = await req.json();
+    const { fecha, turnos, correccion, partes } = await req.json();
     if (!esFecha(fecha)) {
       return NextResponse.json(
         { error: 'Falta la fecha, o no tiene el formato AAAA-MM-DD.' }, { status: 400 }
@@ -76,6 +76,18 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
         .filter((a: { monto: number; motivo: string }) => a.monto || a.motivo),
       propina: aEntero(t?.propina)
     })));
+
+    // **De dónde salió la propina** (2026-12-01, `lib/propinas.ts`): lo de
+    // Fudo y lo aparte, con su nota. El total es el repartido en los turnos;
+    // si lo que llega no suma eso, no se anota nada.
+    if (partes && typeof partes === 'object') {
+      const total = turnos.reduce((n: number, t: { propina?: unknown }) => n + aEntero(t?.propina), 0);
+      const fudo = aEntero(partes.fudo), aparte = aEntero(partes.aparte);
+      if (fudo + aparte === total) {
+        await guardarPropinaDelDia({ fecha, fudo, aparte, nota: String(partes.nota ?? '').trim().slice(0, 200) },
+          (await quienEs(req)).usuario);
+      }
+    }
 
     // Se devuelven los turnos de ese día ya leídos de vuelta de la planilla,
     // no lo que se mandó: si algo se descartó por repetido, la vista tiene

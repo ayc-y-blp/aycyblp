@@ -42,6 +42,7 @@ import { esFecha, hoy, fechaDePlanilla, horaDePlanilla, type Fecha } from './fec
 import { normalizar } from './columnas.ts';
 import { soloAvisosConocidos } from './avisos.ts';
 import { HOJA_USUARIOS, COL_USUARIOS, leerUsuariosDe, aFilasUsuarios, vistaDeEmpresa, type Usuario } from './usuarios.ts';
+import { HOJA_PROPINAS, COL_PROPINAS, ENCABEZADO_PROPINAS, leerPropinasDe, type PartesPropina } from './propinas.ts';
 import { HOJA_CIERRES, COL_CIERRES, ENCABEZADO_CIERRES, leerCierresDe,
          type Cierre } from './cierres';
 import { HOJA_PAGOS, ENCABEZADO_PAGOS, COL_PAGOS, leerPagosDe, filaPago, nuevoIdPago,
@@ -1018,6 +1019,49 @@ export async function reabrirDia(fecha: Fecha): Promise<void> {
   const filas = await asegurarEncabezado(HOJA_CIERRES, ENCABEZADO_CIERRES);
   const previas = leerCierresDe(filas).filter((c) => c.fecha === fecha).map((c) => c.fila);
   await borrarFilas(HOJA_CIERRES, previas);
+}
+
+/* ---------- La propina del día, en dos partes (2026-12-01) ---------- */
+
+export async function leerPropinas(): Promise<PartesPropina[]> {
+  try {
+    return leerPropinasDe(await leerHoja(HOJA_PROPINAS));
+  } catch (e) {
+    if (esPestanaQueNoExiste(e)) return [];
+    throw e;
+  }
+}
+
+/**
+ * Deja escrito de dónde salió la propina de un día: una fila por día, como
+ * los cierres. Sin nada de Fudo ni nota, la fila se va (el total sigue en los
+ * turnos): un día sin Fudo no necesita la pestaña.
+ */
+export async function guardarPropinaDelDia(p: PartesPropina, quien: string): Promise<void> {
+  const vacia = !p.fudo && !p.nota;
+  let filas: string[][];
+  try {
+    filas = vacia ? await leerHoja(HOJA_PROPINAS, true) : await asegurarEncabezado(HOJA_PROPINAS, ENCABEZADO_PROPINAS);
+  } catch (e) {
+    if (vacia && esPestanaQueNoExiste(e)) return;
+    throw e;
+  }
+  const previas = leerPropinasDe(filas).filter((x) => x.fecha === p.fecha);
+  if (vacia && !previas.length) return;
+  if (previas.length === 1 && previas[0].fudo === p.fudo && previas[0].aparte === p.aparte && previas[0].nota === p.nota) return;
+  await borrarFilas(HOJA_PROPINAS, previas.map((x) => x.fila!));
+  if (vacia) return;
+  const enc = filas[0] ?? ENCABEZADO_PROPINAS;
+  const i = (nombre: string) => enc.findIndex((c) => String(c).trim().toLowerCase() === nombre.toLowerCase());
+  const fila = new Array(Math.max(enc.length, ENCABEZADO_PROPINAS.length)).fill('');
+  const poner = (k: number, v: string) => { if (k !== -1) fila[k] = v; };
+  poner(i(COL_PROPINAS.fecha), p.fecha);
+  poner(i(COL_PROPINAS.fudo), String(p.fudo));
+  poner(i(COL_PROPINAS.aparte), String(p.aparte));
+  poner(i(COL_PROPINAS.nota), p.nota);
+  poner(i(COL_PROPINAS.quien), quien);
+  poner(i(COL_PROPINAS.cuando), ahoraEnChile());
+  await agregarFilas(HOJA_PROPINAS, [fila]);
 }
 
 /* ---------- Pagos al equipo ---------- */

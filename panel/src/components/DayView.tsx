@@ -305,7 +305,7 @@ export default function DayView(
   const preciosDelLocal = useMemo(() => Object.fromEntries(
     catalogo.filter((m) => (m.precioEnLocal ?? 0) > 0).map((m) => [m.nombre, m.precioEnLocal ?? 0])), [catalogo]);
   const [equipo, setEquipo] = useState<{
-    puestos: Puesto[]; trabajadores: Trabajador[]; turnos: Turno[];
+    puestos: Puesto[]; trabajadores: Trabajador[]; turnos: Turno[]; propinas?: import('@/lib/propinas').PartesPropina[];
     cierres: Cierre[]; verSueldos: boolean; puedeCorregir: boolean;
   } | null>(null);
   // **Ya no hay "Pasar lista".** Los dos caminos —planificar y anotar la
@@ -1612,6 +1612,7 @@ export default function DayView(
           puestos={equipo.puestos}
           trabajadores={equipo.trabajadores}
           turnos={equipo.turnos}
+          propinas={equipo.propinas}
           extras={extras?.extras ?? []}
           cerrado={estaCerrado(equipo.cierres, fecha)}
           cierre={cierreDe(equipo.cierres, fecha)}

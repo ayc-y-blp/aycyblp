@@ -8824,5 +8824,34 @@ console.log('\nA quién falta pagarle (2026-12-01)');
      'el rango del día va sin milésimas, que es lo que el filtro de Fudo acepta');
 }
 
+/* ---------- la propina del día, de Fudo y aparte (2026-12-01) ---------- */
+{
+  const P = await import('./propinas.ts');
+  const filas = [P.ENCABEZADO_PROPINAS, ['2026-11-28', '47750', '20000', 'Transferencia del evento', 'Vero', '2026-12-05 10:00']];
+  const g = P.leerPropinasDe(filas);
+  ok(g.length === 1 && g[0].fudo === 47750 && g[0].aparte === 20000 && g[0].nota === 'Transferencia del evento', 'se lee la fila del día');
+  const p = P.partesDelDia(g, '2026-11-28', 67750);
+  ok(p.fudo === 47750 && p.aparte === 20000 && p.hayFila, 'con fila, las dos partes suman el total repartido');
+  ok(P.partesDelDia(g, '2026-11-28', 60000).aparte === 12250 && P.partesDelDia(g, '2026-11-28', 30000).fudo === 30000,
+     'si el total ya no calza, la diferencia va a lo aparte y lo de Fudo no pasa del total');
+  const viejo = P.partesDelDia(g, '2026-11-21', 50000);
+  ok(viejo.fudo === 0 && viejo.aparte === 50000 && !viejo.hayFila, 'un día sin fila: todo el total es aparte');
+  const f = P.propinaDeFudo([{ estado: 'CLOSED', propina: 47750 }, { estado: 'CANCELED', propina: 9000 }, { estado: 'IN-COURSE', propina: 0 },
+    { estado: 'CLOSED', propina: 5000 }]);
+  ok(f.monto === 52750 && f.mesas === 2, 'la propina de Fudo suma las ventas del día, sin las anuladas');
+  ok(P.queHacerConFudo({ cerrado: false, fudo: 0, aparte: 0, hayFila: false, fudoAhora: 52750 }) === 'llenar'
+     && P.queHacerConFudo({ cerrado: false, fudo: 47750, aparte: 20000, hayFila: true, fudoAhora: 52750 }) === 'llenar',
+     'en un día abierto, lo de Fudo se llena solo');
+  ok(P.queHacerConFudo({ cerrado: true, fudo: 47750, aparte: 0, hayFila: true, fudoAhora: 52750 }) === 'avisar', 'en un día cerrado, avisa');
+  ok(P.queHacerConFudo({ cerrado: false, fudo: 0, aparte: 50000, hayFila: false, fudoAhora: 52750 }) === 'avisar',
+     'un total escrito a mano antes de Fudo no se pisa solo');
+  ok(P.queHacerConFudo({ cerrado: true, fudo: 52750, aparte: 0, hayFila: true, fudoAhora: 52750 }) === 'nada', 'si calza, nada');
+  const t1 = P.tomarDeFudo({ fudo: 47750, aparte: 20000, hayFila: true }, 52750);
+  ok(t1.fudo === 52750 && t1.aparte === 20000, 'al tomar lo de Fudo, lo aparte no se toca');
+  const t2 = P.tomarDeFudo({ fudo: 0, aparte: 60000, hayFila: false }, 52750);
+  ok(t2.fudo === 52750 && t2.aparte === 7250, 'sobre un total escrito a mano, lo que sobra de Fudo queda aparte y el total no baja');
+  ok(P.tomarDeFudo({ fudo: 0, aparte: 40000, hayFila: false }, 52750).aparte === 0, 'y si Fudo dice más, manda Fudo');
+}
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

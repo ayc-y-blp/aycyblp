@@ -1900,6 +1900,10 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Propina del día',
     texto: [
       'Se escribe el total del día. El panel lo reparte en partes iguales entre quienes vinieron y participan.',
+      'Con Fudo conectado va en dos partes. De Fudo: la suma de las propinas de todas las mesas del día; se pone sola '
+      + 'cada vez que se abre esta ventana, mientras el día esté abierto. Aparte: lo que llegó por fuera de Fudo, como '
+      + 'una transferencia días después, con una nota de qué es. El total es la suma de las dos.',
+      'En un día ya cerrado nada cambia solo: si Fudo dice otro monto se avisa, y se toma corrigiendo el día.',
       'No suma al costo del equipo: es plata que pasa por el negocio, no que sale de él.'
     ]
   },
