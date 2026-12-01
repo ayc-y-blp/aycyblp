@@ -261,6 +261,35 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## La línea de cada reserva, en columnas (2026-12-01)
+
+Lo marcó el cliente con una foto de la página del día: *"¿y aquí estás usando
+la regla de columnas? aún no se ve bien distribuido"*; a la propuesta dijo
+*"sí, dale, y llévalo también a la recepción"*. La línea cerrada ponía todo en
+una frase corrida bajo el nombre (*🤝 Cotización N° · empresa · vendió … ·
+≠ Acordado*), así que nada quedaba en la misma vertical entre una reserva y
+otra, y el medio de la fila quedaba vacío.
+
+- **Página del día (`DayView.tsx`), solo en el computador**: bajo el nombre
+  quedan el origen y su número; después, cada una en su columna de ancho fijo,
+  **la empresa** (9rem), **👤 quién la gestiona** (9rem; la pieza `Gestiona`, en
+  vez de *vendió…* / *anotó…* con palabras; el socio va debajo, chico) y **las
+  marcas** (7rem, centradas: *≠ Acordado*, ⚠ repetida, ✎ rectificada). Siguen
+  la mesa, el pago y las personas, como antes. Cada fila deja su lugar aunque
+  esté vacío. Los nombres largos se doblan dentro de su columna.
+- **En el celular no cambia**: la frase corrida de siempre.
+- **Recepción (`RecepcionVista.tsx`)**: sus tarjetas van de a dos por fila y
+  son angostas; con tres columnas el menú se partía letra a letra. Quedó: el
+  menú a todo el ancho, y debajo un renglón con 👤 a la izquierda y
+  *≠ Acordado* en una columna fija a la derecha (antes iba pegada al menú, en
+  otro lugar en cada tarjeta).
+- **Lo mide `revisarColumnas()`**: las listas llevan `data-columnas`
+  (*reservas del día*, *reservas que se cayeron*, *recepción*). En la
+  Recepción cada columna de tarjetas mide las suyas (`gestiona-0`,
+  `gestiona-1`).
+- Ningún permiso, columna de la planilla ni lectura de Google. Las fotos de la
+  ayuda son de 400px y no cambian.
+
 ## Quién gestiona, en todas partes, y las cotizaciones del día desde el calendario (2026-12-01)
 
 Lo pidió el cliente con dos fotos. De *1 cotización en curso* en la página del

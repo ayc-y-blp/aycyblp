@@ -271,8 +271,10 @@ export default function RecepcionVista() {
         <p className="mt-6 text-[17px] text-hueso/70">Nadie calza con “{busca}”.</p>
       )}
 
-      <ul className="mt-3 grid grid-cols-1 items-start gap-2.5 md:grid-cols-2">
-        {lista.map((r) => {
+      {/* Las tarjetas van de a dos por fila: cada columna de tarjetas mide sus
+          propias columnas (`gestiona-0`, `gestiona-1`). */}
+      <ul className="mt-3 grid grid-cols-1 items-start gap-2.5 md:grid-cols-2" data-columnas="recepción">
+        {lista.map((r, lugar) => {
           const vino = r.asistencia === ASISTENCIA.vino;
           const noVino = r.asistencia === ASISTENCIA.noVino;
           const n = r.llegaron ?? r.personas;
@@ -302,16 +304,24 @@ export default function RecepcionVista() {
                     {r.nombre || 'Sin nombre'}
                     <PastillaMesa mesa={r.numeroMesa} alNombre />
                   </span>
-                  {(r.menu || r.ingreso?.acordado) && (
-                    <span className="flex min-w-0 items-center gap-1.5 text-[14px] text-hueso/70">
-                      {r.menu && <span className="min-w-0 break-words">{base}</span>}
-                      {/* Precios negociados en su cotización (2026-11-20). La
-                          anfitriona no recibe lo acordado, así que no la ve. */}
+                  {r.menu && <span className="block min-w-0 break-words text-[14px] text-hueso/70">{base}</span>}
+                  <PastillaShow show={r.showAparte} />
+                  {/* **En columnas** (2026-12-01, lo pidió el cliente junto con la
+                      página del día): quién la gestiona a la izquierda y la
+                      marca *≠ Acordado* en su columna de ancho fijo, en un
+                      renglón propio; antes la marca iba pegada al menú y
+                      quedaba en otro lugar en cada tarjeta. El menú conserva
+                      todo el ancho: con tres columnas se partía letra a letra. */}
+                  <span className="grid grid-cols-[minmax(0,1fr)_6.5rem] items-center gap-x-2">
+                    <span data-columna={`gestiona-${lugar % 2}`} className="block min-w-0 leading-tight">
+                      <Gestiona nombre={r.gestiona} className="!whitespace-normal break-words" />
+                    </span>
+                    {/* Precios negociados en su cotización (2026-11-20). La
+                        anfitriona no recibe lo acordado, así que no la ve. */}
+                    <span data-columna={`marcas-${lugar % 2}`} data-eje="centro" className="flex justify-center">
                       <MarcaAcordado ingreso={r.ingreso} />
                     </span>
-                  )}
-                  <PastillaShow show={r.showAparte} />
-                  <Gestiona nombre={r.gestiona} className="block" />
+                  </span>
                 </span>
                 {!noVino && <IconoFudo ingreso={r.ingreso} />}
                 {/* La gente de la mesa, con los que se sumaron: el mismo
