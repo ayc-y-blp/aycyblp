@@ -56,7 +56,7 @@ export const POST = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, H
   try {
     const encontrada = ventaDeLaReserva(r.numeroMesa, await ventasDelDia(r.fecha));
     if ('falta' in encontrada) {
-      const error = encontrada.falta === 'mesa' ? 'Escribe primero en qué mesa se sentó (con su número).'
+      const error = encontrada.falta === 'mesa' ? 'Elige primero en qué mesa se sentó.'
         : encontrada.falta === 'ambigua' ? `Hay más de un salón con la mesa ${r.numeroMesa}: escribe también el salón (ej.: Terraza ${r.numeroMesa}).`
         : `No hay una venta abierta en Fudo para la mesa ${r.numeroMesa}. Ábrela en Fudo y vuelve a apretar.`;
       return NextResponse.json({ error }, { status: 409 });

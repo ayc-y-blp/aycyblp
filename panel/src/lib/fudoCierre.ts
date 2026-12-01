@@ -17,7 +17,7 @@ import type { Menu } from './menus.ts';
 import type { Presupuesto, LineaPresupuesto } from './presupuestos.ts';
 import { ASISTENCIA } from './columnas.ts';
 import { ocupaLugar } from './ocupacion.ts';
-import { itemsParaFudo, ventaDeLaReserva, resumenVenta, type VentaFudo } from './fudoVentas.ts';
+import { itemsParaFudo, ventasDeLaReserva, resumenVenta, type VentaFudo } from './fudoVentas.ts';
 
 type ReservaDelDia = Parameters<typeof itemsParaFudo>[0] & Pick<Reserva, 'nombre' | 'asistencia' | 'fila'> & { numeroMesa?: string };
 
@@ -50,25 +50,37 @@ export function cierreFudo(
 
   const llegaron = reservas.filter((r) => ocupaLugar(r as unknown as Reserva) && r.asistencia === ASISTENCIA.vino);
   const sinVenta: CierreFudo['sinVenta'] = [];
-  // Dos reservas pueden compartir mesa: lo esperado se suma por venta.
-  const porVenta = new Map<string, { venta: VentaFudo; esperado: number; nombres: string[] }>();
+  // **Lo esperado se compara por grupo de ventas**: una reserva repartida en
+  // varias mesas suma sus ventas, y dos reservas que comparten mesa suman lo
+  // esperado. Los grupos que se tocan se juntan.
+  type Grupo = { ventas: Map<string, VentaFudo>; esperado: number; nombres: string[] };
+  let grupos: Grupo[] = [];
   for (const r of llegaron) {
-    const e = ventaDeLaReserva(r.numeroMesa, vivas);
-    if ('falta' in e) {
-      sinVenta.push({ id: r.id, fila: r.fila, nombre: r.nombre, mesa: String(r.numeroMesa ?? '').trim(), motivo: e.falta });
-      continue;
+    const e = ventasDeLaReserva(r.numeroMesa, vivas);
+    // Cada mesa escrita tiene que tener su venta: la que falta, se dice cuál.
+    for (const f of e.faltan) {
+      sinVenta.push({ id: r.id, fila: r.fila, nombre: r.nombre, mesa: f.mesa, motivo: f.motivo });
     }
+    if (!e.ventas.length) continue;
     const p = cotizaciones.presupuestos.find((x) => x.idReserva === r.id);
     const plan = itemsParaFudo(r, menus, p ? { p, lineas: cotizaciones.lineas } : undefined);
     const esperado = plan.rojo ? 0 : plan.items.reduce((n, i) => n + i.cantidad * i.precio, 0);
-    const a = porVenta.get(e.venta.id) ?? { venta: e.venta, esperado: 0, nombres: [] };
-    porVenta.set(e.venta.id, { venta: e.venta, esperado: a.esperado + esperado, nombres: [...a.nombres, r.nombre] });
+    const nuevo: Grupo = { ventas: new Map(e.ventas.map((v) => [v.id, v])), esperado, nombres: [r.nombre] };
+    const tocan = grupos.filter((g) => e.ventas.some((v) => g.ventas.has(v.id)));
+    for (const g of tocan) {
+      for (const [id, v] of g.ventas) nuevo.ventas.set(id, v);
+      nuevo.esperado += g.esperado;
+      nuevo.nombres = [...g.nombres, ...nuevo.nombres];
+    }
+    grupos = [...grupos.filter((g) => !tocan.includes(g)), nuevo];
   }
-  const cobroMenos = [...porVenta.values()]
-    .filter((x) => Math.round(x.venta.total) < Math.round(x.esperado))
-    .map((x) => ({ mesa: resumenVenta(x.venta).mesa, nombres: x.nombres.join(', '),
-      esperado: Math.round(x.esperado), enFudo: Math.round(x.venta.total) }));
-  const sueltas = vivas.filter((v) => !porVenta.has(v.id));
+  const conReserva = new Set(grupos.flatMap((g) => [...g.ventas.keys()]));
+  const cobroMenos = grupos
+    .map((g) => ({ g, enFudo: Math.round([...g.ventas.values()].reduce((n, v) => n + v.total, 0)) }))
+    .filter((x) => x.enFudo < Math.round(x.g.esperado))
+    .map((x) => ({ mesa: [...x.g.ventas.values()].map((v) => resumenVenta(v).mesa).join(' + '), nombres: x.g.nombres.join(', '),
+      esperado: Math.round(x.g.esperado), enFudo: x.enFudo }));
+  const sueltas = vivas.filter((v) => !conReserva.has(v.id));
   const abiertas = vivas.filter((v) => v.estado === 'IN-COURSE')
     .map((v) => ({ mesa: resumenVenta(v).mesa || 'sin mesa', total: Math.round(v.total) }));
   return {
@@ -86,7 +98,7 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 
 /** Por qué una reserva que llegó no tiene venta, en palabras. */
 export function motivoSinVenta(m: CierreFudo['sinVenta'][number]): string {
-  if (m.motivo === 'mesa') return 'falta escribir en qué mesa se sentó';
+  if (m.motivo === 'mesa') return m.mesa ? `"${m.mesa}" no es una mesa de Fudo` : 'falta elegir en qué mesa se sentó';
   if (m.motivo === 'ambigua') return `hay más de un salón con la mesa ${m.mesa}: escribe también el salón`;
   return `no hay una venta en Fudo para la mesa ${m.mesa}`;
 }

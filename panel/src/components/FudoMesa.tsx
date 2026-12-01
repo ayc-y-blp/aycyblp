@@ -19,7 +19,7 @@
 import { useEffect, useState } from 'react';
 import AyudaCorta from './AyudaCorta';
 import { avisar } from './AvisoFlotante';
-import { ventaDeLaReserva, resumenVenta, type VentaFudo, type ResumenVenta } from '@/lib/fudoVentas';
+import { ventasDeLaReserva, resumenVenta, resumenVentas, type VentaFudo, type ResumenVenta } from '@/lib/fudoVentas';
 
 const pesos = (n: number) => '$' + Math.round(n).toLocaleString('es-CL');
 
@@ -57,8 +57,13 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
   if (!dia?.encendido) return null;
 
   const traer = () => { setPlan(null); void ventasDe(fecha, true).then(setDia); };
-  const encontrada = dia.ventas ? ventaDeLaReserva(numeroMesa, dia.ventas) : null;
-  const v = encontrada && 'venta' in encontrada ? resumenVenta(encontrada.venta, id) : null;
+  // **Una reserva puede tener varias mesas** (2026-12-01): su venta es la suma
+  // de las ventas de cada una; la que no tiene venta se dice con su porqué.
+  const encontrada = dia.ventas ? ventasDeLaReserva(numeroMesa, dia.ventas) : null;
+  const sinMesa = !encontrada || encontrada.faltan.some((f) => f.motivo === 'mesa');
+  const partes = encontrada?.ventas.map((x) => resumenVenta(x, id)) ?? [];
+  const v = partes.length ? resumenVentas(encontrada!.ventas, id) : null;
+  const faltan = sinMesa ? [] : encontrada!.faltan;
 
   async function cargar(confirmar: boolean) {
     setOcupado(true);
@@ -86,22 +91,27 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
           🧾 La venta en Fudo <AyudaCorta tema="fudoMesa" />
         </p>
         {dia.error ? <span className="text-[14px] font-semibold text-rojo-texto">{dia.error}</span>
-          : !encontrada || ('falta' in encontrada && encontrada.falta === 'mesa')
-            ? <span className="text-[14px] text-hueso/65">Escribe la mesa para traer su venta.</span>
-          : 'falta' in encontrada
-            ? <span className="text-[14px] text-hueso/65">{encontrada.falta === 'ambigua'
-                ? `Hay más de un salón con la mesa ${numeroMesa}: escribe también el salón.`
-                : `Sin venta para la mesa ${numeroMesa} este día.`}</span>
+          : sinMesa ? <span className="text-[14px] text-hueso/65">Elige la mesa para traer su venta.</span>
           : v && (
             <span className="text-[15px]">
-              <b>{v.mesa}</b> · {v.abierta ? 'abierta' : 'cerrada'} · <b>{pesos(v.total)}</b>
+              <b>{v.mesa}</b>{partes.length === 1 && <> · {v.abierta ? 'abierta' : 'cerrada'}</>} · <b>{pesos(v.total)}</b>
               {v.pagado > 0 && <> · pagado {v.pagos.map((p) => `${p.medio} ${pesos(p.monto)}`).join(', ')}</>}
               {v.falta > 0 && v.pagado > 0 && <> · falta {pesos(v.falta)}</>}
               {v.propina > 0 && <> · propina {pesos(v.propina)}</>}
               {v.cargados > 0 && <span className="text-verde-texto"> · ✓ cargada desde el panel</span>}
             </span>
           )}
+        {!dia.error && faltan.map((f) => (
+          <span key={f.mesa} className="text-[14px] text-hueso/65">{f.motivo === 'ambigua'
+            ? `Hay más de un salón con la mesa ${f.mesa}: elige la del salón.`
+            : `Sin venta para la mesa ${f.mesa} este día.`}</span>
+        ))}
       </div>
+      {partes.length > 1 && (
+        <p className="mt-1 text-[14px] text-hueso/80">
+          {partes.map((x) => `${x.mesa} ${pesos(x.total)} · ${x.abierta ? 'abierta' : 'cerrada'}`).join('  ·  ')}
+        </p>
+      )}
 
       {!plan && (
         <div className="mt-2 flex flex-wrap gap-2">

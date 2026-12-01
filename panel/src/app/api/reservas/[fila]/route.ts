@@ -117,7 +117,7 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
       cambios.llegaron = cambios.llegaron === null || cambios.llegaron === '' || !Number.isFinite(n)
         ? null : Math.max(0, Math.round(n));
     }
-    if (cambios.numeroMesa !== undefined) cambios.numeroMesa = String(cambios.numeroMesa ?? '').trim().slice(0, 30);
+    if (cambios.numeroMesa !== undefined) cambios.numeroMesa = String(cambios.numeroMesa ?? '').trim().slice(0, 80);
     if (cambios.empresaReserva !== undefined) cambios.empresaReserva = String(cambios.empresaReserva ?? '').trim().slice(0, 80);
     // El show de quien come a la carta (2026-11-28): se limpia como al crear.
     if (cambios.showAparte !== undefined) cambios.showAparte = textoShowAparte(showAparte(cambios.showAparte));

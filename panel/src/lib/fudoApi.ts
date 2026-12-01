@@ -14,7 +14,7 @@
  *   tiene una cuenta de prueba como la tienda de desarrollo de Shopify.
  * - **Solo Lo Pirque**: Asados y Corderos no usa Fudo.
  */
-import { leerVentas, leerProductos, rangoDelDia, fechaChile, type VentaFudo, type ProductoFudo } from './fudoVentas.ts';
+import { leerVentas, leerProductos, leerMesas, rangoDelDia, fechaChile, type VentaFudo, type ProductoFudo, type MesaFudo } from './fudoVentas.ts';
 
 const API = 'https://api.fu.do/v1alpha1';
 const AUTH = 'https://auth.fu.do/api';
@@ -114,4 +114,11 @@ export async function productosFudo(): Promise<ProductoFudo[]> {
     if ((r?.data?.length ?? 0) < 500) break;
   }
   return salida;
+}
+
+/** Las mesas del local, con su salón: las teclas para elegir la mesa de una reserva. */
+export async function mesasFudo(): Promise<MesaFudo[]> {
+  const q = new URLSearchParams({ 'page[size]': '500', include: 'room' });
+  const r = await pedirFudo('/tables?' + q.toString());
+  return leerMesas(r as Parameters<typeof leerMesas>[0]);
 }

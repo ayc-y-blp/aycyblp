@@ -24,13 +24,15 @@ export default function PastillaMesa({ mesa, enLinea = false, alNombre = false }
   alNombre?: boolean;
 }) {
   const m = String(mesa ?? '').trim();
-  if (alNombre) return m ? <span className={`ml-2 align-middle ${PASTILLA}`}>Mesa {m}</span> : null;
+  // Varias mesas (2026-12-01, un evento repartido): *Mesas 11, 12*.
+  const Mesa = /[,;]/.test(m) ? 'Mesas' : 'Mesa';
+  if (alNombre) return m ? <span className={`ml-2 align-middle ${PASTILLA}`}>{Mesa} {m}</span> : null;
   if (enLinea) {
-    return m ? <span className="mt-1 block lg:hidden"><span className={PASTILLA}>Mesa {m}</span></span> : null;
+    return m ? <span className="mt-1 block lg:hidden"><span className={PASTILLA}>{Mesa} {m}</span></span> : null;
   }
   return (
     <span className="hidden w-[5.5rem] shrink-0 justify-center lg:flex" data-columna="mesa">
-      {m && <span title={`Asignada a la mesa ${m}`} className={PASTILLA}>Mesa {m}</span>}
+      {m && <span title={`Asignada a la mesa ${m}`} className={PASTILLA}>{Mesa} {m}</span>}
     </span>
   );
 }

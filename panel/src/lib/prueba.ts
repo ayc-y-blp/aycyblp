@@ -8896,6 +8896,43 @@ console.log('\nA quién falta pagarle (2026-12-01)');
   const pagada = FC.cierreFudo([res({ id: '1907', nombre: 'Pía', numeroMesa: '5', estadoPago: 'paid', tipoPago: 'Pago directo' })],
     [v({ id: 'b', mesa: 5, total: 0 })], menusF, { presupuestos: [], lineas: [] });
   ok(pagada.cobroMenos.length === 0 && pagada.frenan === 0, 'una ya pagada en Shopify no espera cobro en Fudo');
+
+  // **Una reserva en varias mesas** (2026-12-01, lo pidió el cliente: un evento
+  // grande repartido). Su venta es la suma de las de sus mesas.
+  const FV = await import('./fudoVentas.ts');
+  ok(FV.mesasEscritas('11, 12').join('|') === '11|12' && FV.mesasEscritas('11 y 12; Terraza 3').length === 3
+     && FV.mesasEscritas('12, 12 , ').length === 1 && FV.mesasEscritas('').length === 0,
+     'las mesas escritas, separadas por coma, punto y coma o «y», sin repetir');
+  ok(FV.juntarMesas(['11', ' 12 ', '11']) === '11, 12', 'y se guardan juntas, separadas por coma');
+  const varias = FV.ventasDeLaReserva('12, 5, 33', ventasF);
+  ok(varias.ventas.length === 2 && varias.faltan.length === 1 && varias.faltan[0].mesa === '33' && varias.faltan[0].motivo === 'venta',
+     'cada mesa trae su venta, y la que no tiene se dice con su número');
+  const suma = FV.resumenVentas(varias.ventas);
+  ok(suma.total === 180000 && suma.propina === 12000 && suma.pagos.find((x) => x.medio === 'Tarjeta')?.monto === 160000
+     && suma.mesa.includes('12') && suma.mesa.includes('5') && !suma.abierta,
+     'la venta de la reserva es la suma: total, propina y lo pagado por medio');
+  ok(FV.ventasDeLaReserva('', ventasF).faltan[0].motivo === 'mesa', 'sin mesa, falta elegirla');
+  const evento = FC.cierreFudo([res({ id: 'MANUAL-7', nombre: 'Evento', numeroMesa: '12, 5', menu: '4 × Tradiciones', personas: 4 })],
+    ventasF.slice(0, 2), menusF, { presupuestos: [], lineas: [] });
+  ok(evento.cobroMenos.length === 1 && evento.cobroMenos[0].esperado === 196000 && evento.cobroMenos[0].enFudo === 180000
+     && evento.sinReserva.mesas === 0 && evento.frenan === 0,
+     'un evento en dos mesas: lo esperado se compara con la suma de las dos ventas');
+  const falta = FC.cierreFudo([res({ id: 'MANUAL-7', nombre: 'Evento', numeroMesa: '12, 33' })], ventasF.slice(0, 1), menusF, { presupuestos: [], lineas: [] });
+  ok(falta.sinVenta.length === 1 && falta.frenan === 1, 'y una de sus mesas sin venta no deja cerrar');
+  const mesas = FV.leerMesas({
+    data: [
+      { id: 'a', type: 'Table', attributes: { number: 12 }, relationships: { room: { data: { id: 'r1', type: 'Room' } } } },
+      { id: 'b', type: 'Table', attributes: { number: 3 }, relationships: { room: { data: { id: 'r1', type: 'Room' } } } },
+      { id: 'c', type: 'Table', attributes: { number: 12 }, relationships: { room: { data: { id: 'r2', type: 'Room' } } } }
+    ],
+    included: [{ id: 'r1', type: 'Room', attributes: { name: 'Salón' } }, { id: 'r2', type: 'Room', attributes: { name: 'Terraza' } }]
+  } as never);
+  ok(mesas.length === 3 && mesas[0].salon === 'Salón' && mesas[0].numero === 3, 'las mesas de Fudo, por salón y número');
+  const t12 = mesas.find((m) => m.salon === 'Terraza')!;
+  ok(FV.textoDeMesa(mesas[0], mesas) === '3' && FV.textoDeMesa(t12, mesas) === 'Terraza 12',
+     'una mesa se guarda con su número; con el salón, solo si el número se repite');
+  ok(FV.esLaMesa('Terraza 12', t12) && !FV.esLaMesa('Salón 12', t12) && FV.esLaMesa('12', t12) && !FV.esLaMesa('3', t12),
+     'y se reconoce lo guardado en su tecla');
 }
 
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');

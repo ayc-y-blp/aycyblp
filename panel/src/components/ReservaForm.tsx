@@ -28,6 +28,7 @@
  * reserva que se anota a mano.
  */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import ElegirMesas from './ElegirMesas';
 import AyudaCorta from './AyudaCorta';
 import type { Reserva } from '@/lib/tipos';
 import { ESTADO_PAGO } from '@/lib/columnas';
@@ -376,8 +377,8 @@ export default function ReservaForm({
                 </FilaCampo>
               </>)}
               <FilaCampo rotulo={<>Mesa <AyudaCorta tema="numeroMesa" /></>}>
-                <input type="text" {...campo('numeroMesa')} className={ENTRADA} maxLength={30}
-                  placeholder="12 o Terraza 3" aria-label="En qué mesa se sentó" />
+                <ElegirMesas valor={f.numeroMesa} fecha={f.fecha} propia={reserva?.id}
+                  onCambio={(v) => setF((x) => ({ ...x, numeroMesa: v }))} />
               </FilaCampo>
             </div>
           </section>

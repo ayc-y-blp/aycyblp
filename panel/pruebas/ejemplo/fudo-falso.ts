@@ -71,6 +71,17 @@ export async function pedirFudoFalso(ruta: string, opciones: { method?: string; 
     return { data: ruta.includes('page%5Bnumber%5D=1') || ruta.includes('page[number]=1') || !ruta.includes('number')
       ? PRODUCTOS.map(([id, name]) => ({ id, type: 'Product', attributes: { name, active: true } })) : [] };
   }
+  // Las mesas del local: el Salón del 1 al 12 y la Terraza del 12 al 16 (la
+  // 12 existe en los dos, para probar el caso de dos salones con el mismo número).
+  if (ruta.startsWith('/tables')) {
+    const mesas = [...Array.from({ length: 12 }, (_, i) => ['Salón', i + 1] as const),
+      ...Array.from({ length: 5 }, (_, i) => ['Terraza', i + 12] as const)];
+    return {
+      data: mesas.map(([salon, n]) => ({ id: `m${salon}${n}`, type: 'Table', attributes: { number: n },
+        relationships: { room: { data: { id: 'r' + salon, type: 'Room' } } } })),
+      included: ['Salón', 'Terraza'].map((x) => ({ id: 'r' + x, type: 'Room', attributes: { name: x } }))
+    };
+  }
   if (ruta.startsWith('/sales/')) {
     const id = ruta.slice(7).split('?')[0];
     const r = comoFudo(lista.filter((v) => v.id === id));

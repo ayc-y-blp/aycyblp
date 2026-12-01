@@ -937,7 +937,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
   fudoMesa: {
     titulo: 'La venta de esta mesa en Fudo',
     texto: [
-      'El panel busca en Fudo la venta de la mesa que dice la reserva, ese día: el total, lo pagado por cada medio y la propina. Si la mesa tiene salón (Terraza 3), se escribe con el salón.',
+      'El panel busca en Fudo la venta de la mesa que dice la reserva, ese día: el total, lo pagado por cada medio y la propina.',
+      'Si la reserva tiene varias mesas, suma las ventas de todas y debajo dice cuánto lleva cada una. Una mesa sin venta se nombra.',
       '«Usar como valor final» copia el total de Fudo al valor final de la reserva; se guarda con su botón.',
       '«Cargar la reserva en Fudo» agrega a la mesa abierta los menús de la reserva con el precio que corresponde: el acordado, el anotado o el del local, y $0 si ya pagó. Primero muestra la lista y se confirma. La mesa la abre el garzón en Fudo, como siempre: el panel no puede abrirla. Una reserva se carga una sola vez.',
       'Si un producto se llama distinto en Fudo, su nombre de allá se escribe en Productos, en «En Fudo».'
@@ -1851,7 +1852,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
   numeroMesa: {
     titulo: 'La mesa',
     texto: [
-      'En qué mesa se sentó: un número o un nombre, como 12 o Terraza 3. Sale en la línea de la reserva, en la Recepción y en la página del día.',
+      'En qué mesa se sentó. Con Fudo conectado, «+ Elegir mesa» abre las mesas del local y se marca la suya; sin Fudo, se escribe el número. Sale en la línea de la reserva, en la Recepción y en la página del día.',
+      'Un grupo grande puede tener varias mesas: se marcan todas (11 y 12), o se escriben separadas por coma. Una mesa que ya tiene otra reserva ese día sale con su nombre, y se puede elegir igual si la comparten.',
       'La anota quien recibe —la anfitriona o el encargado de turno— al anotar la reserva o después, en su mesa.'
     ]
   },
@@ -1901,7 +1903,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'Lo que Fudo vendió y cobró ese día, por medio de pago, y la propina. El panel solo lo lee: no cambia nada en Fudo.',
       'Abajo, lo que no calza con las reservas. En rojo, lo que no deja cerrar el día: una mesa que sigue abierta en '
-      + 'Fudo, o una reserva que llegó y no tiene venta (falta escribir su mesa, o el número no es el de Fudo).',
+      + 'Fudo, o una reserva que llegó y no tiene venta (falta elegir su mesa, o el número no es el de Fudo). Con varias mesas, cada una tiene que tener la suya.',
       'En ámbar, las mesas donde Fudo cobró menos que lo esperado por su reserva: se avisa para revisarlas y no frena. '
       + 'Que una mesa cobre más es normal, y no se marca.',
       'Sin reserva es lo vendido a quien llegó sin reservar. Fudo no avisa los cambios: ↻ Traer de Fudo vuelve a preguntar.'

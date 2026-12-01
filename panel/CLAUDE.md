@@ -181,6 +181,7 @@ revisan antes de cada cambio en esta carpeta.
   | Una tarjeta de una lista que se abre: el marco, el + / − y el pie *▴ Cerrar* | `marcoTarjeta`, `SignoAbrir`, `PieCerrar` y `LISTA_TARJETAS` de `TarjetaLista` (Informe, Equipo, Extras, Vendedores, Clientes, Productos, Recepción, las reservas del día y las ventanas del equipo y de extras del día) |
   | Un grupo de tarjetas (un puesto en la ventana del equipo, *Actividades del día* en la de extras, los bloques de la página del día, la bandeja de lo que hay que aprobar o revisar): **el marco más marcado**, su título y las tarjetas de adentro | `marcoGrupo`, `TITULO_GRUPO` y `marcoTarjeta(…, dentro)` de `TarjetaLista`; en la página del día, `BLOQUE` y `ACCION_BLOQUE` |
   | Una sección de una ventana con su color —el pago en verde, el contrato en cielo, el seguimiento en rosado— y el próximo paso | `marcoGrupo(tono)` + `TITULO_GRUPO`: `Seccion` e `Hito` de la ventana de cotizar (pasos 2, 4 y 5); en el paso 3, *Menús*, *Extras y arriendo* y *En la cotización* |
+  | La mesa —o las mesas— de una reserva | `ElegirMesas`: fichas con ✕ y las teclas con las mesas de Fudo (el formulario de reserva, *La mesa* y *✎ Editar* de la anfitriona); se muestra con `PastillaMesa` |
   | Elegir el puesto habitual de una persona | `ElegirPuesto`: un desplegable con los puestos que existen (la ficha de `/equipo` y la ficha que se abre desde el día) |
   | Lo de adentro de la línea de una persona en un día: campos, ajustes, total, *Ficha / Sacar del día*, *+ Nuevo …* | `CampoAlLado`, `AjustesDelDia`, `TotalDelDia`, `BotonesDeLaLinea` y `BotonNuevaPersona` de `LineaDelDia` (ventana del equipo y de las actividades extras) |
   | El nombre de un campo, al lado de su valor y en columna | `CampoAlLado` y `COLUMNA_ROTULO` de `LineaDelDia` |
@@ -505,6 +506,52 @@ agregar también… productos cotizados, sin gastar espacio de más"*.
 - **Lecturas de Google**: ninguna más (`Presupuestos`, sus líneas y `Clientes`
   ya venían en esas tandas). **Ningún permiso ni columna nueva.** **Ayuda**:
   `cotizadoDia` y el `?` del calendario.
+
+## Una reserva puede tener varias mesas (2026-12-01)
+
+Lo pidió el cliente: *"va a existir este momento que hay una reserva grande,
+de un evento grande, y esto se va a distribuir en distintas mesas… tenemos que
+tener la posibilidad de marcar más mesas a una reserva… o replicamos el número
+de mesa que existen en Fudo y dejamos elegir con botones"*. Eligió, en
+preguntas con alternativas: **botones con las mesas de Fudo**, y que una mesa
+ya tomada salga **marcada pero se pueda elegir**.
+
+- **`ElegirMesas`**, la misma pieza donde antes se escribía la mesa: el
+  formulario de una reserva, *La mesa* (página del día y Recepción) y *✎
+  Editar* de la anfitriona. Cada mesa elegida es una ficha con su ✕;
+  ***+ Elegir mesa*** / ***+ Otra mesa*** abre las teclas con las mesas de Fudo
+  por salón, y se marcan varias. Se cierra con *Listo*, Escape o tocando fuera,
+  **y recién ahí guarda** (una sola escritura). En el computador flota bajo el
+  botón; en el celular va en la página, a todo el ancho.
+- **Una mesa que ya tiene otra reserva ese día** va con borde punteado ámbar y
+  el primer nombre de esa reserva; al marcarla dice *La 11 ya la tiene Martín
+  Araya: quedan compartiéndola*. No se bloquea.
+- ***Otra***, al pie de las teclas, deja escribir una que no está en Fudo.
+  **Sin Fudo, o si no contesta, queda el campo de siempre**, y se escriben
+  varias con coma (*11, 12*).
+- **Se guarda en la misma columna `Mesa`**, separadas por coma
+  (`mesasEscritas()`, `juntarMesas()`; también entiende `;` y *y*). El tope
+  subió de 30 a 80 letras. La pastilla dice *Mesas 11, 12*.
+- **`GET /api/fudo/mesas`** (`mesasFudo()`, `leerMesas()`): las mesas de Fudo
+  con su salón. Con `?fecha=`, además las ya asignadas ese día (`tomadas`). Lo
+  ve quien marca quién vino (`asistencia`). Una mesa se guarda con su número, y
+  con el salón solo si el número se repite (`textoDeMesa()`).
+- **La venta de la reserva es la suma de sus mesas** (`ventasDeLaReserva()`,
+  `resumenVentas()`): *La venta en Fudo* muestra el total, lo pagado por medio y
+  la propina sumados, y debajo cuánto lleva cada mesa; una sin venta se nombra.
+  *Usar como valor final* toma la suma.
+- **El día en Fudo** (`cierreFudo()`): lo esperado de la reserva se compara con
+  la suma de las ventas de sus mesas (y si varias reservas comparten alguna, se
+  juntan en un grupo). **Para cerrar el día, cada mesa anotada tiene que tener
+  su venta.**
+- ***Cargar la reserva en Fudo*** (sigue apagado) carga en una sola mesa: la
+  primera que esté abierta.
+- **Lecturas de Google**: una (Reservas) al abrir una pantalla con las teclas,
+  solo con Fudo encendido; se recuerda 30 segundos por día. **Ningún permiso ni
+  columna.** **Ayuda**: `numeroMesa`, `fudoMesa` y `fudoDelDia`.
+- **Probado en el panel de ejemplo con el Fudo de mentira** (viernes 13, a 1280
+  y 393px): Martín Araya con las mesas 11 y 5 suma $124.000, y en una reserva
+  nueva sus dos mesas salen marcadas con *Martín*.
 
 ## El día en Fudo, contra las reservas (2026-12-01)
 
