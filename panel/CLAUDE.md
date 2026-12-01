@@ -370,8 +370,11 @@ la base de datos"*); y el correo general *"se tiene que ir"*.
     cotizan, una debajo de la otra. **En el menú le sale solo a quien no entra
     a *Vendedores*** (operaciones, que no ve comisiones); los demás lo tienen
     en la ficha (`Nav`).
-  - **Ya no están en *Cuentas***: guardar *Cuentas* conserva la firma que la
-    cuenta tenía.
+  - **En *Cuentas*, solo el *Cargo público*** (volvió el mismo día, lo pidió el
+    cliente: *"debería dentro de ser cuentas y que hay un campo con cargo
+    público. Texto libre"*): bajo el nombre, el mismo dato de *Vendedores* y
+    *Firmas*. El correo y el teléfono no están ahí: guardar *Cuentas* los
+    conserva.
 - **Lo que falta, como aviso** (`faltaEnFirma()`, `FaltaEnFirma`: `Pastilla
   tipo="falta"`): *falta su teléfono y su correo*, en la tarjeta cerrada de
   cada vendedor y en *Firmas*, para quien puede escribirla. No bloquea nada.

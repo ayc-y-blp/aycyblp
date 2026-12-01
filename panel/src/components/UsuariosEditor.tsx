@@ -159,7 +159,7 @@ export default function UsuariosEditor() {
         <table className="w-full text-sm">
           <thead className="text-left text-xs uppercase tracking-wide text-hueso/50">
             <tr className="border-b border-hueso/10">
-              <th className="py-2 pr-3">Nombre</th>
+              <th className="py-2 pr-3">Nombre · cargo público <AyudaCorta tema="cargoCotizacion" /></th>
               <th className="w-40 py-2 pr-3">Usuario</th>
               <th className="w-64 py-2 pr-3 xl:w-[31rem]">Rol <RolesExplicados /></th>
               <th className="w-20 py-2 pr-3">Activo</th>
@@ -181,6 +181,16 @@ export default function UsuariosEditor() {
                   <input type="text" value={u.nombre} className={ENTRADA}
                     placeholder="Nombre y apellido"
                     onChange={(e) => cambiar(i, 'nombre', e.target.value)} />
+                  </div>
+                  {/* **Cargo público** (2026-12-01, lo pidió el cliente: *"debería
+                      dentro de ser cuentas y que hay un campo con cargo
+                      público. Texto libre"*): el que sale bajo su nombre al pie
+                      de la cotización. Es el mismo de *Vendedores* y *Firmas*. */}
+                  <div className="mt-1 flex min-h-[40px] items-center gap-1.5">
+                    <input type="text" value={u.cargo ?? ''} className={ENTRADA} maxLength={80}
+                      aria-label={`Cargo público de ${u.nombre || 'la cuenta'}`}
+                      placeholder={`Cargo público: ${NOMBRE_ROL[u.rol] ?? 'su rol'}`}
+                      onChange={(e) => cambiar(i, 'cargo', e.target.value)} />
                   </div>
                 </td>
                 <td className="py-2 pr-3">

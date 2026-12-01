@@ -116,8 +116,11 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
         ...rolesLimpios(u?.roles, previas.get(normalizar(usuario))?.roles, encendidas),
         // **La firma de la cotización no se edita acá** (2026-12-01): el cargo, el
         // correo y el teléfono pasaron a la ficha de cada vendedor (permiso
-        // `firmas`). Se conservan los que la cuenta ya tenía, vengan o no.
-        ...(previas.get(normalizar(usuario))?.cargo ? { cargo: previas.get(normalizar(usuario))!.cargo } : {}),
+        // `firmas`). El correo y el teléfono se conservan, vengan o no.
+        // El cargo público sí se escribe acá (2026-12-01, lo pidió el cliente); si la
+        // pantalla no lo manda, se conserva el que tenía.
+        ...((u?.cargo === undefined ? previas.get(normalizar(usuario))?.cargo ?? '' : String(u.cargo).trim().slice(0, 80))
+          ? { cargo: u?.cargo === undefined ? previas.get(normalizar(usuario))!.cargo : String(u.cargo).trim().slice(0, 80) } : {}),
         ...(previas.get(normalizar(usuario))?.correo ? { correo: previas.get(normalizar(usuario))!.correo } : {}),
         ...(previas.get(normalizar(usuario))?.telefono ? { telefono: previas.get(normalizar(usuario))!.telefono } : {})
       });

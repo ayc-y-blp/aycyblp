@@ -1006,7 +1006,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'Va al pie del documento que recibe el cliente, bajo el nombre de quien hizo la cotización: su cargo, su teléfono y su correo.',
       'El nombre es el de su cuenta. El cargo es texto libre; en blanco, sale el nombre de su rol. Sin teléfono o sin correo, ese dato no sale.',
-      'La escriben operaciones, pagos, la gerencia y el administrador. La dirección del local, los datos bancarios, la bajada y el sitio web del pie están en Configuración → La empresa.'
+      'El cargo público también se escribe en Cuentas, bajo el nombre. La firma la escriben operaciones, pagos, la gerencia y el administrador. La dirección del local, los datos bancarios, la bajada y el sitio web del pie están en Configuración → La empresa.'
     ]
   },
   sinIva: {
