@@ -267,8 +267,9 @@ por whatsapp"*.
 - ***💬 Enviar por WhatsApp***, al lado de *Copiar link personal*, en la ficha
   de un trabajador (Equipo) y de un colaborador (Extras): la misma pieza,
   `EnviarLink`. Abre WhatsApp con el teléfono de la ficha y el mensaje escrito:
-  *Hola Agustín, te escribimos de Brasas de Lo Pirque. Este es tu link
-  personal, con tus días y lo que llevas ganado: …*.
+  *Hola Agustín, este es tu link personal para ver tu resumen y los próximos
+  turnos. Fíjalo en este chat para poder acceder siempre.* y el link en el
+  renglón de abajo (el texto lo dio el cliente).
 - **Sin link todavía, lo crea** (la misma llamada de *Copiar link personal*,
   sin copiarlo) y abre el chat. La pestaña se abre al apretar, antes de
   esperar: abierta después, el navegador la bloquea.

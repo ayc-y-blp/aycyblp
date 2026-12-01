@@ -11,11 +11,18 @@
  *   apretar: si se abriera después, el navegador la bloquearía.
  * - **Sin teléfono no se dibuja**: no hay a quién mandarlo.
  */
-import { enlaceWhatsApp, enlaceWhatsAppDirecto, saludoAlCliente } from '@/lib/contacto';
+import { enlaceWhatsApp, enlaceWhatsAppDirecto, nombreDePila } from '@/lib/contacto';
 import { enCelular } from './BotonWhatsApp';
 
-export function mensajeDelLink(nombre: string, url: string, empresa = ''): string {
-  return `${saludoAlCliente(nombre, '', empresa)}. Este es tu link personal, con tus días y lo que llevas ganado: ${url}`;
+/**
+ * **El mensaje, con las palabras del cliente** (2026-12-01: *"Hola XX, este es
+ * tu link personal para ver tu resumen y los próximos turnos. Fíjalo en este
+ * chat para poder acceder siempre."*). El link va en su propio renglón.
+ */
+export function mensajeDelLink(nombre: string, url: string): string {
+  const a = nombreDePila(nombre);
+  return `Hola${a ? ` ${a}` : ''}, este es tu link personal para ver tu resumen y los próximos turnos. `
+    + `Fíjalo en este chat para poder acceder siempre.\n${url}`;
 }
 
 export default function EnviarLink({ nombre, telefono, token, crear }: {
