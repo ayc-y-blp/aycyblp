@@ -929,6 +929,19 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   en columna fija. El celular no cambia. Ningún permiso, columna ni lectura.
   **PR #411, mergeado el 01-12-2026**; la empresa de vuelta bajo el nombre, en el PR
   siguiente. Ver `panel/CLAUDE.md`, "La línea de cada reserva, en columnas".
+- **PR #412, mergeado el 01-12-2026** (la empresa de vuelta bajo el nombre en
+  la línea de la reserva); `verificar.sh` dio 15 de 15 después.
+- **Qué cambios de plata se confirman, y quién** (01-12-2026, lo decidió el
+  cliente): la cuenta bancaria y el pago por jornada de un trabajador o un
+  extra **ya no se confirman** (basta la bitácora); la tarifa (hora extra,
+  jornada de preparación, sueldo de contrato, modalidad, monto habitual) la
+  confirma **operaciones hacia arriba**; el trato de un socio lo siguen
+  confirmando pagos o la gerencia, y el vendedor lee que lo confirme con la
+  gerencia. En un PR, en preview hasta el *"mergea"*. Ver `panel/CLAUDE.md`,
+  "Qué cambios de plata se confirman, y quién".
+- **El botón *⇄ Ir a Asados y Corderos* se ve en producción** (01-12-2026, lo
+  preguntó el cliente): porque `AYC_GOOGLE_SHEET_ID` está en Production y la
+  cuenta tiene rol allá. Dijo *"déjalo como es"*.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

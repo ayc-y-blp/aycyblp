@@ -7,21 +7,28 @@ import { exigir, quienEs } from '@/lib/permisos';
 import { leerTrabajadores, guardarTrabajador, leerColaboradores, guardarColaborador, anotar,
          leerVendedores, guardarVendedor } from '@/lib/datos';
 import { HOJA_VENDEDORES } from '@/lib/vendedores';
-import { partesMarca } from '@/lib/plata';
+import { partesMarca, pendienteDePlata } from '@/lib/plata';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * **Pagos confirma una cuenta o una tarifa** (2026-11-13, `plata.ts`) que
- * cambió alguien que no es pagos: la de un trabajador (`de: 'trabajador'`)
+ * **Se confirma una tarifa** (2026-11-13, `plata.ts`; desde el 2026-12-01 la
+ * cuenta bancaria y el pago por jornada ya no se confirman) que cambió
+ * alguien que no puede confirmarla: la de un trabajador (`de: 'trabajador'`)
  * o la de un extra (`de: 'colaborador'`). Borra el *por confirmar* y queda
- * en la bitácora a su nombre. Solo `pagar`.
+ * en la bitácora a su nombre. `aprobar`; el trato de un socio, `pagar`.
  */
 export const POST = conLecturas([HOJA_TRABAJADORES, HOJA_COLABORADORES, HOJA_VENDEDORES], async function POST(req: Request) {
-  const no = await exigir(req, 'pagar');
+  // **La tarifa la confirma operaciones hacia arriba** (2026-12-01, lo decidió
+  // el cliente); **el trato de un socio, solo pagos o la gerencia** (`pagar`).
+  const no = await exigir(req, 'aprobar');
   if (no) return no;
   try {
     const cuerpo = (await req.json().catch(() => ({}))) ?? {};
+    if (cuerpo.de === 'socio') {
+      const noSocio = await exigir(req, 'pagar');
+      if (noSocio) return noSocio;
+    }
     // **El trato de un socio que agregó un vendedor** (2026-11-20): se
     // confirma igual, por su id (`S-0001`).
     if (cuerpo.de === 'socio') {
@@ -43,7 +50,7 @@ export const POST = conLecturas([HOJA_TRABAJADORES, HOJA_COLABORADORES, HOJA_VEN
     const gente = de === 'trabajador' ? await leerTrabajadores() : await leerColaboradores();
     const i = gente.findIndex((x) => normalizar(x.nombre) === normalizar(nombre));
     if (i < 0) return NextResponse.json({ error: `${nombre} ya no está en la lista.` }, { status: 404 });
-    const m = partesMarca(gente[i].porConfirmar);
+    const m = pendienteDePlata(gente[i].porConfirmar);
     if (!m) return NextResponse.json({ ok: true, yaEstaba: true });
     gente[i] = { ...gente[i], porConfirmar: '' };
     // Solo su fila (2026-11-30, `lib/sinPisar.ts`).

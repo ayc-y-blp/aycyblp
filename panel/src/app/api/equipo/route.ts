@@ -256,7 +256,7 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
       // confirmar con su nombre.
       {
         const q = await quienEs(req);
-        const esPagos = puede(q.rol as Rol, 'pagar');
+        const esPagos = puede(q.rol as Rol, 'aprobar'); // quien confirma una tarifa (2026-12-01, `plata.ts`)
         for (const t of limpia) {
           const antes = previos.get(normalizar(t.nombre)) ?? null;
           t.porConfirmar = porConfirmarDespues(t.porConfirmar, cambiosDePlata(antes, t), q.usuario, ahoraEnChile(), esPagos);

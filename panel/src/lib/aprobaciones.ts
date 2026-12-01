@@ -19,7 +19,7 @@ import { cupoPedidoDe } from './cupo.ts';
 import { cupoAmpliado } from './sobrecupo.ts';
 import type { Presupuesto } from './presupuestos.ts';
 import { esExclusivo, exclusividadDe, plazoParaLiberar } from './exclusivo.ts';
-import { pagoPorRevisar, descuentoPorVer, partesMarca } from './plata.ts';
+import { pagoPorRevisar, descuentoPorVer, partesMarca, pendienteDePlata } from './plata.ts';
 import { condicionesEspecialesDe, leerPedido, frasePedido, type Topes } from './condiciones.ts';
 import { acuerdosPorRevisar, huellaDe } from './acuerdos.ts';
 import { ESTADO_PAGO } from './columnas.ts';
@@ -317,7 +317,7 @@ export function pendientesDeCuenta(
   socios: { usuario: string; nombre: string; porConfirmar?: string }[] = []
 ): PendienteCuenta[] {
   const uno = (de: PendienteCuenta['de']) => (x: { nombre: string; porConfirmar?: string; usuario?: string }): PendienteCuenta[] => {
-    const m = partesMarca(x.porConfirmar);
+    const m = pendienteDePlata(x.porConfirmar);
     if (!m) return [];
     return [{ tipo: 'cuenta', clave: `cuenta-${de}-${x.usuario ?? x.nombre}`, de, nombre: x.nombre, que: m.firma || 'datos de pago',
       ...(x.usuario ? { id: x.usuario } : {}),

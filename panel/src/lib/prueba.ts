@@ -5941,7 +5941,7 @@ console.log('\nWhatsApp al tiro y firmado');
 console.log('\nLa plata la confirma pagos');
 {
   const { marcaPlata, partesMarca, firmaPago, pagoPorRevisar, descuentoPorVer, firmaDescuento, cambiosDePlata,
-          porConfirmarDespues, marcasDePago } = await import('./plata.ts');
+          porConfirmarDespues, marcasDePago, pendienteDePlata } = await import('./plata.ts');
   const { pendientesDePago, pendientesDeDescuentoVisto, pendientesDeCuenta, DE_PAGOS } = await import('./aprobaciones.ts');
   const { bancoVacio: bv } = await import('./banco.ts');
   const base = { fila: 5, id: 'MANUAL-1', fecha: '2026-11-14', nombre: 'Camila Rojas', email: '', telefono: '', menu: '',
@@ -5982,15 +5982,25 @@ console.log('\nLa plata la confirma pagos');
   ok(cambiosDePlata(null, { banco: bv(), pagoJornada: 0 }).length === 0
      && cambiosDePlata({ banco: bv(), pagoJornada: 40000 }, { banco: { ...bv(), numero: '123' }, pagoJornada: 45000 }).join() === 'cuenta bancaria,pago por jornada',
      'qué cambió de la plata, en palabras');
-  const pc = porConfirmarDespues('', ['cuenta bancaria'], 'Tomás', '2026-11-13 10:00', false);
-  ok(partesMarca(pc)?.firma === 'cuenta bancaria'
-     && partesMarca(porConfirmarDespues(pc, ['pago por jornada', 'cuenta bancaria'], 'Ana', '2026-11-13 11:00', false))?.firma === 'cuenta bancaria, pago por jornada'
-     && porConfirmarDespues(pc, ['cuenta bancaria'], 'Verónica', 'x', true) === ''
-     && porConfirmarDespues(pc, [], 'Ana', 'x', false) === pc,
-     'una cuenta cambiada por otro queda por confirmar y se acumula; si la cambia pagos, queda confirmada');
-  const cuentas = pendientesDeCuenta([{ nombre: 'Ana Pérez', porConfirmar: pc }, { nombre: 'Luis', porConfirmar: '' }], []);
-  ok(cuentas.length === 1 && cuentas[0].de === 'trabajador' && cuentas[0].que === 'cuenta bancaria' && cuentas[0].fecha === '2026-11-13',
-     'la bandeja de pagos lista las cuentas por confirmar');
+  // **Desde el 2026-12-01**: la cuenta bancaria y el pago por jornada no se
+  // confirman; la tarifa sí, y la confirma operaciones hacia arriba.
+  ok(porConfirmarDespues('', ['cuenta bancaria', 'pago por jornada'], 'Tomás', '2026-12-01 10:00', false) === '',
+     'la cuenta bancaria y el pago por jornada se guardan sin quedar por confirmar');
+  const pc = porConfirmarDespues('', ['cuenta bancaria', 'valor hora extra'], 'Tomás', '2026-11-13 10:00', false);
+  ok(partesMarca(pc)?.firma === 'valor hora extra'
+     && partesMarca(porConfirmarDespues(pc, ['monto habitual', 'pago por jornada'], 'Ana', '2026-11-13 11:00', false))?.firma === 'valor hora extra, monto habitual'
+     && porConfirmarDespues(pc, ['modalidad'], 'Cristóbal', 'x', true) === ''
+     && porConfirmarDespues(pc, [], 'Ana', 'x', false) === pc
+     && porConfirmarDespues(pc, ['cuenta bancaria'], 'Ana', 'x', false) === pc,
+     'una tarifa cambiada por otro queda por confirmar y se acumula; si la cambia quien confirma, queda confirmada');
+  const vieja = '2026-11-20 10:00 · Tomás · cuenta bancaria, pago por jornada';
+  ok(pendienteDePlata(vieja) === null && porConfirmarDespues(vieja, [], 'Ana', 'x', false) === ''
+     && pendienteDePlata('2026-11-20 10:00 · Tomás · cuenta bancaria, valor hora extra')?.firma === 'valor hora extra'
+     && pendienteDePlata('2026-11-20 10:00 · Jorge · trato de partida')?.firma === 'trato de partida',
+     'una marca de antes con solo la cuenta o la jornada ya no está pendiente; el trato de un socio sí');
+  const cuentas = pendientesDeCuenta([{ nombre: 'Ana Pérez', porConfirmar: pc }, { nombre: 'Luis', porConfirmar: vieja }], []);
+  ok(cuentas.length === 1 && cuentas[0].de === 'trabajador' && cuentas[0].que === 'valor hora extra' && cuentas[0].fecha === '2026-11-13',
+     'la bandeja lista las tarifas por confirmar, no las cuentas');
 }
 
 console.log('\nLa mesa: agregados y valor final');
