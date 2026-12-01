@@ -924,11 +924,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
 - **La línea de cada reserva, en columnas** (01-12-2026, lo marcó el cliente
   con una foto: *"¿aquí estás usando la regla de columnas? aún no se ve bien
   distribuido"*, y *"llévalo también a la recepción"*): en la página del día,
-  en el computador, la empresa, 👤 quién la gestiona y las marcas van cada una
-  en su columna; en la Recepción, 👤 y *≠ Acordado* en un renglón con la marca
+  en el computador, la empresa sigue bajo el nombre y 👤 quién la gestiona y
+  las marcas van cada una en su columna; en la Recepción, 👤 y *≠ Acordado* en un renglón con la marca
   en columna fija. El celular no cambia. Ningún permiso, columna ni lectura.
-  En un PR, en preview hasta el *"mergea"*. Ver `panel/CLAUDE.md`, "La línea
-  de cada reserva, en columnas".
+  **PR #411, mergeado el 01-12-2026**; la empresa de vuelta bajo el nombre, en el PR
+  siguiente. Ver `panel/CLAUDE.md`, "La línea de cada reserva, en columnas".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

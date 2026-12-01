@@ -68,8 +68,8 @@ import { extrasDelDia, costoExtrasDelDia, costoDeExtra,
          type Colaborador, type Extra } from '@/lib/extras';
 import { BOTON_VISTA } from './filaCotizacion';
 import CotizadoDelDia, { Gestiona } from './CotizadoDelDia';
-import type { FilaCotizada } from '@/lib/cotizadoDelDia';
 import EmpresaCliente from './EmpresaCliente';
+import type { FilaCotizada } from '@/lib/cotizadoDelDia';
 
 /**
  * El rótulo de cada fila del resumen.
@@ -816,16 +816,17 @@ export default function DayView(
             {/* **En columnas** (2026-12-01, lo marcó el cliente con una foto:
                 *"¿aquí estás usando la regla de columnas? aún no se ve bien
                 distribuido"*). En el computador, bajo el nombre quedan el
-                origen y su número; la empresa, quién la gestiona y las marcas
+                origen, su número y la empresa (pegada al contacto, donde
+                estaba: lo pidió el cliente); quién la gestiona y las marcas
                 van cada una en su columna de ancho fijo, en la misma vertical
                 en todas las filas. En el celular sigue la frase corrida. */}
             <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[13px] text-hueso/65">
               {(idCotizacion
-                ? [[`${palabraDeOrigen('cotizacion')} N° ${folio}`, true, true], [empresaLinea, false, false],
+                ? [[`${palabraDeOrigen('cotizacion')} N° ${folio}`, true, true], [empresaLinea, false, true],
                    [`vendió ${gestionaLinea || 'sin vendedor'}`, false, false],
                    [socioLinea ? `socio ${socioLinea}` : '', false, false]] as [string, boolean, boolean][]
                 : [[palabraDeOrigen(origenDeReserva(r, false)), true, true], [r.id, true, true],
-                   [empresaLinea, false, false],
+                   [empresaLinea, false, true],
                    [gestionaLinea ? `anotó ${gestionaLinea}` : '', false, false]] as [string, boolean, boolean][])
                 .filter(([t]) => t)
                 .map(([t, entero, siempre], k) => (
@@ -835,9 +836,6 @@ export default function DayView(
             </span>
             <PastillaMesa mesa={r.numeroMesa} enLinea />
             <PastillaShow show={r.showAparte} />
-          </span>
-          <span data-columna="empresa" className="hidden w-[9rem] shrink-0 break-words text-[14px] leading-tight text-hueso/80 lg:block">
-            {empresaLinea}
           </span>
           <span data-columna="gestiona" className="hidden w-[9rem] shrink-0 leading-tight lg:block">
             <Gestiona nombre={gestionaLinea} className="!whitespace-normal break-words" />
