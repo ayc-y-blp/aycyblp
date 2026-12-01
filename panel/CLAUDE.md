@@ -520,9 +520,15 @@ ya tomada salga **marcada pero se pueda elegir**.
   formulario de una reserva, *La mesa* (página del día y Recepción) y *✎
   Editar* de la anfitriona. Cada mesa elegida es una ficha con su ✕;
   ***+ Elegir mesa*** / ***+ Otra mesa*** abre las teclas con las mesas de Fudo
-  por salón, y se marcan varias. Se cierra con *Listo*, Escape o tocando fuera,
-  **y recién ahí guarda** (una sola escritura). En el computador flota bajo el
-  botón; en el celular va en la página, a todo el ancho.
+  por salón, y se marcan varias. **Se abren en una ventana** (`Dialogo`):
+  *Listo* guarda (una sola escritura); *Cancelar*, Escape o tocar fuera no
+  cambian nada. **Nació como una caja que flotaba bajo el botón y el cliente
+  la marcó con una foto el mismo día**: la tarjeta de la reserva la recortaba
+  y con sus salones (Barra, Salón y más) no se veían todos. En el ejemplo
+  había solo dos salones; ahora el Fudo de mentira trae cinco. **La ventana no
+  está en `ESCENAS`**: `npm run ventanas` corre sin Fudo, y sin Fudo no hay
+  teclas; con cinco salones mide 650px de alto a 1280 y se desliza en el
+  celular.
 - **Una mesa que ya tiene otra reserva ese día** va con borde punteado ámbar y
   el primer nombre de esa reserva; al marcarla dice *La 11 ya la tiene Martín
   Araya: quedan compartiéndola*. No se bloquea.

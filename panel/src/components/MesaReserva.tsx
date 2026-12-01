@@ -387,7 +387,7 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
         {/* Mientras se cobra se esconde: la mesa ya se anotó al llegar, y así
             la ficha del cobro sigue cabiendo en una pantalla. */}
         {cobrando ? null : (mesaEditable ?? editable) ? (
-          <ElegirMesas className="ml-auto justify-end" derecha valor={r.numeroMesa ?? ''} fecha={fecha} propia={r.id} nombre={r.nombre}
+          <ElegirMesas className="ml-auto justify-end" valor={r.numeroMesa ?? ''} fecha={fecha} propia={r.id} nombre={r.nombre}
             onCambio={(v) => void guardar({ numeroMesa: v }, v ? `${r.nombre}: mesa ${v}` : `${r.nombre}: sin mesa`)} />
         ) : r.numeroMesa ? <span className="ml-auto text-[14px] font-bold">Mesa {r.numeroMesa}</span> : null}
       </div>
