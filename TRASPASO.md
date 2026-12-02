@@ -1134,7 +1134,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   anticipo*, *2º anticipo*… *Pago final*); sin comprobante queda marcado *falta
   comprobante*; un pago de más se anota y se avisa. Una reserva a mano saca su
   estado de sumar sus pagos. Columna nueva al final de `Cobros`: `ID Reserva`.
-  PR #436. Ver `panel/CLAUDE.md`, "Los pagos en etapas".
+  **PR #436, mergeado el 02-12-2026** con el *"mergea"* del cliente;
+  `verificar.sh` dio 15 de 15 después. El cliente trajo los datos de
+  producción a la planilla de pruebas (el Combate de Parrillas no estaba ahí).
+  Ver `panel/CLAUDE.md`, "Los pagos en etapas".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
