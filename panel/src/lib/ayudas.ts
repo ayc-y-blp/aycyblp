@@ -407,7 +407,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'ese botón no sale. Al encargado de pagos le muestra además a quién falta pagarle.',
       'La libreta guarda tres cosas. ☐ Tarea: algo que se hace, con su plazo si lo tiene. 📣 Aviso: algo que se lee; '
       + 'cada uno marca 👍 Visto y quien lo mandó ve quiénes lo vieron. 📝 Nota para mí: tu bloc, que solo ves tú.',
-      'Cada una lleva debajo su hilo: lo que se fueron diciendo.',
+      'Cada una lleva debajo su hilo: lo que se fueron diciendo. La libreta se pone al día sola: al volver a la pestaña y cada dos minutos.',
       'Las pestañas dicen qué mirar. Para mí: lo que te toca ahora, también un aviso que no has visto y una tarea tuya en la que te '
       + 'escribieron. Lo que mandé: lo tuyo que espera a otro. Avisos: los que siguen vigentes. Mis notas. Hecho: lo cerrado.',
       'Una tarea a un rol entero (todos los encargados de turno, por ejemplo) la cierra el primero que la hace, y '
@@ -422,6 +422,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'para cuándo: desde el día siguiente al plazo, si sigue abierta, se pone roja como atrasada. '
       + '📅 Unir a un día… es aparte y opcional: la tarea trae un botón a la página de ese día.',
       'Un aviso: a 📣 Todos, a una persona o a un rol. No tiene plazo. Quien lo recibe aprieta 👍 y deja de salirle en Para mí; sigue en Avisos hasta que lo retires.',
+      'A quien no tiene cuenta —un trabajador o un colaborador— se le manda con 🧑‍🍳 Del equipo…: lo ve en su link personal, arriba de todo, '
+      + 'y desde ahí marca ✓ Ya lo hice o 👍 Visto y responde. Un aviso puede ir a 🧑‍🍳 Todo el equipo o a 🎪 Los colaboradores. Ellos no mandan nada.',
       'Una nota para mí no pide nada más: Mandar la deja en Mis notas.',
       'Para marcar una tarea hecha, aprieta su casilla verde: se cierra al tiro, sin preguntar. Si fue sin querer, abajo queda ↺ Deshacer unos segundos. '
       + 'Si te entregaron lo que pediste, la casilla también es tuya: queda resuelta a tu nombre.',

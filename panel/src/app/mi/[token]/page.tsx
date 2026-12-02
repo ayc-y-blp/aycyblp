@@ -64,7 +64,9 @@
 import { enEmpresaDeLaPagina } from '@/lib/empresaPagina';
 import { leerTrabajadores, leerTurnos, leerAjustesSueltos, leerFechas, leerConfig, leerReservas,
          leerMenus, leerPagosEquipo, leerColaboradores, leerExtras, leerVendedores, leerBoletas,
-         leerPresupuestos, leerLineasPresupuesto, leerCobros, leerClientes, leerUsuarios } from '@/lib/datos';
+         leerPresupuestos, leerLineasPresupuesto, leerCobros, leerClientes, leerUsuarios, leerTareas } from '@/lib/datos';
+import { HOJA_TAREAS } from '@/lib/tareas';
+import LibretaDelLink from './Libreta';
 import { colaboradorPorToken } from '@/lib/extras';
 import VistaColaborador from './Colaborador';
 import VistaSocio from './Socio';
@@ -308,13 +310,13 @@ function Pestana({ href, elegida, children }: {
 
 async function PaginaDeLaEmpresa({ params, searchParams }: {
   params: { token: string };
-  searchParams: { p?: string; v?: string };
+  searchParams: { p?: string; v?: string; libreta?: string };
 }) {
   // **Todo en una tanda** (2026-11-12): eran siete consultas a Google por
   // visita, una por pestaña; ahora es una sola, con los extras incluidos.
-  const [gente, turnos, fechas, cfg, reservas, catalogo, pagos, clima, colaboradores, extras, fichasV, boletas, sueltos] = await conLecturas(
+  const [gente, turnos, fechas, cfg, reservas, catalogo, pagos, clima, colaboradores, extras, fichasV, boletas, sueltos, libreta] = await conLecturas(
     [HOJA_TRABAJADORES, HOJA_TURNOS, HOJA_FECHAS, HOJA_CONFIG, HOJA_RESERVAS, HOJA_MENUS, HOJA_PAGOS,
-     HOJA_COLABORADORES, HOJA_ACTIVIDADES, HOJA_VENDEDORES, HOJA_BOLETAS, HOJA_AJUSTES_SUELTOS],
+     HOJA_COLABORADORES, HOJA_ACTIVIDADES, HOJA_VENDEDORES, HOJA_BOLETAS, HOJA_AJUSTES_SUELTOS, HOJA_TAREAS],
     async () => Promise.all([
     leerTrabajadores(), leerTurnos(),
     // Igual que las reservas: la hora de apertura y las notas del día son un
@@ -344,7 +346,9 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
     leerBoletas().catch(() => []),
     // **Los ajustes fuera de turno** (2026-11-21): un adelanto pedido un día
     // que no trabajó. Sin poder leerlos, la página sale igual.
-    leerAjustesSueltos().catch(() => [])
+    leerAjustesSueltos().catch(() => []),
+    // La libreta (2026-12-02, etapa 3): lo que le mandaron. Es un extra: si no se puede leer, la página sale igual.
+    leerTareas().catch(() => [])
   ]))();
 
   // La lista vacía no es "tu link no sirve": no existe el caso de un token
@@ -369,6 +373,8 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
     const porDia = new Map(fechas.map((f) => [f.fecha, f]));
     return (
       <VistaColaborador quien={colaborador} extras={extras} pagos={pagos} boletas={boletas} token={params.token}
+        libreta={<LibretaDelLink tareas={libreta} yo={{ usuario: colaborador.nombre, rol: 'link personal', clase: 'extra' }}
+          token={params.token} hoy={hoy()} aviso={searchParams?.libreta} />}
         p={searchParams?.p} v={searchParams?.v}
         apertura={(f) => porDia.get(f)?.apertura || cfg.horaApertura} />
     );
@@ -564,6 +570,10 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
         Tu resumen
       </p>
       <h1 className="mt-1 text-xl font-bold uppercase tracking-wide">{quien.nombre}</h1>
+
+      {/* **La libreta** (2026-12-02, etapa 3): lo que le mandaron, arriba de todo. */}
+      <LibretaDelLink tareas={libreta} yo={{ usuario: quien.nombre, rol: 'link personal', clase: 'equipo' }}
+        token={params.token} hoy={ahora} aviso={searchParams?.libreta} />
 
       {/* **Las dos preguntas con que se abre este link, como dos botones
           grandes** (2026-11-04, lo pidió el cliente: *"un poco más presente

@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 01-12-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 02-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1060,19 +1060,30 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   ☐ tareas, 📣 avisos con *👍 Visto* (a *Todos*, a una persona o a un rol) y
   📝 notas para mí; la pantalla en pestañas, y los comentarios de 💬 dentro de
   ellas. Dos columnas nuevas al final de `Tareas`: `Tipo` y `Visto por`.
-  PR #429. **Queda la etapa 3**: refresco solo y el link personal de
-  trabajadores y colaboradores. Ver `panel/CLAUDE.md`, "La libreta del equipo,
+  PR #429, **mergeado el 02-12-2026** con el *"mergea"* del cliente (con los
+  colores de las ventanas); `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "La libreta del equipo,
   etapa 2".
-- **Cada sección, su color: la ventana de cotizar, pasos 1 y 3** (02-12-2026):
-  *Clientes* celeste y *Cliente nuevo* dorado; *Menús* dorado, *Extras y
-  arriendo* añil, *Fuera del local* ámbar y *En la cotización* rosado; en el
-  paso 2, *Cuándo y cuántos* dorado y *El evento* celeste, y *Documento* celeste
-  (lo eligió el cliente). Y **regla
-  nueva: los títulos de secciones hermanas pesan lo mismo** (mismo ancho, un
-  renglón, el mismo borde), también en los pasos 2, 4 y 5. Ninguna ventana
-  crece. Faltan las ventanas chicas de cotizaciones, las fichas de las listas y
-  la Recepción por dentro. PR #432. Ver `panel/CLAUDE.md`, "Cada sección, su color: la
-  ventana de cotizar".
+- **La libreta del equipo, etapa 3** (02-12-2026, *"vaya con etapa 3"*): se
+  refresca sola (al volver a la pestaña y cada dos minutos), y a un trabajador
+  o un colaborador sin cuenta se le manda con *🧑‍🍳 Del equipo…*; lo ve en su
+  link personal (*📋 Tu libreta*), marca hecho o visto y responde, sin
+  JavaScript (`POST /mi/<token>/libreta`). Ninguna columna ni permiso.
+  PR #430, **mergeado el 02-12-2026** con el *"mergea"* del cliente;
+  `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "La libreta del
+  equipo, etapa 3".
+- **Colores en el paso Productos de cotizar** (02-12-2026, lo marcó el cliente
+  con una foto): sus cuatro grupos, cada uno en su color, con las fichas de
+  los títulos iguales y en columna (su corrección). Mergeado en el PR #430. **Falta de las ventanas**, para el próximo chat: el paso 1 de cotizar,
+  las ventanas chicas de cotizaciones, las fichas de las listas y la reserva
+  abierta en la Recepción (la lista está en `panel/CLAUDE.md`).
+- **Cada sección, su color: la ventana de cotizar, pasos 1, 2 y 4** (02-12-2026):
+  *Clientes* celeste y *Cliente nuevo* dorado; en el paso 2, *Cuándo y
+  cuántos* dorado y *El evento* celeste; y *Documento* celeste (lo eligió el
+  cliente). Las fichas de `Seccion` (pasos 2, 4 y 5) van del mismo ancho, por
+  la regla nueva *los títulos de secciones hermanas pesan lo mismo*. El paso 3
+  es el del PR #430. Ninguna ventana crece. Faltan las ventanas chicas de
+  cotizaciones, las fichas de las listas y la Recepción por dentro. PR #432.
+  Ver `panel/CLAUDE.md`, "Cada sección, su color: la ventana de cotizar".
 - **Turnos y Extras, parejos** (02-12-2026, lo pidió el cliente con una foto;
   eligió *pastillas parejas + banda*): en cada celda las reservas, el equipo con
   su costo, lo que falta y lo cotizado son pastillas del mismo tamaño, cada una
