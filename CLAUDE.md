@@ -169,6 +169,13 @@ más abajo; esto es la lista para revisar.
   - **Lo mide una prueba, no la memoria**: `revisarColores()`, dentro de `npm
     run ventanas`, falla si una sección nace sin su banda de color o igual a
     su vecina. Lo de antes está anotado en `SIN_COLOR` y solo puede bajar.
+  - **Los títulos de secciones hermanas pesan lo mismo** (regla del cliente,
+    2026-12-02: *"los títulos de secciones hermanas pesan lo mismo: fichas del
+    MISMO ancho, en un renglón y con el mismo borde izquierdo. Nunca cada ficha
+    a la medida de su texto, ni una doblada en dos renglones"*). Las fichas o
+    bandas de las secciones que se ven juntas (los grupos de un paso, las
+    secciones de una ventana) llevan **un solo ancho fijo**, el que necesita la
+    más larga, con `whitespace-nowrap`, y parten en la misma vertical.
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla** (regla del cliente,

@@ -695,6 +695,15 @@ if (!SOLO_MEDIR && !process.argv.slice(2).length) {
     console.log(`  ${dobladas.length ? 'FALLA ' : 'ok     '} ${nombre}: la línea de la fecha${dobladas.length ? '\n           · ' + dobladas.join('\n           · ') : ', en una línea con hoy exclusivo'}`);
     if (dobladas.length) fallas.push(`${nombre} · línea de la fecha`);
   }
+  // **Turnos y Extras: cada dato en su renglón** (2026-12-02, `CeldaMes.tsx`):
+  // las reservas, el equipo, lo que falta y lo cotizado, a la misma altura en
+  // toda la semana.
+  for (const [nombre, ruta] of [['turnos', '/turnos'], ['extras', '/extras']]) {
+    await ir(ruta);
+    const parejas = await revisarTarjetasParejas(p);
+    console.log(`  ${parejas.length ? 'FALLA ' : 'ok     '} ${nombre}: cada dato de las celdas${parejas.length ? '\n           · ' + parejas.join('\n           · ') : ', a la misma altura en la semana'}`);
+    if (parejas.length) fallas.push(`${nombre} · tarjetas parejas`);
+  }
 }
 // Solo contar los colores de cada pantalla (`VENTANAS_SOLO_COLORES=1`): para armar o bajar `SIN_COLOR`.
 if (process.env.VENTANAS_SOLO_COLORES) {

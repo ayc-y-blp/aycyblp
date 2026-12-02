@@ -48,6 +48,12 @@ export const PASTILLA = {
    * mismo borde que lo cotizado: es un dato del día, no algo hecho.
    */
   extras: `${BASE} border border-anil-fuerte/60 text-anil-texto`,
+  /**
+   * **La gente que reservó ese día, en un calendario** (2026-12-02): en Turnos
+   * y Extras iba como texto suelto al lado de pastillas; ahora pesa lo mismo
+   * que lo demás de la celda. Sin color propio: el de la celda dice el estado.
+   */
+  reservas: `${BASE} border border-hueso/40 text-hueso`,
   equipo: `${BASE} border border-oro/60 text-oro`,
   /**
    * **Lo que le falta a una ficha para poder pagarle**: *falta su cuenta*,
