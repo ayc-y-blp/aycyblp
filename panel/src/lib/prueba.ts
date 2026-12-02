@@ -8532,7 +8532,7 @@ console.log('\nLa agenda: cada cotización en una sola sección (2026-11-26)');
   ok('error' in T.limpiarTareaNueva({ para: 'isma|viejo', que: 'x' }, { cuentas, hoy: hoyT }), 'con una cuenta desactivada en la lista no');
   // ✎ Editar (2026-11-27): quien la mandó, mientras esté abierta.
   {
-    const abierta: Omit<T.Tarea, 'fila'> = { id: 'T-9', creada: '2026-11-26 10:00', de: 'juanma', para: 'Isma', que: 'Llamar',
+    const abierta: Omit<T.Tarea, 'fila'> = { tipo: 'tarea', vistoPor: [], id: 'T-9', creada: '2026-11-26 10:00', de: 'juanma', para: 'Isma', que: 'Llamar',
       plazo: '2026-11-28', enlace: '', estado: T.ESTADO_TAREA.pendiente, conversacion: [], cerradaPor: '', cerrada: '' };
     ok(T.puedeEditar(abierta, jm) && !T.puedeEditar(abierta, isma), 'editar: solo quien la mandó');
     ok(!T.puedeEditar({ ...abierta, estado: T.ESTADO_TAREA.hecha }, jm), 'editar: cerrada no');
@@ -8543,7 +8543,7 @@ console.log('\nLa agenda: cada cotización en una sola sección (2026-11-26)');
     ok('error' in T.editarTarea(abierta, { para: 'Isma', que: 'Otra', plazo: '', enlace: '' }, isma, 'x'), 'editar: quien la recibió no');
   }
 
-  const base: Omit<T.Tarea, 'fila'> = { id: 'T-1', creada: '2026-11-26 10:00', de: 'juanma', para: 'Isma', que: 'Llamar', plazo: '2026-11-25',
+  const base: Omit<T.Tarea, 'fila'> = { tipo: 'tarea', vistoPor: [], id: 'T-1', creada: '2026-11-26 10:00', de: 'juanma', para: 'Isma', que: 'Llamar', plazo: '2026-11-25',
     enlace: '', estado: T.ESTADO_TAREA.pendiente, conversacion: [], cerradaPor: '', cerrada: '' };
   ok(T.esParaMi(base, isma) && !T.esParaMi(base, vale), 'para quién, sin mayúsculas');
   ok(T.leToca(base, isma) && !T.leToca(base, jm), 'pendiente: le toca a quien la recibe');
@@ -8570,6 +8570,35 @@ console.log('\nLa agenda: cada cotización en una sola sección (2026-11-26)');
            'la conversación ida y vuelta por la planilla');
       }
     }
+  }
+  // La libreta, etapa 2 (2026-12-02): avisos con visto, notas para uno y *todos*.
+  {
+    const av = T.limpiarTareaNueva({ tipo: 'aviso', para: 'todos', que: 'Abrimos 12:30', plazo: '2026-11-30' }, { cuentas, hoy: hoyT, yo: 'juanma' });
+    ok(!('error' in av) && av.para === 'todos' && av.tipo === 'aviso' && av.plazo === '', 'un aviso a todos, sin plazo');
+    ok('error' in T.limpiarTareaNueva({ para: 'todos', que: 'x' }, { cuentas, hoy: hoyT, yo: 'juanma' }), 'una tarea a todos no: la cerraría el primero');
+    const nt = T.limpiarTareaNueva({ tipo: 'nota', para: 'isma', que: 'Pedir la lista' }, { cuentas, hoy: hoyT, yo: 'juanma' });
+    ok(!('error' in nt) && nt.para === 'juanma' && nt.tipo === 'nota', 'una nota es para quien la escribe, diga lo que diga el formulario');
+    const aviso: Omit<T.Tarea, 'fila'> = { ...base, id: 'T-A', tipo: 'aviso', para: 'todos', plazo: '' };
+    ok(T.esParaMi(aviso, isma) && T.leToca(aviso, isma) && !T.leToca(aviso, jm), 'un aviso a todos le toca a quien no lo ha visto, no a quien lo mandó');
+    ok(!T.esParaMi(aviso, { usuario: 'fer', rol: 'anfitrion' }), 'a todos es a quienes tienen la libreta: la anfitriona no');
+    ok(!T.puedeHacer(aviso, isma, 'hecha') && T.puedeHacer(aviso, isma, 'visto') && !T.puedeHacer(aviso, jm, 'visto'),
+       'un aviso no se marca hecho: se marca visto, y no por quien lo mandó');
+    const visto = T.aplicarAccion(aviso, 'visto', '', isma, 'x');
+    ok(!('error' in visto) && visto.vistoPor.join() === 'isma' && visto.estado === 'Pendiente' && !T.leToca(visto, isma) && T.leToca(visto, vale),
+       'visto por uno: sigue vigente para los demás');
+    ok(!('error' in visto) && 'error' in T.aplicarAccion(visto, 'visto', '', isma, 'x'), 'no se marca visto dos veces');
+    ok(T.puedeHacer(aviso, jm, 'anular') && !T.puedeHacer(aviso, isma, 'anular'), 'lo retira quien lo mandó');
+    if (!('error' in visto)) {
+      const leida = T.leerTareasDe([T.ENCABEZADO_TAREAS, T.filaTarea(T.ENCABEZADO_TAREAS, visto)])[0];
+      ok(leida.tipo === 'aviso' && leida.vistoPor.join() === 'isma', 'el tipo y quién lo vio, ida y vuelta por la planilla');
+    }
+    const vieja = T.leerTareasDe([T.ENCABEZADO_TAREAS.slice(0, 11), T.filaTarea(T.ENCABEZADO_TAREAS.slice(0, 11), base)])[0];
+    ok(vieja.tipo === 'tarea' && vieja.vistoPor.length === 0, 'una planilla sin las columnas nuevas: todo son tareas');
+    const nota: Omit<T.Tarea, 'fila'> = { ...base, id: 'T-N', tipo: 'nota', de: 'isma', para: 'isma', plazo: '' };
+    ok(!T.leToca(nota, isma) && T.puedeHacer(nota, isma, 'hecha') && !T.puedeHacer(nota, jm, 'hecha'), 'una nota no es un pendiente y es solo de su dueño');
+    ok(T.tareasVisibles([nota], { usuario: 'otro', rol: 'admin' }).length === 0 && T.tareasVisibles([nota], isma).length === 1,
+       'una nota no la ve ni el administrador');
+    ok(T.cuantasMeTocan([aviso, nota], isma, hoyT).total === 1, 'el contador de la portada cuenta el aviso sin ver, no la nota');
   }
   // La libreta (2026-12-02): responder en el hilo y deshacer.
   {

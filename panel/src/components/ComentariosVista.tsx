@@ -1,29 +1,27 @@
 'use client';
 
 /**
- * **Los comentarios del equipo, dentro del panel** (2026-11-26, lo decidió el
- * cliente: *"hagámoslo"*). Es la segunda vista de *Tareas* (`?ver=comentarios`).
- * Lógica en `lib/comentarios.ts`, ruta `/api/comentarios`.
+ * **Los comentarios de 💬, como hilos de la libreta** (2026-11-26; en la misma
+ * lista desde el 2026-12-02, etapa 2). `TareasVista` los pide a
+ * `/api/comentarios` y pone cada uno en su pestaña con `TarjetaComentario`.
+ * Lógica en `lib/comentarios.ts`.
  *
- * - **La gerencia general y el administrador** ven todos, en grupos con su
- *   marco: ***🆕 Nuevos***, ***⏳ En curso*** y ***✓ Cerrados*** (resueltos y
- *   los que no se harán), plegado. Cada uno se contesta (*↩ Contestar*, y queda
- *   resuelto o sigue en curso), se le pone estado y prioridad, y se pasa a una
- *   tarea (*📋 Pasar a tarea*) con su texto.
- * - **Los demás** ven ***Tus comentarios***: lo que mandaron, cómo va y la
- *   respuesta, con *✓ Entendido*, que apaga el aviso de la portada.
+ * - **El administrador** los contesta (*↩ Contestar*, y queda resuelto o sigue
+ *   en curso), los pasa a una tarea (*📋 Pasar a tarea*) y, detrás de *⚙
+ *   Estado y prioridad*, les pone estado y prioridad.
+ * - **Quien lo escribió** ve cómo va y la respuesta, con *✓ Entendido*.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import ElegirFecha from './ElegirFecha';
 import BuscarEnLista from './BuscarEnLista';
-import { marcoGrupo, marcoTarjeta, BandaGrupo, LISTA_TARJETAS } from './TarjetaLista';
+import { marcoTarjeta } from './TarjetaLista';
 import { ESTADOS_COMENTARIO, PRIORIDADES, respuestaSinVer, type ComentarioGuardado } from '@/lib/comentarios';
 import { NOMBRE_ROL } from '@/lib/roles';
 import type { Fecha } from '@/lib/fechas';
 
-type Comentario = Omit<ComentarioGuardado, 'fila'>;
+export type Comentario = Omit<ComentarioGuardado, 'fila'>;
 interface Persona { usuario: string; nombre: string; rol: string }
-interface Datos { comentarios: Comentario[]; todos: boolean; yo: string; hoy: Fecha; personas: Persona[] }
+export interface DatosComentarios { comentarios: Comentario[]; todos: boolean; yo: string; hoy: Fecha; personas: Persona[] }
 
 const CAMPO = 'min-h-[44px] w-full min-w-0 rounded-xl border-2 border-hueso/25 bg-tinta px-3 py-2 text-[16px]';
 const CHIP = 'tecla min-h-[36px] rounded-full border-2 px-3 text-[14px]';
@@ -36,70 +34,13 @@ function cuando(c: string): string {
   return c.length > 10 ? `${dia} · ${c.slice(11, 16)}` : dia;
 }
 
-export default function ComentariosVista({ onAvisos }: { onAvisos?: (n: number) => void }) {
-  const [d, setD] = useState<Datos | null>(null);
-  const [error, setError] = useState('');
-
-  const cargar = async () => {
-    try {
-      const r = await fetch('/api/comentarios');
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error || 'No se pudieron leer los comentarios.');
-      setD(j);
-      setError('');
-      onAvisos?.(j.todos ? j.comentarios.filter((c: Comentario) => c.estado === 'Nuevo').length
-        : j.comentarios.filter(respuestaSinVer).length);
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  };
-  useEffect(() => { void cargar(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (!d) return <p className={error ? 'text-rojo-texto' : 'text-hueso/70'}>{error || 'Cargando…'}</p>;
-
-  const tarjetas = (lista: Comentario[]) => (
-    <ul className={LISTA_TARJETAS}>
-      {lista.map((c) => <TarjetaComentario key={c.id} c={c} d={d} onCambio={cargar} />)}
-    </ul>
-  );
-
-  if (!d.todos) {
-    return (
-      <section className={`${marcoGrupo('rosa')} overflow-hidden`}>
-        <BandaGrupo tono="rosa" icono="💬" titulo="Tus comentarios" cuantos={d.comentarios.length} />
-        <div className="p-3">{d.comentarios.length ? tarjetas(d.comentarios)
-          : <p className="text-[15px] text-hueso/75">Todavía no mandas ninguno. Se mandan con 💬 Coméntame, arriba.</p>}</div>
-      </section>
-    );
-  }
-
-  const nuevos = d.comentarios.filter((c) => c.estado === 'Nuevo');
-  const enCurso = d.comentarios.filter((c) => c.estado === 'En curso');
-  const cerrados = d.comentarios.filter((c) => c.estado !== 'Nuevo' && c.estado !== 'En curso');
-  return (
-    <div className="space-y-3">
-      {error && <p className="text-[15px] text-rojo-texto">{error}</p>}
-      <section className={`${marcoGrupo('rosa')} overflow-hidden`}>
-        <BandaGrupo tono="rosa" icono="🆕" titulo="Nuevos" cuantos={nuevos.length} />
-        <div className="p-3">{nuevos.length ? tarjetas(nuevos) : <p className="text-[15px] text-hueso/75">No hay comentarios nuevos.</p>}</div>
-      </section>
-      <section className={`${marcoGrupo('ambar')} overflow-hidden`}>
-        <BandaGrupo tono="ambar" icono="⏳" titulo="En curso" cuantos={enCurso.length} />
-        <div className="p-3">{enCurso.length ? tarjetas(enCurso) : <p className="text-[15px] text-hueso/75">Nada en curso.</p>}</div>
-      </section>
-      {cerrados.length > 0 && (
-        <details className={`${marcoGrupo('verde')} overflow-hidden`}>
-          <summary className="tecla block cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            <BandaGrupo como="div" tono="verde" icono="✓" titulo="Cerrados · toca para ver" cuantos={cerrados.length} />
-          </summary>
-          <div className="p-3">{tarjetas(cerrados)}</div>
-        </details>
-      )}
-    </div>
-  );
-}
-
-function TarjetaComentario({ c, d, onCambio }: { c: Comentario; d: Datos; onCambio: () => Promise<void> }) {
+/**
+ * **Un comentario de 💬, como un hilo más de la libreta** (2026-12-02, etapa
+ * 2): `TareasVista` la pone en sus pestañas. Estado y prioridad van plegados
+ * detrás de *⚙ Estado y prioridad* (antes, siete botones fijos en cada una).
+ */
+export function TarjetaComentario({ c, d, onCambio }: { c: Comentario; d: DatosComentarios; onCambio: () => Promise<void> }) {
+  const [ajustes, setAjustes] = useState(false);
   const [abierto, setAbierto] = useState<'' | 'contestar' | 'tarea'>('');
   const [texto, setTexto] = useState('');
   const [para, setPara] = useState('');
@@ -143,9 +84,7 @@ function TarjetaComentario({ c, d, onCambio }: { c: Comentario; d: Datos; onCamb
               <span className={`rounded-full px-2 text-[13px] font-semibold ${c.prioridad === 'Alta'
                 ? 'border-2 border-rojo-fuerte text-rojo-texto' : 'border border-hueso/40'}`}>Prioridad {c.prioridad.toLowerCase()}</span>
             )}
-            {!d.todos && (
-              <span className="rounded-full border border-hueso/40 px-2 text-[13px]">{c.estado}</span>
-            )}
+            <span className="rounded-full border border-hueso/40 px-2 text-[13px]">{c.estado}</span>
           </p>
           <p className="whitespace-pre-line text-[16px] font-semibold leading-snug">{c.texto}</p>
           {c.para && <p className="text-[15px]"><span className="text-hueso/65">Para qué: </span>{c.para}</p>}
@@ -163,6 +102,8 @@ function TarjetaComentario({ c, d, onCambio }: { c: Comentario; d: Datos; onCamb
               <button type="button" onClick={() => { setAbierto('tarea'); setTexto(''); }}
                 className="boton min-h-[40px] px-3">📋 Pasar a tarea</button>
             )}
+            <button type="button" aria-expanded={ajustes} onClick={() => setAjustes(!ajustes)}
+              className={`boton min-h-[40px] px-3 ${ajustes ? '!border-oro' : ''}`}>⚙ Estado y prioridad</button>
           </div>
         )}
       </div>
@@ -179,7 +120,7 @@ function TarjetaComentario({ c, d, onCambio }: { c: Comentario; d: Datos; onCamb
           className="boton min-h-[40px] px-3">✓ Entendido</button>
       )}
 
-      {d.todos && (
+      {d.todos && ajustes && (
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-4">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Estado">
             <span className="w-[5.5rem] text-[14px] font-semibold text-hueso/75">Estado</span>

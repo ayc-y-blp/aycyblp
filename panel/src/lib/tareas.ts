@@ -49,8 +49,29 @@ export const COL_TAREAS = {
   conversacion: 'Conversación',
   /** Quién la cerró (hecha o anulada), y cuándo. */
   cerradaPor: 'Cerrada por',
-  cerrada: 'Cerrada'
+  cerrada: 'Cerrada',
+  /** **La libreta, etapa 2** (2026-12-02): en blanco es una tarea; `Aviso` o `Nota`. Al final, se agrega sola. */
+  tipo: 'Tipo',
+  /** Quiénes marcaron *👍 Visto* un aviso: nombres de cuenta separados con `|`. */
+  vistoPor: 'Visto por'
 } as const;
+
+/**
+ * **Tres cosas en la libreta** (2026-12-02, etapa 2, lo eligió el cliente):
+ * - **tarea**: se hace; la cierra quien la recibe (o el primero, si va a varios).
+ * - **aviso**: se lee. Cada uno marca *👍 Visto* y quien lo mandó ve quiénes;
+ *   nadie lo cierra por otro. Lo retira quien lo mandó.
+ * - **nota**: el bloc de cada uno, solo para sí. No es un pendiente.
+ */
+export const TIPO_TAREA = { tarea: 'tarea', aviso: 'aviso', nota: 'nota' } as const;
+export type TipoTarea = (typeof TIPO_TAREA)[keyof typeof TIPO_TAREA];
+const TIPO_EN_PLANILLA: Record<TipoTarea, string> = { tarea: '', aviso: 'Aviso', nota: 'Nota' };
+const tipoDe = (celda: string): TipoTarea => {
+  const t = celda.trim().toLowerCase();
+  return t === 'aviso' ? 'aviso' : t === 'nota' ? 'nota' : 'tarea';
+};
+/** Un aviso a todas las cuentas que tienen la libreta. Solo para avisos. */
+export const PARA_TODOS = 'todos';
 
 export const ENCABEZADO_TAREAS: string[] = Object.values(COL_TAREAS);
 
@@ -96,6 +117,8 @@ export interface Tarea {
   conversacion: Mensaje[];
   cerradaPor: string;
   cerrada: string;
+  tipo: TipoTarea;
+  vistoPor: string[];
   fila: number;
 }
 
@@ -134,6 +157,7 @@ export function leerTareasDe(filas: string[][]): Tarea[] {
       plazo: esFecha(plazo) ? plazo : '', enlace: en(f, i.enlace),
       estado: (ESTADOS.includes(estado) ? estado : ESTADO_TAREA.pendiente) as EstadoTarea,
       conversacion: leerConversacion(k(f, i.conversacion)), cerradaPor: en(f, i.cerradaPor), cerrada: en(f, i.cerrada),
+      tipo: tipoDe(en(f, i.tipo)), vistoPor: en(f, i.vistoPor).split('|').map((x) => x.trim()).filter(Boolean),
       fila: n + 1
     });
   }
@@ -157,6 +181,8 @@ export function filaTarea(encabezado: string[], t: Omit<Tarea, 'fila'>): string[
   poner(i.conversacion, t.conversacion.map(renglonDe).join('\n'));
   poner(i.cerradaPor, t.cerradaPor);
   poner(i.cerrada, t.cerrada);
+  poner(i.tipo, TIPO_EN_PLANILLA[t.tipo ?? 'tarea']);
+  poner(i.vistoPor, (t.vistoPor ?? []).join('|'));
   return fila;
 }
 
@@ -178,12 +204,15 @@ const mismo = (a: string, b: string) => !!a && !!b && llano(a) === llano(b);
  */
 export const destinosDe = (para: string): string[] =>
   para.split('|').map((x) => x.trim()).filter(Boolean);
+/** Lo vio: está en la lista de *Visto* (o lo mandó). */
+export const loVio = (t: Pick<Tarea, 'de'> & { vistoPor?: string[] }, yo: Cuenta) =>
+  mismo(t.de, yo.usuario) || (t.vistoPor ?? []).some((v) => mismo(v, yo.usuario));
 /** Los roles de una tarea: `Carmen|rol:pagos` → `['pagos']`. */
 export const rolesDelDestino = (para: string): string[] =>
   destinosDe(para).filter((x) => x.startsWith('rol:')).map((x) => x.slice(4));
 /** Las personas de una tarea: `Carmen|rol:pagos` → `['Carmen']`. */
 export const personasDelDestino = (para: string): string[] =>
-  destinosDe(para).filter((x) => !x.startsWith('rol:'));
+  destinosDe(para).filter((x) => !x.startsWith('rol:') && x !== PARA_TODOS);
 /** El primer rol, o `''` si no va a ningún rol. */
 export const rolDelDestino = (para: string) => rolesDelDestino(para)[0] ?? '';
 
@@ -191,6 +220,7 @@ export interface Cuenta { usuario: string; rol: string }
 
 /** La recibió: va a su nombre o a su rol. */
 export function esParaMi(t: Pick<Tarea, 'para'>, yo: Cuenta): boolean {
+  if (destinosDe(t.para).includes(PARA_TODOS)) return ROLES_CON_TAREAS.includes(yo.rol);
   return rolesDelDestino(t.para).includes(yo.rol) || personasDelDestino(t.para).some((p) => mismo(p, yo.usuario));
 }
 
@@ -198,8 +228,10 @@ export const laMande = (t: Pick<Tarea, 'de'>, yo: Cuenta) => mismo(t.de, yo.usua
 
 /** Las que una cuenta puede ver: las suyas, o todas si es gerencia o administrador. */
 export function tareasVisibles<T extends Pick<Tarea, 'para' | 'de'>>(tareas: T[], yo: Cuenta): T[] {
-  if (VEN_TODAS.includes(yo.rol)) return tareas;
-  return tareas.filter((t) => esParaMi(t, yo) || laMande(t, yo));
+  // **Una nota es solo de quien la escribió**, también para quien ve todas.
+  const propias = tareas.filter((t) => (t as { tipo?: TipoTarea }).tipo !== 'nota' || laMande(t, yo));
+  if (VEN_TODAS.includes(yo.rol)) return propias;
+  return propias.filter((t) => esParaMi(t, yo) || laMande(t, yo));
 }
 
 /** Las de una persona, para el filtro de la gerencia: las que recibió o mandó. */
@@ -230,7 +262,12 @@ export function meEscribieron(t: { conversacion?: Mensaje[] }, yo: Cuenta): bool
  * **A quién le toca ahora**: una pendiente, a quien la recibió; una con
  * pregunta, a quien la mandó. Una cerrada, a nadie.
  */
-export function leToca(t: Pick<Tarea, 'estado' | 'para' | 'de'> & { conversacion?: Mensaje[] }, yo: Cuenta): boolean {
+export function leToca(
+  t: Pick<Tarea, 'estado' | 'para' | 'de'> & { conversacion?: Mensaje[]; tipo?: TipoTarea; vistoPor?: string[] }, yo: Cuenta
+): boolean {
+  // Una nota no es un pendiente; un aviso le toca a quien lo recibió y no lo ha visto.
+  if (t.tipo === 'nota') return false;
+  if (t.tipo === 'aviso') return t.estado === ESTADO_TAREA.pendiente && esParaMi(t, yo) && !loVio(t, yo);
   if (t.estado === ESTADO_TAREA.pendiente) return esParaMi(t, yo) || (laMande(t, yo) && meEscribieron(t, yo));
   if (t.estado === ESTADO_TAREA.pregunta) return laMande(t, yo);
   return false;
@@ -281,10 +318,21 @@ export function destinoDelEnlace(enlace: string): { href: string; texto: string 
  */
 export function limpiarTareaNueva(
   cuerpo: Record<string, unknown>,
-  ctx: { cuentas: { usuario: string; activo: boolean }[]; hoy: Fecha }
-): { para: string; que: string; plazo: Fecha | ''; enlace: string } | { error: string } {
+  ctx: { cuentas: { usuario: string; activo: boolean }[]; hoy: Fecha; yo?: string }
+): { para: string; que: string; plazo: Fecha | ''; enlace: string; tipo: TipoTarea } | { error: string } {
   const que = String(cuerpo.que ?? '').trim().slice(0, LARGO_TAREA);
-  if (!que) return { error: 'Escribe qué hay que hacer.' };
+  const tipo = tipoDe(String(cuerpo.tipo ?? ''));
+  if (!que) return { error: tipo === 'tarea' ? 'Escribe qué hay que hacer.' : 'Escribe algo.' };
+  // Una nota es para uno mismo, sin plazo ni enlace.
+  if (tipo === 'nota') {
+    if (!ctx.yo) return { error: 'No sé de quién es la nota.' };
+    return { para: ctx.yo, que, plazo: '', enlace: '', tipo };
+  }
+  // Un aviso puede ir a todos; una tarea no (la cerraría el primero).
+  if (destinosDe(Array.isArray(cuerpo.para) ? cuerpo.para.join('|') : String(cuerpo.para ?? '')).includes(PARA_TODOS)) {
+    if (tipo !== 'aviso') return { error: 'A todos se manda un aviso, no una tarea.' };
+    return { para: PARA_TODOS, que, plazo: '', enlace: '', tipo };
+  }
   const brutos = Array.isArray(cuerpo.para) ? cuerpo.para.map(String) : destinosDe(String(cuerpo.para ?? ''));
   const roles = [...new Set(brutos.filter((x) => x.startsWith('rol:')).map((x) => x.slice(4)))];
   if (roles.some((r) => !ROLES_CON_TAREAS.includes(r))) return { error: 'Ese rol no existe en el panel.' };
@@ -300,10 +348,11 @@ export function limpiarTareaNueva(
   const plazoBruto = String(cuerpo.plazo ?? '').trim();
   if (plazoBruto && !esFecha(plazoBruto)) return { error: 'El plazo no es una fecha.' };
   if (plazoBruto && plazoBruto < ctx.hoy) return { error: 'El plazo tiene que ser de hoy en adelante.' };
-  return { para, que, plazo: (plazoBruto || '') as Fecha | '', enlace: enlaceDe(cuerpo.enlace) };
+  // Un aviso no tiene plazo: se lee.
+  return { para, que, plazo: tipo === 'aviso' ? '' : (plazoBruto || '') as Fecha | '', enlace: enlaceDe(cuerpo.enlace), tipo };
 }
 
-export type AccionTarea = 'hecha' | 'preguntar' | 'responder' | 'anular' | 'reabrir' | 'comentar';
+export type AccionTarea = 'hecha' | 'preguntar' | 'responder' | 'anular' | 'reabrir' | 'comentar' | 'visto';
 
 /**
  * Qué puede hacer una cuenta con una tarea. **Sobre la suya**, nada más: la
@@ -317,8 +366,25 @@ export type AccionTarea = 'hecha' | 'preguntar' | 'responder' | 'anular' | 'reab
  * - **Comentar** (2026-12-02, la libreta: responder en el hilo): quien la
  *   recibió o la mandó, mientras esté abierta. No traba la tarea.
  */
-export function puedeHacer(t: Pick<Tarea, 'estado' | 'para' | 'de'> & { cerradaPor?: string }, yo: Cuenta, accion: AccionTarea): boolean {
+export function puedeHacer(
+  t: Pick<Tarea, 'estado' | 'para' | 'de'> & { cerradaPor?: string; tipo?: TipoTarea; vistoPor?: string[] }, yo: Cuenta, accion: AccionTarea
+): boolean {
+  // **Un aviso** (2026-12-02): quien lo recibió lo marca visto y escribe en su
+  // hilo; quien lo mandó lo retira. No se marca hecho ni se reabre.
+  if (t.tipo === 'aviso') {
+    if (accion === 'visto') return esParaMi(t, yo) && estaAbierta(t) && !loVio(t, yo);
+    if (accion === 'comentar') return (esParaMi(t, yo) || laMande(t, yo)) && estaAbierta(t);
+    if (accion === 'anular') return laMande(t, yo) && estaAbierta(t);
+    return false;
+  }
+  // **Una nota**: su dueño la da por lista, la retira o la vuelve a abrir.
+  if (t.tipo === 'nota') {
+    if (!laMande(t, yo)) return false;
+    if (accion === 'hecha' || accion === 'anular') return estaAbierta(t);
+    return accion === 'reabrir' && !estaAbierta(t);
+  }
   switch (accion) {
+    case 'visto': return false;
     // **Quien la mandó también la da por resuelta** (2026-11-28, lo pidió el
     // cliente: *"debo poder dejar resuelta la tarea que envié… cuando quien
     // tenía la tarea me entregó lo esperado"*): queda hecha, a su nombre.
@@ -341,13 +407,14 @@ export function aplicarAccion<T extends Omit<Tarea, 'fila'>>(
   if ((accion === 'preguntar' || accion === 'responder' || accion === 'comentar') && !limpio) {
     return { error: accion === 'preguntar' ? 'Escribe qué quieres preguntar.' : 'Escribe la respuesta.' };
   }
+  if (accion === 'visto') return { ...t, vistoPor: [...(t.vistoPor ?? []), yo.usuario] };
   // **Un mensaje en el hilo no cambia el estado**, salvo que conteste una
   // pregunta de antes quien mandó la tarea: ahí vuelve a pendiente.
   if (accion === 'comentar') {
     const estado: EstadoTarea = t.estado === ESTADO_TAREA.pregunta && laMande(t, yo) ? ESTADO_TAREA.pendiente : t.estado;
     return { ...t, estado, conversacion: [...t.conversacion, { cuando, quien: yo.usuario, tipo: 'mensaje', texto: limpio }] };
   }
-  const tipo = { hecha: 'nota', preguntar: 'pregunta', responder: 'respuesta', anular: 'anulada', reabrir: 'reabierta' }[accion];
+  const tipo = { hecha: 'nota', preguntar: 'pregunta', responder: 'respuesta', anular: 'anulada', reabrir: 'reabierta' }[accion as 'hecha'];
   const conversacion = limpio || accion === 'anular' || accion === 'reabrir' || accion === 'hecha'
     ? [...t.conversacion, { cuando, quien: yo.usuario, tipo, texto: limpio }] : t.conversacion;
   const estado: EstadoTarea = accion === 'hecha' ? ESTADO_TAREA.hecha : accion === 'preguntar' ? ESTADO_TAREA.pregunta
@@ -369,7 +436,7 @@ export const puedeEditar = (t: Pick<Tarea, 'estado' | 'de'>, yo: Cuenta) => laMa
  * recibió lo vea. Si no cambió nada, la misma tarea.
  */
 export function editarTarea<T extends Omit<Tarea, 'fila'>>(
-  t: T, nuevo: { para: string; que: string; plazo: Fecha | ''; enlace: string }, yo: Cuenta, cuando: string
+  t: T, nuevo: { para: string; que: string; plazo: Fecha | ''; enlace: string; tipo?: TipoTarea }, yo: Cuenta, cuando: string
 ): T | { error: string } {
   if (!puedeEditar(t, yo)) return { error: 'Esa tarea ya no se puede editar: recarga la página.' };
   const cambios = [
@@ -379,5 +446,8 @@ export function editarTarea<T extends Omit<Tarea, 'fila'>>(
     nuevo.enlace !== t.enlace ? 'el día' : ''
   ].filter(Boolean);
   if (!cambios.length) return t;
-  return { ...t, ...nuevo, conversacion: [...t.conversacion, { cuando, quien: yo.usuario, tipo: 'cambio', texto: cambios.join(', ') }] };
+  // El tipo no se cambia al editar; una nota no deja rastro de sus cambios (es de uno).
+  const { tipo: _t, ...sinTipo } = nuevo;
+  if (t.tipo === 'nota') return { ...t, ...sinTipo };
+  return { ...t, ...sinTipo, conversacion: [...t.conversacion, { cuando, quien: yo.usuario, tipo: 'cambio', texto: cambios.join(', ') }] };
 }

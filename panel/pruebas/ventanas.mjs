@@ -168,7 +168,9 @@ export const PANTALLAS = [
   // Las tareas internas (2026-11-26, `tareas.ts`).
   ['tareas', '/tareas'],
   // Los comentarios del equipo (2026-11-26), la segunda vista de Tareas.
-  ['tareas-comentarios', '/tareas?ver=comentarios'],
+  // La libreta, etapa 2 (2026-12-02): cada pestaña es una vista.
+  ...['Lo que mandé', 'Avisos', 'Mis notas', 'Del equipo', 'Hecho'].map((n) => [`tareas-${n.toLowerCase().replace(/ /g, '-')}`, '/tareas',
+    async (p) => { await p.locator('[data-pestanas] [role=tab]', { hasText: n }).click(); }]),
   // Las promociones del sitio (2026-11-23), en Productos.
   ['productos-promociones', '/menus?ver=promociones'],
   ['productos-empresas', '/menus?ver=empresas']

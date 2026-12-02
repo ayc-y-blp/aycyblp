@@ -34,15 +34,15 @@ import Dialogo from './Dialogo';
 import ElegirFecha from './ElegirFecha';
 import BuscarEnLista from './BuscarEnLista';
 import { FiltroConBuscador } from './BotonPorVendedor';
-import ComentariosVista from './ComentariosVista';
-import { BOTON_VISTA } from './filaCotizacion';
+import { TarjetaComentario, type DatosComentarios, type Comentario } from './ComentariosVista';
+import { respuestaSinVer } from '@/lib/comentarios';
 import { marcoGrupo, marcoTarjeta, BandaGrupo, LISTA_TARJETAS, type TonoGrupo } from './TarjetaLista';
 import CasillerosPagos from './CasillerosPagos';
 import { BOTON_PENDIENTES } from './BotonPendientes';
 import { puede, type Rol } from '@/lib/auth';
 import {
   ESTADO_TAREA, estaAbierta, estaAtrasada, leToca, laMande, esParaMi, rolesDelDestino, personasDelDestino, puedeHacer, puedeEditar, destinoDelEnlace,
-  tareasDePersona, LARGO_TAREA, type Tarea, type AccionTarea, type Cuenta
+  tareasDePersona, loVio, PARA_TODOS, LARGO_TAREA, type Tarea, type AccionTarea, type Cuenta, type TipoTarea
 } from '@/lib/tareas';
 import type { Fecha } from '@/lib/fechas';
 
@@ -95,19 +95,19 @@ export default function TareasVista() {
   const relojDeshacer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [deshaciendo, setDeshaciendo] = useState(false);
   const [persona, setPersona] = useState('');
-  // **Tareas o comentarios** (2026-11-26): los comentarios de 💬 se ven acá,
-  // como la segunda vista. `?ver=comentarios` abre en ellos (el aviso de la portada).
-  const [ver, setVer] = useState<'tareas' | 'comentarios'>('tareas');
-  const [avisosComentarios, setAvisosComentarios] = useState(0);
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('ver') === 'comentarios') setVer('comentarios');
-  }, []);
-  const cambiarVista = (v: 'tareas' | 'comentarios') => {
-    setVer(v);
-    const u = new URL(window.location.href);
-    if (v === 'comentarios') u.searchParams.set('ver', 'comentarios'); else u.searchParams.delete('ver');
-    window.history.replaceState(null, '', u.toString());
+  // **Las pestañas de la libreta** (2026-12-02, etapa 2): una sola lista, y se
+  // elige qué mirar. Los comentarios de 💬 ya no van en una vista aparte: son
+  // hilos de estas mismas pestañas (`?ver=comentarios`, de antes, abre *Para mí*).
+  type Pestana = 'mi' | 'mande' | 'avisos' | 'notas' | 'equipo' | 'hecho';
+  const [pestana, setPestana] = useState<Pestana>('mi');
+  const [com, setCom] = useState<DatosComentarios | null>(null);
+  const cargarComentarios = async () => {
+    try {
+      const r = await fetch('/api/comentarios');
+      if (r.ok) setCom(await r.json());
+    } catch { /* la libreta sigue sin ellos */ }
   };
+  useEffect(() => { void cargarComentarios(); }, []);
 
   const cargar = async () => {
     try {
@@ -167,6 +167,7 @@ export default function TareasVista() {
   const nombre = (u: string) => d.nombres[u] ?? u;
   // *Para* corto (2026-11-27): con varios destinos, los roles van por su nombre, sin *todos:*.
   const paraTexto = (para: string) => {
+    if (para === PARA_TODOS) return 'todos';
     const roles = rolesDelDestino(para);
     const personas = personasDelDestino(para);
     const nombreRol = (rol: string) => d.roles.find((r) => r.rol === rol)?.nombre ?? rol;
@@ -177,59 +178,64 @@ export default function TareasVista() {
 
   const elegida = d.personas.find((p) => p.usuario === persona);
   const base = elegida ? tareasDePersona(d.tareas, elegida) : d.tareas;
-  // Con una persona elegida, los grupos se leen desde ella: lo que le toca y lo que mandó.
+  // Con una persona elegida, las pestañas se leen desde ella: lo que le toca y lo que mandó.
   const quien: Cuenta = elegida ? { usuario: elegida.usuario, rol: elegida.rol } : d.yo;
   const abiertas = base.filter(estaAbierta);
-  const paraTi = abiertas.filter((t) => leToca(t, quien));
-  const mandaste = abiertas.filter((t) => !leToca(t, quien) && laMande(t, quien));
+  const notas = abiertas.filter((t) => t.tipo === 'nota' && laMande(t, quien));
+  const sinNotas = abiertas.filter((t) => t.tipo !== 'nota');
+  const paraMi = sinNotas.filter((t) => leToca(t, quien));
+  // Lo que mandó y espera a otro; y lo que llegó a su rol y espera a quien lo mandó.
+  const mande = sinNotas.filter((t) => !leToca(t, quien) && (laMande(t, quien) || (t.tipo === 'tarea' && esParaMi(t, quien))));
+  const avisos = sinNotas.filter((t) => t.tipo === 'aviso' && (esParaMi(t, quien) || laMande(t, quien)));
   const delEquipo = d.venTodas && !elegida
-    ? abiertas.filter((t) => !leToca(t, quien) && !laMande(t, quien) && !esParaMi(t, quien)) : [];
-  // Las que llegaron a su rol y le toca contestar a quien la mandó.
-  const esperandoOtro = abiertas.filter((t) => !leToca(t, quien) && !laMande(t, quien) && esParaMi(t, quien));
+    ? sinNotas.filter((t) => !leToca(t, quien) && !laMande(t, quien) && !esParaMi(t, quien)) : [];
   const cerradas = base.filter((t) => !estaAbierta(t));
 
-  const tarjetas = (lista: TareaVista[]) => (
+  // **Los comentarios de 💬, en las mismas pestañas**: al administrador le
+  // tocan los nuevos y los que siguen en curso; a quien lo escribió, la
+  // respuesta que no ha visto. Con una persona elegida no se mezclan.
+  const coms: Comentario[] = elegida || !com ? [] : com.comentarios;
+  const cerrado = (c: Comentario) => c.estado === 'Resuelto' || c.estado === 'No se hará';
+  const comParaMi = coms.filter((c) => (com?.todos ? !cerrado(c) : respuestaSinVer(c)));
+  const comMande = coms.filter((c) => !com?.todos && !cerrado(c) && !respuestaSinVer(c));
+  const comHechos = coms.filter((c) => cerrado(c) && !comParaMi.includes(c));
+
+  const tarjetas = (lista: TareaVista[], comentarios: Comentario[] = []) => (
     <ul className={LISTA_TARJETAS}>
       {lista.map((t) => (
         <TarjetaTarea key={t.id} t={t} d={d} nombre={nombre} paraTexto={paraTexto} onCambio={cargar}
           onPoner={poner} onHecha={avisarHecha} />
       ))}
+      {com && comentarios.map((c) => <TarjetaComentario key={c.id} c={c} d={com} onCambio={cargarComentarios} />)}
     </ul>
   );
 
+  const PESTANAS: { id: Pestana; icono: string; nombre: string; tono: TonoGrupo; n: number; rojo?: boolean; vacia: string;
+    lista: TareaVista[]; comentarios?: Comentario[] }[] = [
+    { id: 'mi', icono: '👉', nombre: elegida ? `Le toca a ${elegida.nombre}` : 'Para mí', tono: 'cielo', rojo: true,
+      n: paraMi.length + comParaMi.length, lista: paraMi, comentarios: comParaMi, vacia: 'No tienes nada pendiente.' },
+    { id: 'mande', icono: '📤', nombre: elegida ? 'Lo que mandó' : 'Lo que mandé', tono: 'morado',
+      n: mande.length + comMande.length, lista: mande, comentarios: comMande, vacia: 'Nada tuyo esperando a otro.' },
+    { id: 'avisos', icono: '📣', nombre: 'Avisos', tono: 'ambar', n: avisos.length, lista: avisos,
+      vacia: 'No hay avisos vigentes.' },
+    ...(elegida ? [] : [{ id: 'notas' as const, icono: '📝', nombre: 'Mis notas', tono: 'oro' as const, n: notas.length, lista: notas,
+      vacia: 'Tu bloc está vacío. Escribe arriba con 📝 Nota para mí.' }]),
+    ...(d.venTodas && !elegida ? [{ id: 'equipo' as const, icono: '👥', nombre: 'Del equipo', tono: 'anil' as const, n: delEquipo.length,
+      lista: delEquipo, vacia: 'Nadie tiene nada abierto entre otros.' }] : []),
+    { id: 'hecho', icono: '✓', nombre: 'Hecho', tono: 'verde', n: cerradas.length + comHechos.length, lista: cerradas,
+      comentarios: comHechos, vacia: 'Todavía no hay nada cerrado.' }
+  ];
+  const actual = PESTANAS.find((x) => x.id === pestana) ?? PESTANAS[0];
+
   return (
     <div className="space-y-3">
-      <BandaSeccion tono="cielo" icono="📋" seccion="Mi panel" titulo="Tareas y comentarios" ayuda={<Ayuda tema="tareas" />} />
+      <BandaSeccion tono="cielo" icono="📋" seccion="Mi panel" titulo="La libreta del equipo" ayuda={<Ayuda tema="tareas" />} />
 
       {/* Escribir, arriba y sin ventana (2026-12-02). */}
       <section className={`${marcoGrupo('oro')} overflow-hidden`} data-escribir>
         <BandaGrupo tono="oro" icono="✍" titulo="Escribir" />
         <div className="p-3"><NuevaTarea d={d} enLinea onCerrar={() => {}} onListo={() => void cargar()} /></div>
       </section>
-
-      <div className="flex flex-wrap items-center gap-2">
-        {d.venTodas && ver === 'tareas' && (
-          <div>
-            <FiltroConBuscador texto="👤 Por persona…" icono="👤" elegido={persona} nombre={elegida?.nombre}
-              cuantos={elegida ? base.length : undefined}
-              opciones={d.personas.map((p) => ({ id: p.usuario, nombre: p.nombre,
-                detalle: d.roles.find((r) => r.rol === p.rol)?.nombre }))}
-              onElegir={setPersona} onSoltar={() => setPersona('')}
-              etiqueta="Buscar persona" vacia="No hay cuentas activas." />
-          </div>
-        )}
-        {/* Los botones que cambian de vista, al extremo derecho y con el marco de la vista (regla de coherencia). */}
-        <div className="flex gap-2 lg:ml-auto" role="group" aria-label="Qué ver">
-          <button type="button" aria-pressed={ver === 'tareas'} onClick={() => cambiarVista('tareas')}
-            className={`${BOTON_VISTA} px-3 ${ver === 'tareas' ? '!bg-oro/25' : ''}`}>📋 Tareas</button>
-          <button type="button" aria-pressed={ver === 'comentarios'} onClick={() => cambiarVista('comentarios')}
-            className={`${BOTON_VISTA} px-3 ${ver === 'comentarios' ? '!bg-oro/25' : ''}`}>
-            💬 Comentarios{avisosComentarios > 0 && (
-              <span className="ml-1.5 rounded-full bg-rojo-fuerte px-2 text-[13px] text-white">{avisosComentarios}</span>
-            )}
-          </button>
-        </div>
-      </div>
       {error && <p className="text-[15px] text-rojo-texto">{error}</p>}
 
       {/* **Los pendientes de cada pantalla, desde acá** (2026-12-01, lo pidió
@@ -246,33 +252,37 @@ export default function TareasVista() {
         )}
       </div>
 
-      {/* Los comentarios se montan siempre (escondidos en la vista de tareas) para contar sus avisos. */}
-      <div hidden={ver !== 'comentarios'}><ComentariosVista onAvisos={setAvisosComentarios} /></div>
-      {ver === 'tareas' && <>
+      {/* **Las pestañas** (2026-12-02, etapa 2): qué mirar. La elegida va
+          rellena de su color —el mismo de la banda de abajo—; el número de
+          *Para mí*, en rojo si hay algo. */}
+      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Qué mirar" data-pestanas>
+        {PESTANAS.map((x) => (
+          <button key={x.id} type="button" role="tab" aria-selected={x.id === actual.id} onClick={() => setPestana(x.id)}
+            className={`tecla flex min-h-[44px] items-center gap-2 rounded-xl border-[3px] px-3 text-[15px] font-bold ${x.id === actual.id
+              ? `${TONO_PESTANA[x.tono]} text-tinta` : 'border-hueso/30 bg-panel hover:border-oro/60'}`}>
+            <span aria-hidden>{x.icono}</span>{x.nombre}
+            <span className={`rounded-full px-2 text-[14px] tabular-nums ${x.rojo && x.n > 0
+              ? 'bg-rojo-fuerte text-white' : x.id === actual.id ? 'bg-tinta text-hueso' : 'bg-hueso/15'}`}>{x.n}</span>
+          </button>
+        ))}
+        {d.venTodas && (
+          <div className="lg:ml-auto">
+            <FiltroConBuscador texto="👤 Por persona…" icono="👤" elegido={persona} nombre={elegida?.nombre}
+              cuantos={elegida ? base.length : undefined}
+              opciones={d.personas.map((p) => ({ id: p.usuario, nombre: p.nombre,
+                detalle: d.roles.find((r) => r.rol === p.rol)?.nombre }))}
+              onElegir={setPersona} onSoltar={() => setPersona('')}
+              etiqueta="Buscar persona" vacia="No hay cuentas activas." />
+          </div>
+        )}
+      </div>
 
-      <Grupo titulo={elegida ? `Le toca a ${elegida.nombre}` : 'Para ti'} icono="👉" tono="cielo"
-        lista={paraTi} vacia="No tienes nada pendiente." tarjetas={tarjetas} />
-      {esperandoOtro.length > 0 && (
-        <Grupo titulo={elegida ? 'A su rol, esperando respuesta' : 'A tu rol, esperando respuesta'} icono="⏳" tono="ambar" lista={esperandoOtro}
-          vacia="" tarjetas={tarjetas} />
-      )}
-      <Grupo titulo={elegida ? `Las que mandó ${elegida.nombre}` : 'Las que mandaste'} icono="📤" tono="morado" lista={mandaste}
-        vacia="No tienes tareas mandadas abiertas." tarjetas={tarjetas} />
-      {d.venTodas && !elegida && (
-        <Grupo titulo="Del equipo" icono="👥" tono="anil" lista={delEquipo}
-          vacia="Nadie tiene tareas abiertas entre otros." tarjetas={tarjetas} />
-      )}
-
-      {cerradas.length > 0 && (
-        <details className={`${marcoGrupo('verde')} overflow-hidden`}>
-          <summary className="tecla block cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            <BandaGrupo como="div" tono="verde" icono="✓" titulo="Hecho · toca para ver" cuantos={cerradas.length} />
-          </summary>
-          <div className="p-3">{tarjetas(cerradas)}</div>
-        </details>
-      )}
-
-      </>}
+      <section className={`${marcoGrupo(actual.tono)} overflow-hidden`} role="tabpanel" data-pestana={actual.id}>
+        <BandaGrupo tono={actual.tono} icono={actual.icono} titulo={actual.nombre} cuantos={actual.n} />
+        <div className="p-3">
+          {actual.n ? tarjetas(actual.lista, actual.comentarios) : <p className="text-[15px] text-hueso/75">{actual.vacia}</p>}
+        </div>
+      </section>
 
       {recien && (
         <div role="status" data-deshacer
@@ -287,21 +297,17 @@ export default function TareasVista() {
   );
 }
 
-function Grupo({ titulo, icono, tono, lista, vacia, tarjetas }: {
-  titulo: string; icono: string; tono: TonoGrupo; lista: TareaVista[]; vacia: string;
-  tarjetas: (l: TareaVista[]) => React.ReactNode;
-}) {
-  return (
-    <section className={`${marcoGrupo(tono)} overflow-hidden`}>
-      <BandaGrupo tono={tono} icono={icono} titulo={titulo} cuantos={lista.length} />
-      <div className="p-3">{lista.length ? tarjetas(lista) : <p className="text-[15px] text-hueso/75">{vacia}</p>}</div>
-    </section>
-  );
-}
+/** El relleno de la pestaña elegida: el color de su sección. */
+const TONO_PESTANA: Record<TonoGrupo, string> = {
+  neutro: 'border-hueso/60 bg-hueso/75', verde: 'border-verde-fuerte bg-verde', cielo: 'border-cielo-fuerte bg-cielo',
+  rosa: 'border-rosa-fuerte bg-rosa', ambar: 'border-ambar-fuerte bg-ambar', morado: 'border-morado-fuerte bg-morado',
+  oro: 'border-oro bg-oro', anil: 'border-anil-fuerte bg-anil', cafe: 'border-cafe-fuerte bg-cafe'
+};
 
 const TEXTO_ACCION: Record<AccionTarea, { boton: string; confirmar: string; pide: string; obligatorio: boolean }> = {
   hecha: { boton: '✓ Hecha', confirmar: '✓ Marcar hecha', pide: 'Una nota, si quieres (opcional)', obligatorio: false },
   comentar: { boton: 'Responder', confirmar: 'Enviar', pide: 'Responder', obligatorio: true },
+  visto: { boton: '👍 Visto', confirmar: '👍 Visto', pide: '', obligatorio: false },
   preguntar: { boton: '❓ Preguntar', confirmar: 'Mandar la pregunta', pide: '¿Qué te falta saber?', obligatorio: true },
   responder: { boton: '↩ Contestar', confirmar: 'Mandar la respuesta', pide: 'Tu respuesta', obligatorio: true },
   anular: { boton: '✕ Anular', confirmar: '✕ Anular la tarea', pide: 'Por qué, si quieres (opcional)', obligatorio: false },
@@ -341,6 +347,12 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
   // contestar son escribir en el hilo (2026-12-02).
   const acciones = (['anular', 'reabrir'] as AccionTarea[]).filter((a) => puedeHacer(t, d.yo, a));
   const marcable = puedeHacer(t, d.yo, 'hecha');
+  const esAviso = t.tipo === 'aviso', esNota = t.tipo === 'nota';
+  const porVer = puedeHacer(t, d.yo, 'visto');
+  // **Quiénes lo vieron** (2026-12-02): de cuántos, para quien lo mandó y quien ve todas.
+  const destinatarios = !esAviso ? [] : d.personas.filter((p) => p.usuario !== t.de
+    && esParaMi(t, { usuario: p.usuario, rol: p.rol }));
+  const vieron = t.vistoPor.filter((v) => v !== t.de);
   const escribe = puedeHacer(t, d.yo, 'comentar');
   const enlace = destinoDelEnlace(t.enlace);
   // Quien la mandó y no la tiene: la da por resuelta (2026-11-28).
@@ -383,6 +395,15 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
         data-tarea={t.id}>
       <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 flex-1 items-start gap-3">
+        {esAviso && (porVer ? (
+          <button type="button" onClick={() => void hacer('visto', '')} disabled={enviando} data-visto
+            aria-label="Marcar visto" title="Marcar visto"
+            className="tecla grid h-11 w-11 shrink-0 place-items-center rounded-xl border-[3px] border-cielo-fuerte bg-panel text-[20px] hover:bg-cielo/15 disabled:opacity-60">
+            <span aria-hidden>👍</span>
+          </button>
+        ) : (
+          <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ambar/20 text-[20px]">📣</span>
+        ))}
         {marcable && (
           <button type="button" onClick={() => void hacer('hecha', '')} disabled={enviando} data-casilla
             aria-label={resuelvoYo ? 'Dar por resuelta' : 'Marcar hecha'} title={resuelvoYo ? 'Dar por resuelta' : 'Marcar hecha'}
@@ -393,7 +414,8 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
         <div className="min-w-0 flex-1 space-y-1">
           <p className="whitespace-pre-line text-[16px] font-semibold leading-snug"><ConLinks texto={t.que} /></p>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-hueso/75">
-            <span>De <b className="text-hueso">{nombre(t.de)}</b> para <b className="text-hueso">{paraTexto(t.para)}</b></span>
+            {esNota ? <span>📝 Nota tuya</span>
+              : <span>De <b className="text-hueso">{nombre(t.de)}</b> para <b className="text-hueso">{paraTexto(t.para)}</b></span>}
             <span className="text-hueso/65">{cuandoCorto(t.creada)}</span>
             {t.plazo && (
               <span className={`rounded-full px-2 text-[13px] font-semibold ${atrasada
@@ -405,9 +427,18 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
             {estado}
             {enlace && <a href={enlace.href} className="tecla rounded-full border border-cielo/60 px-2 text-[13px] text-cielo-texto underline-offset-2 hover:underline">{enlace.texto}</a>}
           </p>
+          {esAviso && (laMande(t, d.yo) || d.venTodas) && (
+            <p className="text-[14px] text-hueso/75" data-visto-por>
+              👁 Visto por <b className="text-hueso">{vieron.length}{destinatarios.length ? ` de ${destinatarios.length}` : ''}</b>
+              {vieron.length > 0 && <>: {vieron.map(nombre).join(', ')}</>}
+            </p>
+          )}
+          {esAviso && !porVer && !laMande(t, d.yo) && loVio(t, d.yo) && (
+            <p className="text-[14px] font-semibold text-verde-texto">✓ Lo viste</p>
+          )}
           {!abierta && t.cerradaPor && (
             <p className="text-[14px] text-hueso/70">
-              {t.estado === ESTADO_TAREA.hecha ? 'Hecha' : 'Anulada'} por {nombre(t.cerradaPor)} · {cuandoCorto(t.cerrada)}
+              {t.estado === ESTADO_TAREA.hecha ? (esNota ? 'Lista' : 'Hecha') : esAviso ? 'Retirado' : 'Anulada'} por {nombre(t.cerradaPor)} · {cuandoCorto(t.cerrada)}
             </p>
           )}
         </div>
@@ -421,7 +452,7 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
               <button key={a} type="button" disabled={enviando}
                 onClick={() => { if (a === 'reabrir') void hacer('reabrir', ''); else { setAccion(a); setTexto(''); setError(''); } }}
                 className="boton min-h-[40px] px-3">
-                {TEXTO_ACCION[a].boton}
+                {a === 'anular' && esAviso ? '✕ Retirar' : a === 'anular' && esNota ? '✕ Borrar' : TEXTO_ACCION[a].boton}
               </button>
             ))}
           </div>
@@ -460,11 +491,12 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
             <button type="button" onClick={() => void mandar()}
               disabled={enviando || (TEXTO_ACCION[accion].obligatorio && !texto.trim())}
               className="boton min-h-[44px] border-oro px-4 font-semibold">
-              {enviando ? 'Guardando…' : TEXTO_ACCION[accion].confirmar}
+              {enviando ? 'Guardando…' : accion === 'anular' && esAviso ? '✕ Retirar el aviso'
+                : accion === 'anular' && esNota ? '✕ Borrar la nota' : TEXTO_ACCION[accion].confirmar}
             </button>
             <button type="button" onClick={() => setAccion('')} className="boton min-h-[44px] px-3">Cancelar</button>
             <span className="text-[14px] text-hueso/70">
-              Se cierra para todos.
+              {esNota ? 'Se va de tu bloc.' : esAviso ? 'Deja de verse para todos.' : 'Se cierra para todos.'}
             </span>
           </div>
         </div>
@@ -483,9 +515,13 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
 }) {
   // *Un rol…* va plegado en la libreta (2026-12-02): se abre con su botón, o si ya hay uno elegido.
   const [verRoles, setVerRoles] = useState(false);
+  // **Qué es** (2026-12-02, etapa 2): una tarea, un aviso o una nota para uno. Al editar, el que ya tiene.
+  const [tipo, setTipo] = useState<TipoTarea>(tarea?.tipo ?? 'tarea');
+  const esAviso = tipo === 'aviso', esNota = tipo === 'nota';
   // **A varios a la vez** (2026-11-27): personas y roles juntos, una sola tarea.
   // Con `tarea`, la misma ventana edita una que ya se mandó (✎ Editar).
   const [para, setPara] = useState<string[]>(() => (tarea ? tarea.para.split('|').map((x) => x.trim()).filter(Boolean) : []));
+  const aTodos = para.includes(PARA_TODOS);
   const [buscando, setBuscando] = useState(false);
   const [que, setQue] = useState(tarea?.que ?? '');
   const [plazo, setPlazo] = useState<string>(tarea?.plazo ?? '');
@@ -497,7 +533,7 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
   const [error, setError] = useState('');
 
   const roles = para.filter((x) => x.startsWith('rol:')).map((x) => x.slice(4));
-  const personas = para.filter((x) => !x.startsWith('rol:'));
+  const personas = para.filter((x) => !x.startsWith('rol:') && x !== PARA_TODOS);
   // 📌 A mí (2026-11-26): un recordatorio para uno mismo, también la cuenta de emergencia.
   const aMi = personas.includes(d.yo.usuario);
   const otras = personas.filter((p) => p !== d.yo.usuario);
@@ -518,12 +554,15 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
       const enlace = dia ? `dia:${dia}` : tarea && !tarea.enlace.startsWith('dia:') ? tarea.enlace : '';
       const r = await fetch('/api/tareas', {
         method: tarea ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...(tarea ? { id: tarea.id, accion: 'editar' } : {}), para: para.join('|'), que, plazo, enlace })
+        body: JSON.stringify({ ...(tarea ? { id: tarea.id, accion: 'editar' } : {}), tipo,
+          para: esNota ? d.yo.usuario : aTodos ? PARA_TODOS : para.join('|'), que, plazo: esAviso || esNota ? '' : plazo, enlace })
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'No se pudo mandar.');
       // En la libreta, la caja queda lista para la siguiente.
-      if (enLinea) { setQue(''); setPara([]); setPlazo(''); setDia(''); setConDia(false); setVerRoles(false); setEnviando(false); }
+      // El tipo elegido se queda: quien manda tres avisos seguidos no lo elige tres veces,
+      // y cambiarlo mientras se manda lo anterior no se pisa.
+      if (enLinea) { setQue(''); setPara((ya) => ya.filter((x) => x === PARA_TODOS)); setPlazo(''); setDia(''); setConDia(false); setVerRoles(false); setEnviando(false); }
       onListo();
     } catch (e) {
       setError((e as Error).message);
@@ -533,46 +572,73 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
 
   const campoQue = (
     <label className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-2">
-      <span className={`${ROTULO} sm:pt-2.5`}>{enLinea ? 'Escribe' : 'Qué hacer'}</span>
+      <span className={`${ROTULO} sm:pt-2.5`}>{enLinea ? 'Escribe' : esNota ? 'La nota' : esAviso ? 'El aviso' : 'Qué hacer'}</span>
       <textarea rows={enLinea ? 2 : 3} maxLength={LARGO_TAREA} value={que} onChange={(e) => setQue(e.target.value)}
-        placeholder="Por ejemplo: llamar a la Constructora Maipo para confirmar los invitados"
+        placeholder={esNota ? 'Por ejemplo: pedirle a Jorge la lista de invitados del 28'
+          : esAviso ? 'Por ejemplo: el domingo abrimos a las 12:30, lleguen media hora antes'
+            : 'Por ejemplo: llamar a la Constructora Maipo para confirmar los invitados'}
         className={CAMPO} />
     </label>
   );
   const rolesALaVista = !enLinea || verRoles || roles.length > 0;
+  // **En el celular la caja parte corta** (2026-12-02): qué es y dónde escribir.
+  // *Para* y *Para cuándo* aparecen al empezar a escribir, así la lista no
+  // queda una pantalla más abajo. En el computador va siempre entera.
+  const corta = enLinea && !que.trim() && !para.length ? 'max-lg:hidden' : '';
 
   const botonMandar = (<>
-          <button type="button" onClick={() => void mandar()} disabled={enviando || !para.length || !que.trim()}
+          <button type="button" onClick={() => void mandar()} disabled={enviando || (!esNota && !para.length) || !que.trim()}
             className="boton boton-relleno min-h-[44px] px-4">
             {enviando ? (tarea ? 'Guardando…' : 'Mandando…') : tarea ? 'Guardar cambios' : enLinea ? 'Mandar' : 'Mandar tarea'}
           </button>
           <span className="text-[14px] text-hueso/70">
-            {partes.length === 1 && aMi ? 'Te queda en tu panel, como recordatorio.' : aQuien ? `Le llega a ${aQuien}${partes.length > 1 ? ': la cierra el primero' : ', en su panel'}.` : 'Elige a quién se la mandas.'}
+            {esNota ? 'Queda en Mis notas: solo la ves tú.' : aTodos ? 'Le llega a todos; cada uno marca 👍 Visto.'
+              : esAviso && aQuien ? `Le llega a ${aQuien}; cada uno marca 👍 Visto.`
+              : partes.length === 1 && aMi ? 'Te queda en tu panel, como recordatorio.' : aQuien ? `Le llega a ${aQuien}${partes.length > 1 ? ': la cierra el primero' : ', en su panel'}.` : 'Elige a quién se la mandas.'}
           </span>
   </>);
 
   const cuerpo = (
       <div className="space-y-3" data-ficha>
+        {enLinea && (
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2" role="group" aria-label="Qué es">
+            <span className={ROTULO}>Qué es</span>
+            <div className="flex flex-wrap gap-2">
+              {([['tarea', '☐ Tarea', 'se hace'], ['aviso', '📣 Aviso', 'se lee'], ['nota', '📝 Nota para mí', 'tu bloc']] as const).map(([id, texto, que2]) => (
+                <button key={id} type="button" aria-pressed={tipo === id} onClick={() => { setTipo(id); if (id !== 'aviso') setPara((ya) => ya.filter((x) => x !== PARA_TODOS)); }}
+                  className={`${BOTON_PARA} ${tipo === id ? 'border-oro bg-oro/15 font-bold' : 'border-hueso/25 bg-panel hover:border-oro/60'}`}>
+                  {texto} <span className="text-[13px] font-normal text-hueso/65">{que2}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {enLinea && campoQue}
-        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-2">
+        {!esNota && <div data-fila-para className={`flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-2 ${corta}`}>
           <span className={`${ROTULO} sm:pt-2.5`}>Para</span>
           <div className="min-w-0 flex-1 space-y-2">
             <div className="relative flex flex-wrap gap-2">
-              <button type="button" aria-pressed={aMi} onClick={() => alternar(d.yo.usuario)}
+              {esAviso && (
+                <button type="button" aria-pressed={aTodos} onClick={() => setPara(aTodos ? [] : [PARA_TODOS])}
+                  className={`${BOTON_PARA} ${aTodos ? 'border-oro bg-oro/15 font-bold' : 'border-hueso/25 bg-panel hover:border-oro/60'}`}>
+                  📣 Todos
+                </button>
+              )}
+              {!aTodos && !esAviso && <button type="button" aria-pressed={aMi} onClick={() => alternar(d.yo.usuario)}
                 className={`${BOTON_PARA} ${aMi ? 'border-oro bg-oro/15 font-bold' : 'border-hueso/25 bg-panel hover:border-oro/60'}`}>
                 📌 A mí
-              </button>
-              {otras.map((u) => (
+              </button>}
+              {!aTodos && otras.map((u) => (
                 <button key={u} type="button" aria-pressed onClick={() => alternar(u)} title="Sacarla de la tarea"
                   className={`${BOTON_PARA} border-oro bg-oro/15 font-bold`}>
                   👤 {nombrePersona(u)} <span aria-hidden className="text-hueso/65">✕</span>
                 </button>
               ))}
-              <button type="button" onClick={() => setBuscando((b) => !b)}
+              {!aTodos && <button type="button" onClick={() => setBuscando((b) => !b)}
                 className={`${BOTON_PARA} border-hueso/25 bg-panel hover:border-oro/60`}>
-                👤 {otras.length ? '+ Otra persona…' : 'Otra persona…'}
-              </button>
-              {enLinea && !rolesALaVista && (
+                👤 {otras.length ? '+ Otra persona…' : esAviso ? 'Una persona…' : 'Otra persona…'}
+              </button>}
+              {enLinea && !rolesALaVista && !aTodos && (
                 <button type="button" onClick={() => setVerRoles(true)}
                   className={`${BOTON_PARA} border-hueso/25 bg-panel hover:border-oro/60`}>
                   👥 Un rol…
@@ -588,7 +654,7 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
                 </div>
               )}
             </div>
-            {rolesALaVista && <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Y a uno o varios roles enteros">
+            {rolesALaVista && !aTodos && <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Y a uno o varios roles enteros">
               <span className="text-[14px] text-hueso/70">y a todos los</span>
               {d.roles.map((r) => {
                 const elegido = roles.includes(r.rol);
@@ -602,7 +668,7 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
               })}
             </div>}
           </div>
-        </div>
+        </div>}
 
         {!enLinea && campoQue}
         {(!enLinea || conDia) && <div className="flex flex-wrap items-center gap-2 sm:pl-[8rem]">
@@ -620,10 +686,12 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
           )}
         </div>}
 
-        <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
+        <div className={`flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 ${corta}`}>
+          {tipo === 'tarea' && <>
           <span className={ROTULO}>Para cuándo</span>
           <ElegirFecha valor={plazo} onCambio={setPlazo} hoy={d.hoy} etiqueta="Para cuándo" sinFecha="Sin plazo" />
-          {enLinea && !conDia && (
+          </>}
+          {enLinea && !conDia && tipo === 'tarea' && (
             <button type="button" onClick={() => setConDia(true)} className="boton min-h-[40px] px-3 text-[14px]">
               📅 Unir a un día…
             </button>
@@ -642,7 +710,7 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
   );
   if (enLinea) return cuerpo;
   return (
-    <Dialogo titulo={tarea ? '✎ Editar la tarea' : '📋 Nueva tarea'} onCerrar={onCerrar} ancho="max-w-3xl">
+    <Dialogo titulo={!tarea ? '📋 Nueva tarea' : esNota ? '✎ Editar la nota' : esAviso ? '✎ Editar el aviso' : '✎ Editar la tarea'} onCerrar={onCerrar} ancho="max-w-3xl">
       {cuerpo}
     </Dialogo>
   );

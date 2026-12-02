@@ -400,32 +400,36 @@ export const AYUDAS: Record<string, Ayuda> = {
     ]
   },
   tareas: {
-    titulo: 'Mi panel: tareas y comentarios',
+    titulo: 'Mi panel: la libreta del equipo',
     cuerpo: [
       'Es la primera pantalla al entrar. Arriba, 🔔 Pendientes de Reservas y de Cotizaciones te llevan a lo que '
       + 'tienes que trabajar en cada una, con cuántos son —en rojo si algo está atrasado—; si no hay ninguno, '
       + 'ese botón no sale. Al encargado de pagos le muestra además a quién falta pagarle.',
-      'Es la libreta del equipo: lo que alguien te pide hacer y lo que tú pides a otros. Cada tarea es una cosa por '
-      + 'hacer, con su plazo si lo tiene, y debajo lleva su hilo: lo que se fueron diciendo.',
-      'Arriba, Para ti: lo que te toca ahora, también una tarea que mandaste y en la que te escribieron. Abajo, '
-      + 'Las que mandaste, con cómo va cada una. Las atrasadas van primero, en rojo.',
+      'La libreta guarda tres cosas. ☐ Tarea: algo que se hace, con su plazo si lo tiene. 📣 Aviso: algo que se lee; '
+      + 'cada uno marca 👍 Visto y quien lo mandó ve quiénes lo vieron. 📝 Nota para mí: tu bloc, que solo ves tú.',
+      'Cada una lleva debajo su hilo: lo que se fueron diciendo.',
+      'Las pestañas dicen qué mirar. Para mí: lo que te toca ahora, también un aviso que no has visto y una tarea tuya en la que te '
+      + 'escribieron. Lo que mandé: lo tuyo que espera a otro. Avisos: los que siguen vigentes. Mis notas. Hecho: lo cerrado.',
       'Una tarea a un rol entero (todos los encargados de turno, por ejemplo) la cierra el primero que la hace, y '
-      + 'queda a su nombre.',
-      '💬 Comentarios, al lado, son los que se mandan con Coméntame. Cada uno ve los suyos y la respuesta '
-      + '(✓ Entendido apaga el aviso de la portada). El administrador ve todos: '
-      + 'los contestan, les ponen estado y prioridad, y con 📋 Pasar a tarea se lo encargan a alguien.'
+      + 'queda a su nombre. Un aviso no lo cierra nadie por otro: lo retira quien lo mandó.',
+      'Los comentarios que se mandan con 💬 Coméntame están en las mismas pestañas. Quien lo escribió ve cómo va y la respuesta '
+      + '(✓ Entendido apaga el aviso de la portada). El administrador ve todos en Para mí: los contesta, con 📋 Pasar a tarea se lo '
+      + 'encarga a alguien y, con ⚙ Estado y prioridad, les pone estado y prioridad.'
     ],
     pasos: [
-      'Para mandar una, escribe en la caja de arriba, elige a quién —📌 A mí, una o varias personas con el buscador, o 👥 Un rol… para uno o varios roles enteros, todos juntos; la cierra el primero— y, si quieres, '
-      + 'para cuándo: desde el día siguiente al plazo, si sigue abierta, se pone roja como atrasada. Mandar la deja en el panel de cada uno. '
+      'Para escribir, elige arriba qué es —☐ Tarea, 📣 Aviso o 📝 Nota para mí— y escribe en la caja.',
+      'Una tarea: a quién —📌 A mí, una o varias personas con el buscador, o 👥 Un rol… para uno o varios roles enteros, todos juntos; la cierra el primero— y, si quieres, '
+      + 'para cuándo: desde el día siguiente al plazo, si sigue abierta, se pone roja como atrasada. '
       + '📅 Unir a un día… es aparte y opcional: la tarea trae un botón a la página de ese día.',
-      'Para marcarla hecha, aprieta su casilla verde: se cierra al tiro, sin preguntar. Si fue sin querer, abajo queda ↺ Deshacer unos segundos. '
+      'Un aviso: a 📣 Todos, a una persona o a un rol. No tiene plazo. Quien lo recibe aprieta 👍 y deja de salirle en Para mí; sigue en Avisos hasta que lo retires.',
+      'Una nota para mí no pide nada más: Mandar la deja en Mis notas.',
+      'Para marcar una tarea hecha, aprieta su casilla verde: se cierra al tiro, sin preguntar. Si fue sin querer, abajo queda ↺ Deshacer unos segundos. '
       + 'Si te entregaron lo que pediste, la casilla también es tuya: queda resuelta a tu nombre.',
-      'Si te falta algo o quieres avisar cómo va, escribe en Responder…, dentro de la tarea, y Enviar. La tarea sigue abierta y el otro la ve en su Para ti.',
-      'Mientras está abierta, quien la mandó la puede ✎ Editar: qué hacer, para quién y el plazo. Quien la recibió ve que cambió.',
-      'Mientras está abierta, quien la mandó la puede ✕ Anular (pregunta antes: se cierra para todos); hecha, ↺ Reabrir si quedó algo a medias.'
+      'Si te falta algo o quieres avisar cómo va, escribe en Responder…, dentro de la tarea o del aviso, y Enviar. Sigue abierta y el otro la ve en su Para mí.',
+      'Mientras está abierta, quien la mandó la puede ✎ Editar: qué dice, para quién y el plazo. Quien la recibió ve que cambió.',
+      'Quien la mandó puede ✕ Anular una tarea o ✕ Retirar un aviso (pregunta antes: se cierra para todos); una tarea hecha, ↺ Reabrir si quedó algo a medias.'
     ],
-    ojo: 'La gerencia general y el administrador ven todas las tareas, con un filtro por persona. Los comentarios de todos los ve solo el administrador.'
+    ojo: 'La gerencia general y el administrador ven todas las tareas y los avisos, con un filtro por persona; las notas de otro no las ve nadie. Los comentarios de todos los ve solo el administrador.'
   },
   informe: {
     titulo: 'El informe para pagar',

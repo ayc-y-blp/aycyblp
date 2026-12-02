@@ -601,9 +601,14 @@ H['Importar reservas'] = [
 ];
 
 // **Las tareas internas** (2026-11-26): una de cada caso, con el reloj del ejemplo (vie 13-11-2026).
-const tarea = (t) => tar.filaTarea(tar.ENCABEZADO_TAREAS, { enlace: '', conversacion: [], cerradaPor: '', cerrada: '',
+const tarea = (t) => tar.filaTarea(tar.ENCABEZADO_TAREAS, { enlace: '', conversacion: [], cerradaPor: '', cerrada: '', tipo: 'tarea', vistoPor: [],
   estado: 'Pendiente', plazo: '', ...t });
 H['Tareas'] = [tar.ENCABEZADO_TAREAS,
+  // La libreta, etapa 2 (2026-12-02): un aviso a todos, visto por dos, y una nota de la administradora.
+  tarea({ id: 'T-EJ7', creada: '2026-11-13 09:40', de: 'Rodrigo Vera', para: 'todos', tipo: 'aviso', vistoPor: ['Marcela Díaz', 'Jorge'],
+    que: 'El domingo 15 abrimos a las 12:30 por el evento de la mañana. Lleguen media hora antes.' }),
+  tarea({ id: 'T-EJ8', creada: '2026-11-13 11:15', de: 'Paula Fuentes', para: 'Paula Fuentes', tipo: 'nota',
+    que: 'Pedirle a Jorge la lista de invitados del 28 antes del miércoles.' }),
   tarea({ id: 'T-EJ1', creada: '2026-11-10 09:12', de: 'Rodrigo Vera', para: 'Marcela Díaz', plazo: '2026-11-12',
     que: 'Revisar con el proveedor el carbón para el sábado 14: que llegue el viernes en la tarde.' }),
   tarea({ id: 'T-EJ2', creada: '2026-11-12 18:40', de: 'Paula Fuentes', para: 'Jorge', plazo: '2026-11-16',
