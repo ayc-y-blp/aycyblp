@@ -73,7 +73,7 @@ export function marcoTarjeta(abierta: boolean, tono: TonoTarjeta = 'normal', ten
  * ahora son el mismo marco de grupo, en su color: 3px, el tono fuerte y el
  * fondo apenas teñido. `true` sigue siendo el ámbar de *falta gente*.
  */
-export type TonoGrupo = 'neutro' | 'verde' | 'cielo' | 'rosa' | 'ambar' | 'morado' | 'oro';
+export type TonoGrupo = 'neutro' | 'verde' | 'cielo' | 'rosa' | 'ambar' | 'morado' | 'oro' | 'anil';
 const COLOR_GRUPO: Record<TonoGrupo, string> = {
   neutro: 'border-hueso/60 bg-hueso/[0.03]',
   verde: 'border-verde-fuerte/80 bg-verde/[0.06]',
@@ -81,11 +81,40 @@ const COLOR_GRUPO: Record<TonoGrupo, string> = {
   rosa: 'border-rosa-fuerte/80 bg-rosa/[0.06]',
   ambar: 'border-ambar-fuerte bg-ambar/5',
   morado: 'border-morado-fuerte/80 bg-morado/[0.08]',
-  oro: 'border-oro/80 bg-oro/[0.05]'
+  oro: 'border-oro/80 bg-oro/[0.05]',
+  anil: 'border-anil-fuerte/80 bg-anil/[0.07]'
 };
 export function marcoGrupo(tono: boolean | TonoGrupo = false): string {
   const t: TonoGrupo = tono === true ? 'ambar' : tono === false ? 'neutro' : tono;
   return `rounded-2xl border-[3px] shadow-md ${COLOR_GRUPO[t]}`;
+}
+
+/**
+ * **La banda de color de una sección** (2026-12-02, regla del cliente: *"distinga
+ * las distintas secciones más por colores y contrastes… se tiene que ver como
+ * un videojuego"*). Va arriba de un grupo con `marcoGrupo(tono)` y
+ * `overflow-hidden`: una franja rellena del color de la sección, con su ícono,
+ * su título y cuántos trae en una ficha. Cada sección de una pantalla lleva
+ * **su propio color**, así se sabe dónde se está sin leer. La letra va en
+ * `tinta`, que contrasta con el relleno en el tema claro y en el oscuro.
+ */
+const COLOR_BANDA: Record<TonoGrupo, string> = {
+  neutro: 'bg-hueso/75', verde: 'bg-verde', cielo: 'bg-cielo', rosa: 'bg-rosa', ambar: 'bg-ambar',
+  morado: 'bg-morado', oro: 'bg-oro', anil: 'bg-anil'
+};
+export function BandaGrupo({ tono, icono, titulo, cuantos, como: Como = 'h2', className = '' }: {
+  tono: TonoGrupo; icono: string; titulo: string; cuantos?: number; como?: 'h2' | 'div'; className?: string;
+}) {
+  return (
+    <Como data-banda-grupo={tono}
+      className={`flex min-h-[40px] items-center gap-2 px-3 py-1.5 text-[16px] font-extrabold uppercase leading-tight tracking-wide text-tinta ${COLOR_BANDA[tono]} ${className}`}>
+      <span aria-hidden className="text-[18px]">{icono}</span>
+      <span className="min-w-0 flex-1">{titulo}</span>
+      {cuantos !== undefined && (
+        <span className="rounded-full bg-tinta px-2.5 text-[15px] tabular-nums text-hueso">{cuantos}</span>
+      )}
+    </Como>
+  );
 }
 
 /** El título de un grupo: el nombre del puesto, en negrita y un punto más grande. */

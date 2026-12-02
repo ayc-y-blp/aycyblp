@@ -36,7 +36,7 @@ import BuscarEnLista from './BuscarEnLista';
 import { FiltroConBuscador } from './BotonPorVendedor';
 import ComentariosVista from './ComentariosVista';
 import { BOTON_VISTA } from './filaCotizacion';
-import { marcoGrupo, marcoTarjeta, TITULO_GRUPO, LISTA_TARJETAS } from './TarjetaLista';
+import { marcoGrupo, marcoTarjeta, BandaGrupo, LISTA_TARJETAS, type TonoGrupo } from './TarjetaLista';
 import CasillerosPagos from './CasillerosPagos';
 import { BOTON_PENDIENTES } from './BotonPendientes';
 import { puede, type Rol } from '@/lib/auth';
@@ -202,8 +202,9 @@ export default function TareasVista() {
       <BandaSeccion tono="cielo" icono="📋" seccion="Mi panel" titulo="Tareas y comentarios" ayuda={<Ayuda tema="tareas" />} />
 
       {/* Escribir, arriba y sin ventana (2026-12-02). */}
-      <section className={`${marcoGrupo('cielo')} p-3`} data-escribir>
-        <NuevaTarea d={d} enLinea onCerrar={() => {}} onListo={() => void cargar()} />
+      <section className={`${marcoGrupo('oro')} overflow-hidden`} data-escribir>
+        <BandaGrupo tono="oro" icono="✍" titulo="Escribir" />
+        <div className="p-3"><NuevaTarea d={d} enLinea onCerrar={() => {}} onListo={() => void cargar()} /></div>
       </section>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -252,22 +253,22 @@ export default function TareasVista() {
       <Grupo titulo={elegida ? `Le toca a ${elegida.nombre}` : 'Para ti'} icono="👉" tono="cielo"
         lista={paraTi} vacia="No tienes nada pendiente." tarjetas={tarjetas} />
       {esperandoOtro.length > 0 && (
-        <Grupo titulo={elegida ? 'A su rol, esperando respuesta' : 'A tu rol, esperando respuesta'} icono="⏳" tono="neutro" lista={esperandoOtro}
+        <Grupo titulo={elegida ? 'A su rol, esperando respuesta' : 'A tu rol, esperando respuesta'} icono="⏳" tono="ambar" lista={esperandoOtro}
           vacia="" tarjetas={tarjetas} />
       )}
-      <Grupo titulo={elegida ? `Las que mandó ${elegida.nombre}` : 'Las que mandaste'} icono="📤" tono="neutro" lista={mandaste}
+      <Grupo titulo={elegida ? `Las que mandó ${elegida.nombre}` : 'Las que mandaste'} icono="📤" tono="morado" lista={mandaste}
         vacia="No tienes tareas mandadas abiertas." tarjetas={tarjetas} />
       {d.venTodas && !elegida && (
-        <Grupo titulo="Del equipo" icono="👥" tono="neutro" lista={delEquipo}
+        <Grupo titulo="Del equipo" icono="👥" tono="anil" lista={delEquipo}
           vacia="Nadie tiene tareas abiertas entre otros." tarjetas={tarjetas} />
       )}
 
       {cerradas.length > 0 && (
-        <details className={`${marcoGrupo()} p-3`}>
-          <summary className={`${TITULO_GRUPO} tecla flex min-h-[40px] cursor-pointer items-center gap-2`}>
-            ✓ Cerradas · {cerradas.length}
+        <details className={`${marcoGrupo('verde')} overflow-hidden`}>
+          <summary className="tecla block cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <BandaGrupo como="div" tono="verde" icono="✓" titulo="Hecho · toca para ver" cuantos={cerradas.length} />
           </summary>
-          <div className="mt-2">{tarjetas(cerradas)}</div>
+          <div className="p-3">{tarjetas(cerradas)}</div>
         </details>
       )}
 
@@ -287,13 +288,13 @@ export default function TareasVista() {
 }
 
 function Grupo({ titulo, icono, tono, lista, vacia, tarjetas }: {
-  titulo: string; icono: string; tono: 'cielo' | 'neutro'; lista: TareaVista[]; vacia: string;
+  titulo: string; icono: string; tono: TonoGrupo; lista: TareaVista[]; vacia: string;
   tarjetas: (l: TareaVista[]) => React.ReactNode;
 }) {
   return (
-    <section className={`${marcoGrupo(tono)} space-y-2 p-3`}>
-      <h2 className={TITULO_GRUPO}>{icono} {titulo} · {lista.length}</h2>
-      {lista.length ? tarjetas(lista) : <p className="text-[15px] text-hueso/65">{vacia}</p>}
+    <section className={`${marcoGrupo(tono)} overflow-hidden`}>
+      <BandaGrupo tono={tono} icono={icono} titulo={titulo} cuantos={lista.length} />
+      <div className="p-3">{lista.length ? tarjetas(lista) : <p className="text-[15px] text-hueso/75">{vacia}</p>}</div>
     </section>
   );
 }
@@ -428,7 +429,7 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
       </div>
 
       {t.conversacion.some((m) => m.texto) && (
-        <ul className="space-y-1 border-l-[3px] border-hueso/20 pl-3">
+        <ul className="space-y-1 rounded-r-lg border-l-4 border-cielo-fuerte bg-cielo/[0.07] py-1 pl-3 pr-2">
           {t.conversacion.filter((m) => m.texto).map((m, i) => (
             <li key={i} className="text-[14px] leading-snug">
               <span className="text-hueso/65">{[nombre(m.quien), PALABRA_MENSAJE[m.tipo]].filter(Boolean).join(' ')} · {cuandoCorto(m.cuando)}: </span>

@@ -16,6 +16,18 @@ revisan antes de cada cambio en esta carpeta.
   lo que se usa seguido; 40px en el celular, 2026-11-21), letra de 13px o más donde hay un dato, se
   distingue por forma y no solo por color, un solo botón relleno por vista,
   y tres tamaños: hito, acción y secundario.
+- **Se ve como un videojuego: cada sección, su color** (regla del cliente,
+  2026-12-02: *"distinga las distintas secciones más por colores y contrastes…
+  no te debería tener que decir esto. Se tiene que ver como un videojuego. Eso
+  tiene que ser la regla. Para que la generación actual pueda interactuar con
+  este sistema"*). En una pantalla, **cada sección lleva un color propio y una
+  banda rellena arriba** con su ícono, su título en mayúscula y cuántos trae
+  (`BandaGrupo` con `marcoGrupo(tono)`, en `TarjetaLista`): se sabe dónde se
+  está sin leer. Dos secciones vecinas nunca van las dos en gris. El color
+  dice qué es —dorado donde se escribe, celeste lo que te toca, ámbar lo que
+  espera, morado lo que mandaste, verde lo hecho—, y **el contraste es de
+  verdad**: relleno pleno con letra que se lee al sol, no un tinte al 5%. Una
+  pantalla nueva nace así; una vieja se pasa la primera vez que se toca.
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla** (regla del cliente,
@@ -1638,6 +1650,15 @@ lista** y **hecha de un toque con *Deshacer***.
   no se relee toda la lista.
 - **La regla de autoguardado ganó un párrafo**: lo que no está en la lista de
   lo que se confirma y se puede devolver va de un toque con *↺ Deshacer*.
+- **Cada sección, su color** (el mismo día, regla nueva del cliente: *"se
+  tiene que ver como un videojuego"*): *✍ Escribir* en dorado, *👉 Para ti* en
+  celeste, *⏳ A tu rol, esperando respuesta* en ámbar, *📤 Las que mandaste* en
+  morado, *👥 Del equipo* en añil y *✓ Hecho* en verde; en Comentarios, *Nuevos*
+  y *Tus comentarios* en rosado, *En curso* en ámbar y *Cerrados* en verde.
+  Cada una con su banda rellena (`BandaGrupo`, pieza nueva en `TarjetaLista`;
+  `marcoGrupo` ganó el tono `anil`). El hilo de cada tarea va con fondo
+  celeste. **Las demás pantallas con grupos en gris quedan por pasar**: se le
+  pregunta al cliente cuáles primero.
 - **Lecturas de Google**: las mismas (escribir en el hilo relee `Tareas`, como
   toda acción). **Permisos y columnas**: ninguno. **Ayuda**: el `?` de *Mi
   panel*. **Ventanas**: `v-nueva-tarea` y `v-nueva-tarea-varios` miden la caja

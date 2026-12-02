@@ -1023,7 +1023,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *Deshacer* en vez de doble confirmación. **Decidido para las etapas que
   siguen**: (2) avisos con *👍 Visto*, notas para mí y los comentarios de 💬 en
   la misma lista; (3) refresco solo y el link personal de trabajadores y
-  colaboradores (leen, marcan y responden; no mandan). PR #428. Ver
+  colaboradores (leen, marcan y responden; no mandan). PR #428. **Dos reglas
+  nuevas el mismo día**: *apenas hay un link de prueba, se manda* y *se ve como
+  un videojuego: cada sección, su color* (banda rellena `BandaGrupo`; por ahora
+  solo en Mi panel, las demás pantallas quedan por pasar). Ver
   `panel/CLAUDE.md`, "La libreta del equipo, etapa 1".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
@@ -2172,6 +2175,8 @@ misma pasada.
   (**44px** lo que se usa seguido; **40px en el celular**), **letra de 13px o
   más** donde hay un dato, se distingue por forma y no solo por color, **un
   solo botón relleno por vista**, y tres tamaños: hito, acción y secundario.
+- **Se ve como un videojuego: cada sección, su color** (02-12-2026): banda
+  rellena con ícono, título y cuántos (`BandaGrupo`); contraste de verdad.
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla**: se mide en 1280×650 (y,

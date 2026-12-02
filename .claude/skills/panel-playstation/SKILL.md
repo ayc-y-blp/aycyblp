@@ -28,6 +28,13 @@ Lo que se puede medir, se mide con una prueba y no con la memoria.
   grueso ni esquinas de botón (una pastilla fina).
 - Los números que se miran de lejos van grandes.
 
+- **Se ve como un videojuego: cada sección, su color.** En una pantalla, cada
+  sección lleva un color propio y una **banda rellena** arriba con su ícono, su
+  título y cuántos trae; dos secciones vecinas nunca van las dos en gris. El
+  color dice qué es (donde se escribe, lo que te toca, lo que espera, lo
+  hecho) y el contraste es de verdad: relleno pleno, no un tinte al 5%. Es para
+  que quien creció con juegos sepa dónde está sin leer.
+
 ## 2. Flujos simples
 
 Pocos pasos, botones a la vista en vez de desplegables, y **una frase que
