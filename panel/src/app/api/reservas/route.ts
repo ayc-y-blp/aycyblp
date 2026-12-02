@@ -18,7 +18,9 @@ import { anotar, fichaDeReserva } from '@/lib/datos';
 import { leerPresupuestos, leerLineasPresupuesto, leerClientes, leerVendedores, leerTareas, leerComentarios } from '@/lib/datos';
 import { HOJA_VENDEDORES } from '@/lib/vendedores';
 import { HOJA_CLIENTES } from '@/lib/clientes';
-import { leerReservas, crearReserva, leerMenus, abrirElDiaSiHaceFalta, reservasDeCotizaciones,
+import { leerCobros } from '@/lib/datos';
+import { HOJA_COBROS, type Cobro } from '@/lib/cobros';
+import { leerReservas, crearReserva, primerPagoDeReserva, leerMenus, abrirElDiaSiHaceFalta, reservasDeCotizaciones,
          leerFechas, leerConfig } from '@/lib/datos';
 import { comoIngresar, acordadosPorReserva } from '@/lib/fudo';
 import { ASISTENCIA, ESTADO_PAGO } from '@/lib/columnas';
@@ -32,16 +34,17 @@ import { showAparte, textoShowAparte, leerPrecios, textoPrecios } from '@/lib/me
 
 export const dynamic = 'force-dynamic';   // nunca cachear: son datos vivos
 
-export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CLIENTES, HOJA_VENDEDORES, HOJA_TAREAS, HOJA_COMENTARIOS], async function GET(req: Request) {
+export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CLIENTES, HOJA_VENDEDORES, HOJA_TAREAS, HOJA_COMENTARIOS, HOJA_COBROS], async function GET(req: Request) {
   const no = await exigirVer(req, 'ver');
   if (no) return no;
   try {
     // Los menus viajan junto a las reservas: las dos vistas que leen esto
     // los necesitan para agrupar, y asi no hay una peticion mas.
-    const [reservas, menus, deCot, presupuestos, lineasCot, clientes, fichas, tareas, comentarios] = await Promise.all([
+    const [reservas, menus, deCot, presupuestos, lineasCot, clientes, fichas, tareas, comentarios, cobros] = await Promise.all([
       leerReservas(), leerMenus(), reservasDeCotizaciones().catch(() => new Map<string, string>()),
       leerPresupuestos().catch(() => []), leerLineasPresupuesto().catch(() => []), leerClientes().catch(() => []),
-      leerVendedores().catch(() => []), leerTareas().catch(() => []), leerComentarios().catch(() => [])
+      leerVendedores().catch(() => []), leerTareas().catch(() => []), leerComentarios().catch(() => []),
+      leerCobros().catch(() => [])
     ]);
     // **Lo acordado en la cotización ganada** (2026-11-20): va dentro de la
     // caja de Fudo, así que el recorte de `privacidad.ts` lo saca junto con
@@ -114,7 +117,22 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HO
     const quien = await quienEs(req);
     const alcance = alcanceDeContacto(quien.rol, quien.gerencia);
     const h = hoy();
+    // **Los pagos en etapas de cada reserva a mano** (2026-12-02,
+    // `lib/pagosReserva.ts`), a quien ve la plata de esa reserva: la misma
+    // regla de `recortarReserva()`. `Cobros` viene en la tanda.
+    const pagos: Record<string, Omit<Cobro, 'fila'>[]> = {};
+    for (const c of cobros) {
+      if (!c.reserva) continue;
+      const r = reservas.find((x) => x.id === c.reserva);
+      if (!r) continue;
+      const propia = esSuya(quien.usuario, r.anotadaPor) || esSuya(quien.usuario, vendedorDe[r.id] ?? '');
+      if (alcance === 'nada' || (alcance === 'propio' && !propia)) continue;
+      const { fila: _f, ...sinFila } = c;
+      (pagos[c.reserva] ??= []).push(sinFila);
+    }
+    for (const lista of Object.values(pagos)) lista.sort((a, b) => (a.fecha + a.cuando).localeCompare(b.fecha + b.cuando));
     return NextResponse.json({
+      pagos,
       reservas: reservas.map((r) => recortarReserva({ ...r, ingreso: comoIngresar(r, menus, deCot.has(r.id), acordados.get(r.id)) },
         alcance, { hoy: h, propia: esSuya(quien.usuario, r.anotadaPor) || esSuya(quien.usuario, vendedorDe[r.id] ?? '') })),
       menus: sinCostos(menus), dia, capacidadMaxima, firma: firmaDe(reservas, fechas), apertura, abierto, descuentos,
@@ -223,6 +241,14 @@ export const POST = conLecturas([], async function POST(req: Request) {
         abonado: b.estadoPago === ESTADO_PAGO.abonado && Number(b.abonado) > 0 ? Math.round(Number(b.abonado)) : null
       }, quien.usuario, ahoraEnChile(), puede(quien.rol as Rol, 'pagar'))
     });
+    // **Nace con su primer pago** (2026-12-02, los pagos en etapas): *Pagada*
+    // o *Abonada* es un pago que llegó, y queda en su lista para subirle el
+    // comprobante después. Si falla, la reserva ya quedó con su estado.
+    await primerPagoDeReserva({
+      id, fecha: b.fecha, estadoPago: b.estadoPago ?? '', notaPago: String(b.notaPago ?? '').trim(),
+      monto: b.monto == null || b.monto === '' ? null : Number(b.monto),
+      abonado: b.estadoPago === ESTADO_PAGO.abonado && Number(b.abonado) > 0 ? Math.round(Number(b.abonado)) : null
+    }, quien.usuario).catch((e) => console.error('[reservas:primer pago]', e));
     await abrirElDiaSiHaceFalta(b.fecha);
     // **Quien reserva queda en Clientes** (2026-11-30, `fichaDeReserva()`), a
     // nombre de quien la anotó. Si falla, la reserva ya quedó.

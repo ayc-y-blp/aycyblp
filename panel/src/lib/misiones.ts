@@ -232,7 +232,7 @@ const PAGOS: Mision[] = [
     intro: 'En cada cotización, el paso Envío lleva los pagos del cliente con su comprobante. Tú los revisas. Lo que anotan otros —pagos de reservas, descuentos, cuentas, acuerdos adicionales— te llega además a la bandeja de la portada.',
     puntos: [
       'El pago: las condiciones y lo que ya pagó el cliente.',
-      'Anota lo que pagó: el anticipo, todo u otro monto, con su comprobante. Una devolución es un pago en negativo.',
+      'Anota cada pago aparte —el 1º anticipo, el 2º, el pago final— con su fecha, cómo pagó y su comprobante. Sin comprobante queda marcado para subirlo después. Una devolución es un pago en negativo.',
       'Cuánto es el anticipo y hasta cuándo se paga el saldo.'
     ],
     probar: { texto: 'Abrir Cotizaciones', url: '/presupuestos' }

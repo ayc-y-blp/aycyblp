@@ -73,9 +73,11 @@ import { COL_TAREAS, HOJA_TAREAS, ENCABEZADO_TAREAS, leerTareasDe, filaTarea, nu
 import { HOJA_NOTAS, ENCABEZADO_NOTAS, leerNotasDe, filaNota, nuevoIdNota, type Nota } from './notas.ts';
 import { HOJA_VENDEDORES, ENCABEZADO_VENDEDORES, COL_VENDEDORES, nuevoIdSocio, leerVendedoresDe, filaVendedor, fichaDe, baseDeVenta,
          comisionDe, marcaComision, confirmadaEl, cuentasQueVenden, type FichaVendedor } from './vendedores.ts';
-import { HOJA_COBROS, ENCABEZADO_COBROS, leerCobrosDe, filaCobro, cobrosDe, estadoCobros,
+import { HOJA_COBROS, ENCABEZADO_COBROS, leerCobrosDe, filaCobro, cobrosDe, estadoCobros, type CobroNuevo,
+  cobrosDeReserva, nombreDelPago, nuevoIdCobro, CONCEPTO_COBRO,
          type Cobro } from './cobros.ts';
-import { liberaCupo, pagoPorCobros } from './pagos.ts';
+import { liberaCupo, pagoPorCobros, esCanje } from './pagos.ts';
+import { marcasDePago, partesMarca } from './plata.ts';
 import { ESTADO_PAGO } from './columnas.ts';
 import {
   HOJA_COLABORADORES, HOJA_ACTIVIDADES, ENCABEZADO_ACTIVIDADES,
@@ -2087,7 +2089,7 @@ export async function leerCobros(): Promise<Cobro[]> {
   }
 }
 
-export async function anotarCobro(c: Omit<Cobro, 'fila'>): Promise<void> {
+export async function anotarCobro(c: CobroNuevo): Promise<void> {
   const filas = await asegurarEncabezado(HOJA_COBROS, ENCABEZADO_COBROS);
   const enc = await asegurarColumnas(HOJA_COBROS, filas[0] ?? ENCABEZADO_COBROS, ENCABEZADO_COBROS);
   await agregarFilas(HOJA_COBROS, [filaCobro(enc, c)]);
@@ -2164,6 +2166,73 @@ export async function cancelarReservaDe(idReserva: string): Promise<boolean> {
   if (fila < 2) return false;
   await editarReserva(fila, { estadoPago: ESTADO_PAGO.cancelado });
   return true;
+}
+
+/**
+ * **El pago de una reserva anotada a mano, según sus pagos** (2026-12-02,
+ * los pagos en etapas): *Pagada* cuando cubren el monto, *Abonada* con lo
+ * pagado mientras falte, *Por pagar* sin pagos. Deja las marcas de la plata
+ * (`marcasDePago()`) a nombre de quien anotó, así la reserva le llega a pagos
+ * como siempre. Una que liberó su lugar no se toca.
+ */
+export async function actualizarPagoDeReservaAMano(
+  idReserva: string, quien: { usuario: string; esPagos: boolean }
+): Promise<void> {
+  if (!idReserva) return;
+  const [filas, cobros] = await Promise.all([leerHoja(HOJA_RESERVAS, true), leerCobros()]);
+  const fila = buscarFilaPorId(filas, filas[0] ?? [], idReserva);
+  if (fila < 2) return;
+  const r = leerReservasDe(filas).find((x) => x.fila === fila);
+  if (!r || liberaCupo(r.estadoPago)) return;
+  const pagado = cobrosDeReserva(cobros, idReserva).reduce((n, c) => n + c.monto, 0);
+  const { estado, abonado } = pagoPorCobros(Number(r.monto) || 0, pagado);
+  if (r.estadoPago === estado && (r.abonado ?? null) === abonado) return;
+  const cambios = { estadoPago: estado, abonado };
+  await editarReserva(fila, { ...cambios, ...marcasDePago(r, cambios, quien.usuario, ahoraEnChile(), quien.esPagos) });
+}
+
+/**
+ * **Lo que una reserva a mano ya tenía anotado, pasado a un pago** (2026-12-02):
+ * su *Abonó*, o su monto si estaba *Pagada*. Se hace una sola vez, antes de
+ * anotarle el primer pago en etapas, para que la suma siga diciendo lo mismo.
+ * Un canje no tiene plata que pasar. Devuelve si escribió algo.
+ */
+export async function pasarLoAnotadoAPago(r: Reserva, existentes: { reserva: string }[]): Promise<boolean> {
+  if (!r.id || existentes.some((c) => c.reserva === r.id) || esCanje(r)) return false;
+  const monto = r.estadoPago === ESTADO_PAGO.abonado ? Number(r.abonado) || 0
+    : r.estadoPago === ESTADO_PAGO.pagado ? Number(r.monto) || 0 : 0;
+  if (monto <= 0) return false;
+  const anotado = partesMarca(r.pagoAnotado);
+  const revisado = partesMarca(r.pagoRevisado);
+  await anotarCobro({
+    id: nuevoIdCobro(), presupuesto: '', reserva: r.id,
+    fecha: (anotado?.cuando ?? '').slice(0, 10) || r.fecha,
+    concepto: CONCEPTO_COBRO.antes, monto, medio: String(r.notaPago ?? '').trim().slice(0, 80),
+    nota: 'Lo anotado en la reserva antes de los pagos en etapas.',
+    registradoPor: anotado?.quien || r.anotadaPor || '', cuando: anotado?.cuando || ahoraEnChile(),
+    comprobante: '', revisadoPor: revisado?.quien ?? '', revisado: revisado?.cuando ?? ''
+  });
+  return true;
+}
+
+/**
+ * **El primer pago de una reserva a mano recién anotada** (2026-12-02): lo que
+ * dice el formulario —*Pagada* con su monto, o *Abonada* con lo que abonó—,
+ * como su *1º anticipo* o *Pago total*. Así nace con su lista de pagos y el
+ * comprobante se sube después. Un canje, ninguno.
+ */
+export async function primerPagoDeReserva(r: Pick<Reserva, 'id' | 'fecha' | 'estadoPago' | 'abonado' | 'monto' | 'notaPago'>,
+  registradoPor: string): Promise<void> {
+  if (!r.id || esCanje(r)) return;
+  const total = Number(r.monto) || 0;
+  const monto = r.estadoPago === ESTADO_PAGO.abonado ? Number(r.abonado) || 0
+    : r.estadoPago === ESTADO_PAGO.pagado ? total : 0;
+  if (monto <= 0) return;
+  await anotarCobro({
+    id: nuevoIdCobro(), presupuesto: '', reserva: r.id, fecha: hoy(),
+    concepto: nombreDelPago([], monto, total), monto, medio: String(r.notaPago ?? '').trim().slice(0, 80),
+    nota: '', registradoPor, cuando: ahoraEnChile(), comprobante: '', revisadoPor: '', revisado: ''
+  });
 }
 
 /**

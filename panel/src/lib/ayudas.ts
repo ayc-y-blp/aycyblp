@@ -1253,9 +1253,21 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
   pagosCliente: {
     titulo: 'Pagos del cliente',
     texto: [
-      'Cada pago se anota con su monto y su comprobante. Todo lo cobrado cuenta primero para el anticipo.',
+      'El cliente puede pagar en varias partes: cada transferencia se anota aparte, con su fecha, cómo pagó y su comprobante. Todo lo cobrado cuenta primero para el anticipo.',
+      'Se nombran solos: 1º anticipo, 2º anticipo… y Pago final el que completa el total (Pago total si es el único). El nombre se puede cambiar antes de anotarlo.',
+      'Sin comprobante se anota igual y queda marcado: falta comprobante, para subirlo después. Si paga de más, se anota y se avisa.',
       'Quien hace los pagos revisa cada comprobante; si se cambia el archivo, vuelve a quedar sin revisar.',
       'Un pago anotado por error se deshace. Una devolución es un pago en negativo.'
+    ]
+  },
+  // La lista de pagos de una reserva anotada a mano (2026-12-02).
+  pagosReserva: {
+    titulo: 'Los pagos de la reserva',
+    texto: [
+      'Una reserva anotada a mano se puede pagar en varias partes: cada pago se anota aparte, con su fecha, cómo pagó y su comprobante. Se nombran solos —1º anticipo, 2º anticipo… y Pago final— y el nombre se puede cambiar.',
+      'Pagada, Abonada o Por pagar sale de sumar los pagos contra el monto de la reserva. Si cambia el monto, se vuelve a sacar.',
+      'Sin comprobante se anota igual y queda marcado: falta comprobante. Si paga de más, se anota y se avisa.',
+      'Cada pago le llega a quien hace los pagos para revisarlo. Uno que ya revisó lo deshace solo pagos.'
     ]
   },
   // **El resumen de vendedores y socios** (2026-11-12, lo pidió el cliente:

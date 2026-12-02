@@ -238,6 +238,7 @@ revisan antes de cada cambio en esta carpeta.
   | El día elegido para volver a contactarlo | `PastillaContacto` (📞, con `textoContacto()`): ámbar hasta el día y rojo desde el día; en la primera fila de cada cotización de la lista (al centro), y en Clientes |
   | Elegir un día con atajos: *Mañana · En 3 días · En una semana · 📅 Elegir… · Sin fecha* | `ElegirFecha` (el próximo contacto en las notas y el plazo prometido en el paso Evento) |
   | La ficha de un cliente para editarla: sus campos, el guardado solo y el nombre que se confirma | `EditarCliente` y `CamposCliente` (la ficha abierta en *Clientes* y *✎ Editar cliente* en el paso Cliente de la cotización) |
+  | Los pagos de una cotización o de una reserva anotada a mano: la lista, *falta comprobante* y anotar el siguiente | `PagosEnEtapas` (paso Envío de cotizar y *💵 Los pagos* de la reserva en la página del día) |
   | Lo ya pagado de una mesa, lo que falta y cómo pagó el resto | `CobroMesa`, dentro de `MesaReserva` (Recepción y la página del día) |
   | El dinero de la caja chica: en la caja, por recibir, en manos de | `Azulejo` en `CajaChica` (y *Efectivo del día* en *Las mesas*) |
   | Qué incluye cada producto: el menú de la casa, lo común y lo que cambia en cada alternativa | `QueIncluye` y `Producto` (la cotización y el contrato), con los textos de `lib/detalle.ts` o los que trae cada línea (`detalleDe()`); se edita con `TextoDeLinea` (el *📝* de cada línea, en el paso Productos) |
@@ -299,6 +300,85 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## Los pagos en etapas, con su comprobante (2026-12-02)
+
+Lo pidió el cliente: *"puede pasar que pagos que llegan en distintas etapas,
+una primera transferencia con un comprobante, luego viene otro comprobante con
+transferencia… y después se paga el resto… diséñalo, por favor, flexible y que
+funcione sin errores… anticipo o segundo o tercer anticipo y luego pago
+total"*. Eligió, en preguntas con alternativas: **una sola pieza para la
+cotización y la reserva anotada a mano**; **numerados solos**; **sin
+comprobante se anota y queda marcado**; y **un pago de más se guarda y se
+avisa**.
+
+- **`PagosEnEtapas`** (`components/PagosEnEtapas.tsx`), la misma en los dos
+  lugares:
+  - arriba, *Pagado $X de $Y · Falta $Z*, *✓ Pagado completo* o ***⚠ Pagó $X
+    de más*** (`estadoCobros().deMas`);
+  - la lista, una fila por pago: su nombre, la fecha del pago, cómo pagó, quién
+    lo anotó y el monto en su columna (`data-columnas="pagos"`); *📎 Ver
+    comprobante* o la marca ***falta comprobante*** (`Pastilla tipo="falta"`,
+    `faltaComprobante()`: no en efectivo, ni en lo *Anotado antes*), *📎 Subir
+    comprobante* en cada fila y *Deshacer* (pregunta);
+  - para anotar el siguiente, **a la vista mientras falte algo** (con todo
+    pagado, *+ Anotar otro pago*): **Monto** con *Anticipo $X* y *Todo lo que
+    falta $X*; **Nombre**, que se pone solo y se puede cambiar; **Pagó el**, la
+    fecha del pago, que parte en hoy —nunca después de hoy, lo rechaza también
+    el servidor—; **Cómo pagó** con *Transferencia · Efectivo · Tarjeta*; y el
+    **comprobante** en el mismo paso, opcional. El botón dice *✓ Anotar 2º
+    anticipo · $50.000*. **Mover plata se confirma con su botón**: nada se
+    guarda solo.
+  - **Un error se dice al lado de lo que se apretó**. Si el pago se anota y el
+    comprobante no sube, el pago queda y su fila dice que falta.
+  - Las fotos se achican antes de subir (`achicarFoto()`).
+  - `dosColumnas`: en la página del día, la lista a la izquierda y el
+    formulario a la derecha en el computador.
+- **El nombre, solo** (`nombreDelPago()` en `lib/cobros.ts`): *1º anticipo*,
+  *2º anticipo*… según cuántos pagos hay antes, y el que completa el total es
+  ***Pago final*** (***Pago total*** si es el único). Una devolución y lo
+  *Anotado antes* no cuentan en el número. Si la pantalla lo manda en blanco,
+  **lo pone el servidor** con los pagos que tiene él. **El concepto pasó a ser
+  texto libre** (hasta 40 letras); los de siempre (*Anticipo*, *Saldo*,
+  *Devolución*…) se escriben siempre igual.
+- **En la cotización**: reemplaza a *✓ Anticipo recibido / ✓ Pagó todo / Otro
+  monto*, que dejaban de verse con todo pagado, anotaban siempre con la fecha
+  de hoy, pasaban un nombre propio a *Otro* y hacían dos cobros para *pagó
+  todo*. Los atajos de los hitos (*✓ Anticipo recibido*, *✓ Pagó el saldo*)
+  anotan sin nombre. Lo pagado en otra alternativa cuenta como antes
+  (`pagadoAntes`), y la revisión de cada pago por pagos sigue igual.
+- **En la reserva anotada a mano** (*💵 Los pagos*, en la reserva abierta de la
+  página del día; no en una de Shopify ni de una cotización, ni en un canje):
+  - **Sus pagos van a `Cobros`**, con la columna nueva **`ID Reserva`** (al
+    final, se agrega sola). Un cobro es de una cotización o de una reserva,
+    nunca de las dos (`cobrosDeReserva()`).
+  - ***Pagada / Abonada / Por pagar* sale de sumarlos contra el monto**
+    (`actualizarPagoDeReservaAMano()`), con las marcas de siempre
+    (`marcasDePago()`): cada pago nuevo le llega a pagos para revisar la
+    reserva, como hasta ahora. Una que liberó su lugar no se toca.
+  - **Lo que ya tenía anotado** (*Abonó* o *Pagada*) se ve como *Anotado
+    antes*, y pasa a ser un pago de verdad la primera vez que se anota otro
+    (`pasarLoAnotadoAPago()`), así la suma sigue diciendo lo mismo.
+  - **Al anotarla *Pagada* o *Abonada* nace con su primer pago**
+    (`primerPagoDeReserva()`), con la fecha de hoy y *falta comprobante*.
+  - **Editarla con pagos ya no cambia el estado a mano**: el formulario muestra
+    lo pagado y el servidor descarta *estado* y *abonó*; si cambia el monto, se
+    vuelve a sacar de la suma. Lo que libera el cupo sí pasa.
+  - **Quién** (`porQueNoAnotaPago()`, `lib/pagosReserva.ts`): quien puede tocar
+    la reserva (`puedeTocarReserva()`) y la anfitriona de hoy en adelante.
+  - **Ruta nueva `/api/reservas/pagos`**: `GET ?id=`, `POST` (devuelve el `id`
+    del pago, para subirle el comprobante) y `DELETE` (uno que pagos revisó lo
+    deshace solo pagos). Queda en la bitácora con el día del pago.
+- **El comprobante** (`/api/presupuestos/cobros/comprobante`, la misma ruta):
+  el de un pago de reserva va a su carpeta de Drive, *Reserva AAAA-MM-DD –
+  nombre*, y lo ven quien puede anotarle pagos y quien hace los pagos.
+- **Lecturas de Google**: `/api/reservas` suma `Cobros` a su tanda (ninguna
+  más) y manda `pagos` a quien ve la plata de esa reserva (la misma regla de
+  `recortarReserva()`). Anotar un pago de reserva, una tanda; editar una
+  reserva a mano que toca la plata, una lectura de `Cobros`. **Permisos**:
+  ninguno nuevo. **Ayuda**: `pagosCliente` al día y una nueva, `pagosReserva`. **Ventanas**: `ficha-reserva-pagos`.
+- **El panel de ejemplo**: *Grupo Sofía Paredes* (viernes 13) abonó en dos
+  transferencias, la segunda sin comprobante.
 
 ## Promociones por precio, y productos *Solo en promociones* (2026-12-02)
 
