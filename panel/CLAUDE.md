@@ -1612,6 +1612,95 @@ banda de esa pantalla ya decía *Reservas · Fechas abiertas*.
 - **Ayuda**: las fotos de la ayuda que muestran el menú. Ninguna lectura,
   permiso ni columna.
 
+## La libreta del equipo, etapa 2: avisos, notas y los comentarios en la misma lista (2026-12-02)
+
+El cliente: *"parta con etapa 2"*, *"dale con la etapa 2"*. Era lo decidido al
+proponer la libreta (ver la etapa 1, más abajo).
+
+- **Tres cosas, elegidas arriba al escribir** (`TIPO_TAREA` en `lib/tareas.ts`):
+  - **☐ Tarea**: se hace. Como en la etapa 1.
+  - **📣 Aviso**: se lee. Va a ***📣 Todos***, a una persona o a un rol; sin
+    plazo. Quien lo recibe aprieta **👍** (acción `visto`) y deja de salirle en
+    *Para mí*; sigue vigente en *Avisos* hasta que quien lo mandó lo ***✕
+    Retira***. **Nadie lo cierra por otro**, al revés de una tarea a un rol.
+    Quien lo mandó —y quien ve todas— lee ***👁 Visto por 2 de 6: Marcela,
+    Jorge***. Se puede responder en su hilo.
+  - **📝 Nota para mí**: el bloc de cada uno. **No la ve nadie más, tampoco el
+    administrador** (`tareasVisibles()`), no cuenta como pendiente y no va a la
+    bitácora. Su casilla la da por lista; *✕ Borrar* pregunta.
+- ***Todos* es `todos` en la columna `Para`** (`PARA_TODOS`): las cuentas con
+  la libreta (`ROLES_CON_TAREAS`; la anfitriona no). **Solo para avisos**: una
+  tarea a todos la cerraría el primero.
+- **Dos columnas nuevas al final de `Tareas`: `Tipo`** (en blanco es una
+  tarea; *Aviso* o *Nota*) **y `Visto por`** (nombres con `|`). Se agregan
+  solas, **recién al escribir el primer aviso, nota o visto**
+  (`columnasDeLaLibreta()` en `datos.ts`): una tarea común no cuesta una
+  escritura más. Una planilla sin ellas se lee como antes.
+- **La pantalla va en pestañas** (`TareasVista`), cada una con su color y su
+  número: ***👉 Para mí*** (celeste, el número en rojo), ***📤 Lo que mandé***
+  (morado), ***📣 Avisos*** (ámbar), ***📝 Mis notas*** (dorado), ***👥 Del
+  equipo*** (añil, solo quien ve todas) y ***✓ Hecho*** (verde). Se ve una a la
+  vez, con su banda. Reemplazan los grupos apilados de la etapa 1 y el botón
+  *Tareas / Comentarios*. La banda de la pantalla dice *Mi panel · La libreta
+  del equipo*.
+- **Los comentarios de 💬 son hilos de las mismas pestañas**
+  (`TarjetaComentario`, que `ComentariosVista.tsx` ahora solo exporta): al
+  administrador, los nuevos y en curso en *Para mí*; a quien lo escribió, la
+  respuesta sin ver en *Para mí* y los demás abiertos en *Lo que mandé*; los
+  cerrados, en *Hecho*. **Estado y prioridad van plegados** detrás de *⚙ Estado
+  y prioridad* (eran siete botones fijos en cada tarjeta). `?ver=comentarios`,
+  el link de la portada, abre *Para mí*.
+- **La caja de escribir conserva el tipo elegido** después de mandar (y
+  *Todos*, si estaba): quien manda tres avisos no lo elige tres veces. **En el
+  celular parte corta** —qué es y dónde escribir—, y *Para* y *Para cuándo*
+  aparecen al empezar a escribir.
+- **El contador de la portada** (`cuantasMeTocan()`) suma los avisos sin ver.
+- **Lecturas de Google**: ninguna más (`/api/comentarios` ya se pedía al
+  entrar). **Permisos**: ninguno. **Ayuda**: el `?` de *Mi panel*.
+  **Ventanas**: cada pestaña es una pantalla de la prueba de espacio y de
+  colores (`tareas-avisos`, `tareas-hecho`…).
+- **El panel de ejemplo**: un aviso a todos visto por dos y una nota de la
+  administradora.
+- **Probado en el panel de ejemplo**, como administradora (1280) y como
+  encargado (393): escribir una nota, mandar un aviso a todos, marcarlo visto
+  desde otra cuenta y leer *Visto por 1 de 6*.
+- **Queda para la etapa 3**: el refresco solo y el link personal de
+  trabajadores y colaboradores.
+
+## Cada sección, su color: las ventanas, la Recepción, Estadísticas y los links personales (2026-12-02)
+
+El cliente: *"revisa las ventanas también, equipo día, cotizar, ficha,
+recepción, estadísticas y links personales; la bitácora no importa el
+diseño"*.
+
+- **En una ventana el título va en una ficha rellena, no en una banda**
+  (`fichaTitulo(tono)` en `TarjetaLista`): el mismo relleno, del ancho del
+  texto. Una banda entera suma alto, y las ventanas tienen que caber en
+  1280×650.
+- **El equipo del día** (`EquipoDialogo`): cada puesto con marco y ficha
+  morados; **uno al que le falta gente sigue en ámbar**. 618px (eran 614).
+- **Las actividades del día** (`ExtrasDialogo`): añil.
+- **El formulario de una reserva** (`ReservaForm`): *👤 Quién reserva*
+  celeste, *🍽 Menús* dorado y *💵 El pago* verde. 533px.
+- **Cotizar** (`Seccion`, pasos 2, 4 y 5): las secciones ya tenían su tono en
+  el marco y el título de color; ahora el título va en su ficha rellena. Los
+  pasos 2 y 4 suben 2px (582 y 667; el 4 ya estaba anotado en `NO_CABEN`).
+- **Recepción**: los tres marcadores de arriba con su color —llegaron verde,
+  por llegar dorado, no vinieron rojo—, con marco de 2px y fondo teñido. Las
+  tarjetas no cambian: ya van en verde las que llegaron.
+- **Estadísticas** (reservas y equipo): cada bloque con su banda —*Cuánto se
+  movió* celeste, *Si vinieron* ámbar, *La plata* verde, *De dónde y cómo*
+  morado; *Lo que costó el equipo* morado, *Por puesto* añil, *Ventas, costo y
+  propinas* verde—.
+- **Los links personales** (`mi/[token]`, sin JavaScript): los títulos son
+  bandas —*Por trabajar* celeste, *Lo que te pagaron* verde, *Día por día*
+  morado (añil en un colaborador), *Tus semanas* añil, *Evento por evento*
+  rosado—.
+- **La Bitácora no se toca** (lo dijo el cliente).
+- **`VENTANAS_SOLO_FINAL=1`** corre solo el tramo final de `ventanas.mjs` (los
+  otros anchos, la ficha de un cliente y Cotizaciones como vendedora).
+- **Lecturas, permisos y columnas**: nada.
+
 ## Cada sección, su color: tandas 3 y 4 (2026-12-02)
 
 El cliente dijo *"hazlo por todas las tandas"*.

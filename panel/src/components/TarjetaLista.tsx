@@ -124,6 +124,15 @@ export function BandaGrupo({ tono, icono, titulo, cuantos, como: Como = 'h2', la
   );
 }
 
+/**
+ * **El título de una sección, en una ficha rellena** (2026-12-02): para donde
+ * una banda entera sumaría alto —una ventana que tiene que caber en la
+ * pantalla, una sección que se pliega—. El mismo relleno de `BandaGrupo`,
+ * del ancho del texto. Se pone con `data-banda-grupo={tono}`.
+ */
+export const fichaTitulo = (tono: TonoGrupo) =>
+  `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-[15px] font-extrabold uppercase leading-snug tracking-wide text-tinta ${COLOR_BANDA[tono]}`;
+
 /** El título de un grupo: el nombre del puesto, en negrita y un punto más grande. */
 export const TITULO_GRUPO = 'text-[16px] font-bold leading-tight';
 

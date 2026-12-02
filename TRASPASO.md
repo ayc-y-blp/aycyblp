@@ -1023,7 +1023,8 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *Deshacer* en vez de doble confirmación. **Decidido para las etapas que
   siguen**: (2) avisos con *👍 Visto*, notas para mí y los comentarios de 💬 en
   la misma lista; (3) refresco solo y el link personal de trabajadores y
-  colaboradores (leen, marcan y responden; no mandan). PR #428. **Dos reglas
+  colaboradores (leen, marcan y responden; no mandan). PR #428, **mergeado el 02-12-2026** con el *"mergea"*
+  del cliente; `verificar.sh` dio 15 de 15 después. **Dos reglas
   nuevas el mismo día**: *apenas hay un link de prueba, se manda* y *se juega
   como un videojuego, y cada sección tiene su color* (banda rellena `BandaGrupo`; por ahora
   solo en Mi panel, las demás pantallas quedan por pasar). Ver
@@ -1051,6 +1052,17 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *mergea***: rehacer las fotos de la ayuda. **Sin pasar** (no se pidieron):
   las ventanas, la Recepción, Estadísticas, la Bitácora y los links
   personales. Ver `panel/CLAUDE.md`, "Cada sección, su color: tandas 3 y 4".
+- **Colores en las ventanas, la Recepción, Estadísticas y los links
+  personales** (02-12-2026, lo pidió el cliente; la Bitácora no): en una
+  ventana el título va en una ficha rellena (`fichaTitulo`), para no sumar
+  alto. PR #429. Ver `panel/CLAUDE.md`.
+- **La libreta del equipo, etapa 2** (02-12-2026, *"dale con la etapa 2"*):
+  ☐ tareas, 📣 avisos con *👍 Visto* (a *Todos*, a una persona o a un rol) y
+  📝 notas para mí; la pantalla en pestañas, y los comentarios de 💬 dentro de
+  ellas. Dos columnas nuevas al final de `Tareas`: `Tipo` y `Visto por`.
+  PR #429. **Queda la etapa 3**: refresco solo y el link personal de
+  trabajadores y colaboradores. Ver `panel/CLAUDE.md`, "La libreta del equipo,
+  etapa 2".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
@@ -1226,6 +1238,7 @@ real. Los parámetros del negocio viven en la pestaña `Config`, no en Vercel.
 | `Otras empresas` | una empresa que cobra directo algo del evento (desde el 24-11-2026) | `Nombre` (la identidad: lo usan `Menús.Lo cobra` y `Presupuesto Líneas.Lo cobra`), `RUT`, `Contacto`, `Teléfono`, `Correo`, `Qué hace`, `Activa` | `Menús` y `Presupuesto Líneas` por nombre |
 | `Caja chica` | un movimiento de la caja (desde el 23-11-2026) | `ID`, `Fecha`, `Cuándo`, `Tipo` (*Saldo inicial / Cobro / Gasto / Entrega / Depósito / Compra*), `Monto`, `Detalle`, `Quién`, `Para`, `Recibido`, `Comprobante` (id en Drive), `Reserva`, `Revisado` | `Reservas` por `ID Orden` (un cobro en efectivo) |
 | `Bitácora` | una acción | `Cuándo`, `Quién`, `Rol`, `Acción`, `Detalle` | — |
+| `Tareas` | una tarea, un aviso o una nota de la libreta (desde el 26-11-2026) | `ID`, `Creada`, `De`, `Para` (un nombre, `rol:<rol>` o `todos`), `Qué hacer`, `Plazo`, `Enlace`, `Estado`, `Conversación`, `Cerrada por`, `Cerrada`, `Tipo` (en blanco, tarea; *Aviso*; *Nota*), `Visto por` | `Usuarios` por nombre |
 | `Comentarios` | un comentario de 💬 (desde el 26-11-2026 en la planilla del panel; antes en *Gran Testeo*) | las once de siempre y `ID`, `Respondido por`, `Respuesta vista`, `Tarea` | `Tareas` por `Tarea` |
 
 ### Shopify

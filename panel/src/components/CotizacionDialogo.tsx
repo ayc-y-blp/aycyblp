@@ -74,7 +74,7 @@ import { abrirWhatsApp } from './BotonWhatsApp';
 import { cupoParaGanar } from '@/lib/dias';
 import { tieneArriendo, esExclusivo, exclusividadDe, plazoParaLiberar } from '@/lib/exclusivo';
 import { usarSoloMira } from './SesionCliente';
-import { marcoGrupo, marcoTarjeta, TITULO_GRUPO } from './TarjetaLista';
+import { marcoGrupo, marcoTarjeta, TITULO_GRUPO, fichaTitulo } from './TarjetaLista';
 import SimularEvento from './SimularEvento';
 import EditarCliente from './EditarCliente';
 import ElegirFecha from './ElegirFecha';
@@ -4055,8 +4055,10 @@ function Seccion({ tono, icono, titulo, ayuda, ayudaPc, children }: {
     <section className={`space-y-4 ${marcoGrupo(tono)} p-4 lg:space-y-1.5 lg:p-3`}>
       {/* El `?` en la esquina de arriba a la derecha (2026-11-26, lo pidió el
           cliente para todas las tarjetas). */}
-      <h3 className={`flex items-center ${TITULO_GRUPO} ${TEXTO_TONO[tono]}`}>
-        <span aria-hidden className="mr-2 text-[18px]">{icono}</span><span className="min-w-0 flex-1">{titulo}</span>
+      <h3 className={`flex items-center ${TITULO_GRUPO}`}>
+        {/* El título, en una ficha rellena de su color (2026-12-02, *cada sección, su color*). */}
+        <span data-banda-grupo={tono} className={fichaTitulo(tono)}><span aria-hidden>{icono}</span>{titulo}</span>
+        <span className="min-w-0 flex-1" />
         {ayuda && <AyudaCorta tema={ayuda} />}
         {ayudaPc && <span className="hidden lg:inline"><AyudaCorta tema={ayudaPc} /></span>}
       </h3>

@@ -18,6 +18,7 @@
  * `/api/estadisticas` una vez: cambiar el periodo no lee la planilla.
  */
 import { useMemo, useState } from 'react';
+import { BandaGrupo, type TonoGrupo } from './TarjetaLista';
 import AyudaCorta from './AyudaCorta';
 import TarjetaNumero from './TarjetaNumero';
 import { enPesos } from '@/lib/ocupacion';
@@ -42,10 +43,13 @@ function topeRedondo(n: number): number {
   return 10 * p;
 }
 
+const TONO_DE: Record<string, [TonoGrupo, string]> = { 'Lo que costó el equipo': ['morado', '🧑‍🍳'], 'Por puesto': ['anil', '🎽'], 'Ventas, costo y propinas': ['verde', '💵'] };
+
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <section className="mt-6">
-      <h2 className="mb-2 text-[15px] font-bold uppercase tracking-wide text-oro">{titulo}</h2>
+      {/* **Cada sección, su color** (2026-12-02): el título es una banda rellena. */}
+      <BandaGrupo tono={(TONO_DE[titulo] ?? ['oro', '📊'])[0]} icono={(TONO_DE[titulo] ?? ['oro', '📊'])[1]} titulo={titulo} className="mb-2 rounded-xl" />
       {children}
     </section>
   );

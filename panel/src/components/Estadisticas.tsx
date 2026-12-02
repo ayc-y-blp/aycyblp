@@ -17,6 +17,7 @@
  * `/api/estadisticas` una vez: cambiar un filtro no vuelve a leer la planilla.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { BandaGrupo, type TonoGrupo } from './TarjetaLista';
 import BandaSeccion from './BandaSeccion';
 import Ayuda from './Ayuda';
 import AyudaCorta from './AyudaCorta';
@@ -48,10 +49,13 @@ function tituloDe(modo: Modo, r: Rango): string {
   return `${rangoEnPalabras([r.desde, r.hasta])}${a === b ? ` ${a}` : ` (${a}–${b})`}`;
 }
 
+const TONO_DE: Record<string, [TonoGrupo, string]> = { 'Cuánto se movió': ['cielo', '📈'], 'Si vinieron': ['ambar', '🚪'], 'La plata': ['verde', '💵'], 'De dónde y cómo': ['morado', '🧭'] };
+
 function Bloque({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <section className="mt-6">
-      <h2 className="mb-2 text-[15px] font-bold uppercase tracking-wide text-oro">{titulo}</h2>
+      {/* **Cada sección, su color** (2026-12-02): el título es una banda rellena. */}
+      <BandaGrupo tono={(TONO_DE[titulo] ?? ['oro', '📊'])[0]} icono={(TONO_DE[titulo] ?? ['oro', '📊'])[1]} titulo={titulo} className="mb-2 rounded-xl" />
       {children}
     </section>
   );

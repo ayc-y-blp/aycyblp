@@ -35,7 +35,7 @@ import { ESTADO_PAGO } from '@/lib/columnas';
 import { liberaCupo, pagoEnEspanol, COMO_VIENE, MEDIOS_RAPIDOS, CANJE, esCanje } from '@/lib/pagos';
 import { esManual } from '@/lib/columnas';
 import { EstadoDelPago } from './PastillaPago';
-import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
+import { marcoGrupo, fichaTitulo } from './TarjetaLista';
 import { cuandoSeReservo } from '@/lib/fechas';
 import { desglosarMenu, componerMenu, personasDeCuenta } from '@/lib/shopify';
 import { precioDe, aMonto, canonizar, TIPO_PRODUCTO, type Menu } from '@/lib/menus';
@@ -338,8 +338,8 @@ export default function ReservaForm({
             columnas, la anotada a mano con abono medía 724px y no cabía. */}
         <div className="mt-3 space-y-3 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)_minmax(0,1.15fr)]
                         lg:items-start lg:gap-3 lg:space-y-0">
-          <section className={`${marcoGrupo()} p-3`}>
-            <p className={TITULO_GRUPO}>Quién reserva</p>
+          <section className={`${marcoGrupo('cielo')} p-3`}>
+            <p><span data-banda-grupo="cielo" className={fichaTitulo('cielo')}>👤 Quién reserva</span></p>
             <div className="mt-2 space-y-2">
               <FilaCampo rotulo="Fecha"><input type="date" {...campo('fecha')} className={ENTRADA} disabled={soloHoy} /></FilaCampo>
               <FilaCampo rotulo="Nombre">
@@ -385,9 +385,9 @@ export default function ReservaForm({
 
           {/* Los menús, con un contador cada uno. Las personas salen de acá:
               no hay un campo aparte que pueda no calzar. */}
-          <section className={`${marcoGrupo()} p-3`}>
+          <section className={`${marcoGrupo('oro')} p-3`}>
             <div className="flex items-baseline justify-between gap-2">
-              <p className={TITULO_GRUPO}>Menús</p>
+              <p><span data-banda-grupo="oro" className={fichaTitulo('oro')}>🍽 Menús</span></p>
               <span className="text-[15px]">
                 <strong className="tabular-nums">{personas}</strong>
                 <span className="text-hueso/65"> {personas === 1 ? 'persona' : 'personas'}</span>
@@ -470,8 +470,8 @@ export default function ReservaForm({
               del resto del panel, con el porqué en su `?`—; en una anotada a
               mano se elige con Pagada · Abonada · Por pagar (2026-11-11). Que
               se cayó ya no se marca acá: es *✕ Se cayó…*, al pie (`lib/caida.ts`). */}
-          <section className={`${marcoGrupo()} p-3`}>
-            <p className={TITULO_GRUPO}>El pago</p>
+          <section className={`${marcoGrupo('verde')} p-3`}>
+            <p><span data-banda-grupo="verde" className={fichaTitulo('verde')}>💵 El pago</span></p>
             <div className="mt-2">
               <FilaCampo rotulo={<>Monto <AyudaCorta tema="montoDeLaReserva" /></>}>
                 <input type="number" min={0} step={1000} className={ENTRADA}

@@ -112,7 +112,7 @@ export const PATCH = conLecturas([HOJA_COMENTARIOS, HOJA_USUARIOS, HOJA_TAREAS],
       });
       if ('error' in limpio) return NextResponse.json({ error: limpio.error }, { status: 400 });
       const t = await agregarTarea({ ...limpio, creada: ahora, de: quien.usuario, estado: ESTADO_TAREA.pendiente,
-        conversacion: [], cerradaPor: '', cerrada: '' });
+        conversacion: [], cerradaPor: '', cerrada: '', vistoPor: [] });
       tareaNueva = t.id;
     }
 

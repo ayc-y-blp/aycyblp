@@ -16,7 +16,7 @@
  * llamada directa a la API tiene que obedecer la misma regla.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { LISTA_TARJETAS, SignoAbrir, TITULO_GRUPO, marcoGrupo, marcoTarjeta } from './TarjetaLista';
+import { LISTA_TARJETAS, SignoAbrir, TITULO_GRUPO, marcoGrupo, marcoTarjeta, fichaTitulo } from './TarjetaLista';
 import AyudaCorta from './AyudaCorta';
 import Ayuda from './Ayuda';
 import Dialogo from './Dialogo';
@@ -807,9 +807,9 @@ export default function EquipoDialogo({
              pastilla *Faltan N* y el *+ Agregar…* en ámbar. Los completos
              quedan como estaban. */
           <div key={l.puesto} id={`puesto-${encodeURIComponent(l.puesto)}`} style={{ order: lineas.indexOf(l) }}
-            className={`min-w-0 scroll-mt-4 p-2 sm:p-3 lg:p-2 ${marcoGrupo(l.faltan > 0)}`}>
+            className={`min-w-0 scroll-mt-4 p-2 sm:p-3 lg:p-2 ${marcoGrupo(l.faltan > 0 ? 'ambar' : 'morado')}`}>
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className={`px-1 ${TITULO_GRUPO}`}>{l.puesto}</h3>
+              <h3><span data-banda-grupo={l.faltan > 0 ? 'ambar' : 'morado'} className={fichaTitulo(l.faltan > 0 ? 'ambar' : 'morado')}>{l.puesto}</span></h3>
               <span className="flex shrink-0 items-center gap-1.5">
                 {l.faltan > 0 && (
                   <span className="whitespace-nowrap rounded-full border-2 border-ambar-fuerte/60 bg-ambar/15

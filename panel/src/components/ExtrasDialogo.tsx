@@ -12,7 +12,7 @@
  * reparte entre el equipo que atiende, no entre quien vino a hacer un show.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { LISTA_TARJETAS, SignoAbrir, TITULO_GRUPO, marcoGrupo, marcoTarjeta } from './TarjetaLista';
+import { LISTA_TARJETAS, SignoAbrir, TITULO_GRUPO, marcoGrupo, marcoTarjeta, fichaTitulo } from './TarjetaLista';
 import { AjustesDelDia, BotonNuevaPersona, BotonesDeLaLinea, CampoAlLado, ENTRADA_DIA, TotalDelDia } from './LineaDelDia';
 import AvisoGuardado from './AvisoGuardado';
 import AyudaCorta from './AyudaCorta';
@@ -182,13 +182,11 @@ export default function ExtrasDialogo({
           *+ Nuevo colaborador* a todo el ancho, con el ancho de una columna
           de la ventana del equipo. */}
       <div className="mt-4 grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
-      <div className={`min-w-0 p-2 sm:p-3 ${marcoGrupo()}`}>
+      <div className={`min-w-0 p-2 sm:p-3 ${marcoGrupo('anil')}`}>
         <div className="flex items-baseline justify-between gap-2">
           {/* Qué es, que sin confirmar no suma y dónde va una diferencia, en
               su `?` (2026-11-21, regla *lo que explica va en su ?*). */}
-          <h3 className={`flex items-center gap-2 px-1 ${TITULO_GRUPO}`}>
-            Actividades del día
-          </h3>
+          <h3><span data-banda-grupo="anil" className={fichaTitulo('anil')}>🎪 Actividades del día</span></h3>
           {/* La cuenta y el `?`, en la esquina de arriba a la derecha (2026-11-26). */}
           <span className="flex items-center px-1 text-[13px] font-semibold tabular-nums text-hueso/60">{lista.length}<AyudaCorta tema="actividadesDia" /></span>
         </div>

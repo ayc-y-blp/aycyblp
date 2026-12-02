@@ -69,7 +69,7 @@ import {
 import { conCliente } from './cotizar.ts';
 import { HOJA_COMENTARIOS, ENCABEZADO_COMENTARIOS, leerComentariosDe, filaDeComentario, nuevoIdComentario,
          type ComentarioGuardado } from './comentarios.ts';
-import { HOJA_TAREAS, ENCABEZADO_TAREAS, leerTareasDe, filaTarea, nuevoIdTarea, type Tarea } from './tareas.ts';
+import { COL_TAREAS, HOJA_TAREAS, ENCABEZADO_TAREAS, leerTareasDe, filaTarea, nuevoIdTarea, type Tarea } from './tareas.ts';
 import { HOJA_NOTAS, ENCABEZADO_NOTAS, leerNotasDe, filaNota, nuevoIdNota, type Nota } from './notas.ts';
 import { HOJA_VENDEDORES, ENCABEZADO_VENDEDORES, COL_VENDEDORES, nuevoIdSocio, leerVendedoresDe, filaVendedor, fichaDe, baseDeVenta,
          comisionDe, marcaComision, confirmadaEl, cuentasQueVenden, type FichaVendedor } from './vendedores.ts';
@@ -1483,7 +1483,7 @@ export async function leerTareas(): Promise<Tarea[]> {
 export async function agregarTarea(t: Omit<Tarea, 'id' | 'fila'>): Promise<Tarea> {
   const filas = await asegurarEncabezado(HOJA_TAREAS, ENCABEZADO_TAREAS);
   const nueva = { ...t, id: nuevoIdTarea() };
-  await agregarFila(HOJA_TAREAS, filaTarea(filas[0] ?? ENCABEZADO_TAREAS, nueva));
+  await agregarFila(HOJA_TAREAS, filaTarea(await columnasDeLaLibreta(filas[0] ?? ENCABEZADO_TAREAS, nueva), nueva));
   return { ...nueva, fila: filas.length + 1 };
 }
 
@@ -1505,8 +1505,21 @@ export async function cambiarTarea<E extends { error: string }>(
   const { fila, ...sinFila } = t;
   const nueva = cambio(sinFila);
   if ('error' in nueva) return nueva;
-  await escribirFila(HOJA_TAREAS, fila, filaTarea(filas[0] ?? ENCABEZADO_TAREAS, nueva));
+  await escribirFila(HOJA_TAREAS, fila, filaTarea(await columnasDeLaLibreta(filas[0] ?? ENCABEZADO_TAREAS, nueva), nueva));
   return nueva;
+}
+
+/**
+ * **Las dos columnas de la libreta** (2026-12-02, etapa 2): `Tipo` y `Visto
+ * por` van al final y se agregan solas, **recién cuando hay algo que escribir
+ * en ellas** (un aviso, una nota o un visto): una tarea común no cuesta una
+ * escritura más.
+ */
+async function columnasDeLaLibreta(encabezado: string[], t: { tipo?: string; vistoPor?: string[] }): Promise<string[]> {
+  if ((t.tipo ?? 'tarea') === 'tarea' && !(t.vistoPor ?? []).length) return encabezado;
+  let enc = await asegurarColumna(HOJA_TAREAS, encabezado, COL_TAREAS.tipo);
+  enc = await asegurarColumna(HOJA_TAREAS, enc, COL_TAREAS.vistoPor);
+  return enc;
 }
 
 /* ---------- Los comentarios del equipo (2026-11-26, `lib/comentarios.ts`) ---------- */

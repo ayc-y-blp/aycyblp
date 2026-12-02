@@ -168,7 +168,9 @@ export const PANTALLAS = [
   // Las tareas internas (2026-11-26, `tareas.ts`).
   ['tareas', '/tareas'],
   // Los comentarios del equipo (2026-11-26), la segunda vista de Tareas.
-  ['tareas-comentarios', '/tareas?ver=comentarios'],
+  // La libreta, etapa 2 (2026-12-02): cada pestaña es una vista.
+  ...['Lo que mandé', 'Avisos', 'Mis notas', 'Del equipo', 'Hecho'].map((n) => [`tareas-${n.toLowerCase().replace(/ /g, '-')}`, '/tareas',
+    async (p) => { await p.locator('[data-pestanas] [role=tab]', { hasText: n }).click(); }]),
   // Las promociones del sitio (2026-11-23), en Productos.
   ['productos-promociones', '/menus?ver=promociones'],
   ['productos-empresas', '/menus?ver=empresas']
@@ -583,7 +585,8 @@ const pedidas = process.argv.slice(2);
 const fallas = [], bajaron = [], sinAbrir = [];
 const medidas = {};
 for (const [nombre, abrir] of Object.entries(ESCENAS)) {
-  if (process.env.VENTANAS_SOLO_COLORES) break;
+  // `VENTANAS_SOLO_FINAL=1`: solo el tramo final (otros anchos, la ficha de un cliente y Cotizaciones como vendedora).
+  if (process.env.VENTANAS_SOLO_COLORES || process.env.VENTANAS_SOLO_FINAL || process.env.VENTANAS_SOLO_PANTALLAS) break;
   if (pedidas.length && !pedidas.some((x) => nombre.startsWith(x))) continue;
   // Lo que una escena intercepta no sigue en la de después.
   await p.unroute('**/api/equipo/trabajador').catch(() => {});
@@ -703,9 +706,10 @@ if (process.env.VENTANAS_SOLO_COLORES) {
 }
 // **El espacio de cada pantalla** (2026-11-22): dos filas seguidas que cabrían
 // en una. Solo en el computador y en una pasada completa.
-if (!SOLO_MEDIR && !process.argv.slice(2).length && ANCHO >= 1024) {
+if (!SOLO_MEDIR && !process.argv.slice(2).length && ANCHO >= 1024 && !process.env.VENTANAS_SOLO_FINAL) {
   await p.unroute('**/api/clima'); await p.unroute('**/api/ocupacion*');
-  for (const [nombre, ruta, preparar] of PANTALLAS) {
+  // `VENTANAS_SOLO_PANTALLAS=tareas`: solo las pantallas que parten con eso (con `VENTANAS_SOLO_FINAL=0` no hace falta).
+  for (const [nombre, ruta, preparar] of PANTALLAS.filter(([n]) => n.startsWith(process.env.VENTANAS_SOLO_PANTALLAS ?? ''))) {
     await ir(ruta);
     if (preparar) { await preparar(p); await p.waitForTimeout(700); }
     const h = (await revisarEspacio(p)).filter((x) => !(ESPACIO_ACEPTADO[nombre] ?? []).some((a) => x.includes(a)));

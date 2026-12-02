@@ -50,6 +50,7 @@ async function cuentas() {
 
 const paraEnPalabras = (para: string, nombres: Record<string, string>) => {
   const roles = rolesDelDestino(para);
+  if (para === 'todos') return 'todos';
   const partes = [...personasDelDestino(para).map((p) => nombres[p] ?? p),
     ...roles.map((r) => (roles.length + personasDelDestino(para).length > 1 ? NOMBRE_ROL[r] ?? r : `todos los de ${NOMBRE_ROL[r] ?? r}`))];
   return partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}` : partes[0] ?? '';
@@ -83,15 +84,18 @@ export const POST = conLecturas([HOJA_TAREAS, HOJA_USUARIOS], async function POS
     const c = await cuentas();
     const limpio = limpiarTareaNueva(cuerpo, {
       // 📌 A mí: uno mismo siempre vale, también la cuenta de emergencia, que no está en Usuarios.
-      cuentas: [...c.cuentasPorNombre, { usuario: quien.usuario, activo: true }], hoy: hoy()
+      cuentas: [...c.cuentasPorNombre, { usuario: quien.usuario, activo: true }], hoy: hoy(), yo: quien.usuario
     });
     if ('error' in limpio) return NextResponse.json({ error: limpio.error }, { status: 400 });
     const t = await agregarTarea({
       ...limpio, creada: ahoraEnChile(), de: quien.usuario, estado: ESTADO_TAREA.pendiente,
-      conversacion: [], cerradaPor: '', cerrada: ''
+      conversacion: [], cerradaPor: '', cerrada: '', vistoPor: []
     });
-    await anotar({ ...quien, accion: 'Mandó una tarea',
-      detalle: `${t.id} · para ${paraEnPalabras(t.para, c.nombres)}${t.plazo ? ` · plazo ${t.plazo}` : ''}` });
+    // Una nota es de uno: no va a la bitácora.
+    if (t.tipo !== 'nota') {
+      await anotar({ ...quien, accion: t.tipo === 'aviso' ? 'Mandó un aviso' : 'Mandó una tarea',
+        detalle: `${t.id} · para ${paraEnPalabras(t.para, c.nombres)}${t.plazo ? ` · plazo ${t.plazo}` : ''}` });
+    }
     const { fila: _f, ...sinFila } = t;
     return NextResponse.json({ ok: true, tarea: sinFila });
   } catch (e) {
@@ -99,10 +103,10 @@ export const POST = conLecturas([HOJA_TAREAS, HOJA_USUARIOS], async function POS
   }
 });
 
-const ACCIONES: AccionTarea[] = ['hecha', 'preguntar', 'responder', 'anular', 'reabrir', 'comentar'];
+const ACCIONES: AccionTarea[] = ['hecha', 'preguntar', 'responder', 'anular', 'reabrir', 'comentar', 'visto'];
 const EN_LA_BITACORA: Record<AccionTarea, string> = {
   hecha: 'Marcó una tarea hecha', preguntar: 'Preguntó sobre una tarea', responder: 'Contestó una pregunta de una tarea',
-  anular: 'Anuló una tarea', reabrir: 'Reabrió una tarea', comentar: 'Escribió en una tarea'
+  anular: 'Anuló una tarea', reabrir: 'Reabrió una tarea', comentar: 'Escribió en una tarea', visto: 'Marcó visto un aviso'
 };
 
 export const PATCH = conLecturas([HOJA_TAREAS, HOJA_USUARIOS], async function PATCH(req: Request) {
@@ -117,17 +121,17 @@ export const PATCH = conLecturas([HOJA_TAREAS, HOJA_USUARIOS], async function PA
       const c = await cuentas();
       const r = await cambiarTarea(String(cuerpo.id ?? '').trim(), (t) => {
         if (!puedeEditar(t, yo)) return { error: 'Esa tarea ya no se puede editar: recarga la página.' };
-        const limpio = limpiarTareaNueva(cuerpo, {
+        const limpio = limpiarTareaNueva({ ...cuerpo, tipo: t.tipo }, {
           cuentas: [...c.cuentasPorNombre, { usuario: quien.usuario, activo: true }],
           // Un plazo que ya pasó se puede dejar como está; uno nuevo, de hoy en adelante.
-          hoy: t.plazo && t.plazo < hoy() && cuerpo.plazo === t.plazo ? t.plazo : hoy()
+          hoy: t.plazo && t.plazo < hoy() && cuerpo.plazo === t.plazo ? t.plazo : hoy(), yo: quien.usuario
         });
         if ('error' in limpio) return limpio;
         return editarTarea(t, limpio, yo, ahoraEnChile());
       });
       if (!r) return NextResponse.json({ error: 'Esa tarea ya no está.' }, { status: 404 });
       if ('error' in r) return NextResponse.json({ error: r.error }, { status: 409 });
-      await anotar({ ...quien, accion: 'Editó una tarea', detalle: `${r.id} · para ${paraEnPalabras(r.para, c.nombres)}` });
+      if (r.tipo !== 'nota') await anotar({ ...quien, accion: 'Editó una tarea', detalle: `${r.id} · para ${paraEnPalabras(r.para, c.nombres)}` });
       return NextResponse.json({ ok: true, tarea: r });
     }
     const accion = String(cuerpo.accion ?? '') as AccionTarea;
@@ -137,7 +141,8 @@ export const PATCH = conLecturas([HOJA_TAREAS, HOJA_USUARIOS], async function PA
       (t) => aplicarAccion(t, accion, String(cuerpo.texto ?? ''), yo, ahoraEnChile()));
     if (!r) return NextResponse.json({ error: 'Esa tarea ya no está.' }, { status: 404 });
     if ('error' in r) return NextResponse.json({ error: r.error }, { status: 409 });
-    await anotar({ ...quien, accion: EN_LA_BITACORA[accion], detalle: r.id });
+    // Marcar visto y lo de una nota propia no van a la bitácora: no le cambian nada a otro.
+    if (accion !== 'visto' && r.tipo !== 'nota') await anotar({ ...quien, accion: EN_LA_BITACORA[accion], detalle: r.id });
     return NextResponse.json({ ok: true, tarea: r });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
