@@ -1624,8 +1624,14 @@ gris.
   (`TONO_CATALOGO` en `CotizacionDialogo`). El marco de cada grupo en su tono y
   el título en su ficha rellena (`fichaTitulo`).
 - **Mide lo mismo**: 700px a 1280×650 (ya anotada en `NO_CABEN`).
-- *Extras y arriendo* se dobla en dos renglones dentro de su ficha: su columna
-  mide 9,5rem.
+- **Las fichas de los títulos son iguales** (`FICHA_PASO_3`; lo corrigió el
+  cliente con una foto el mismo día: *"se rompen las reglas de las columnas y
+  se deberían ver los 3 puntos de forma equitativa e iguales de importantes"*):
+  el mismo ancho (10,5rem), un renglón, centradas, y las tres de la izquierda
+  con el mismo borde. En la primera versión cada una medía lo que su texto,
+  *Extras y arriendo* se doblaba en dos y *En la cotización* iba corrida hacia
+  adentro. **Regla que queda**: los títulos de secciones hermanas van en
+  fichas del mismo ancho y en la misma vertical, no cada una a su medida.
 - **Lo que falta de las ventanas** (para el próximo chat): el paso 1 de
   cotizar y su cabecera; las ventanas chicas de cotizaciones (Notas, Pedir
   condiciones, Se cayó, Aplicar promoción, Cambiar vendedor, Cancelar evento,
