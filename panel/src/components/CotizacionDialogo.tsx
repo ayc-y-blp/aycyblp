@@ -2121,9 +2121,14 @@ export default function CotizacionDialogo({
                     la regla *el marco de la tarjeta manda*): el título, el
                     botón y el buscador arriba, y los clientes como tarjetas de
                     adentro (2px). */}
-                <div className={`space-y-3 ${marcoGrupo()} p-3 lg:space-y-2 lg:px-3 lg:py-2`}>
+                {/* **Cada sección, su color** (2026-12-02): la lista de clientes en
+                    celeste —los datos de la persona— y el cliente nuevo en dorado,
+                    donde se escribe; el título, en su ficha rellena. */}
+                <div className={`space-y-3 ${marcoGrupo('cielo')} p-3 lg:space-y-2 lg:px-3 lg:py-2`}>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <h3 className={`${TITULO_GRUPO} sm:mr-1 sm:shrink-0`}>Clientes</h3>
+                  <h3 className="flex sm:mr-1 sm:shrink-0">
+                    <span data-banda-grupo="cielo" className={`${fichaTitulo('cielo')} ${FICHA_BAJA}`}><span aria-hidden>📇</span>Clientes</span>
+                  </h3>
                   <button type="button"
                     className="boton min-h-[48px] shrink-0 !border-2 !border-oro px-5 !text-[15px] !font-bold !text-oro hover:bg-oro/10"
                     onClick={() => setNuevoCliente({ nombre: busqueda, telefono: '', correo: '', empresa: '' })}>
@@ -2153,7 +2158,7 @@ export default function CotizacionDialogo({
             )}
             {nuevoCliente && (
               <div className={`space-y-3 ${marcoGrupo('oro')} p-3`}>
-                <p className={TITULO_GRUPO}>Cliente nuevo</p>
+                <p className="flex"><span data-banda-grupo="oro" className={`${fichaTitulo('oro')} ${FICHA_BAJA}`}><span aria-hidden>✍</span>Cliente nuevo</span></p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Campo etiqueta="Nombre" ancho="w-full">
                     <input className={ENTRADA} value={nuevoCliente.nombre} autoFocus
@@ -2211,7 +2216,7 @@ export default function CotizacionDialogo({
                 su marco de grupo, con su título** (2026-11-22, la regla *el
                 marco de la tarjeta manda*): la misma `Seccion` de los pasos 4
                 y 5. */}
-            <Seccion tono="neutro" icono="📅" titulo="Cuándo y cuántos">
+            <Seccion tono="oro" icono="📅" titulo="Cuándo y cuántos">
             <div className="space-y-4 lg:space-y-3">
             <div className="flex flex-wrap items-end gap-3">
               {!sinFecha && (
@@ -2279,7 +2284,7 @@ export default function CotizacionDialogo({
             </div>
             </Seccion>
 
-            <Seccion tono="neutro" icono="🎉" titulo="El evento">
+            <Seccion tono="cielo" icono="🎉" titulo="El evento">
             <div className="space-y-4 lg:space-y-3">
             <div>
               <p className="mb-1 text-[13px] font-medium uppercase tracking-wide text-hueso/60">
@@ -2974,7 +2979,7 @@ export default function CotizacionDialogo({
             <div className="space-y-4 lg:space-y-2">
             <fieldset disabled={cancelada} className="min-w-0 space-y-4">
             {/* ---------- Documento ---------- */}
-            <Seccion tono="neutro" icono="🧾" titulo="Documento" ayudaPc="documento">
+            <Seccion tono="cielo" icono="🧾" titulo="Documento" ayudaPc="documento">
             {/* **El documento de la venta** (2026-11-10). Nace por definir;
                 apretar el elegido lo vuelve a dejar por definir. Por ahora
                 no cambia el precio. Con factura pide los datos de
@@ -4062,9 +4067,22 @@ const TONO_CATALOGO: Record<string, 'oro' | 'anil' | 'cielo'> = {
  * texto, y *Extras y arriendo* se doblaba.
  */
 const FICHA_PASO_3 = 'w-[10.5rem] shrink-0 justify-center whitespace-nowrap !px-1.5 !text-[13px] !tracking-normal';
+/**
+ * **La ficha del título, sin aire de más** (2026-12-02): en el paso 1 el título
+ * reemplazó a uno de 16px en una línea; con el aire de la ficha, el celular
+ * quedaba más largo. Así mide lo mismo que el título de antes.
+ */
+const FICHA_BAJA = '!py-0 !leading-tight';
+/**
+ * **Los títulos hermanos pesan lo mismo** (regla del cliente, 2026-12-02: *"los
+ * títulos de secciones hermanas pesan lo mismo: fichas del mismo ancho, en un
+ * renglón y con el mismo borde izquierdo"*): las fichas de `Seccion` (pasos 2,
+ * 4 y 5) miden 15rem. Las del paso 3 van con `FICHA_PASO_3`.
+ */
+const FICHA_SECCION = 'w-[15rem] shrink-0 whitespace-nowrap';
 const TEXTO_TONO = {
   verde: 'text-verde-texto', cielo: 'text-cielo-texto', rosa: 'text-rosa-texto',
-  ambar: 'text-ambar-texto', neutro: 'text-hueso'
+  ambar: 'text-ambar-texto', neutro: 'text-hueso', oro: 'text-oro'
 } as const;
 function Seccion({ tono, icono, titulo, ayuda, ayudaPc, children }: {
   tono: keyof typeof TEXTO_TONO; icono: string; titulo: string; ayuda?: string;
@@ -4078,7 +4096,7 @@ function Seccion({ tono, icono, titulo, ayuda, ayudaPc, children }: {
           cliente para todas las tarjetas). */}
       <h3 className={`flex items-center ${TITULO_GRUPO}`}>
         {/* El título, en una ficha rellena de su color (2026-12-02, *cada sección, su color*). */}
-        <span data-banda-grupo={tono} className={fichaTitulo(tono)}><span aria-hidden>{icono}</span>{titulo}</span>
+        <span data-banda-grupo={tono} className={`${fichaTitulo(tono)} ${FICHA_SECCION}`}><span aria-hidden>{icono}</span>{titulo}</span>
         <span className="min-w-0 flex-1" />
         {ayuda && <AyudaCorta tema={ayuda} />}
         {ayudaPc && <span className="hidden lg:inline"><AyudaCorta tema={ayudaPc} /></span>}

@@ -1076,6 +1076,20 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   los títulos iguales y en columna (su corrección). Mergeado en el PR #430. **Falta de las ventanas**, para el próximo chat: el paso 1 de cotizar,
   las ventanas chicas de cotizaciones, las fichas de las listas y la reserva
   abierta en la Recepción (la lista está en `panel/CLAUDE.md`).
+- **Cada sección, su color: la ventana de cotizar, pasos 1, 2 y 4** (02-12-2026):
+  *Clientes* celeste y *Cliente nuevo* dorado; en el paso 2, *Cuándo y
+  cuántos* dorado y *El evento* celeste; y *Documento* celeste (lo eligió el
+  cliente). Las fichas de `Seccion` (pasos 2, 4 y 5) van del mismo ancho, por
+  la regla nueva *los títulos de secciones hermanas pesan lo mismo*. El paso 3
+  es el del PR #430. Ninguna ventana crece. Faltan las ventanas chicas de
+  cotizaciones, las fichas de las listas y la Recepción por dentro. PR #432.
+  Ver `panel/CLAUDE.md`, "Cada sección, su color: la ventana de cotizar".
+- **Turnos y Extras, parejos** (02-12-2026, lo pidió el cliente con una foto;
+  eligió *pastillas parejas + banda*): en cada celda las reservas, el equipo con
+  su costo, lo que falta y lo cotizado son pastillas del mismo tamaño, cada una
+  en su renglón fijo en toda la semana; el mes, en una banda morada (Turnos) o
+  añil (Extras). Las páginas quedan igual de largas o más cortas. PR #432. Ver
+  `panel/CLAUDE.md`, "Turnos y Extras: los datos de la celda, parejos".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

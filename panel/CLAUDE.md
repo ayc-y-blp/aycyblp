@@ -39,6 +39,13 @@ revisan antes de cada cambio en esta carpeta.
   - **Lo mide una prueba, no la memoria**: `revisarColores()`, dentro de `npm
     run ventanas`, falla si una sección nace sin su banda de color o igual a
     su vecina. Lo de antes está anotado en `SIN_COLOR` y solo puede bajar.
+  - **Los títulos de secciones hermanas pesan lo mismo** (regla del cliente,
+    2026-12-02: *"los títulos de secciones hermanas pesan lo mismo: fichas del
+    MISMO ancho, en un renglón y con el mismo borde izquierdo. Nunca cada ficha
+    a la medida de su texto, ni una doblada en dos renglones"*). Las fichas o
+    bandas de las secciones que se ven juntas (los grupos de un paso, las
+    secciones de una ventana) llevan **un solo ancho fijo**, el que necesita la
+    más larga, con `whitespace-nowrap`, y parten en la misma vertical.
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla** (regla del cliente,
@@ -194,7 +201,7 @@ revisan antes de cada cambio en esta carpeta.
   | Lo cotizado (solo lo mandado) y la gente posible, ganadas, esperando, lo tuyo sin mandar | `Pastilla` / `PastillaCotizado` (con `onAbrir`, se aprieta y abre las cotizaciones del día) |
   | Las cotizaciones en curso de un día, una por fila, con sus productos | `CotizadoDelDia` (el calendario de Reservas y la página del día), con `cotizadoPorDia()` |
   | Quién gestiona una cotización o una reserva | `Gestiona` (*👤 Jorge*): se ve donde sea que se muestre una |
-  | En las celdas de Turnos y Extras: el equipo del día y lo que cuesta (👥, dorado; el costo también arriba de la ventana del día) y las actividades y su costo (🎠, añil) | `Pastilla` tipo `equipo` / `extras` |
+  | En las celdas de Turnos y Extras: las reservas (👤, `reservas`), el equipo del día y lo que cuesta en una pastilla (👥, dorado; el costo también arriba de la ventana del día), lo que falta (`alerta`) y las actividades y su costo en una pastilla (🎠, añil), cada dato en su renglón fijo | `Pastilla` tipo `reservas` / `equipo` / `alerta` / `extras`, dentro de `Renglon` (`CeldaMes.tsx`); el mes, `BandaMes` |
   | Lo que le falta a una ficha para poder pagarle: *falta su cuenta*, *falta su factura* | `Pastilla` tipo `falta`: un aviso fino, nunca con forma de botón (Informe, Vendedores, Equipo y Extras) |
   | Cómo va el pago de una reserva | `PastillaPago`; la pastilla sola, para ponerla en una línea de texto, `EstadoDelPago` (la bandeja de lo que revisa pagos) |
   | Lo de la cuenta y lo de todos | `BotonMias` / `BotonTodos` |
@@ -1739,6 +1746,82 @@ proponer la libreta (ver la etapa 1, más abajo).
   desde otra cuenta y leer *Visto por 1 de 6*.
 - **Queda para la etapa 3**: el refresco solo y el link personal de
   trabajadores y colaboradores.
+
+## Turnos y Extras: los datos de la celda, parejos, y el mes en su banda (2026-12-02)
+
+Lo pidió el cliente con una foto de Turnos: *"está muy desequilibrado la
+relación entre el aviso, cuántas personas ya están confirmados, cuántos
+clientes y las cotizaciones posibles. No extremadamente cambiarlo, pero
+llevarlo a un equilibrio visual que siga la regla del videojuego"*. Se le
+propuso con alternativas y eligió **pastillas parejas + banda**.
+
+- **Qué pasaba**: lo cotizado (*120 posibles*) era una pastilla con borde; la
+  gente reservada (*26 personas*) y el aviso (*faltan 2*), texto suelto. Tres
+  datos del mismo nivel con tres pesos distintos, y cada uno a una altura
+  distinta según el día.
+- **Cada dato en su renglón fijo, con la misma pastilla** (`Renglon` en
+  `CeldaMes.tsx`, todas del mismo tamaño): en Turnos, el pronóstico, el
+  estado, ***👤 26 personas*** (`Pastilla tipo="reservas"`, nueva, sin color
+  propio), ***👥 6 · $233.000*** (el equipo y lo que cuesta, en una pastilla
+  dorada; antes eran dos), ***faltan 2*** (ámbar, borde grueso: un aviso) y lo
+  cotizado en rosado. En Extras, el pronóstico, el estado, las reservas y
+  ***🎠 2 · $310.000*** (las actividades y su costo, en una pastilla añil).
+- **Si un día de la semana tiene el dato, los demás le dejan su lugar**
+  (`renglonesPorSemana()`): el mismo dato queda a la misma altura en toda la
+  fila, y una semana sin nada no crece. Lo mide `revisarTarjetasParejas()`, que
+  ahora pasa también por Turnos y Extras (`data-tarjeta` / `data-pareja`).
+- **El mes, en una banda** (`BandaMes`): morada en Turnos (el equipo) y añil
+  en Extras (las actividades), con *‹ Mes anterior* y *Mes siguiente ›* adentro
+  y el resumen del mes al final. Antes, una línea gris; las dos pantallas
+  tenían la barra copiada.
+- **Dentro de la celda la pastilla va sin su aire vertical**, en renglones de
+  22px sin margen entre ellos (22 es lo que mide *faltan*, con su borde
+  grueso): así la celda no queda más alta que con el texto de antes.
+- **La línea de la fecha mide 22px con o sin *HOY***: la pastilla *HOY* hacía
+  bajar 4px los renglones de la celda de hoy (lo encontró la prueba).
+- **La banda ocupa la fila entera** (el resumen del mes se estira hasta el
+  borde) **y lleva un borde fino**: `revisarEspacio()` mide una caja entera
+  solo si tiene borde, y sin él leía la banda como media fila con la de los
+  días de la semana debajo.
+- **Medidas** (alto de la página, panel de ejemplo): Turnos 1.569 → 1.478 en el
+  computador y 2.405 → 2.349 en el celular; Extras 1.654 → 1.650 y 2.486 →
+  2.460.
+- **Lo que no cambió**: el color de cada día (su estado), *N por marcar* y
+  *✓ Cerrado / ! Sin cerrar* al pie, y la ventana del día.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian;
+  las fotos `enc-turnos`, `enc-cerrar`, `ope-turnos` y `ope-corregir` se
+  rehicieron.
+
+## Cada sección, su color: la ventana de cotizar, pasos 1, 2 y 4 (2026-12-02)
+
+Es la primera de las cuatro tareas que dejó pendientes la pasada de colores
+(cotizar, las ventanas chicas de cotizaciones, las fichas de las listas y la
+Recepción por dentro). Solo clases de color, marcos y títulos. **El paso 3 lo
+hizo otro chat en el mismo día** (PR #430, *"Colores en el paso Productos"*,
+con `TONO_CATALOGO` y `FICHA_PASO_3`): se dejó su versión, que ya estaba en
+producción.
+
+- **Paso 1 · Cliente**: la lista, en marco y ficha **celeste** (*📇 Clientes*:
+  los datos de la persona); el cliente nuevo, **dorado** (*✍ Cliente nuevo*:
+  donde se escribe). La franja verde del cliente elegido no cambia.
+- **Paso 2 y *Documento*** (lo eligió el cliente entre tres alternativas):
+  *📅 Cuándo y cuántos* en **dorado** (donde se escribe la fecha y la gente) y
+  *🎉 El evento* en **celeste** (los datos del cliente y su evento); en el paso
+  4, *🧾 Documento* pasó de gris a **celeste** (los datos de facturación). Antes,
+  las dos del paso 2 iban en gris, una al lado de la otra. `Seccion` aceptó el
+  tono `oro`.
+- **Los títulos hermanos pesan lo mismo** (regla nueva del cliente, el mismo
+  día): las fichas de `Seccion` (pasos 2, 4 y 5) miden 15rem
+  (`FICHA_SECCION`), en un renglón.
+- **En el paso 1 la ficha va sin aire vertical** (`FICHA_BAJA`) y su
+  contenedor es `flex`: así el celular no queda más largo.
+- **Medidas** (1280×650): paso 1, 529 y 436px (eran 529 y 437); pasos 2, 4 y 5
+  iguales (582, 667 y 683). En el celular (393×740): paso 1, 891 y 645 (eran 892
+  y 646); pasos 2, 4 y 5 iguales.
+- **Lo que no se tocó**: la cabecera con los cinco pasos (es navegación: el paso
+  en que se está va relleno en dorado).
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian; la
+  foto `ven-cotizar` (el paso 1) se rehízo.
 
 ## Cada sección, su color: las ventanas, la Recepción, Estadísticas y los links personales (2026-12-02)
 
