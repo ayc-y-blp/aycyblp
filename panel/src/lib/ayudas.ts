@@ -1254,26 +1254,17 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Pagos del cliente',
     texto: [
       'El cliente puede pagar en varias partes: cada transferencia se anota aparte, con su fecha, cómo pagó y su comprobante. Todo lo cobrado cuenta primero para el anticipo.',
-      'Se nombran solos: 1º anticipo, 2º anticipo… y Pago final el que completa el total.',
+      'Se nombran solos: 1º anticipo, 2º anticipo… y Pago final el que completa el total (Pago total si es el único). El nombre se puede cambiar antes de anotarlo.',
       'Sin comprobante se anota igual y queda marcado: falta comprobante, para subirlo después. Si paga de más, se anota y se avisa.',
       'Quien hace los pagos revisa cada comprobante; si se cambia el archivo, vuelve a quedar sin revisar.',
       'Un pago anotado por error se deshace. Una devolución es un pago en negativo.'
-    ]
-  },
-  // **Los pagos en etapas** (2026-12-02): el `?` del nombre de un pago, en la
-  // cotización y en la reserva anotada a mano (`PagosEnEtapas`).
-  pagosEtapas: {
-    titulo: 'El nombre del pago',
-    texto: [
-      'Se pone solo: 1º anticipo, 2º anticipo… y Pago final el que completa el total (Pago total si es el único).',
-      'Se puede cambiar: escribe otro nombre antes de anotarlo.'
     ]
   },
   // La lista de pagos de una reserva anotada a mano (2026-12-02).
   pagosReserva: {
     titulo: 'Los pagos de la reserva',
     texto: [
-      'Una reserva anotada a mano se puede pagar en varias partes: cada pago se anota aparte, con su fecha, cómo pagó y su comprobante.',
+      'Una reserva anotada a mano se puede pagar en varias partes: cada pago se anota aparte, con su fecha, cómo pagó y su comprobante. Se nombran solos —1º anticipo, 2º anticipo… y Pago final— y el nombre se puede cambiar.',
       'Pagada, Abonada o Por pagar sale de sumar los pagos contra el monto de la reserva. Si cambia el monto, se vuelve a sacar.',
       'Sin comprobante se anota igual y queda marcado: falta comprobante. Si paga de más, se anota y se avisa.',
       'Cada pago le llega a quien hace los pagos para revisarlo. Uno que ya revisó lo deshace solo pagos.'

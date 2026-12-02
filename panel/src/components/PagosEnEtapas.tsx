@@ -22,14 +22,16 @@ import { useState } from 'react';
 import { nombreDelPago, faltaComprobante, montoCobro, CONCEPTO_COBRO, type Cobro } from '@/lib/cobros';
 import { MEDIOS_RAPIDOS } from '@/lib/pagos';
 import { enPesos } from '@/lib/ocupacion';
-import { hoy, sumarDias } from '@/lib/fechas';
+import { hoy } from '@/lib/fechas';
 import { achicarFoto } from '@/lib/achicarFoto';
 import { avisar } from './AvisoFlotante';
 import { Pastilla } from './Pastilla';
-import AyudaCorta from './AyudaCorta';
 
 const ENTRADA = 'min-h-[40px] w-full rounded border border-hueso/25 bg-tinta px-3 text-[15px] focus:border-oro focus:outline-none';
-const ROTULO = 'w-[6rem] shrink-0 pt-2 text-[13px] font-semibold uppercase tracking-wide text-hueso/65';
+// En el teléfono, el nombre arriba del campo; desde 640px, al lado y en columna.
+const FILA = 'flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-2';
+const ROTULO = 'shrink-0 text-[13px] font-semibold uppercase text-hueso/65 sm:w-[6.25rem] sm:pt-2';
+const ATAJO = 'boton min-h-[36px] max-w-full !whitespace-normal !px-2.5 text-left';
 
 export type Pago = Omit<Cobro, 'fila'>;
 
@@ -47,7 +49,7 @@ async function leer(r: Response): Promise<{ error?: string; id?: string; cobros?
 
 export default function PagosEnEtapas({
   pagos, total, pagadoAntes = 0, anticipo = 0, para, puedeAnotar, puedeRevisar = false, onRevisar,
-  revisando = '', onPagos, onCambio, cerrado = false
+  revisando = '', onPagos, onCambio, cerrado = false, dosColumnas = false
 }: {
   /** Los pagos de esta cotización o reserva, del más antiguo al más nuevo. */
   pagos: Pago[];
@@ -71,6 +73,12 @@ export default function PagosEnEtapas({
   onCambio?: () => void;
   /** No se anotan pagos (una cotización cancelada). */
   cerrado?: boolean;
+  /**
+   * En un lugar ancho (la reserva abierta en la página del día): en el
+   * computador, la lista a la izquierda y el formulario a la derecha, en vez
+   * de un formulario estirado a todo el ancho.
+   */
+  dosColumnas?: boolean;
 }) {
   const deReserva = 'reserva' in para;
   const url = deReserva ? '/api/reservas/pagos' : '/api/presupuestos/cobros';
@@ -180,7 +188,9 @@ export default function PagosEnEtapas({
   }
 
   return (
-    <div data-pagos-etapas>
+    <div data-pagos-etapas
+      className={dosColumnas && formVisible ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-4' : ''}>
+      <div className="min-w-0">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px]">
         <span>Pagado <strong className="tabular-nums">{enPesos(pagado)}</strong>
           {total > 0 && <> de <span className="tabular-nums">{enPesos(total)}</span></>}</span>
@@ -257,50 +267,54 @@ export default function PagosEnEtapas({
         </ul>
       )}
 
+      </div>
+
       {puedeAnotar && !cerrado && !formVisible && (
         <button type="button" onClick={() => setAbierto(true)} className="boton mt-2 min-h-[40px]">
           + Anotar otro pago</button>
       )}
 
       {formVisible && (
-        <div className="mt-2 space-y-2 rounded-lg border border-verde/40 bg-verde/5 p-2.5" data-anotar-pago>
-          <div className="flex items-start gap-2">
+        <div className={`mt-2 space-y-2 rounded-lg border border-verde/40 bg-verde/5 p-2.5 ${dosColumnas ? 'lg:mt-0' : ''}`}
+          data-anotar-pago>
+          <div className={FILA}>
             <span className={ROTULO}>Monto</span>
-            <div className="min-w-0 flex-1">
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
               <input type="text" inputMode="numeric" value={montoTxt} aria-label="Monto del pago"
-                onChange={(e) => setMontoTxt(e.target.value)} placeholder="$" className={`${ENTRADA} tabular-nums`} />
-              {(falta > 0 || anticipo > 0) && (
-                <span className="mt-1.5 flex flex-wrap gap-1.5">
-                  {anticipo > 0 && anticipo < falta && (
-                    <button type="button" onClick={() => setMontoTxt(String(anticipo))}
-                      className="boton min-h-[36px] !px-2.5">Anticipo {enPesos(anticipo)}</button>
-                  )}
-                  {falta > 0 && (
-                    <button type="button" onClick={() => setMontoTxt(String(falta))}
-                      className="boton min-h-[36px] !px-2.5">Todo lo que falta {enPesos(falta)}</button>
-                  )}
-                </span>
+                onChange={(e) => setMontoTxt(e.target.value)} placeholder="$ ¿cuánto pagó?"
+                className={`${ENTRADA} !w-[10rem] tabular-nums`} />
+              {anticipo > 0 && anticipo < falta && (
+                <button type="button" onClick={() => setMontoTxt(String(anticipo))}
+                  className={ATAJO}>Anticipo {enPesos(anticipo)}</button>
               )}
-            </div>
+              {falta > 0 && (
+                <button type="button" onClick={() => setMontoTxt(String(falta))}
+                  className={ATAJO}>Todo lo que falta {enPesos(falta)}</button>
+              )}
+            </span>
           </div>
-          <label className="flex items-start gap-2">
-            <span className={ROTULO}>Nombre <AyudaCorta tema="pagosEtapas" /></span>
+          {/* **En dos tiempos** (2026-12-02): a la vista, el monto; con un monto,
+              el resto. Así la ventana no crece mientras nadie anota un pago. */}
+          {monto > 0 && (<>
+          <label className={FILA}>
+            <span className={ROTULO}>Nombre</span>
             <input type="text" value={nombreTocado ? nombre : nombreSolo} maxLength={40}
               onChange={(e) => { setNombre(e.target.value); setNombreTocado(true); }}
               className={ENTRADA} aria-label="Nombre del pago" />
           </label>
-          <div className="flex items-start gap-2">
+          <div className={FILA}>
             <span className={ROTULO}>Pagó el</span>
+            {/* La fecha del pago, no la de hoy: parte en hoy y se cambia si
+                pagó otro día. Nunca después de hoy. */}
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
               <input type="date" value={fecha} max={hoy()} onChange={(e) => setFecha(e.target.value || hoy())}
                 className={`${ENTRADA} !w-auto`} aria-label="Fecha del pago" />
-              <button type="button" onClick={() => setFecha(hoy())} aria-pressed={fecha === hoy()}
-                className={`boton min-h-[36px] !px-2.5 ${fecha === hoy() ? '!border-oro bg-oro/15 font-semibold' : ''}`}>Hoy</button>
-              <button type="button" onClick={() => setFecha(sumarDias(hoy(), -1))} aria-pressed={fecha === sumarDias(hoy(), -1)}
-                className={`boton min-h-[36px] !px-2.5 ${fecha === sumarDias(hoy(), -1) ? '!border-oro bg-oro/15 font-semibold' : ''}`}>Ayer</button>
+              {fecha !== hoy() && (
+                <button type="button" onClick={() => setFecha(hoy())} className="boton min-h-[36px] !px-2.5">Hoy</button>
+              )}
             </span>
           </div>
-          <div className="flex items-start gap-2">
+          <div className={FILA}>
             <span className={ROTULO}>Cómo pagó</span>
             <span className="min-w-0 flex-1">
               <span className="mb-1.5 flex flex-wrap gap-1.5">
@@ -321,7 +335,7 @@ export default function PagosEnEtapas({
                 placeholder="Detalle (opcional)" className={ENTRADA} aria-label="Cómo pagó" />
             </span>
           </div>
-          <div className="flex items-start gap-2">
+          <div className={FILA}>
             <span className={ROTULO}>Comprobante</span>
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
               <label className="boton tecla cursor-pointer">
@@ -338,6 +352,7 @@ export default function PagosEnEtapas({
               )}
             </span>
           </div>
+          </>)}
           {masDe > 0 && (
             <p className="rounded border-2 border-ambar px-2 py-1 text-[14px] font-semibold text-ambar-texto">
               Con este pago queda {enPesos(masDe)} de más: se anota igual, y se avisa.</p>
@@ -346,12 +361,15 @@ export default function PagosEnEtapas({
             <p role="alert" className="rounded border border-rojo-fuerte/60 bg-rojo/10 px-2 py-1
                                        text-[14px] font-semibold text-rojo-texto">{error}</p>
           )}
+          {(monto > 0 || (abierto && falta <= 0)) && (
           <div className="flex flex-wrap items-center gap-2">
+            {monto > 0 && (
             <button type="button" disabled={ocupado || !(monto > 0)} onClick={() => void anotarPago()}
               className="boton min-h-[44px] !border-verde-fuerte font-semibold text-verde-texto hover:bg-verde/10 disabled:opacity-50">
               {ocupado ? (subiendo ? 'Subiendo el comprobante…' : 'Anotando…')
                 : `✓ Anotar ${nombreFinal.toLowerCase().startsWith('pago') ? nombreFinal.toLowerCase() : nombreFinal}${monto > 0 ? ` · ${enPesos(monto)}` : ''}`}
             </button>
+            )}
             {abierto && falta <= 0 && (
               <button type="button" onClick={() => { setAbierto(false); setError(''); }} className="boton min-h-[40px]">
                 Cancelar</button>
@@ -360,6 +378,7 @@ export default function PagosEnEtapas({
               <span className="text-[13px] text-hueso/70">Sin comprobante: queda marcado para subirlo después.</span>
             )}
           </div>
+          )}
         </div>
       )}
     </div>

@@ -1120,6 +1120,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   promoción los crea el cliente en el panel de producción** (los textos y los
   tramos se le mandaron). PR #435. Ver `panel/CLAUDE.md`, "Promociones por
   precio", y `CLAUDE.md`, "Seis promociones…".
+- **Pagos en etapas, con su comprobante** (02-12-2026, lo pidió el cliente: un
+  cliente paga en varias transferencias, cada una con su comprobante, y al final
+  el resto). Una sola pieza, `PagosEnEtapas`, en la cotización (paso Envío) y en
+  la reserva anotada a mano (*💵 Los pagos*, en la página del día): cada pago con
+  su fecha, cómo pagó y su comprobante en el mismo paso; nombrados solos (*1º
+  anticipo*, *2º anticipo*… *Pago final*); sin comprobante queda marcado *falta
+  comprobante*; un pago de más se anota y se avisa. Una reserva a mano saca su
+  estado de sumar sus pagos. Columna nueva al final de `Cobros`: `ID Reserva`.
+  PR #436. Ver `panel/CLAUDE.md`, "Los pagos en etapas".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
@@ -1278,7 +1287,7 @@ real. Los parámetros del negocio viven en la pestaña `Config`, no en Vercel.
 | `Clientes` | una ficha | `ID` (`C-0001`), `Nombre`, `Empresa del cliente`, `RUT`, `Domicilio`, `Teléfono`, `Correo`, `Giro`, `Creado por` | `Presupuestos.ID Cliente` |
 | `Presupuestos` | una cotización (o una alternativa) | `ID`, `Fecha`, `Estado`, `Válido hasta`, `Token`, `ID Reserva`, `ID Cliente`, `Invitados`, `Grupo` (las alternativas comparten grupo), `Descuento total`, `Documento`, `Anticipo %`, `Anticipo monto`, `Saldo días antes`, `UF`, `Exclusivo`, `Exclusividad`, `Contrato firmado`, `Enviada`, `Comisión vendedor`, `Socio comercial`, `Comisión socio`, `Show bajo el mínimo`, `Recontactar el`, `Redactar antes del`, `Origen` (*Sitio · …*), `Aviso del sitio visto`, `Otras empresas coordinadas`, `Promoción` (la aplicada, su ID), `Creado por`… | `Presupuesto Líneas`, `Cobros`, `Clientes`, `Reservas`, `Notas` |
 | `Presupuesto Líneas` | una línea de una cotización | `ID Presupuesto`, `Concepto`, `Cantidad`, `Precio unitario`, `Personas`, `Descuento`, `IVA`, `Precio UF`, `Lo cobra` (otra empresa: va aparte del total), `Descripción` y `Bebestibles` (qué incluye en esta cotización; en blanco, el texto del sitio) | `Presupuestos` |
-| `Cobros` | un pago del cliente de una cotización | `ID`, `ID Presupuesto`, `Fecha de pago`, `Concepto` (*Anticipo / Saldo / Otro*), `Monto`, `Medio`, `Comprobante` (id en Drive), `Revisado por`, `Revisado` | `Presupuestos` |
+| `Cobros` | un pago de una cotización o de una reserva anotada a mano | `ID`, `ID Presupuesto`, `Fecha de pago`, `Concepto` (texto libre: *1º anticipo*, *Pago final*…), `Monto`, `Medio`, `Comprobante` (id en Drive), `Revisado por`, `Revisado`, `ID Reserva` (desde el 02-12-2026: el pago de una reserva a mano) | `Presupuestos`, `Reservas` |
 | `Puestos` | un puesto | `Puesto`, `Uno cada N personas` | `Turnos`, `Trabajadores` |
 | `Trabajadores` | una ficha | `Nombre` (es la identidad), `Puesto habitual`, `Activo`, `Token de acceso`, `Modalidad` (*por turno / contratado*), `Pago por jornada`, `Valor hora extra`, `Participa en propina` (en blanco = sí), `Nota de pago` (datos bancarios), `Por confirmar`, `Pago jornada preparación` | `Turnos.Trabajador` por nombre |
 | `Turnos` | una persona un día | `Fecha`, `Trabajador`, `Puesto`, `Asistencia` (*Sí / No* / en blanco = sin marcar), `Modalidad`, `Propina` (su parte), `Pago jornada`, `Horas extra`, `Valor hora`, `Ajuste` (varios con `\|`: `-20000\|5000`), `Motivo del ajuste` (`Adelanto · Transferencia\|Feriado`) | `Trabajadores`, `Cierres` |

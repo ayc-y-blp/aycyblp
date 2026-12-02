@@ -151,7 +151,7 @@ const ESCENAS = {
       [`${pre}-pagar`, { rol, ruta: '/informe', pasos: [async (p) => { await p.getByPlaceholder(/Buscar por nombre/).fill('Matías Pérez'); await p.waitForTimeout(400); }, clic(texto('sin pagar'))], foco: boton(/^Sueldo \$/), alto: 1500,
         puntos: [boton(/^Sueldo \$/), boton(/^Propina \$/), boton(/Descontar/), texto(/Boleta de/)] }],
       [`${pre}-cobros`, { rol, ruta: '/presupuestos', pasos: abrirEnvio('Andrés Pino'), alto: 900, foco: texto('Pagos del cliente'),
-        puntos: [texto(/El pago/), boton(/Anticipo recibido/), texto(/Anticipo 30%/)] }],
+        puntos: [texto(/El pago/), boton(/^Anticipo \$/), texto(/Anticipo 30%/)] }],
       // Desde el 2026-11-20 es una lista de tarjetas: se abre la de Daniela.
       [`${pre}-vendedores`, { rol, ruta: '/vendedores', alto: 1100, pasos: [clic(boton(/^Daniela/))],
         foco: boton(/Vendedores/), puntos: [boton(/Vendedores/), boton(/^Daniela/), texto(/^(Te|Le) toca/)] }]
