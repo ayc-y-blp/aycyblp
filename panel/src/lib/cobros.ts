@@ -38,7 +38,13 @@ export const COL_COBROS = {
    * que pagó" de "quien hace los pagos lo comprobó". Vacío es sin revisar.
    */
   revisadoPor: 'Revisado por',
-  revisado: 'Revisado'
+  revisado: 'Revisado',
+  /**
+   * **El pago de una reserva anotada a mano** (2026-12-02, los pagos en
+   * etapas): el `ID Orden` de la reserva (`MANUAL-…`). Un cobro es de una
+   * cotización (`ID Presupuesto`) o de una reserva a mano, nunca de las dos.
+   */
+  reserva: 'ID Reserva'
 } as const;
 export const ENCABEZADO_COBROS: string[] = Object.values(COL_COBROS);
 
@@ -50,13 +56,27 @@ export const CONCEPTO_COBRO = {
    * Plata que se le devuelve al cliente al cancelar (2026-11-11). Va en
    * negativo y la anota quien paga. Ver `lib/cancelacion.ts`.
    */
-  devolucion: 'Devolución'
+  devolucion: 'Devolución',
+  /**
+   * **Lo que una reserva a mano ya tenía anotado** antes de los pagos en
+   * etapas (2026-12-02): su *Abonó* o su total pagado, pasado a un pago la
+   * primera vez que se le anota otro. No pide comprobante: es de antes.
+   */
+  antes: 'Anotado antes'
 } as const;
-export type ConceptoCobro = (typeof CONCEPTO_COBRO)[keyof typeof CONCEPTO_COBRO];
+/**
+ * El concepto de un cobro. **Es texto libre** desde el 2026-12-02 (los pagos
+ * en etapas: *1º anticipo*, *2º anticipo*, *Pago final*, o lo que se
+ * escriba); los de `CONCEPTO_COBRO` se escriben siempre igual.
+ */
+export type ConceptoCobro = string;
 
 export interface Cobro {
   id: string;
+  /** La cotización, o vacío si es el pago de una reserva a mano (`reserva`). */
   presupuesto: string;
+  /** La reserva a mano (`MANUAL-…`), o vacío si es de una cotización. */
+  reserva: string;
   fecha: Fecha;
   concepto: ConceptoCobro;
   /** En pesos. Puede ser negativo: una devolución. */
@@ -125,6 +145,8 @@ export interface EstadoCobros {
   /** Si el anticipo ya está pagado, o no hay anticipo. */
   anticipoListo: boolean;
   completo: boolean;
+  /** Lo pagado por sobre el total, o 0. */
+  deMas: number;
 }
 
 /**
@@ -145,21 +167,66 @@ export function estadoCobros(c: Pick<Condiciones, 'anticipo'> & { total: number 
     anticipoListo: faltaAnticipo === 0,
     // Sin total no hay qué dar por pagado: una cotización sin líneas
     // todavía no tiene precio.
-    completo: c.total > 0 && pagado >= c.total
+    completo: c.total > 0 && pagado >= c.total,
+    // **Un pago de más se guarda y se avisa** (2026-12-02, lo decidió el
+    // cliente): puede ser propina o un extra; pagos lo revisa.
+    deMas: c.total > 0 ? Math.max(0, pagado - c.total) : 0
   };
+}
+
+/**
+ * **El nombre de un pago, solo** (2026-12-02, lo pidió el cliente: *"pagos
+ * que llegan en distintas etapas… anticipo o segundo o tercer anticipo y
+ * luego pago total"*, y eligió que se numeren solos): el que completa el
+ * total es *Pago total* si es el primero y *Pago final* si no; los demás,
+ * *1º anticipo*, *2º anticipo*… según cuántos pagos hay antes. Una
+ * devolución y lo *Anotado antes* no cuentan como pago. Se puede cambiar a
+ * mano: es solo el nombre.
+ */
+export function nombreDelPago(previos: Pick<Cobro, 'monto' | 'concepto'>[], monto: number, total: number): string {
+  const pagos = previos.filter((c) => c.monto > 0 && c.concepto !== CONCEPTO_COBRO.devolucion);
+  const pagado = previos.reduce((n, c) => n + c.monto, 0);
+  const n = pagos.filter((c) => c.concepto !== CONCEPTO_COBRO.antes).length + 1;
+  if (total > 0 && monto > 0 && pagado + monto >= total) return pagos.length ? 'Pago final' : 'Pago total';
+  return `${n}º anticipo`;
+}
+
+/**
+ * **Si un pago está esperando su comprobante** (2026-12-02, lo decidió el
+ * cliente: *se anota y queda marcado*): uno que entró —no una devolución— sin
+ * archivo. **El efectivo no**: no hay comprobante que subir. Lo *Anotado
+ * antes* tampoco: es de antes de los pagos en etapas.
+ */
+export function faltaComprobante(c: Pick<Cobro, 'monto' | 'comprobante' | 'medio' | 'concepto'>): boolean {
+  return c.monto > 0 && !c.comprobante && !/^\s*efectivo/i.test(c.medio ?? '')
+    && c.concepto !== CONCEPTO_COBRO.antes && c.concepto !== CONCEPTO_COBRO.devolucion;
+}
+
+/** Los pagos de una reserva a mano, del más antiguo al más nuevo. */
+export function cobrosDeReserva(cobros: Cobro[], idReserva: string): Cobro[] {
+  if (!idReserva) return [];
+  return cobros.filter((c) => c.reserva === idReserva)
+    .sort((a, b) => (a.fecha + a.cuando).localeCompare(b.fecha + b.cuando));
 }
 
 /** Los cobros de una cotización, del más antiguo al más nuevo. */
 export function cobrosDe(cobros: Cobro[], idPresupuesto: string): Cobro[] {
+  if (!idPresupuesto) return [];
   return cobros.filter((c) => c.presupuesto === idPresupuesto)
     .sort((a, b) => (a.fecha + a.cuando).localeCompare(b.fecha + b.cuando));
 }
 
 /* ---------- la planilla ---------- */
 
+/**
+ * El concepto, limpio: los de `CONCEPTO_COBRO` siempre escritos igual, y
+ * cualquier otro tal cual, hasta 40 letras (desde el 2026-12-02 es texto
+ * libre). En blanco, *Otro*.
+ */
 function conceptoDe(v: unknown): ConceptoCobro {
-  const t = String(v ?? '').trim().toLowerCase();
-  return Object.values(CONCEPTO_COBRO).find((x) => x.toLowerCase() === t) ?? CONCEPTO_COBRO.otro;
+  const t = String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (!t) return CONCEPTO_COBRO.otro;
+  return Object.values(CONCEPTO_COBRO).find((x) => x.toLowerCase() === t.toLowerCase()) ?? t;
 }
 
 /** Un monto en pesos que puede ser negativo: "−$20.000", "-20000". */
@@ -173,17 +240,18 @@ export function montoCobro(v: unknown): number {
 export function leerCobrosDe(filas: string[][]): Cobro[] {
   if (filas.length < 2) return [];
   const i = indices(filas[0], COL_COBROS);
-  if (i.id === -1 || i.presupuesto === -1) return [];
+  if (i.id === -1 || (i.presupuesto === -1 && i.reserva === -1)) return [];
   const en = (f: string[], k: number) => (k === -1 ? '' : String(f[k] ?? '').trim());
   const salida: Cobro[] = [];
   for (let n = 1; n < filas.length; n++) {
     const f = filas[n] ?? [];
     const id = en(f, i.id);
     const presupuesto = en(f, i.presupuesto);
+    const reserva = presupuesto ? '' : en(f, i.reserva);
     const monto = montoCobro(en(f, i.monto));
-    if (!id || !presupuesto || !monto) continue;
+    if (!id || (!presupuesto && !reserva) || !monto) continue;
     salida.push({
-      id, presupuesto, monto,
+      id, presupuesto, reserva, monto,
       fecha: en(f, i.fecha).slice(0, 10),
       concepto: conceptoDe(en(f, i.concepto)),
       medio: en(f, i.medio), nota: en(f, i.nota),
@@ -196,7 +264,10 @@ export function leerCobrosDe(filas: string[][]): Cobro[] {
   return salida;
 }
 
-export function filaCobro(encabezado: string[], c: Omit<Cobro, 'fila'>): string[] {
+/** Un cobro para escribir: el de una cotización no necesita decir `reserva`. */
+export type CobroNuevo = Omit<Cobro, 'fila' | 'reserva'> & { reserva?: string };
+
+export function filaCobro(encabezado: string[], c: CobroNuevo): string[] {
   const i = indices(encabezado, COL_COBROS);
   const fila = new Array(Math.max(encabezado.length, ENCABEZADO_COBROS.length)).fill('');
   const poner = (k: number, v: string) => { if (k !== -1) fila[k] = v; };
@@ -212,6 +283,7 @@ export function filaCobro(encabezado: string[], c: Omit<Cobro, 'fila'>): string[
   poner(i.comprobante, c.comprobante);
   poner(i.revisadoPor, c.revisadoPor);
   poner(i.revisado, c.revisado);
+  poner(i.reserva, c.reserva ?? '');
   return fila;
 }
 
@@ -225,11 +297,15 @@ export function limpiarCobro(e: Record<string, unknown>, hoy: Fecha):
   const monto = typeof e.monto === 'number' ? Math.round(e.monto) : montoCobro(e.monto);
   if (!monto) return { error: 'Falta el monto.' };
   const fecha = String(e.fecha ?? '').slice(0, 10);
+  // **La fecha en que se pagó** (2026-12-02): la que se elige, nunca después
+  // de hoy; sin elegir, hoy.
+  if (esFecha(fecha) && fecha > hoy) return { error: 'La fecha del pago no puede ser después de hoy.' };
   return {
     cobro: {
       monto,
       fecha: esFecha(fecha) ? fecha : hoy,
-      concepto: conceptoDe(e.concepto),
+      // En blanco lo nombra quien anota (`nombreDelPago()`), con los pagos de antes.
+      concepto: String(e.concepto ?? '').trim() ? conceptoDe(e.concepto) : '',
       medio: String(e.medio ?? '').trim(),
       nota: String(e.nota ?? '').trim()
     }

@@ -36,7 +36,8 @@ import { prepararLineas, esDiaPublico, clienteDe, conCliente, otrasAlternativas,
 import { estadoNormal, cuentasDe, documentoDe, DOCUMENTO, numeroONulo } from './presupuestos.ts';
 import { condicionesDe, estadoCobros, leerCobrosDe, filaCobro, ENCABEZADO_COBROS, limpiarCobro,
          montoCobro, cobrosDe, CONCEPTO_COBRO, avisosDeCobro, diasEntre, porRevisar,
-         problemaConArchivo, puedeGanar } from './cobros.ts';
+         problemaConArchivo, puedeGanar, nombreDelPago, faltaComprobante, cobrosDeReserva } from './cobros.ts';
+import { porQueNoAnotaPago } from './pagosReserva.ts';
 import { idDeDrive } from './config.ts';
 import { ufDeBoostr, ufDeMindicador, aPesos, enUF } from './uf.ts';
 import { puedeTocarPresupuesto, puedeVer, NO_SE_LEE_CON_GERENCIA } from './auth.ts';
@@ -5048,9 +5049,17 @@ console.log('\nCotizaciones, fase 2');
      'una devolución en negativo descuenta');
 
   ok(montoCobro('$30.000') === 30000 && montoCobro('−20.000') === -20000, 'el monto se entiende con puntos y signo');
-  const l = limpiarCobro({ monto: '50.000', concepto: 'inventado', fecha: 'ayer' }, '2026-11-10');
-  ok('cobro' in l && l.cobro.concepto === CONCEPTO_COBRO.otro && l.cobro.fecha === '2026-11-10'
-     && l.cobro.monto === 50000, 'un concepto inventado es Otro, y sin fecha es hoy');
+  const l = limpiarCobro({ monto: '50.000', concepto: '  2º   anticipo ', fecha: 'ayer' }, '2026-11-10');
+  ok('cobro' in l && l.cobro.concepto === '2º anticipo' && l.cobro.fecha === '2026-11-10'
+     && l.cobro.monto === 50000, 'el concepto es libre (2026-12-02), y sin fecha es hoy');
+  const sinNombre = limpiarCobro({ monto: 1000 }, '2026-11-10');
+  ok('cobro' in sinNombre && sinNombre.cobro.concepto === '', 'sin concepto queda en blanco: lo nombra quien anota');
+  const conocido = limpiarCobro({ monto: 1000, concepto: 'anticipo' }, '2026-11-10');
+  ok('cobro' in conocido && conocido.cobro.concepto === CONCEPTO_COBRO.anticipo, 'uno conocido se escribe siempre igual');
+  ok('error' in limpiarCobro({ monto: 1000, fecha: '2026-11-11' }, '2026-11-10'),
+     'un pago no puede tener una fecha después de hoy');
+  const pasado = limpiarCobro({ monto: 1000, fecha: '2026-11-03' }, '2026-11-10');
+  ok('cobro' in pasado && pasado.cobro.fecha === '2026-11-03', 'la fecha del pago es la que se elige');
   ok('error' in limpiarCobro({ monto: '' }, '2026-11-10'), 'sin monto no es un cobro');
   const cob = { id: 'COB-1', presupuesto: 'PRE-1', fecha: '2026-11-10', concepto: CONCEPTO_COBRO.anticipo,
     monto: -5000, medio: 'transferencia', nota: '', registradoPor: 'vero', cuando: '',
@@ -5060,6 +5069,66 @@ console.log('\nCotizaciones, fase 2');
   ok(vuelta.length === 2 && vuelta[0].monto === -5000 && vuelta[0].medio === 'transferencia',
      'el cobro va y vuelve de la planilla, también en negativo');
   ok(cobrosDe(vuelta, 'PRE-1').length === 1, 'cada cotización ve solo sus cobros');
+  ok(cobrosDe(vuelta, '').length === 0, 'sin cotización no hay cobros');
+}
+
+/* ---------- los pagos en etapas (2026-12-02) ---------- */
+{
+  // Se nombran solos: 1º anticipo, 2º anticipo… y Pago final el que completa.
+  ok(nombreDelPago([], 30000, 100000) === '1º anticipo', 'el primero que no completa es el 1º anticipo');
+  ok(nombreDelPago([{ monto: 30000, concepto: '1º anticipo' }], 20000, 100000) === '2º anticipo',
+     'el segundo, el 2º anticipo');
+  ok(nombreDelPago([{ monto: 30000, concepto: '1º anticipo' }, { monto: 20000, concepto: '2º anticipo' }], 50000, 100000)
+       === 'Pago final', 'el que completa el total es el Pago final');
+  ok(nombreDelPago([], 100000, 100000) === 'Pago total', 'si es el único, es el Pago total');
+  ok(nombreDelPago([{ monto: 30000, concepto: 'x' }], 90000, 100000) === 'Pago final', 'pagar de más también completa');
+  ok(nombreDelPago([{ monto: 50000, concepto: CONCEPTO_COBRO.antes }], 10000, 100000) === '1º anticipo',
+     'lo anotado antes no se cuenta en el número');
+  ok(nombreDelPago([{ monto: 30000, concepto: 'a' }, { monto: -30000, concepto: CONCEPTO_COBRO.devolucion }], 10000, 100000)
+       === '2º anticipo', 'una devolución resta de lo pagado y no cuenta como pago');
+  ok(nombreDelPago([], 10000, 0) === '1º anticipo', 'sin total, ninguno completa');
+
+  ok(faltaComprobante({ monto: 1000, comprobante: '', medio: 'Transferencia', concepto: '1º anticipo' }),
+     'una transferencia sin archivo queda marcada');
+  ok(!faltaComprobante({ monto: 1000, comprobante: 'arch', medio: '', concepto: 'x' }), 'con archivo, no');
+  ok(!faltaComprobante({ monto: 1000, comprobante: '', medio: 'efectivo', concepto: 'x' }), 'el efectivo no tiene comprobante');
+  ok(!faltaComprobante({ monto: 1000, comprobante: '', medio: '', concepto: CONCEPTO_COBRO.antes }),
+     'lo anotado antes de los pagos en etapas, tampoco');
+  ok(!faltaComprobante({ monto: -1000, comprobante: '', medio: '', concepto: CONCEPTO_COBRO.devolucion }),
+     'una devolución, tampoco');
+
+  ok(estadoCobros({ anticipo: 0, total: 100000 }, [{ monto: 60000 }, { monto: 55000 }]).deMas === 15000,
+     'un pago de más se cuenta, para avisarlo');
+  ok(estadoCobros({ anticipo: 0, total: 0 }, [{ monto: 1000 }]).deMas === 0, 'sin total no hay de más');
+
+  // Un pago de una reserva a mano va y vuelve de la planilla con su reserva, y no se mezcla.
+  const pago = { id: 'COB-9', presupuesto: '', reserva: 'MANUAL-1', fecha: '2026-12-01', concepto: '1º anticipo',
+    monto: 20000, medio: 'Transferencia', nota: '', registradoPor: 'ana', cuando: '2026-12-01 10:00',
+    comprobante: '', revisadoPor: '', revisado: '' };
+  const filas = [ENCABEZADO_COBROS, filaCobro(ENCABEZADO_COBROS, pago),
+    filaCobro(ENCABEZADO_COBROS, { ...pago, id: 'COB-8', fecha: '2026-11-30', cuando: '2026-11-30 09:00' }),
+    filaCobro(ENCABEZADO_COBROS, { ...pago, id: 'COB-7', reserva: '', presupuesto: 'PRE-1' })];
+  const leidos = leerCobrosDe(filas);
+  ok(leidos.length === 3 && cobrosDeReserva(leidos, 'MANUAL-1').map((c) => c.id).join() === 'COB-8,COB-9',
+     'los pagos de una reserva a mano se leen con su reserva, del más antiguo al más nuevo');
+  ok(cobrosDe(leidos, 'PRE-1').length === 1 && cobrosDeReserva(leidos, '').length === 0,
+     'los de una cotización no se mezclan con los de la reserva');
+  ok(leerCobrosDe([ENCABEZADO_COBROS.slice(0, 12), ['COB-1', 'PRE-1', '2026-11-10', 'Anticipo', '30000']])[0].reserva === '',
+     'una planilla de antes, sin la columna de la reserva, se lee igual');
+
+  // Quién anota los pagos de una reserva.
+  const hoyP = '2026-12-02';
+  const manual = { id: 'MANUAL-1', anotadaPor: 'Cristóbal', fecha: '2026-12-05' };
+  ok(porQueNoAnotaPago({ rol: 'encargado', usuario: 'Otra' }, manual, false, hoyP) === '',
+     'el encargado de turno anota los pagos de cualquiera');
+  ok(porQueNoAnotaPago({ rol: 'anfitrion', usuario: 'Ana' }, manual, false, hoyP) === '',
+     'la anfitriona, en una de hoy en adelante');
+  ok(porQueNoAnotaPago({ rol: 'anfitrion', usuario: 'Ana' }, { ...manual, fecha: '2026-11-30' }, false, hoyP) !== '',
+     'la anfitriona no, en una de un día que pasó');
+  ok(porQueNoAnotaPago({ rol: 'admin', usuario: 'x' }, { ...manual, id: '6543210' }, false, hoyP) !== '',
+     'una de Shopify la cobra la tienda');
+  ok(porQueNoAnotaPago({ rol: 'admin', usuario: 'x' }, manual, true, hoyP) !== '',
+     'una de una cotización se cobra en la cotización');
 }
 
 /* ---------- avisos de cobro (2026-11-10) ---------- */

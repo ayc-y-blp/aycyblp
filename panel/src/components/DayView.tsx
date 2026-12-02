@@ -49,6 +49,9 @@ import { QUE_RESERVAS, origenDeReserva, type Tipo } from '@/lib/estadisticas';
 const palabraDeOrigen = (t: Tipo) => QUE_RESERVAS.find(([k]) => k === t)?.[1] ?? '';
 import EditarComprada from './EditarComprada';
 import MesaReserva from './MesaReserva';
+import PagosEnEtapas, { type Pago } from './PagosEnEtapas';
+import { porQueNoAnotaPago } from '@/lib/pagosReserva';
+import { CONCEPTO_COBRO } from '@/lib/cobros';
 import { avisar } from './AvisoFlotante';
 import { estaRectificada, personasEfectivas, menuEfectivo, porAprobar, rechazado,
          resumenRectificacion } from '@/lib/rectificacion';
@@ -268,6 +271,11 @@ export default function DayView(
     { apertura: '', abierto: false, descuentos: [5, 10, 15] });
   /** **Mías** (2026-11-12, lo pidió el cliente): solo las que anotó o vendió esta cuenta. */
   const [soloMias, setSoloMias] = useState(false);
+  /**
+   * **Los pagos en etapas de cada reserva anotada a mano** (2026-12-02,
+   * `PagosEnEtapas`): vienen con las reservas, a quien ve su plata.
+   */
+  const [pagosDe, setPagosDe] = useState<Record<string, Pago[]>>({});
   const [origen, setOrigen] = useState<{ vendedor: Record<string, string>; folio: Record<string, string>;
     empresa: Record<string, string>; socio: Record<string, string> }>({ vendedor: {}, folio: {}, empresa: {}, socio: {} });
   const [error, setError] = useState('');
@@ -365,6 +373,7 @@ export default function DayView(
         if (d.capacidadMaxima) setCapacidadMaxima(d.capacidadMaxima);
         setEmpresa(d.empresa ?? '');
         if (d.deCotizacion) setDeCotizacionIds(d.deCotizacion);
+        setPagosDe(d.pagos ?? {});
         setEnCurso({ filas: d.cotizado?.[fecha] ?? [], abre: !!d.abreCotizaciones });
         setOrigen({ vendedor: d.vendedorDe ?? {}, folio: d.folioDeReserva ?? {}, empresa: d.empresaDeReserva ?? {},
           socio: d.socioDeReserva ?? {} });
@@ -980,6 +989,34 @@ export default function DayView(
                 la mesa —el valor final y cómo pagó lo que faltaba— a la
                 derecha. En el celular, una debajo de la otra. Son las
                 mismas piezas de la Recepción. */}
+            {/* **Los pagos en etapas** (2026-12-02, lo pidió el cliente: una
+                primera transferencia con su comprobante, después otra, y al
+                final el resto). Solo en una reserva anotada a mano: la de
+                Shopify la cobra la tienda y la de una cotización, su
+                cotización. El estado del pago sale de sumarlos. */}
+            {(() => {
+              if (!esManual(r.id) || idCotizacion || !ocupaLugar(r) || esCanje(r)) return null;
+              const lista = pagosDe[r.id] ?? [];
+              const anotar = !porQueNoAnotaPago({ rol, usuario }, r, false, hoy());
+              // Lo que tenía anotado antes de los pagos en etapas, como un pago
+              // más: el servidor lo pasa a uno de verdad al anotar el siguiente.
+              const antes = lista.length ? 0 : r.estadoPago === ESTADO_PAGO.abonado ? Number(r.abonado) || 0
+                : r.estadoPago === ESTADO_PAGO.pagado ? Number(r.monto) || 0 : 0;
+              const vista: Pago[] = antes > 0 ? [{ id: `antes:${r.id}`, presupuesto: '', reserva: r.id,
+                fecha: r.fecha, concepto: CONCEPTO_COBRO.antes, monto: antes, medio: r.notaPago ?? '', nota: '',
+                registradoPor: r.anotadaPor ?? '', cuando: '', comprobante: '', revisadoPor: '', revisado: '' }] : lista;
+              if (!anotar && !vista.length) return null;
+              return (
+                <div className="rounded-xl border-2 border-verde/45 p-3" data-pagos-reserva>
+                  <p className="mb-1.5 flex items-center gap-1 text-[13px] font-bold uppercase tracking-wide text-verde-texto">
+                    💵 Los pagos <AyudaCorta tema="pagosReserva" />
+                  </p>
+                  <PagosEnEtapas pagos={vista} total={Number(r.monto) || 0} para={{ reserva: r.id }}
+                    puedeAnotar={anotar}
+                    onPagos={(l) => setPagosDe((m) => ({ ...m, [r.id]: l }))} onCambio={() => void cargar()} />
+                </div>
+              );
+            })()}
             {(() => {
               const conMesa = ocupaLugar(r) && r.asistencia !== ASISTENCIA.noVino
                 && (puedeMesa || puedeAsignarMesa || r.valorFinal != null || cuantosAgregados(r.agregados) > 0);
@@ -1878,6 +1915,7 @@ export default function DayView(
           menusConocidos={conocidos}
           catalogo={catalogo}
           reserva={editando}
+          pagos={editando ? pagosDe[editando.id] ?? [] : []}
           diaCerrado={diaCerrado}
           onSeCayo={editando && puede(rol as Rol, 'reservas') && ocupaLugar(editando) && !deCotizacionIds[editando.id]
             ? () => { const r = editando; setEditando(null); setCayendo(r); } : undefined}
