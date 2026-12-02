@@ -73,6 +73,24 @@ const tipoDe = (celda: string): TipoTarea => {
 /** Un aviso a todas las cuentas que tienen la libreta. Solo para avisos. */
 export const PARA_TODOS = 'todos';
 
+/**
+ * **Quien no tiene cuenta** (2026-12-02, etapa 3, lo eligió el cliente: *leen y
+ * marcan desde su link personal*). Un trabajador es `equipo:<nombre>` y un
+ * colaborador `extra:<nombre>`; un aviso puede ir a todos los de una clase,
+ * `grupo:equipo` o `grupo:extras`. **No mandan nada**: reciben, marcan visto o
+ * hecho y responden, desde `/mi/<token>`.
+ */
+export type ClaseExterna = 'equipo' | 'extra';
+export const GRUPO: Record<ClaseExterna, string> = { equipo: 'grupo:equipo', extra: 'grupo:extras' };
+const PREFIJO_EXTERNO = /^(equipo|extra):(.+)$/;
+/** Los que no tienen cuenta, de un destino: `equipo:Luis|extra:Paz` → dos. */
+export const externosDelDestino = (para: string): { clase: ClaseExterna; nombre: string }[] =>
+  destinosDe(para).flatMap((x) => { const m = PREFIJO_EXTERNO.exec(x); return m ? [{ clase: m[1] as ClaseExterna, nombre: m[2].trim() }] : []; });
+/** Los grupos enteros de un destino. */
+export const gruposDelDestino = (para: string): ClaseExterna[] =>
+  (['equipo', 'extra'] as const).filter((c) => destinosDe(para).includes(GRUPO[c]));
+const esDeAfuera = (x: string) => PREFIJO_EXTERNO.test(x) || x.startsWith('grupo:');
+
 export const ENCABEZADO_TAREAS: string[] = Object.values(COL_TAREAS);
 
 export const ESTADO_TAREA = {
@@ -206,25 +224,35 @@ export const destinosDe = (para: string): string[] =>
   para.split('|').map((x) => x.trim()).filter(Boolean);
 /** Lo vio: está en la lista de *Visto* (o lo mandó). */
 export const loVio = (t: Pick<Tarea, 'de'> & { vistoPor?: string[] }, yo: Cuenta) =>
-  mismo(t.de, yo.usuario) || (t.vistoPor ?? []).some((v) => mismo(v, yo.usuario));
+  (!yo.clase && mismo(t.de, yo.usuario)) || (t.vistoPor ?? []).some((v) => mismo(v, yo.usuario));
 /** Los roles de una tarea: `Carmen|rol:pagos` → `['pagos']`. */
 export const rolesDelDestino = (para: string): string[] =>
   destinosDe(para).filter((x) => x.startsWith('rol:')).map((x) => x.slice(4));
 /** Las personas de una tarea: `Carmen|rol:pagos` → `['Carmen']`. */
 export const personasDelDestino = (para: string): string[] =>
-  destinosDe(para).filter((x) => !x.startsWith('rol:') && x !== PARA_TODOS);
+  destinosDe(para).filter((x) => !x.startsWith('rol:') && x !== PARA_TODOS && !esDeAfuera(x));
 /** El primer rol, o `''` si no va a ningún rol. */
 export const rolDelDestino = (para: string) => rolesDelDestino(para)[0] ?? '';
 
-export interface Cuenta { usuario: string; rol: string }
+export interface Cuenta {
+  usuario: string; rol: string;
+  /** Quien entra por su link personal, sin cuenta: `usuario` es su nombre en la ficha. */
+  clase?: ClaseExterna;
+}
 
 /** La recibió: va a su nombre o a su rol. */
 export function esParaMi(t: Pick<Tarea, 'para'>, yo: Cuenta): boolean {
+  // Por su link: lo que va a su nombre en su clase, o a toda su clase. Nunca lo de una cuenta.
+  if (yo.clase) {
+    return gruposDelDestino(t.para).includes(yo.clase)
+      || externosDelDestino(t.para).some((x) => x.clase === yo.clase && mismo(x.nombre, yo.usuario));
+  }
   if (destinosDe(t.para).includes(PARA_TODOS)) return ROLES_CON_TAREAS.includes(yo.rol);
   return rolesDelDestino(t.para).includes(yo.rol) || personasDelDestino(t.para).some((p) => mismo(p, yo.usuario));
 }
 
-export const laMande = (t: Pick<Tarea, 'de'>, yo: Cuenta) => mismo(t.de, yo.usuario);
+/** Quien entra por su link no manda: aunque se llame igual que una cuenta, no es quien la mandó. */
+export const laMande = (t: Pick<Tarea, 'de'>, yo: Cuenta) => !yo.clase && mismo(t.de, yo.usuario);
 
 /** Las que una cuenta puede ver: las suyas, o todas si es gerencia o administrador. */
 export function tareasVisibles<T extends Pick<Tarea, 'para' | 'de'>>(tareas: T[], yo: Cuenta): T[] {
@@ -318,7 +346,9 @@ export function destinoDelEnlace(enlace: string): { href: string; texto: string 
  */
 export function limpiarTareaNueva(
   cuerpo: Record<string, unknown>,
-  ctx: { cuentas: { usuario: string; activo: boolean }[]; hoy: Fecha; yo?: string }
+  ctx: { cuentas: { usuario: string; activo: boolean }[]; hoy: Fecha; yo?: string;
+    /** Los nombres activos de quienes no tienen cuenta (etapa 3). */
+    equipo?: string[]; extras?: string[] }
 ): { para: string; que: string; plazo: Fecha | ''; enlace: string; tipo: TipoTarea } | { error: string } {
   const que = String(cuerpo.que ?? '').trim().slice(0, LARGO_TAREA);
   const tipo = tipoDe(String(cuerpo.tipo ?? ''));
@@ -336,15 +366,30 @@ export function limpiarTareaNueva(
   const brutos = Array.isArray(cuerpo.para) ? cuerpo.para.map(String) : destinosDe(String(cuerpo.para ?? ''));
   const roles = [...new Set(brutos.filter((x) => x.startsWith('rol:')).map((x) => x.slice(4)))];
   if (roles.some((r) => !ROLES_CON_TAREAS.includes(r))) return { error: 'Ese rol no existe en el panel.' };
+  // **Los que no tienen cuenta** (etapa 3): tienen que estar activos en su lista; un grupo entero, solo en un aviso.
+  const afuera: string[] = [];
+  for (const b of brutos.filter(esDeAfuera)) {
+    if (b.startsWith('grupo:')) {
+      if (!Object.values(GRUPO).includes(b)) return { error: 'Ese grupo no existe.' };
+      if (tipo !== 'aviso') return { error: 'A todo el equipo se manda un aviso, no una tarea.' };
+      if (!afuera.includes(b)) afuera.push(b);
+      continue;
+    }
+    const [x] = externosDelDestino(b);
+    const lista = x.clase === 'equipo' ? ctx.equipo ?? [] : ctx.extras ?? [];
+    const real = lista.find((n) => mismo(n, x.nombre));
+    if (!real) return { error: `${x.nombre} ya no está en la lista.` };
+    if (!afuera.includes(`${x.clase}:${real}`)) afuera.push(`${x.clase}:${real}`);
+  }
   const personas: string[] = [];
-  for (const b of brutos.filter((x) => !x.startsWith('rol:'))) {
+  for (const b of brutos.filter((x) => !x.startsWith('rol:') && !esDeAfuera(x))) {
     const c = ctx.cuentas.find((x) => x.activo && mismo(x.usuario, b));
     if (!c) return { error: 'Elige a quién se la mandas.' };
     if (!personas.some((p) => mismo(p, c.usuario))) personas.push(c.usuario);
   }
-  if (!personas.length && !roles.length) return { error: 'Elige a quién se la mandas.' };
+  if (!personas.length && !roles.length && !afuera.length) return { error: 'Elige a quién se la mandas.' };
   // Primero las personas, después los roles en el orden del panel: una sola tarea para todos.
-  const para = [...personas, ...ROLES_CON_TAREAS.filter((r) => roles.includes(r)).map((r) => `rol:${r}`)].join('|');
+  const para = [...personas, ...ROLES_CON_TAREAS.filter((r) => roles.includes(r)).map((r) => `rol:${r}`), ...afuera].join('|');
   const plazoBruto = String(cuerpo.plazo ?? '').trim();
   if (plazoBruto && !esFecha(plazoBruto)) return { error: 'El plazo no es una fecha.' };
   if (plazoBruto && plazoBruto < ctx.hoy) return { error: 'El plazo tiene que ser de hoy en adelante.' };

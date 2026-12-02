@@ -1060,9 +1060,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   ☐ tareas, 📣 avisos con *👍 Visto* (a *Todos*, a una persona o a un rol) y
   📝 notas para mí; la pantalla en pestañas, y los comentarios de 💬 dentro de
   ellas. Dos columnas nuevas al final de `Tareas`: `Tipo` y `Visto por`.
-  PR #429. **Queda la etapa 3**: refresco solo y el link personal de
-  trabajadores y colaboradores. Ver `panel/CLAUDE.md`, "La libreta del equipo,
+  PR #429, **mergeado el 02-12-2026** con el *"mergea"* del cliente (con los
+  colores de las ventanas); `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "La libreta del equipo,
   etapa 2".
+- **La libreta del equipo, etapa 3** (02-12-2026, *"vaya con etapa 3"*): se
+  refresca sola (al volver a la pestaña y cada dos minutos), y a un trabajador
+  o un colaborador sin cuenta se le manda con *🧑‍🍳 Del equipo…*; lo ve en su
+  link personal (*📋 Tu libreta*), marca hecho o visto y responde, sin
+  JavaScript (`POST /mi/<token>/libreta`). Ninguna columna ni permiso.
+  PR #NUMPR3. Ver `panel/CLAUDE.md`, "La libreta del equipo, etapa 3".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

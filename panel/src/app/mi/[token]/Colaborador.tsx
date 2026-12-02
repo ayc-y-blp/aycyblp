@@ -55,7 +55,7 @@ function Estado({ e }: { e: Pick<Extra, 'estado'> }) {
   );
 }
 
-export default function VistaColaborador({ quien, extras, pagos, boletas, token, p, v, apertura }: {
+export default function VistaColaborador({ quien, extras, pagos, boletas, token, p, v, apertura, libreta }: {
   quien: Colaborador;
   extras: Extra[];
   pagos: PagoEquipo[];
@@ -66,6 +66,8 @@ export default function VistaColaborador({ quien, extras, pagos, boletas, token,
   v?: string;
   /** La hora de apertura de cada día, para lo que viene. */
   apertura: (fecha: string) => string;
+  /** La libreta (2026-12-02, etapa 3): lo que le mandaron, ya dibujado. */
+  libreta?: React.ReactNode;
 }) {
   const ahora = hoy();
   const suyos = extras.filter((e) => normalizar(e.colaborador) === normalizar(quien.nombre));
@@ -97,6 +99,7 @@ export default function VistaColaborador({ quien, extras, pagos, boletas, token,
     <section className="mx-auto max-w-md">
       <p className="text-[13px] font-semibold uppercase tracking-widest text-oro">Tu resumen</p>
       <h1 className="mt-1 text-xl font-bold uppercase tracking-wide">{quien.nombre}</h1>
+      {libreta}
       {quien.actividad && <p className="text-[15px] text-hueso/75">{quien.actividad}</p>}
 
       <nav className="mt-4 flex gap-2">

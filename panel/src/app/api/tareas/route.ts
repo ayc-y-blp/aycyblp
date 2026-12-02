@@ -3,11 +3,13 @@ import { conLecturas } from '@/lib/sheets';
 import { HOJA_USUARIOS } from '@/lib/usuarios';
 import {
   HOJA_TAREAS, VEN_TODAS, ROLES_CON_TAREAS, tareasVisibles, ordenarTareas, limpiarTareaNueva, aplicarAccion, editarTarea, puedeEditar,
-  rolesDelDestino, personasDelDestino, ESTADO_TAREA, type AccionTarea
+  rolesDelDestino, personasDelDestino, externosDelDestino, gruposDelDestino, ESTADO_TAREA, type AccionTarea
 } from '@/lib/tareas';
 import { NOMBRE_ROL } from '@/lib/roles';
 import { exigir, quienEs } from '@/lib/permisos';
-import { leerTareas, leerUsuarios, agregarTarea, cambiarTarea, anotar } from '@/lib/datos';
+import { leerTareas, leerUsuarios, agregarTarea, cambiarTarea, anotar, leerTrabajadores, leerColaboradores } from '@/lib/datos';
+import { HOJA_TRABAJADORES } from '@/lib/equipo';
+import { HOJA_COLABORADORES } from '@/lib/extras';
 import { ahoraEnChile } from '@/lib/bitacora';
 import { hoy } from '@/lib/fechas';
 
@@ -27,11 +29,24 @@ export const dynamic = 'force-dynamic';
  * **Quién**: todas las cuentas que entran al panel (`tareas`). El texto de la
  * tarea no va a la bitácora: ahí lo leen otros roles. Va quién a quién.
  *
- * **Lecturas de Google**: una tanda (`Tareas` y `Usuarios`); cambiar una
+ * **Lecturas de Google**: una tanda (`Tareas`, `Usuarios` y, desde la etapa 3,
+ * `Trabajadores` y `Colaboradores`, para mandarle a quien no tiene cuenta); cambiar una
  * relee `Tareas` para saber en qué fila escribir.
  */
 
 const nombreDe = (c: { nombre: string; usuario: string }) => c.nombre || c.usuario;
+
+/**
+ * **Quienes no tienen cuenta** (2026-12-02, etapa 3): los trabajadores y los
+ * colaboradores activos, por su nombre. Se les manda desde acá y lo ven en su
+ * link personal. Si una lista no se puede leer, queda vacía: la libreta sigue.
+ */
+async function sinCuenta() {
+  const [equipo, extras] = await Promise.all([leerTrabajadores().catch(() => []), leerColaboradores().catch(() => [])]);
+  const nombres = (l: { nombre: string; activo: boolean }[]) =>
+    l.filter((x) => x.activo && x.nombre).map((x) => x.nombre).sort((a, b) => a.localeCompare(b, 'es'));
+  return { equipo: nombres(equipo), extras: nombres(extras) };
+}
 
 async function cuentas() {
   const lista = await leerUsuarios();
@@ -52,20 +67,22 @@ const paraEnPalabras = (para: string, nombres: Record<string, string>) => {
   const roles = rolesDelDestino(para);
   if (para === 'todos') return 'todos';
   const partes = [...personasDelDestino(para).map((p) => nombres[p] ?? p),
+    ...externosDelDestino(para).map((x) => x.nombre),
+    ...gruposDelDestino(para).map((g) => (g === 'equipo' ? 'todo el equipo' : 'los colaboradores')),
     ...roles.map((r) => (roles.length + personasDelDestino(para).length > 1 ? NOMBRE_ROL[r] ?? r : `todos los de ${NOMBRE_ROL[r] ?? r}`))];
   return partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}` : partes[0] ?? '';
 };
 
-export const GET = conLecturas([HOJA_TAREAS, HOJA_USUARIOS], async function GET(req: Request) {
+export const GET = conLecturas([HOJA_TAREAS, HOJA_USUARIOS, HOJA_TRABAJADORES, HOJA_COLABORADORES], async function GET(req: Request) {
   const no = await exigir(req, 'tareas');
   if (no) return no;
   try {
     const quien = await quienEs(req);
     const yo = { usuario: quien.usuario, rol: quien.rol };
-    const [tareas, c] = await Promise.all([leerTareas(), cuentas()]);
+    const [tareas, c, afuera] = await Promise.all([leerTareas(), cuentas(), sinCuenta()]);
     const visibles = ordenarTareas(tareasVisibles(tareas, yo), hoy()).map(({ fila: _f, ...t }) => t);
     return NextResponse.json({
-      tareas: visibles, yo, hoy: hoy(), nombres: c.nombres, personas: c.personas,
+      tareas: visibles, yo, hoy: hoy(), nombres: c.nombres, personas: c.personas, equipo: afuera.equipo, extras: afuera.extras,
       roles: ROLES_CON_TAREAS.map((r) => ({ rol: r, nombre: NOMBRE_ROL[r] ?? r,
         cuantos: c.personas.filter((p) => p.rol === r).length })).filter((r) => r.cuantos > 0),
       venTodas: VEN_TODAS.includes(quien.rol)
@@ -75,14 +92,15 @@ export const GET = conLecturas([HOJA_TAREAS, HOJA_USUARIOS], async function GET(
   }
 });
 
-export const POST = conLecturas([HOJA_TAREAS, HOJA_USUARIOS], async function POST(req: Request) {
+export const POST = conLecturas([HOJA_TAREAS, HOJA_USUARIOS, HOJA_TRABAJADORES, HOJA_COLABORADORES], async function POST(req: Request) {
   const no = await exigir(req, 'tareas');
   if (no) return no;
   try {
     const quien = await quienEs(req);
     const cuerpo = (await req.json().catch(() => ({}))) ?? {};
-    const c = await cuentas();
+    const [c, afuera] = await Promise.all([cuentas(), sinCuenta()]);
     const limpio = limpiarTareaNueva(cuerpo, {
+      ...afuera,
       // 📌 A mí: uno mismo siempre vale, también la cuenta de emergencia, que no está en Usuarios.
       cuentas: [...c.cuentasPorNombre, { usuario: quien.usuario, activo: true }], hoy: hoy(), yo: quien.usuario
     });
@@ -109,7 +127,7 @@ const EN_LA_BITACORA: Record<AccionTarea, string> = {
   anular: 'Anuló una tarea', reabrir: 'Reabrió una tarea', comentar: 'Escribió en una tarea', visto: 'Marcó visto un aviso'
 };
 
-export const PATCH = conLecturas([HOJA_TAREAS, HOJA_USUARIOS], async function PATCH(req: Request) {
+export const PATCH = conLecturas([HOJA_TAREAS, HOJA_USUARIOS, HOJA_TRABAJADORES, HOJA_COLABORADORES], async function PATCH(req: Request) {
   const no = await exigir(req, 'tareas');
   if (no) return no;
   try {
@@ -118,10 +136,11 @@ export const PATCH = conLecturas([HOJA_TAREAS, HOJA_USUARIOS], async function PA
     // ✎ Editar (2026-11-27): quien la mandó, mientras esté abierta.
     if (cuerpo.accion === 'editar') {
       const yo = { usuario: quien.usuario, rol: quien.rol };
-      const c = await cuentas();
+      const [c, afuera] = await Promise.all([cuentas(), sinCuenta()]);
       const r = await cambiarTarea(String(cuerpo.id ?? '').trim(), (t) => {
         if (!puedeEditar(t, yo)) return { error: 'Esa tarea ya no se puede editar: recarga la página.' };
         const limpio = limpiarTareaNueva({ ...cuerpo, tipo: t.tipo }, {
+          ...afuera,
           cuentas: [...c.cuentasPorNombre, { usuario: quien.usuario, activo: true }],
           // Un plazo que ya pasó se puede dejar como está; uno nuevo, de hoy en adelante.
           hoy: t.plazo && t.plazo < hoy() && cuerpo.plazo === t.plazo ? t.plazo : hoy(), yo: quien.usuario

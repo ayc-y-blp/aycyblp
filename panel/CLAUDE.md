@@ -1612,6 +1612,52 @@ banda de esa pantalla ya decía *Reservas · Fechas abiertas*.
 - **Ayuda**: las fotos de la ayuda que muestran el menú. Ninguna lectura,
   permiso ni columna.
 
+## La libreta del equipo, etapa 3: el refresco solo y el link personal (2026-12-02)
+
+El cliente: *"vaya con etapa 3"*. Al proponer la libreta había elegido que
+quienes no tienen cuenta *leen y marcan* desde su link personal.
+
+- **Se refresca sola** (`TareasVista`): al volver a la pestaña del navegador y
+  cada dos minutos mientras se mira. **Cuesta una lectura de Google por vez**
+  (`/api/tareas`); los comentarios, solo al volver. Con la pestaña escondida no
+  pregunta. No avisa al celular: eso sigue siendo el pendiente 18.
+- **Mandarle a quien no tiene cuenta** (`ClaseExterna` en `lib/tareas.ts`): en
+  *Para*, ***🧑‍🍳 Del equipo…*** abre el buscador con los trabajadores y los
+  colaboradores activos. En la columna `Para` van como `equipo:<nombre>` y
+  `extra:<nombre>`. Un **aviso** puede ir además a ***🧑‍🍳 Todo el equipo***
+  (`grupo:equipo`) o a ***🎪 Los colaboradores*** (`grupo:extras`); una tarea a
+  un grupo entero no, por lo mismo que a *Todos*. Se mezclan con cuentas y
+  roles en la misma tarea.
+- ***Todos* sigue siendo las cuentas del panel**: al equipo sin cuenta se le
+  avisa con su grupo.
+- **En el link personal** (`mi/[token]/Libreta.tsx`), arriba de todo, ***📋 Tu
+  libreta***, en celeste, con el número de lo que le toca: cada tarea con *✓ Ya
+  lo hice*, cada aviso con *👍 Visto* (y *✓ Lo viste* después), el hilo y
+  *Responder…*. Sin nada pendiente, no se dibuja. Trabajador y colaborador; el
+  vendedor tiene cuenta y el socio comercial no entra en la libreta.
+- **Sin JavaScript**, como toda esa página: cada botón es un formulario a
+  **`POST /mi/<token>/libreta`**, que vuelve a la página con *✓ Listo, quedó
+  anotado*. Lo protege el token de la dirección (ya es público por el prefijo
+  `/mi/`); acepta solo `hecha`, `visto` y `comentar`, sobre lo que es de esa
+  persona (`puedeHacer()` con lo escrito al momento). **No manda, no edita, no
+  anula ni reabre.** *Hecha* y *respondió* quedan en la bitácora con su nombre
+  y el rol *link personal*.
+- **Quien entra por su link nunca es quien la mandó** ni recibe lo de una
+  cuenta, aunque se llame igual que una (`laMande()`, `esParaMi()` con
+  `clase`).
+- ***Visto por N de M*** cuenta también a los del equipo y a los
+  colaboradores.
+- **Lecturas de Google**: `/api/tareas` suma `Trabajadores` y `Colaboradores`
+  a su tanda (ninguna más); el link personal suma `Tareas` a la suya (ninguna
+  más); cada botón del link, una tanda y la de `Tareas` fresca. El refresco,
+  una cada dos minutos por pantalla abierta y a la vista.
+- **Permisos y columnas**: ninguno. **Ayuda**: el `?` de *Mi panel*.
+- **Probado en el panel de ejemplo, con el navegador sin JavaScript**: la
+  administradora le manda una tarea a Luis Contreras y un aviso a todo el
+  equipo; él los ve en su link, marca visto, responde y marca hecha; la
+  administradora lee *Visto por 1 de 9: Luis Contreras* y *Hecha por Luis
+  Contreras*.
+
 ## La libreta del equipo, etapa 2: avisos, notas y los comentarios en la misma lista (2026-12-02)
 
 El cliente: *"parta con etapa 2"*, *"dale con la etapa 2"*. Era lo decidido al

@@ -42,7 +42,7 @@ import { BOTON_PENDIENTES } from './BotonPendientes';
 import { puede, type Rol } from '@/lib/auth';
 import {
   ESTADO_TAREA, estaAbierta, estaAtrasada, leToca, laMande, esParaMi, rolesDelDestino, personasDelDestino, puedeHacer, puedeEditar, destinoDelEnlace,
-  tareasDePersona, loVio, PARA_TODOS, LARGO_TAREA, type Tarea, type AccionTarea, type Cuenta, type TipoTarea
+  tareasDePersona, loVio, PARA_TODOS, GRUPO, externosDelDestino, gruposDelDestino, LARGO_TAREA, type Tarea, type AccionTarea, type Cuenta, type TipoTarea
 } from '@/lib/tareas';
 import type { Fecha } from '@/lib/fechas';
 
@@ -51,6 +51,8 @@ interface Persona { usuario: string; nombre: string; rol: string }
 interface Datos {
   tareas: TareaVista[]; yo: Cuenta; hoy: Fecha; nombres: Record<string, string>;
   personas: Persona[]; roles: { rol: string; nombre: string; cuantos: number }[]; venTodas: boolean;
+  /** Los trabajadores y colaboradores activos, que no tienen cuenta (etapa 3). */
+  equipo?: string[]; extras?: string[];
 }
 
 const ROTULO = 'w-[7.5rem] shrink-0 text-[15px] font-semibold text-hueso/80';
@@ -121,6 +123,15 @@ export default function TareasVista() {
     }
   };
   useEffect(() => { void cargar(); }, []);
+  // **Se refresca sola** (2026-12-02, etapa 3): al volver a la pestaña y cada
+  // dos minutos mientras se mira. Cada vez cuesta una lectura de Google
+  // (`/api/tareas`); los comentarios, solo al volver. Con la pestaña escondida no pregunta.
+  useEffect(() => {
+    const alVolver = () => { if (document.visibilityState === 'visible') { void cargar(); void cargarComentarios(); } };
+    const reloj = setInterval(() => { if (document.visibilityState === 'visible') void cargar(); }, 120_000);
+    document.addEventListener('visibilitychange', alVolver);
+    return () => { clearInterval(reloj); document.removeEventListener('visibilitychange', alVolver); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // **Los números de los dos accesos** (2026-12-01, segunda etapa): una sola
   // llamada, que cuesta una lectura de Google. Mientras llega —o si falla—
   // los accesos van sin número; con cero, no se dibujan.
@@ -172,7 +183,9 @@ export default function TareasVista() {
     const personas = personasDelDestino(para);
     const nombreRol = (rol: string) => d.roles.find((r) => r.rol === rol)?.nombre ?? rol;
     const partes = [...personas.map(nombre),
-      ...roles.map((rol) => (roles.length + personas.length > 1 ? nombreRol(rol) : `todos: ${nombreRol(rol)}`))];
+      ...roles.map((rol) => (roles.length + personas.length > 1 ? nombreRol(rol) : `todos: ${nombreRol(rol)}`)),
+      ...externosDelDestino(para).map((x) => x.nombre),
+      ...gruposDelDestino(para).map((g) => (g === 'equipo' ? 'todo el equipo' : 'los colaboradores'))];
     return partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}` : partes[0] ?? '';
   };
 
@@ -349,8 +362,10 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
   const esAviso = t.tipo === 'aviso', esNota = t.tipo === 'nota';
   const porVer = puedeHacer(t, d.yo, 'visto');
   // **Quiénes lo vieron** (2026-12-02): de cuántos, para quien lo mandó y quien ve todas.
-  const destinatarios = !esAviso ? [] : d.personas.filter((p) => p.usuario !== t.de
-    && esParaMi(t, { usuario: p.usuario, rol: p.rol }));
+  const destinatarios = !esAviso ? [] : [
+    ...d.personas.filter((p) => p.usuario !== t.de && esParaMi(t, { usuario: p.usuario, rol: p.rol })).map((p) => p.usuario),
+    ...(d.equipo ?? []).filter((n) => esParaMi(t, { usuario: n, rol: 'link', clase: 'equipo' })),
+    ...(d.extras ?? []).filter((n) => esParaMi(t, { usuario: n, rol: 'link', clase: 'extra' }))];
   const vieron = t.vistoPor.filter((v) => v !== t.de);
   const escribe = puedeHacer(t, d.yo, 'comentar');
   const enlace = destinoDelEnlace(t.enlace);
@@ -532,7 +547,11 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
   const [error, setError] = useState('');
 
   const roles = para.filter((x) => x.startsWith('rol:')).map((x) => x.slice(4));
-  const personas = para.filter((x) => !x.startsWith('rol:') && x !== PARA_TODOS);
+  const afuera = externosDelDestino(para.join('|'));
+  const grupos = gruposDelDestino(para.join('|'));
+  const [buscandoEquipo, setBuscandoEquipo] = useState(false);
+  const hayEquipo = (d.equipo?.length ?? 0) + (d.extras?.length ?? 0) > 0;
+  const personas = para.filter((x) => !x.startsWith('rol:') && x !== PARA_TODOS && !/^(equipo|extra|grupo):/.test(x));
   // 📌 A mí (2026-11-26): un recordatorio para uno mismo, también la cuenta de emergencia.
   const aMi = personas.includes(d.yo.usuario);
   const otras = personas.filter((p) => p !== d.yo.usuario);
@@ -540,8 +559,9 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
   const nombreRol = (rol: string) => d.roles.find((r) => r.rol === rol)?.nombre ?? rol;
   const alternar = (x: string) => setPara((ya) => (ya.includes(x) ? ya.filter((y) => y !== x) : [...ya, x]));
   // Con varios destinos, el rol va sin *todos los de*: la frase tiene que caber al lado del botón.
-  const varios = (aMi ? 1 : 0) + otras.length + roles.length > 1;
-  const partes = [...(aMi ? ['ti'] : []), ...otras.map(nombrePersona), ...roles.map((r) => (varios ? nombreRol(r) : `todos los de ${nombreRol(r)}`))];
+  const varios = (aMi ? 1 : 0) + otras.length + roles.length + afuera.length + grupos.length > 1;
+  const partes = [...(aMi ? ['ti'] : []), ...otras.map(nombrePersona), ...roles.map((r) => (varios ? nombreRol(r) : `todos los de ${nombreRol(r)}`)),
+    ...afuera.map((x) => x.nombre), ...grupos.map((g) => (g === 'equipo' ? 'todo el equipo' : 'los colaboradores'))];
   const aQuien = partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}` : partes[0] ?? '';
   const BOTON_PARA = 'tecla flex min-h-[44px] items-center gap-2 rounded-xl border-2 px-3 text-left text-[15px]';
 
@@ -624,6 +644,36 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
                 className={`${BOTON_PARA} border-hueso/25 bg-panel hover:border-oro/60`}>
                 👤 {otras.length ? '+ Otra persona…' : esAviso ? 'Una persona…' : 'Otra persona…'}
               </button>}
+              {/* **Quien no tiene cuenta** (2026-12-02, etapa 3): lo ve en su link personal. */}
+              {!aTodos && afuera.map((x) => (
+                <button key={`${x.clase}:${x.nombre}`} type="button" aria-pressed onClick={() => alternar(`${x.clase}:${x.nombre}`)} title="Sacarla"
+                  className={`${BOTON_PARA} border-oro bg-oro/15 font-bold`}>
+                  {x.clase === 'equipo' ? '🧑‍🍳' : '🎪'} {x.nombre} <span aria-hidden className="text-hueso/65">✕</span>
+                </button>
+              ))}
+              {!aTodos && hayEquipo && (
+                <button type="button" onClick={() => setBuscandoEquipo((b) => !b)}
+                  className={`${BOTON_PARA} border-hueso/25 bg-panel hover:border-oro/60`}>
+                  🧑‍🍳 Del equipo…
+                </button>
+              )}
+              {buscandoEquipo && (
+                <div className="absolute left-0 top-full z-20 mt-1 w-full max-w-[22rem] rounded-xl border-2 border-oro/60 bg-panel p-2 shadow-lg">
+                  <BuscarEnLista etiqueta="Buscar en el equipo" vacia="No hay nadie activo."
+                    opciones={[...(d.equipo ?? []).map((n) => ({ id: `equipo:${n}`, nombre: n, detalle: 'Trabajador · por su link' })),
+                      ...(d.extras ?? []).map((n) => ({ id: `extra:${n}`, nombre: n, detalle: 'Colaborador · por su link' }))]
+                      .filter((o) => !para.includes(o.id))}
+                    onElegir={(id) => { alternar(id); setBuscandoEquipo(false); }}
+                    onCerrar={() => setBuscandoEquipo(false)} />
+                </div>
+              )}
+              {!aTodos && esAviso && hayEquipo && ([['equipo', '🧑‍🍳 Todo el equipo'], ['extra', '🎪 Los colaboradores']] as const)
+                .filter(([c]) => (c === 'equipo' ? d.equipo : d.extras)?.length).map(([c, texto]) => (
+                  <button key={c} type="button" aria-pressed={grupos.includes(c)} onClick={() => alternar(GRUPO[c])}
+                    className={`${BOTON_PARA} ${grupos.includes(c) ? 'border-oro bg-oro/15 font-bold' : 'border-hueso/25 bg-panel hover:border-oro/60'}`}>
+                    {texto}
+                  </button>
+                ))}
               {enLinea && !rolesALaVista && !aTodos && (
                 <button type="button" onClick={() => setVerRoles(true)}
                   className={`${BOTON_PARA} border-hueso/25 bg-panel hover:border-oro/60`}>
@@ -701,7 +751,7 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
       <BandaGrupo tono="oro" icono="✍" titulo="Escribir" className="flex-wrap">
         <span className="flex flex-wrap gap-2 normal-case tracking-normal" role="group" aria-label="Qué es">
           {([['tarea', '☐ Tarea', 'se hace'], ['aviso', '📣 Aviso', 'se lee'], ['nota', '📝 Nota para mí', 'tu bloc']] as const).map(([id, texto, que2]) => (
-            <button key={id} type="button" aria-pressed={tipo === id} onClick={() => { setTipo(id); if (id !== 'aviso') setPara((ya) => ya.filter((x) => x !== PARA_TODOS)); }}
+            <button key={id} type="button" aria-pressed={tipo === id} onClick={() => { setTipo(id); if (id !== 'aviso') setPara((ya) => ya.filter((x) => x !== PARA_TODOS && !x.startsWith('grupo:'))); }}
               className={`tecla flex min-h-[36px] items-center gap-2 rounded-xl border-2 px-3 text-[15px] text-hueso ${tipo === id
                 ? 'border-tinta bg-panel font-extrabold shadow' : 'border-transparent bg-panel/60 font-semibold hover:bg-panel'}`}>
               {texto} <span className="hidden text-[13px] font-normal text-hueso/65 sm:inline">{que2}</span>
