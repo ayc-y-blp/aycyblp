@@ -8571,6 +8571,24 @@ console.log('\nLa agenda: cada cotización en una sola sección (2026-11-26)');
       }
     }
   }
+  // La libreta (2026-12-02): responder en el hilo y deshacer.
+  {
+    const m1 = T.aplicarAccion(base, 'comentar', '¿Qué número?', isma, '2026-12-02 10:00');
+    ok(!('error' in m1) && m1.estado === 'Pendiente' && T.leToca(m1, isma) && T.leToca(m1, jm),
+       'un mensaje en el hilo no traba la tarea, y quien la mandó la ve en lo suyo');
+    ok('error' in T.aplicarAccion(base, 'comentar', '  ', isma, 'x') && !T.puedeHacer(base, vale, 'comentar'),
+       'un mensaje vacío no, y quien no es parte no escribe');
+    if (!('error' in m1)) {
+      const m2 = T.aplicarAccion(m1, 'comentar', 'El de la ficha', jm, '2026-12-02 10:05');
+      ok(!('error' in m2) && !T.leToca(m2, jm) && T.leToca(m2, isma), 'contestado: deja de tocarle a quien la mandó');
+    }
+    const viejaPreg = T.aplicarAccion({ ...base, estado: T.ESTADO_TAREA.pregunta as T.EstadoTarea }, 'comentar', 'ok', jm, 'x');
+    ok(!('error' in viejaPreg) && viejaPreg.estado === 'Pendiente', 'una pregunta de antes, contestada en el hilo, vuelve a pendiente');
+    const h = T.aplicarAccion(base, 'hecha', '', isma, 'x');
+    ok(!('error' in h) && T.puedeHacer(h, isma, 'reabrir') && !T.puedeHacer(h, vale, 'reabrir'),
+       'deshacer: quien la marcó hecha la reabre; otro no');
+    ok(!T.puedeHacer({ ...base, estado: T.ESTADO_TAREA.anulada, cerradaPor: 'isma' }, isma, 'reabrir'), 'una anulada la reabre solo quien la mandó');
+  }
   const alRol = { ...base, para: 'rol:encargado', plazo: '' as const };
   const cerrada = T.aplicarAccion(alRol, 'hecha', 'listo', vale, 'x');
   ok(!('error' in cerrada) && cerrada.cerradaPor === 'vale', 'a un rol: la cierra el primero');

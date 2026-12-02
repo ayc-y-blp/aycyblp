@@ -257,6 +257,12 @@ más abajo; esto es la lista para revisar.
   en la bitácora. Vale para el equipo, los extras, **editar o borrar una
   reserva** de ese día y **guardar una cotización ganada** cuya reserva está
   en ese día.
+  **Un toque con *↺ Deshacer* en vez de una segunda confirmación**
+  (2026-12-02, lo pidió el cliente: *"pide muchas veces doble confirmación,
+  por ejemplo, en marcar hecho"*): lo que no está en esa lista y se puede
+  devolver —marcar una tarea hecha, reabrirla— se hace al apretar, y queda
+  *↺ Deshacer* unos segundos. Nunca un botón que abre una caja con otro botón
+  para lo mismo.
 - **Las lecturas de Google son un presupuesto**: 60 por minuto para todo el
   panel. Nada nuevo lee la planilla por su cuenta: se suma a la tanda que la
   ruta ya precarga (`conLecturas()`), y el PR dice cuántas lecturas cuesta.

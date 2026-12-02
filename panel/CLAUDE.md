@@ -132,6 +132,12 @@ revisan antes de cada cambio en esta carpeta.
   en la bitácora (ver "Corregir un día cerrado: la lista de cambios"). Vale
   para el equipo, los extras, **editar o borrar una reserva** de ese día y
   **guardar una cotización ganada** cuya reserva está en ese día.
+  **Un toque con *↺ Deshacer* en vez de una segunda confirmación**
+  (2026-12-02, lo pidió el cliente: *"pide muchas veces doble confirmación,
+  por ejemplo, en marcar hecho"*): lo que no está en esa lista y se puede
+  devolver —marcar una tarea hecha, reabrirla— se hace al apretar, y queda
+  *↺ Deshacer* unos segundos. Nunca un botón que abre una caja con otro botón
+  para lo mismo.
 - **Las lecturas de Google son un presupuesto**: 60 por minuto para todo el
   panel. Nada nuevo lee la planilla por su cuenta: se suma a la tanda que la
   ruta ya precarga (`conLecturas()`), y el PR dice cuántas lecturas cuesta.
@@ -1582,6 +1588,60 @@ banda de esa pantalla ya decía *Reservas · Fechas abiertas*.
   Estadísticas y el de Cotizaciones siguen igual.
 - **Ayuda**: las fotos de la ayuda que muestran el menú. Ninguna lectura,
   permiso ni columna.
+
+## La libreta del equipo, etapa 1 (2026-12-02)
+
+Lo pidió el cliente sobre *Mi panel*: *"es muy arcaico, poco amigable, pide
+muchas veces doble confirmación, por ejemplo, en marcar hecho… una propuesta
+amigable, entretenida, que funciona como un mejor bloc de nota intercomunicado
+entre los distintos trabajadores, colaboradores… una mini red social, pero…
+es solo de trabajo"*, **una intranet**. Se le propuso con una maqueta y eligió
+las cuatro recomendadas: **la libreta por etapas**, **los que no tienen cuenta
+leen y marcan desde su link personal**, **los comentarios de 💬 en la misma
+lista** y **hecha de un toque con *Deshacer***.
+
+**Las etapas**
+
+1. **Hecha de un toque, responder en el hilo y escribir sin ventana** (esta).
+2. **📣 Avisos con *👍 Visto*, 📝 notas para mí y los comentarios de 💬 en la
+   misma lista**, con pestañas (*Para mí · Lo que mandé · Avisos · Hecho*).
+   Dos columnas nuevas al final de `Tareas` (el tipo y quién lo vio).
+3. **El refresco solo** (al volver a la pestaña y cada dos minutos: una lectura
+   de Google por vez) **y el link personal** de trabajadores y colaboradores:
+   ven lo que les mandan, marcan *Visto* o *Hecho* y responden; no mandan.
+
+**Lo que trae la etapa 1** (`TareasVista`, `lib/tareas.ts`, `/api/tareas`)
+
+- **Se escribe arriba, sin ventana**: la caja está siempre abierta (*Escribe ·
+  Para · Para cuándo*), con *Mandar* —el único botón relleno— en la fila del
+  plazo. *👥 Un rol…* y *📅 Unir a un día…* van plegados detrás de su botón. Se
+  fue *📋 Nueva tarea*. La ventana queda solo para *✎ Editar* (la misma pieza,
+  `NuevaTarea`, con `enLinea`).
+- **La casilla verde de cada tarea la marca hecha al apretarla**, sin caja ni
+  segundo botón. Abajo queda *✓ Hecha. … ya lo ve. ↺ Deshacer* ocho segundos.
+  Antes eran *✓ Hecha* → una caja con nota opcional → *✓ Marcar hecha* → y
+  recargar toda la lista. *↺ Reabrir* también es de un toque.
+- ***↺ Deshacer* es `reabrir`**: desde ahora también la reabre **quien la marcó
+  hecha** (antes, solo quien la mandó). Una anulada, solo quien la mandó.
+- **Cada tarea es un hilo**: *Responder…* siempre a la vista en una abierta,
+  para quien la recibió y quien la mandó; Enter o *Enviar*. Es la acción nueva
+  `comentar` (mensaje de tipo `mensaje`), que **no cambia el estado**: la tarea
+  ya no se traba en *❓ Pregunta*. Se fueron los botones *❓ Preguntar* y *↩
+  Contestar*; las acciones siguen existiendo en el servidor, y una pregunta de
+  antes, contestada en el hilo por quien mandó la tarea, vuelve a pendiente.
+- **A quién le toca** (`leToca()`, `meEscribieron()`): una pendiente, a quien la
+  recibió; y **además a quien la mandó, si lo último del hilo es un mensaje de
+  otro**. Así el contador de la portada le avisa.
+- **Solo *✕ Anular* sigue preguntando**: se cierra para todos (caso 6 de la
+  regla de autoguardado).
+- **Cada acción cambia solo su tarjeta**, con lo que devuelve el servidor: ya
+  no se relee toda la lista.
+- **La regla de autoguardado ganó un párrafo**: lo que no está en la lista de
+  lo que se confirma y se puede devolver va de un toque con *↺ Deshacer*.
+- **Lecturas de Google**: las mismas (escribir en el hilo relee `Tareas`, como
+  toda acción). **Permisos y columnas**: ninguno. **Ayuda**: el `?` de *Mi
+  panel*. **Ventanas**: `v-nueva-tarea` y `v-nueva-tarea-varios` miden la caja
+  de arriba.
 
 ## Las tareas internas (2026-11-26)
 

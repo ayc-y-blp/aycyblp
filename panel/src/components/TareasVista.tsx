@@ -4,8 +4,19 @@
  * **Las tareas internas** (2026-11-26, lo pidió el cliente; lógica en
  * `lib/tareas.ts`, ruta `/api/tareas`).
  *
- * Arriba, *📋 Nueva tarea* —el único botón relleno— y, para la gerencia y el
- * administrador, el filtro por persona. Debajo, en grupos con su marco:
+ * **La libreta del equipo, etapa 1** (2026-12-02, lo pidió el cliente: *"muy
+ * arcaico, poco amigable, pide muchas veces doble confirmación, por ejemplo,
+ * en marcar hecho… un mejor bloc de nota intercomunicado"*, una intranet):
+ *
+ * - **Se escribe arriba, sin ventana** (`NuevaTarea enLinea`): *Mandar* es el
+ *   único botón relleno.
+ * - **Hecha de un toque**: la casilla de cada tarea la marca al instante y
+ *   abajo queda *↺ Deshacer* unos segundos. Sin caja ni segundo botón.
+ * - **Cada tarea es un hilo**: *Responder…* siempre a la vista. Reemplaza a
+ *   ❓ Preguntar y ↩ Contestar: escribir no traba la tarea.
+ * - Solo *✕ Anular* sigue preguntando: borra para todos.
+ *
+ * Para la gerencia y el administrador, el filtro por persona. En grupos con su marco:
  *
  * - ***Para ti***: lo que te toca ahora (una pendiente que recibiste, o una
  *   que mandaste y te preguntaron algo).
@@ -14,10 +25,9 @@
  * - ***Cerradas***, plegado: hechas y anuladas.
  *
  * Cada tarea dice qué hay que hacer, de quién a quién, el plazo y el ida y
- * vuelta, con sus botones a la vista. **Se confirman con su botón**: una
- * tarea hecha le llega a otro.
+ * vuelta, con sus botones a la vista.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import BandaSeccion from './BandaSeccion';
 import Ayuda from './Ayuda';
 import Dialogo from './Dialogo';
@@ -80,7 +90,10 @@ function AccesoPendientes({ href, donde, cuenta }: { href: string; donde: string
 export default function TareasVista() {
   const [d, setD] = useState<Datos | null>(null);
   const [error, setError] = useState('');
-  const [nueva, setNueva] = useState(false);
+  // **↺ Deshacer** (2026-12-02): la última tarea marcada hecha, por unos segundos.
+  const [recien, setRecien] = useState<{ id: string; de: string; yoLaMande: boolean } | null>(null);
+  const relojDeshacer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [deshaciendo, setDeshaciendo] = useState(false);
   const [persona, setPersona] = useState('');
   // **Tareas o comentarios** (2026-11-26): los comentarios de 💬 se ven acá,
   // como la segunda vista. `?ver=comentarios` abre en ellos (el aviso de la portada).
@@ -115,6 +128,32 @@ export default function TareasVista() {
   useEffect(() => {
     fetch('/api/pendientes').then((r) => (r.ok ? r.json() : null)).then((j) => j && setCuentas(j)).catch(() => {});
   }, []);
+
+  /** La tarea como quedó en el servidor, sin recargar toda la lista. */
+  const poner = (t: TareaVista) => setD((ya) => (ya ? { ...ya, tareas: ya.tareas.map((x) => (x.id === t.id ? t : x)) } : ya));
+  const avisarHecha = (t: TareaVista, yoLaMande: boolean) => {
+    if (relojDeshacer.current) clearTimeout(relojDeshacer.current);
+    setRecien({ id: t.id, de: t.de, yoLaMande });
+    relojDeshacer.current = setTimeout(() => setRecien(null), 8000);
+  };
+  const deshacer = async () => {
+    if (!recien) return;
+    setDeshaciendo(true);
+    try {
+      const r = await fetch('/api/tareas', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: recien.id, accion: 'reabrir', texto: '' })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'No se pudo deshacer.');
+      poner(j.tarea);
+      setRecien(null);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setDeshaciendo(false);
+    }
+  };
 
   if (!d) {
     return (
@@ -152,7 +191,8 @@ export default function TareasVista() {
   const tarjetas = (lista: TareaVista[]) => (
     <ul className={LISTA_TARJETAS}>
       {lista.map((t) => (
-        <TarjetaTarea key={t.id} t={t} d={d} nombre={nombre} paraTexto={paraTexto} onCambio={cargar} />
+        <TarjetaTarea key={t.id} t={t} d={d} nombre={nombre} paraTexto={paraTexto} onCambio={cargar}
+          onPoner={poner} onHecha={avisarHecha} />
       ))}
     </ul>
   );
@@ -161,10 +201,12 @@ export default function TareasVista() {
     <div className="space-y-3">
       <BandaSeccion tono="cielo" icono="📋" seccion="Mi panel" titulo="Tareas y comentarios" ayuda={<Ayuda tema="tareas" />} />
 
+      {/* Escribir, arriba y sin ventana (2026-12-02). */}
+      <section className={`${marcoGrupo('cielo')} p-3`} data-escribir>
+        <NuevaTarea d={d} enLinea onCerrar={() => {}} onListo={() => void cargar()} />
+      </section>
+
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setNueva(true)} className="boton boton-relleno min-h-[44px] px-4">
-          📋 Nueva tarea
-        </button>
         {d.venTodas && ver === 'tareas' && (
           <div>
             <FiltroConBuscador texto="👤 Por persona…" icono="👤" elegido={persona} nombre={elegida?.nombre}
@@ -231,9 +273,14 @@ export default function TareasVista() {
 
       </>}
 
-      {nueva && (
-        <NuevaTarea d={d} onCerrar={() => setNueva(false)}
-          onListo={() => { setNueva(false); void cargar(); }} />
+      {recien && (
+        <div role="status" data-deshacer
+          className="fixed bottom-4 left-1/2 z-40 flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-xl border-2 border-verde-fuerte bg-panel px-3 py-2 text-[15px] shadow-lg">
+          <span>✓ Hecha.{recien.yoLaMande ? '' : ` ${nombre(recien.de)} ya lo ve.`}</span>
+          <button type="button" onClick={() => void deshacer()} disabled={deshaciendo} className="boton min-h-[40px] px-3 font-semibold">
+            {deshaciendo ? 'Deshaciendo…' : '↺ Deshacer'}
+          </button>
+        </div>
       )}
     </div>
   );
@@ -253,6 +300,7 @@ function Grupo({ titulo, icono, tono, lista, vacia, tarjetas }: {
 
 const TEXTO_ACCION: Record<AccionTarea, { boton: string; confirmar: string; pide: string; obligatorio: boolean }> = {
   hecha: { boton: '✓ Hecha', confirmar: '✓ Marcar hecha', pide: 'Una nota, si quieres (opcional)', obligatorio: false },
+  comentar: { boton: 'Responder', confirmar: 'Enviar', pide: 'Responder', obligatorio: true },
   preguntar: { boton: '❓ Preguntar', confirmar: 'Mandar la pregunta', pide: '¿Qué te falta saber?', obligatorio: true },
   responder: { boton: '↩ Contestar', confirmar: 'Mandar la respuesta', pide: 'Tu respuesta', obligatorio: true },
   anular: { boton: '✕ Anular', confirmar: '✕ Anular la tarea', pide: 'Por qué, si quieres (opcional)', obligatorio: false },
@@ -260,7 +308,7 @@ const TEXTO_ACCION: Record<AccionTarea, { boton: string; confirmar: string; pide
 };
 
 const PALABRA_MENSAJE: Record<string, string> = {
-  nota: 'la dio por hecha', cambio: 'cambió la tarea', pregunta: 'preguntó', respuesta: 'contestó', anulada: 'la anuló', reabierta: 'la reabrió'
+  nota: 'la dio por hecha', cambio: 'cambió la tarea', pregunta: 'preguntó', respuesta: 'contestó', mensaje: '', anulada: 'la anuló', reabierta: 'la reabrió'
 };
 
 /**
@@ -275,9 +323,11 @@ function ConLinks({ texto }: { texto: string }) {
     : <span key={i}>{x}</span>))}</>;
 }
 
-function TarjetaTarea({ t, d, nombre, paraTexto, onCambio }: {
+function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
   t: TareaVista; d: Datos; nombre: (u: string) => string; paraTexto: (p: string) => string; onCambio: () => Promise<void>;
+  onPoner: (t: TareaVista) => void; onHecha: (t: TareaVista, yoLaMande: boolean) => void;
 }) {
+  const [respuesta, setRespuesta] = useState('');
   const [accion, setAccion] = useState<AccionTarea | ''>('');
   const [editando, setEditando] = useState(false);
   const [texto, setTexto] = useState('');
@@ -286,32 +336,38 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio }: {
 
   const atrasada = estaAtrasada(t, d.hoy);
   const abierta = estaAbierta(t);
-  const acciones = (['hecha', 'preguntar', 'responder', 'anular', 'reabrir'] as AccionTarea[])
-    .filter((a) => puedeHacer(t, d.yo, a));
+  // A la vista quedan anular y reabrir: hecha es la casilla, y preguntar y
+  // contestar son escribir en el hilo (2026-12-02).
+  const acciones = (['anular', 'reabrir'] as AccionTarea[]).filter((a) => puedeHacer(t, d.yo, a));
+  const marcable = puedeHacer(t, d.yo, 'hecha');
+  const escribe = puedeHacer(t, d.yo, 'comentar');
   const enlace = destinoDelEnlace(t.enlace);
   // Quien la mandó y no la tiene: la da por resuelta (2026-11-28).
   const resuelvoYo = !esParaMi(t, d.yo);
 
-  const mandar = async () => {
-    if (!accion) return;
+  /** Una acción, de un toque: lo que vuelve del servidor reemplaza la tarea, sin recargar la lista. */
+  const hacer = async (cual: AccionTarea, conTexto: string) => {
     setEnviando(true);
     setError('');
     try {
       const r = await fetch('/api/tareas', {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: t.id, accion, texto })
+        body: JSON.stringify({ id: t.id, accion: cual, texto: conTexto })
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'No se pudo guardar.');
       setAccion('');
       setTexto('');
-      await onCambio();
+      if (cual === 'comentar') setRespuesta('');
+      if (j.tarea) onPoner(j.tarea); else await onCambio();
+      if (cual === 'hecha') onHecha(t, laMande(t, d.yo));
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setEnviando(false);
     }
   };
+  const mandar = async () => { if (accion) await hacer(accion, texto); };
 
   const estado = t.estado === ESTADO_TAREA.pregunta
     ? <span className="rounded-full border-2 border-ambar-fuerte px-2 text-[13px] font-semibold text-ambar-texto">❓ Pregunta</span>
@@ -325,6 +381,14 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio }: {
     <li className={`${marcoTarjeta(false, atrasada ? 'rojo' : abierta ? 'normal' : 'apagada', atrasada, true)} space-y-2 p-3`}
         data-tarea={t.id}>
       <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+        {marcable && (
+          <button type="button" onClick={() => void hacer('hecha', '')} disabled={enviando} data-casilla
+            aria-label={resuelvoYo ? 'Dar por resuelta' : 'Marcar hecha'} title={resuelvoYo ? 'Dar por resuelta' : 'Marcar hecha'}
+            className="tecla grid h-11 w-11 shrink-0 place-items-center rounded-xl border-[3px] border-verde-fuerte bg-panel text-[22px] font-bold text-verde-texto hover:bg-verde/15 disabled:opacity-60">
+            <span aria-hidden className={enviando ? '' : 'opacity-0 hover:opacity-60'}>✓</span>
+          </button>
+        )}
         <div className="min-w-0 flex-1 space-y-1">
           <p className="whitespace-pre-line text-[16px] font-semibold leading-snug"><ConLinks texto={t.que} /></p>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-hueso/75">
@@ -346,15 +410,17 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio }: {
             </p>
           )}
         </div>
+        </div>
         {(acciones.length > 0 || puedeEditar(t, d.yo)) && !accion && (
           <div className="flex flex-wrap gap-2 lg:justify-end">
             {puedeEditar(t, d.yo) && (
               <button type="button" onClick={() => setEditando(true)} className="boton min-h-[40px] px-3">✎ Editar</button>
             )}
             {acciones.map((a) => (
-              <button key={a} type="button" onClick={() => { setAccion(a); setTexto(''); setError(''); }}
-                className={`boton min-h-[40px] px-3 ${a === 'hecha' || a === 'responder' ? 'border-verde-fuerte/80' : ''}`}>
-                {a === 'hecha' && resuelvoYo ? '✓ Resuelta' : TEXTO_ACCION[a].boton}
+              <button key={a} type="button" disabled={enviando}
+                onClick={() => { if (a === 'reabrir') void hacer('reabrir', ''); else { setAccion(a); setTexto(''); setError(''); } }}
+                className="boton min-h-[40px] px-3">
+                {TEXTO_ACCION[a].boton}
               </button>
             ))}
           </div>
@@ -365,11 +431,21 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio }: {
         <ul className="space-y-1 border-l-[3px] border-hueso/20 pl-3">
           {t.conversacion.filter((m) => m.texto).map((m, i) => (
             <li key={i} className="text-[14px] leading-snug">
-              <span className="text-hueso/65">{nombre(m.quien)} {PALABRA_MENSAJE[m.tipo] ?? ''} · {cuandoCorto(m.cuando)}: </span>
+              <span className="text-hueso/65">{[nombre(m.quien), PALABRA_MENSAJE[m.tipo]].filter(Boolean).join(' ')} · {cuandoCorto(m.cuando)}: </span>
               <span><ConLinks texto={m.texto} /></span>
             </li>
           ))}
         </ul>
+      )}
+
+      {escribe && !accion && (
+        <form className="flex items-center gap-2" data-responder
+          onSubmit={(e) => { e.preventDefault(); if (respuesta.trim() && !enviando) void hacer('comentar', respuesta); }}>
+          <input value={respuesta} onChange={(e) => setRespuesta(e.target.value)} maxLength={LARGO_TAREA}
+            placeholder="Responder…" aria-label="Responder en esta tarea"
+            className={`${CAMPO} min-h-[40px] py-1.5 text-[15px]`} />
+          <button type="submit" disabled={enviando || !respuesta.trim()} className="boton min-h-[40px] px-3">Enviar</button>
+        </form>
       )}
 
       {accion && (
@@ -383,13 +459,11 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio }: {
             <button type="button" onClick={() => void mandar()}
               disabled={enviando || (TEXTO_ACCION[accion].obligatorio && !texto.trim())}
               className="boton min-h-[44px] border-oro px-4 font-semibold">
-              {enviando ? 'Guardando…' : accion === 'hecha' && resuelvoYo ? '✓ Dar por resuelta' : TEXTO_ACCION[accion].confirmar}
+              {enviando ? 'Guardando…' : TEXTO_ACCION[accion].confirmar}
             </button>
             <button type="button" onClick={() => setAccion('')} className="boton min-h-[44px] px-3">Cancelar</button>
             <span className="text-[14px] text-hueso/70">
-              {accion === 'preguntar' ? `Le llega a ${nombre(t.de)}.`
-                : accion === 'responder' || accion === 'reabrir' ? 'Vuelve a quedar pendiente.'
-                  : accion === 'hecha' ? (resuelvoYo ? 'Se cierra como hecha, a tu nombre.' : `${nombre(t.de)} la ve hecha.`) : 'Se cierra para todos.'}
+              Se cierra para todos.
             </span>
           </div>
         </div>
@@ -403,9 +477,11 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio }: {
   );
 }
 
-function NuevaTarea({ d, tarea, onCerrar, onListo }: {
-  d: Datos; tarea?: TareaVista; onCerrar: () => void; onListo: () => void;
+function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
+  d: Datos; tarea?: TareaVista; enLinea?: boolean; onCerrar: () => void; onListo: () => void;
 }) {
+  // *Un rol…* va plegado en la libreta (2026-12-02): se abre con su botón, o si ya hay uno elegido.
+  const [verRoles, setVerRoles] = useState(false);
   // **A varios a la vez** (2026-11-27): personas y roles juntos, una sola tarea.
   // Con `tarea`, la misma ventana edita una que ya se mandó (✎ Editar).
   const [para, setPara] = useState<string[]>(() => (tarea ? tarea.para.split('|').map((x) => x.trim()).filter(Boolean) : []));
@@ -445,6 +521,8 @@ function NuevaTarea({ d, tarea, onCerrar, onListo }: {
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'No se pudo mandar.');
+      // En la libreta, la caja queda lista para la siguiente.
+      if (enLinea) { setQue(''); setPara([]); setPlazo(''); setDia(''); setConDia(false); setVerRoles(false); setEnviando(false); }
       onListo();
     } catch (e) {
       setError((e as Error).message);
@@ -452,9 +530,29 @@ function NuevaTarea({ d, tarea, onCerrar, onListo }: {
     }
   };
 
-  return (
-    <Dialogo titulo={tarea ? '✎ Editar la tarea' : '📋 Nueva tarea'} onCerrar={onCerrar} ancho="max-w-3xl">
+  const campoQue = (
+    <label className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-2">
+      <span className={`${ROTULO} sm:pt-2.5`}>{enLinea ? 'Escribe' : 'Qué hacer'}</span>
+      <textarea rows={enLinea ? 2 : 3} maxLength={LARGO_TAREA} value={que} onChange={(e) => setQue(e.target.value)}
+        placeholder="Por ejemplo: llamar a la Constructora Maipo para confirmar los invitados"
+        className={CAMPO} />
+    </label>
+  );
+  const rolesALaVista = !enLinea || verRoles || roles.length > 0;
+
+  const botonMandar = (<>
+          <button type="button" onClick={() => void mandar()} disabled={enviando || !para.length || !que.trim()}
+            className="boton boton-relleno min-h-[44px] px-4">
+            {enviando ? (tarea ? 'Guardando…' : 'Mandando…') : tarea ? 'Guardar cambios' : enLinea ? 'Mandar' : 'Mandar tarea'}
+          </button>
+          <span className="text-[14px] text-hueso/70">
+            {partes.length === 1 && aMi ? 'Te queda en tu panel, como recordatorio.' : aQuien ? `Le llega a ${aQuien}${partes.length > 1 ? ': la cierra el primero' : ', en su panel'}.` : 'Elige a quién se la mandas.'}
+          </span>
+  </>);
+
+  const cuerpo = (
       <div className="space-y-3" data-ficha>
+        {enLinea && campoQue}
         <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-2">
           <span className={`${ROTULO} sm:pt-2.5`}>Para</span>
           <div className="min-w-0 flex-1 space-y-2">
@@ -473,6 +571,12 @@ function NuevaTarea({ d, tarea, onCerrar, onListo }: {
                 className={`${BOTON_PARA} border-hueso/25 bg-panel hover:border-oro/60`}>
                 👤 {otras.length ? '+ Otra persona…' : 'Otra persona…'}
               </button>
+              {enLinea && !rolesALaVista && (
+                <button type="button" onClick={() => setVerRoles(true)}
+                  className={`${BOTON_PARA} border-hueso/25 bg-panel hover:border-oro/60`}>
+                  👥 Un rol…
+                </button>
+              )}
               {buscando && (
                 <div className="absolute left-0 top-full z-20 mt-1 w-full max-w-[22rem] rounded-xl border-2 border-oro/60 bg-panel p-2 shadow-lg">
                   <BuscarEnLista etiqueta="Buscar persona" vacia="No hay cuentas activas."
@@ -483,7 +587,7 @@ function NuevaTarea({ d, tarea, onCerrar, onListo }: {
                 </div>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Y a uno o varios roles enteros">
+            {rolesALaVista && <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Y a uno o varios roles enteros">
               <span className="text-[14px] text-hueso/70">y a todos los</span>
               {d.roles.map((r) => {
                 const elegido = roles.includes(r.rol);
@@ -495,17 +599,12 @@ function NuevaTarea({ d, tarea, onCerrar, onListo }: {
                   </button>
                 );
               })}
-            </div>
+            </div>}
           </div>
         </div>
 
-        <label className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-2">
-          <span className={`${ROTULO} sm:pt-2.5`}>Qué hacer</span>
-          <textarea rows={3} maxLength={LARGO_TAREA} value={que} onChange={(e) => setQue(e.target.value)}
-            placeholder="Por ejemplo: llamar a la Constructora Maipo para confirmar los invitados"
-            className={CAMPO} />
-        </label>
-        <div className="flex flex-wrap items-center gap-2 sm:pl-[8rem]">
+        {!enLinea && campoQue}
+        {(!enLinea || conDia) && <div className="flex flex-wrap items-center gap-2 sm:pl-[8rem]">
           {conDia ? (
             <>
               <input type="date" value={dia} onChange={(e) => setDia(e.target.value)}
@@ -518,24 +617,32 @@ function NuevaTarea({ d, tarea, onCerrar, onListo }: {
               📅 Unir a un día del calendario…
             </button>
           )}
-        </div>
+        </div>}
 
-        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
           <span className={ROTULO}>Para cuándo</span>
           <ElegirFecha valor={plazo} onCambio={setPlazo} hoy={d.hoy} etiqueta="Para cuándo" sinFecha="Sin plazo" />
+          {enLinea && !conDia && (
+            <button type="button" onClick={() => setConDia(true)} className="boton min-h-[40px] px-3 text-[14px]">
+              📅 Unir a un día…
+            </button>
+          )}
+          {/* En la libreta, *Mandar* cierra la misma fila, a la derecha (lo que cabe en una fila no se apila). */}
+          {enLinea && <div className="flex flex-wrap items-center gap-2 lg:ml-auto lg:flex-row-reverse">{botonMandar}</div>}
         </div>
 
+        {!enLinea && (
         <div className="flex flex-wrap items-center gap-2 border-t-2 border-hueso/15 pt-3 sm:pl-[8rem]">
-          <button type="button" onClick={() => void mandar()} disabled={enviando || !para.length || !que.trim()}
-            className="boton boton-relleno min-h-[44px] px-4">
-            {enviando ? (tarea ? 'Guardando…' : 'Mandando…') : tarea ? 'Guardar cambios' : 'Mandar tarea'}
-          </button>
-          <span className="text-[14px] text-hueso/70">
-            {partes.length === 1 && aMi ? 'Te queda en tu panel, como recordatorio.' : aQuien ? `Le llega a ${aQuien}${partes.length > 1 ? ': la cierra el primero' : ', en su panel'}.` : 'Elige a quién se la mandas.'}
-          </span>
+          {botonMandar}
         </div>
+        )}
         {error && <p className="text-[15px] text-rojo-texto">{error}</p>}
       </div>
+  );
+  if (enLinea) return cuerpo;
+  return (
+    <Dialogo titulo={tarea ? '✎ Editar la tarea' : '📋 Nueva tarea'} onCerrar={onCerrar} ancho="max-w-3xl">
+      {cuerpo}
     </Dialogo>
   );
 }

@@ -217,11 +217,21 @@ export const estaAtrasada = (t: Pick<Tarea, 'estado' | 'plazo'>, hoy: Fecha) =>
   estaAbierta(t) && !!t.plazo && t.plazo < hoy;
 
 /**
+ * **Le escribieron en el hilo y no ha contestado** (2026-12-02, la libreta):
+ * lo último del hilo es un mensaje de otro. Así una tarea que mandaste vuelve
+ * a *Para ti* cuando te preguntan algo, sin trabarse en un estado.
+ */
+export function meEscribieron(t: { conversacion?: Mensaje[] }, yo: Cuenta): boolean {
+  const ultimo = (t.conversacion ?? []).filter((m) => m.texto).at(-1);
+  return !!ultimo && ultimo.tipo === 'mensaje' && !mismo(ultimo.quien, yo.usuario);
+}
+
+/**
  * **A quién le toca ahora**: una pendiente, a quien la recibió; una con
  * pregunta, a quien la mandó. Una cerrada, a nadie.
  */
-export function leToca(t: Pick<Tarea, 'estado' | 'para' | 'de'>, yo: Cuenta): boolean {
-  if (t.estado === ESTADO_TAREA.pendiente) return esParaMi(t, yo);
+export function leToca(t: Pick<Tarea, 'estado' | 'para' | 'de'> & { conversacion?: Mensaje[] }, yo: Cuenta): boolean {
+  if (t.estado === ESTADO_TAREA.pendiente) return esParaMi(t, yo) || (laMande(t, yo) && meEscribieron(t, yo));
   if (t.estado === ESTADO_TAREA.pregunta) return laMande(t, yo);
   return false;
 }
@@ -293,7 +303,7 @@ export function limpiarTareaNueva(
   return { para, que, plazo: (plazoBruto || '') as Fecha | '', enlace: enlaceDe(cuerpo.enlace) };
 }
 
-export type AccionTarea = 'hecha' | 'preguntar' | 'responder' | 'anular' | 'reabrir';
+export type AccionTarea = 'hecha' | 'preguntar' | 'responder' | 'anular' | 'reabrir' | 'comentar';
 
 /**
  * Qué puede hacer una cuenta con una tarea. **Sobre la suya**, nada más: la
@@ -302,9 +312,12 @@ export type AccionTarea = 'hecha' | 'preguntar' | 'responder' | 'anular' | 'reab
  * - **✓ Hecha** y **❓ Preguntar**: quien la recibió, mientras esté pendiente.
  * - **Responder**: quien la mandó, cuando le preguntaron.
  * - **Anular**: quien la mandó, mientras esté abierta.
- * - **Reabrir**: quien la mandó, si está hecha o anulada (algo quedó a medias).
+ * - **Reabrir**: quien la mandó, si está hecha o anulada (algo quedó a medias);
+ *   y **quien la marcó hecha** (2026-12-02): es el *↺ Deshacer* de un toque.
+ * - **Comentar** (2026-12-02, la libreta: responder en el hilo): quien la
+ *   recibió o la mandó, mientras esté abierta. No traba la tarea.
  */
-export function puedeHacer(t: Pick<Tarea, 'estado' | 'para' | 'de'>, yo: Cuenta, accion: AccionTarea): boolean {
+export function puedeHacer(t: Pick<Tarea, 'estado' | 'para' | 'de'> & { cerradaPor?: string }, yo: Cuenta, accion: AccionTarea): boolean {
   switch (accion) {
     // **Quien la mandó también la da por resuelta** (2026-11-28, lo pidió el
     // cliente: *"debo poder dejar resuelta la tarea que envié… cuando quien
@@ -313,7 +326,9 @@ export function puedeHacer(t: Pick<Tarea, 'estado' | 'para' | 'de'>, yo: Cuenta,
     case 'preguntar': return esParaMi(t, yo) && t.estado === ESTADO_TAREA.pendiente;
     case 'responder': return laMande(t, yo) && t.estado === ESTADO_TAREA.pregunta;
     case 'anular': return laMande(t, yo) && estaAbierta(t);
-    case 'reabrir': return laMande(t, yo) && !estaAbierta(t);
+    case 'reabrir': return !estaAbierta(t)
+      && (laMande(t, yo) || (t.estado === ESTADO_TAREA.hecha && mismo(t.cerradaPor ?? '', yo.usuario)));
+    case 'comentar': return (esParaMi(t, yo) || laMande(t, yo)) && estaAbierta(t);
   }
 }
 
@@ -323,8 +338,14 @@ export function aplicarAccion<T extends Omit<Tarea, 'fila'>>(
 ): T | { error: string } {
   if (!puedeHacer(t, yo, accion)) return { error: 'Esa tarea ya no está para eso: recarga la página.' };
   const limpio = texto.trim().slice(0, LARGO_TAREA);
-  if ((accion === 'preguntar' || accion === 'responder') && !limpio) {
+  if ((accion === 'preguntar' || accion === 'responder' || accion === 'comentar') && !limpio) {
     return { error: accion === 'preguntar' ? 'Escribe qué quieres preguntar.' : 'Escribe la respuesta.' };
+  }
+  // **Un mensaje en el hilo no cambia el estado**, salvo que conteste una
+  // pregunta de antes quien mandó la tarea: ahí vuelve a pendiente.
+  if (accion === 'comentar') {
+    const estado: EstadoTarea = t.estado === ESTADO_TAREA.pregunta && laMande(t, yo) ? ESTADO_TAREA.pendiente : t.estado;
+    return { ...t, estado, conversacion: [...t.conversacion, { cuando, quien: yo.usuario, tipo: 'mensaje', texto: limpio }] };
   }
   const tipo = { hecha: 'nota', preguntar: 'pregunta', responder: 'respuesta', anular: 'anulada', reabrir: 'reabierta' }[accion];
   const conversacion = limpio || accion === 'anular' || accion === 'reabrir' || accion === 'hecha'

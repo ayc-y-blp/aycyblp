@@ -1014,6 +1014,17 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
 - **Las tareas no llegan al instante** (01-12-2026, lo preguntó el cliente): se
   ven al abrir o recargar una pantalla. El cliente va a confirmar primero que le
   llegan, y **al final quiere avisos al celular** (pendiente 18).
+- **La libreta del equipo, etapa 1** (02-12-2026, lo pidió el cliente: *Mi
+  panel* era *"arcaico… pide muchas veces doble confirmación"*; quiere una
+  intranet de trabajo, un bloc de notas entre todos): la tarea se marca hecha
+  con su casilla, de un toque, con *↺ Deshacer*; cada tarea es un hilo con
+  *Responder…* a la vista (se fueron *Preguntar* y *Contestar*); y se escribe
+  arriba, sin ventana. Regla nueva dentro de autoguardado: un toque con
+  *Deshacer* en vez de doble confirmación. **Decidido para las etapas que
+  siguen**: (2) avisos con *👍 Visto*, notas para mí y los comentarios de 💬 en
+  la misma lista; (3) refresco solo y el link personal de trabajadores y
+  colaboradores (leen, marcan y responden; no mandan). PR #NUMPR. Ver
+  `panel/CLAUDE.md`, "La libreta del equipo, etapa 1".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
