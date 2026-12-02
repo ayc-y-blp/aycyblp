@@ -59,7 +59,7 @@ export const NO_CABEN = {
   // bajo *En Fudo*, al lado de la mesa (era 1020px a todo el ancho), y el resto
   // del formulario aparece recién al poner un monto. Cada pago es su renglón y
   // sus botones de 36px: sin bajarlos, no cabe.
-  'ficha-reserva-pagos': 798,
+  'ficha-reserva-pagos': 787,
   // **El cotizador en su marco** (2026-11-25, lo pidió el cliente: *"en un marco
   // y en un campo bien visible, que aquí estoy dentro de un configurador"*), y el
   // link en su propia fila: 629 → 677px. Sin juntar el link con otra cosa —lo que

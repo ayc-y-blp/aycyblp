@@ -1100,7 +1100,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
 - **Cada sección, su color: las fichas de las listas** (02-12-2026, *"mergea y
   sigue con las fichas de las listas"*): trabajador, colaborador, cliente,
   producto, vendedor y promoción, con `FichaTitulo` y `marcoDentro`; ninguna
-  crece. Queda la Recepción por dentro. Ver `panel/CLAUDE.md`.
+  crece. Ver `panel/CLAUDE.md`.
+- **Cada sección, su color: la reserva abierta** (02-12-2026, *"sigue con la
+  recepción"*): *En Fudo* café, *Los pagos* verde y *La mesa* celeste, del mismo
+  ancho, en la Recepción y en la página del día; *La venta en Fudo* café. Con
+  esto quedan pasadas las cuatro tareas de colores. En el mismo PR #439.
 - **Cotizar: la gente la definen los menús y el paso 2 pide el horario**
   (02-12-2026, lo pidió el cliente: *"la cantidad de personas se define dentro
   de productos… En paso 2… la hora de inicio del evento y… la hora de

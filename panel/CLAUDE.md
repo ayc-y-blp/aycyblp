@@ -1935,6 +1935,27 @@ propuso con alternativas y eligió **pastillas parejas + banda**.
   las fotos `enc-turnos`, `enc-cerrar`, `ope-turnos` y `ope-corregir` se
   rehicieron.
 
+## Cada sección, su color: la reserva abierta, en la Recepción y en el día (2026-12-02)
+
+La última de las cuatro tareas de la pasada de colores (el cliente: *"sigue con
+la recepción"*). Solo color, marcos y títulos, con `FichaTitulo`.
+
+- **Las secciones de una reserva abierta**, cada una en su ficha y todas de
+  10,5rem: ***🧾 En Fudo*** en café (el color de Fudo, como *El día en Fudo*),
+  ***💵 Los pagos*** en verde (era una ficha de su propio ancho) y ***🍽 La
+  mesa*** en celeste (su caja ya era celeste). **El color de la caja de *En
+  Fudo* no cambió**: dice cómo viene el pago (verde pagada, azul abonada…).
+- ***🧾 La venta en Fudo***, dentro de *La mesa*, en su ficha café y con su
+  borde café.
+- **Son piezas compartidas** (`IngresoFudo`, `MesaReserva`, `FudoMesa`): el
+  cambio llega a la Recepción y a la página del día.
+- **Medidas**: todas iguales o menos —la reserva con sus pagos baja de 798 a
+  787px (`NO_CABEN`), el cobro en la Recepción de 638 a 632—; en el celular,
+  iguales o menos.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian; se
+  rehicieron las fotos `anf-recepcion`, `anf-llego`, `anf-mesa`, `anf-aviso` y
+  `enc-recepcion` (`enc-dia` y `ope-dia` salieron iguales).
+
 ## Cada sección, su color: las fichas de las listas (2026-12-02)
 
 La tercera de las cuatro tareas de la pasada de colores (el cliente: *"mergea y

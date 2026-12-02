@@ -12,7 +12,7 @@ import { esCanje } from '@/lib/pagos';
 import { PASO, linkACotizacion } from '@/lib/pasos';
 import { usarAlDia, BarraAlDia } from './AlDia';
 import AyudaCorta from './AyudaCorta';
-import { LISTA_TARJETAS, SignoAbrir, marcoGrupo, marcoTarjeta, TITULO_GRUPO, BandaGrupo, fichaTitulo } from './TarjetaLista';
+import { FichaTitulo, LISTA_TARJETAS, SignoAbrir, marcoGrupo, marcoTarjeta, TITULO_GRUPO, BandaGrupo } from './TarjetaLista';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CRM_APAGADO } from '@/lib/crm';
 import Ayuda from './Ayuda';
@@ -298,7 +298,7 @@ export default function DayView(
     return (
       <div className="rounded-xl border-2 border-verde/45 p-3" data-pagos-reserva>
         <p className="mb-2 flex items-center gap-1.5">
-          <span data-banda-grupo="verde" className={fichaTitulo('verde')}>💵 Los pagos</span>
+          <FichaTitulo tono="verde" icono="💵" ancho="w-[10.5rem]">Los pagos</FichaTitulo>
           <AyudaCorta tema="pagosReserva" />
         </p>
         <PagosEnEtapas pagos={vista} total={Number(r.monto) || 0} para={{ reserva: r.id }}

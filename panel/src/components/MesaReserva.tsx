@@ -28,6 +28,7 @@ import {
   pesosCL, leerPrecios, textoPrecios, precioDeLista, precioEnLaReserva, type Agregado
 } from '@/lib/mesa';
 import type { Acordado } from '@/lib/fudo';
+import { FichaTitulo } from './TarjetaLista';
 import {
   MEDIOS_LOCAL, ICONO_MEDIO, faltaPorCobrar, yaPagado, leerCobroLocal, partesMarcaCobro, llevaTransferencia,
   type MedioLocal
@@ -360,7 +361,7 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
 
   return (
     <section aria-label="La mesa" className="rounded-xl border-2 border-cielo-fuerte/40 bg-cielo/[0.05] p-3">
-      {!compacta && <p className="text-[13px] font-semibold uppercase tracking-widest text-hueso/60">🍽 La mesa</p>}
+      {!compacta && <p className="flex"><FichaTitulo tono="cielo" icono="🍽" ancho="w-[10.5rem]">La mesa</FichaTitulo></p>}
 
       {/* Lo que ya tiene: lo agregado y el valor final, siempre a la vista. */}
       {/* Mientras se cobra y no se sumó nadie, *Nadie agregado* se esconde:
