@@ -1090,6 +1090,21 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   en su renglón fijo en toda la semana; el mes, en una banda morada (Turnos) o
   añil (Extras). Las páginas quedan igual de largas o más cortas. PR #432. Ver
   `panel/CLAUDE.md`, "Turnos y Extras: los datos de la celda, parejos".
+- **Cotizar: la gente la definen los menús y el paso 2 pide el horario**
+  (02-12-2026, lo pidió el cliente: *"la cantidad de personas se define dentro
+  de productos… En paso 2… la hora de inicio del evento y… la hora de
+  cierre"*): el paso 2 trae *Desde / Hasta* (parte en el horario de
+  Configuración; en el contrato se lee); la gente es la suma de los menús, cada
+  menú se mueve solo, y el servidor guarda esa suma como `Invitados`. Un
+  candidato queda sin cantidad hasta tener menús. En el paso 3, el aviso de
+  cupo y el de los extras por persona para más gente; aplicar una promoción sin
+  menús pregunta para cuántos. **Y el estado de cada cotización va en su
+  columna** (lo marcó el cliente con una foto), en las filas de Cotizaciones y
+  en la Agenda; y en el paso Envío de una cotización mandada, *👁 Ver la
+  cotización* a la vista y *📤 Mandar de nuevo* (las dos, pedidas con fotos).
+  Ninguna columna, permiso ni lectura. PR #433. Ver
+  `panel/CLAUDE.md`, "La gente la definen los menús…" y "El estado de una
+  cotización, en su columna".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

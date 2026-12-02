@@ -291,8 +291,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Lo cotizado NO ocupa cupo. Recién al marcarla ganada se vuelve una '
       + 'reserva, y desde ahí la reserva se actualiza sola si cambias la '
       + 'cotización.',
-      'Un candidato es alguien que preguntó: se anota con cliente, fecha e '
-      + 'invitados, y se cotiza después.',
+      'Un candidato es alguien que preguntó: se anota con cliente, fecha y '
+      + 'horario, y se cotiza después. Cuántos vienen lo dicen los menús, '
+      + 'cuando se agregan; lo aproximado va en las notas.',
       'La cotización que recibe el cliente dice qué incluye cada producto: arriba el menú de la '
       + 'casa y lo que tienen todas las alternativas, y en cada una, lo que la distingue. El texto '
       + 'nace con el del producto (o el del sitio) y se cambia con el 📝 de cada línea, '
@@ -349,7 +350,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Cliente: búscalo o créalo. Para corregir su teléfono, correo o RUT sin '
       + 'salir de la cotización, “✎ Editar cliente”: se guarda solo en su ficha, '
       + 'y el nombre se confirma con su botón. Evento: fecha —o “todavía no hay '
-      + 'día”—, invitados, tipo y para cuándo le prometiste la cotización.',
+      + 'día”—, horario (parte en el de siempre), tipo y para cuándo le prometiste la cotización.',
       'Productos: agrégalos con los botones. Cada línea tiene su precio y su '
       + 'descuento; abajo va el descuento sobre el total y el IVA.',
       'Envío: en qué va, documento, condiciones de pago y los pagos; desde ahí '
@@ -1009,6 +1010,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'Aparecen los productos marcados "Se puede cotizar" en Productos, con el precio que proponen: arriba los menús, abajo los extras y el arriendo.',
       'Cada producto va una sola vez: ya agregado, su botón queda apagado con un ✓ y la cantidad se cambia en su línea.',
+      'Los menús son la gente: adultos, niños y pequeños suman cuántos vienen. El primero nace en 1 y se escribe cuántos; los demás, en 0. Si con eso se pasa del cupo del día, aquí sale el aviso rojo.',
+      'La once, el desayuno y lo demás por persona nacen con todos y se ajustan con − y +. Si quedan para más gente que la de los menús, aquí se avisa.',
       'El precio se cambia en la línea: es parte de la negociación. "Otra línea" es para algo que no está en el catálogo.',
       '📝, en cada línea: qué incluye ese producto, lo que dicen la cotización y el contrato. Nace con el texto del producto y se cambia ahí, solo para esta cotización. 📝 ✎, en dorado, es que ya se cambió.',
       'En un día privado con poca gente, el show ecuestre tiene un precio mínimo (Configuración → Extras y arriendo). Si no va, quítalo.',
@@ -1125,13 +1128,6 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Si el día de esa reserva ya está cerrado, al guardar el panel muestra la lista de lo que cambia y pide marcar una casilla. Lo hace el administrador o quien hace los pagos, y queda en la bitácora.'
     ]
   },
-  invitados: {
-    titulo: 'Los invitados',
-    texto: [
-      'La cantidad de personas completa, adultos y niños.',
-      'Los menús se reparten este número; la once y el desayuno nacen con todos y se ajustan con − y +.'
-    ]
-  },
   simulador: {
     titulo: 'El simulador del evento',
     texto: [
@@ -1229,7 +1225,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
   horarioExtra: {
     titulo: 'Pasa del cierre de siempre',
     texto: [
-      'El horario de siempre sale de Configuración. Se puede pactar más tarde: es una recomendación, no una regla.',
+      'El horario de siempre sale de Configuración (la apertura y el cierre). Se elige en el paso 2, Evento, y el contrato lo usa. Se puede pactar más tarde: es una recomendación, no una regla.',
       'Lo que conviene es que ese tiempo extra vaya en el precio —el equipo, la luz, la cocina abierta—, y no regalarlo.'
     ]
   },

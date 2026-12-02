@@ -40,6 +40,7 @@ import {
 } from '@/lib/presupuestos';
 import {
   prepararLineas, esDiaPublico, lineaDeProducto, yaEstaEnLaCotizacion, productoDe, showDe, cambiarCantidad,
+  invitadosSegunMenus, extrasDeMas,
   alternativasDe, letraDe, grupoDe, vivasDelGrupo, sigueViva, paraElLink,
   MOTIVOS_PERDIDA, aplicaReglaShow, minimoShowEnLinea, enCarrera, type ReglaShow,
   arriendoDelDia, personasParaMinimos, enFormaDeLinea, conMinimoShow, conMinimoArriendo, type ReglaArriendo
@@ -156,6 +157,9 @@ export interface DatosCotizar {
 /** El 4 se llamaba *Enviar* y ahí no se manda nada solo: tiene el documento,
  *  el pago, el contrato y el cierre (2026-11-11). Mandarla es un botón más. */
 const PASOS = ['Cliente', 'Evento', 'Productos', 'Envío', 'Contrato'] as const;
+/** El aviso ámbar de la gente del paso 3: menús que no calzan, o extras para más gente (2026-12-02). */
+const CLASE_AVISO_GENTE = 'flex flex-wrap items-center gap-1.5 rounded border border-ambar/50 bg-ambar/5 px-3 py-2 '
+  + 'text-[14px] font-semibold text-ambar-texto lg:py-1';
 const TIPOS_EVENTO = ['Cumpleaños', 'Matrimonio', 'Empresa', 'Paseo', 'Otro'];
 
 /** Qué es ese día, en palabras, para el paso 2. */
@@ -304,7 +308,12 @@ export default function CotizacionDialogo({
   const [fecha, setFecha] = useState(p ? p.fecha : (fechaInicial ?? ''));
   const [sinFecha, setSinFecha] = useState(p ? !p.fecha && !!p.periodo : false);
   const [periodo, setPeriodo] = useState(p?.periodo ?? '');
-  const [invitados, setInvitados] = useState(p?.invitados ?? 0);
+  /**
+   * Lo que la cotización traía guardado como invitados: sirve **solo mientras
+   * no tiene menús** (las de antes, las importadas del CRM). Desde el
+   * 2026-12-02 la gente la definen los menús: ver `invitados`, más abajo.
+   */
+  const [invitadosSinMenus, setInvitados] = useState(p?.invitados ?? 0);
   const [tipoEvento, setTipoEvento] = useState(p?.tipoEvento ?? '');
   /** El socio comercial que trajo la venta: su id, o vacío (2026-11-12). */
   const [socio, setSocio] = useState(p?.socio ?? '');
@@ -469,6 +478,15 @@ export default function CotizacionDialogo({
     giro: fichaInicial?.giro ?? '', domicilio: fichaInicial?.domicilio ?? ''
   });
   const [lineas, setLineas] = useState<Linea[]>(lineasIniciales);
+  /**
+   * **La gente la definen los menús** (2026-12-02, lo pidió el cliente: *"la
+   * cantidad de personas se define dentro de productos. Cuántos productos se
+   * venden, menús, niños, bebés, da lo mismo"*). El paso 2 ya no pregunta
+   * cuántos vienen: `invitados` es la suma de los menús y se guarda así. Sin
+   * ningún menú, lo que la cotización traía guardado —o el último total, si se
+   * quitaron todos—; un candidato nuevo queda sin cantidad.
+   */
+  const invitados = invitadosSegunMenus(lineas, datos.menus, invitadosSinMenus);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
   const [busqueda, setBusqueda] = useState('');
@@ -948,13 +966,24 @@ export default function CotizacionDialogo({
     );
   };
 
+  /**
+   * **Las líneas cambian y se recuerda la gente** (2026-12-02): la gente es la
+   * suma de los menús (`invitados`); esto guarda el último total, para que si
+   * se quitan todos los menús —para poner otro— el que se agrega nazca con esa
+   * gente. Lo usan agregar, quitar, − y + y aplicar una promoción.
+   */
+  const ponerLineas = (nuevas: typeof vistas) => {
+    setLineas(nuevas);
+    setInvitados(invitadosSegunMenus(nuevas, datos.menus, invitados));
+  };
+
   const agregar = (m: Menu) => {
     // Una sola vez por cotización: ver `yaEstaEnLaCotizacion()`.
     if (yaEstaEnLaCotizacion(vistas, m.nombre)) return;
     // En UF, el precio en pesos lo pone `prepararLineas()` con la UF de la
     // cotización; si todavía no tiene, se pide la de hoy.
     const precio = m.moneda === MONEDA.uf ? 0 : Math.round(precioParaCotizar(m));
-    setLineas([...vistas, lineaDeProducto(m, p?.id ?? '', invitados, precio, enMenus)]);
+    ponerLineas([...vistas, lineaDeProducto(m, p?.id ?? '', invitados, precio, enMenus)]);
     if (m.moneda === MONEDA.uf && !uf) void traerUF();
   };
   const hayUF = vistas.some((l) => l.precioUF > 0);
@@ -964,10 +993,10 @@ export default function CotizacionDialogo({
    * adulto, suma lo que incluye y pone su descuento sobre el total
    * (`aplicarALineas()`). Todo queda editable.
    */
-  const aplicarPromocion = (promo: Promocion, menu: string) => {
-    setLineas(aplicarALineas(promo, menu, invitados, p?.id ?? '', datos.menus, vistas).lineas);
+  const aplicarPromocion = (promo: Promocion, menu: string, personas: number) => {
+    ponerLineas(aplicarALineas(promo, menu, personas, p?.id ?? '', datos.menus, vistas).lineas);
     setPromocion(promo.id);
-    const b = beneficioDePromocion(promo, invitados, fechaReal);
+    const b = beneficioDePromocion(promo, personas, fechaReal);
     if (b.descuento) setDescuento(b.descuento);
     setAplicandoPromo(false);
     avisar(`Promoción aplicada: ${promo.nombre}`);
@@ -1792,18 +1821,25 @@ export default function CotizacionDialogo({
     </>
   );
 
-  /** Que los menús sumen los invitados: en verde si calzan, en ámbar si no. No bloquea. */
-  const avisoMenus = invitados > 0 && enMenus > 0 && enMenus !== invitados ? (
-    <p className="rounded border border-ambar/50 bg-ambar/5 px-3 py-2 text-[14px] font-semibold text-ambar-texto lg:py-1">
-      Los menús suman {enMenus} {enMenus === 1 ? 'persona' : 'personas'} y los
-      invitados son {invitados}.{' '}
-      {enMenus > invitados ? 'Baja la cantidad de algún menú.' : `Faltan ${invitados - enMenus} en los menús.`}
+  /**
+   * **Los extras por persona que van para más gente que los invitados**
+   * (2026-12-02, lo eligió el cliente): la once para 20 cuando ahora son 15.
+   * No se bajan solos (`extrasDeMas()`).
+   */
+  const deMas = extrasDeMas(vistas, datos.menus, invitados);
+  const lineaExtras = deMas.length === 0 ? null : (
+    <p className={CLASE_AVISO_GENTE}>
+      {deMas.length === 1
+        ? `${deMas[0].concepto} va para ${deMas[0].cantidad} y los invitados son ${invitados}.`
+        : `${deMas.slice(0, -1).map((e) => e.concepto).join(', ')} y ${deMas[deMas.length - 1].concepto} van para más que los ${invitados} invitados.`}
     </p>
-  ) : invitados > 0 && enMenus === invitados ? (
-    <p className="text-[14px] font-semibold text-verde-texto">
-      ✓ Los menús suman los {invitados} invitados.
-    </p>
-  ) : null;
+  );
+  /**
+   * El aviso de la gente en el paso 3. Hasta el 2026-12-02 decía también si los
+   * menús calzaban con los invitados del paso 2; desde que la gente la definen
+   * los menús no hay dos números que puedan no calzar.
+   */
+  const avisoMenus = lineaExtras;
 
   const hitoEnvio: React.ReactNode = !p || cancelada || noQuedo ? null
     : ganada ? (
@@ -2211,12 +2247,12 @@ export default function CotizacionDialogo({
         {/* ---------- 2. Evento ---------- */}
         {paso === 2 && (
           <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-x-4 lg:space-y-0">
-            {/* En el computador, dos columnas: a la izquierda cuándo y cuántos;
+            {/* En el computador, dos columnas: a la izquierda cuándo y a qué hora;
                 a la derecha qué es, por quién viene y las notas. **Cada una en
                 su marco de grupo, con su título** (2026-11-22, la regla *el
                 marco de la tarjeta manda*): la misma `Seccion` de los pasos 4
                 y 5. */}
-            <Seccion tono="oro" icono="📅" titulo="Cuándo y cuántos">
+            <Seccion tono="oro" icono="📅" titulo="Cuándo y a qué hora">
             <div className="space-y-4 lg:space-y-3">
             <div className="flex flex-wrap items-end gap-3">
               {!sinFecha && (
@@ -2246,27 +2282,16 @@ export default function CotizacionDialogo({
                 {estadoDelDia(fecha, datos.fechas)}
               </p>
             )}
-            {avisoCupo}
-
-            <div>
-              <p className="mb-1 text-[13px] font-medium uppercase tracking-wide text-hueso/60">
-                Invitados, niños incluidos
-              </p>
-              <div className="flex items-center gap-2">
-                <button type="button" className="boton h-12 w-12 text-xl"
-                  onClick={() => setInvitados(Math.max(0, invitados - 1))} aria-label="Uno menos">−</button>
-                <input type="number" min={0} value={invitados || ''} placeholder="0"
-                  onChange={(e) => setInvitados(Math.max(0, Number(e.target.value) || 0))}
-                  className={`${ENTRADA} h-12 w-28 text-center text-[20px] font-bold`}
-                  aria-label="Invitados, niños incluidos" />
-                <button type="button" className="boton h-12 w-12 text-xl"
-                  onClick={() => setInvitados(invitados + 1)} aria-label="Uno más">+</button>
-              </div>
-              {/* Qué cuenta y cómo se reparte, en su `?` (2026-11-21, regla *lo que explica va en su ?*). */}
-              <p className="mt-1 flex items-center gap-1.5 text-[13px] text-hueso/60">
-                Adultos y niños <AyudaCorta tema="invitados" />
-              </p>
-            </div>
+            {/* **La hora de inicio y la de cierre, en vez de cuántos vienen**
+                (2026-12-02, lo pidió el cliente: *"en vez de preguntar cuántas
+                personas vienen, qué es la hora de inicio del evento y qué es la
+                hora de cierre… propones por estándar la hora de apertura, pero
+                editable, y hora de cierre lo mismo"*). Es el horario que ya
+                usaba el contrato (`Horario`), con la misma pieza: parte en el de
+                Configuración. La gente la dicen los menús del paso 3, y el
+                aviso de cupo va allá. */}
+            <ElegirHorario valor={horario} onCambio={setHorario} rotulo="Horario del evento"
+              deSiempre={datos.contrato?.horario ?? '13:00 a 18:00'} />
             {/* **¿Para cuándo le prometiste la cotización?** (2026-11-23, la
                 agenda): mientras no se mande. La elige el vendedor; en blanco,
                 *✉ Por mandar* la pone al final, sin plazo. */}
@@ -2394,6 +2419,9 @@ export default function CotizacionDialogo({
         {/* ---------- 3. Productos ---------- */}
         {paso === 3 && (
           <div className="space-y-4 lg:space-y-2">
+            {/* **El cupo del día, acá** (2026-12-02): la gente la definen los
+                menús de este paso, así que el aviso rojo pasó del paso 2 a este. */}
+            {avisoCupo}
             {cotizables.length === 0 ? (
               <p className="rounded border border-ambar/50 bg-ambar/5 p-3 text-[14px]">
                 Ningún producto está marcado “se puede cotizar”. Márcalos en <a href="/menus"
@@ -2581,7 +2609,7 @@ export default function CotizacionDialogo({
                         ) : arriendoFijo ? null : (
                           <button type="button" className="boton hover:border-rojo-fuerte hover:text-rojo-texto
                                                            lg:col-start-6 lg:row-start-1"
-                            onClick={() => setLineas(vistas.filter((_, k) => k !== i))}>Quitar</button>
+                            onClick={() => ponerLineas(vistas.filter((_, k) => k !== i))}>Quitar</button>
                         )}
                       </div>
                       {!esShowIncluido && (
@@ -2592,17 +2620,15 @@ export default function CotizacionDialogo({
                           {(!prod || prod.cobro !== COBRO.fijo) && (
                           <Campo etiqueta="Cantidad" ancho="w-auto lg:col-start-2 lg:row-start-1" rotuloClase="lg:sr-only">
                             {/* − y + grandes, y el número se puede escribir. En un
-                                menú, lo que sube se le resta al primero
-                                (`cambiarCantidad()`). */}
+                                menú, es la gente del evento (2026-12-02). */}
                             <div className="flex items-center gap-2">
                               <button type="button" className="boton h-11 w-11 text-xl" aria-label="Uno menos"
-                                onClick={() => setLineas(cambiarCantidad(vistas, i, l.cantidad - 1, datos.menus, invitados))}>−</button>
+                                onClick={() => ponerLineas(cambiarCantidad(vistas, i, l.cantidad - 1))}>−</button>
                               <input type="number" min={0} value={l.cantidad}
-                                onChange={(e) => setLineas(cambiarCantidad(vistas, i,
-                                  Number(e.target.value) || 0, datos.menus, invitados))}
+                                onChange={(e) => ponerLineas(cambiarCantidad(vistas, i, Number(e.target.value) || 0))}
                                 className={`${ENTRADA} h-11 !w-20 text-center text-[17px] font-bold`} />
                               <button type="button" className="boton h-11 w-11 text-xl" aria-label="Uno más"
-                                onClick={() => setLineas(cambiarCantidad(vistas, i, l.cantidad + 1, datos.menus, invitados))}>+</button>
+                                onClick={() => ponerLineas(cambiarCantidad(vistas, i, l.cantidad + 1))}>+</button>
                             </div>
                           </Campo>
                           )}
@@ -2737,11 +2763,10 @@ export default function CotizacionDialogo({
               </div>
             )}
 
-            {/* **Los menús tienen que sumar los invitados** (2026-11-10). Cada
-                menú nuevo toma solo los que faltan; si igual no calzan, se
-                dice en ámbar, sin bloquear: puede que cambien los invitados. */}
-            {/* En el computador este aviso va en el pie, junto a *volver*. */}
-            {avisoMenus && <div className="lg:hidden">{avisoMenus}</div>}
+            {/* Los extras por persona para más gente que la de los menús
+                (2026-12-02). En el computador este aviso va en el pie, junto a
+                *volver*. */}
+            {avisoMenus && <div className="space-y-2 lg:hidden">{avisoMenus}</div>}
 
             {/* Las cuentas, como en una cotización: neto, descuento, IVA y total.
                 Al pie del grupo de lo cotizado, bajo una raya, como el total
@@ -3389,17 +3414,31 @@ export default function CotizacionDialogo({
               {/* Antes de mandarla, los botones están en el próximo paso, grandes;
                   acá aparecen después, para volver a mandarla. Dos veces en la
                   misma pantalla era no saber cuál apretar. */}
+              {/* ***👁 Ver la cotización*, a la vista, y *📤 Mandar de nuevo***
+                  (2026-12-02, lo pidió el cliente con una foto: *"debería ser
+                  más amigable, que haya el botón mandar de nuevo, pero también
+                  muy visible el botón ver cotización"*). Antes era un rótulo
+                  *Mandarla de nuevo* con *📤 Mandar…* chico a la derecha, y el
+                  documento quedaba plegado adentro. Ver ya no pregunta *¿La
+                  mandaste?*: ya se mandó. */}
               {p && (mandada || ganada) && (
                 <div>
-                  <p className="mb-2 flex items-center text-[13px] font-medium uppercase tracking-wide text-hueso/60 lg:mb-1">
-                    Mandarla de nuevo
+                  <div className="flex flex-wrap items-center gap-2">
+                    {link && (
+                      <a href={link} target="_blank" rel="noreferrer" onClick={() => mandar('ver')}
+                        className="tecla boton min-h-[44px] !border-2 !border-oro bg-oro/10 font-semibold">
+                        👁 Ver la cotización
+                      </a>
+                    )}
                     <button type="button" aria-expanded={mandarAbierto} onClick={() => setMandarAbierto(!mandarAbierto)}
-                      className="boton ml-auto hidden normal-case tracking-normal lg:inline-flex">
-                      {mandarAbierto ? '▴ Cerrar' : '📤 Mandar…'}
+                      className="boton hidden min-h-[44px] !border-2 font-semibold lg:inline-flex">
+                      {mandarAbierto ? '▴ Cerrar' : '📤 Mandar de nuevo'}
                     </button>
-                  </p>
-                  <div className={mandarAbierto ? '' : 'lg:hidden'}>
-                    <BotonesMandar link={link} whatsapp={whatsapp} correo={correo} onMandar={mandar} />
+                  </div>
+                  <div className={`mt-2 ${mandarAbierto ? '' : 'lg:hidden'}`}>
+                    {/* En el celular siguen a la vista, con su rótulo. */}
+                    <p className="mb-1 text-[13px] font-medium uppercase tracking-wide text-hueso/60 lg:hidden">Mandarla de nuevo</p>
+                    <BotonesMandar link={link} whatsapp={whatsapp} correo={correo} onMandar={mandar} sinVer />
                   </div>
                 </div>
               )}
@@ -3549,9 +3588,19 @@ export default function CotizacionDialogo({
                         )}
                       </label>
                     ))}
-                    <div className="sm:col-span-2">
-                      <ElegirHorario valor={horario} onCambio={setHorario} rotulo="Horario del evento"
-                        deSiempre={datos.contrato?.horario ?? '13:00 a 18:00'} />
+                    {/* **El horario se elige en el paso 2** (2026-12-02, lo decidió el
+                        cliente): acá se lee, con un botón para ir a cambiarlo. */}
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-span-2">
+                      <span className="text-[13px] font-medium uppercase tracking-wide text-hueso/60">Horario del evento</span>
+                      <span className="text-[17px] font-bold tabular-nums">
+                        {horario.trim() || (datos.contrato?.horario ?? '13:00 a 18:00')}
+                      </span>
+                      {!horario.trim() && <span className="text-[13px] text-hueso/70">(el de siempre)</span>}
+                      {puedeEditar && (
+                        <button type="button" className="boton min-h-[36px] !text-[13px]" onClick={() => setPaso(2)}>
+                          ✎ Cambiar en el paso 2
+                        </button>
+                      )}
                     </div>
                   </div>
                   <p className="text-[13px] text-hueso/60">
@@ -4153,11 +4202,13 @@ function Camino({ pasos }: { pasos: { nombre: string; listo: boolean }[] }) {
  * WhatsApp, correo, link y el documento: los cuatro preguntan "¿la mandaste?"
  * (ver `mandar()`). `correo` es la dirección: el botón la copia (2026-11-25).
  */
-function BotonesMandar({ link, whatsapp, correo, onMandar, grande = false, ver = 'Ver el documento' }: {
+function BotonesMandar({ link, whatsapp, correo, onMandar, grande = false, ver = 'Ver el documento', sinVer = false }: {
   link: string; whatsapp: string; correo: string;
   onMandar: (via: 'whatsapp' | 'correo' | 'link' | 'ver') => void; grande?: boolean;
   /** Qué dice el botón que abre el documento. */
   ver?: string;
+  /** Sin el botón de ver: cuando ya está a la vista aparte (*👁 Ver la cotización*, 2026-12-02). */
+  sinVer?: boolean;
 }) {
   const clase = grande ? 'boton min-h-[56px] flex-1 text-[16px] font-semibold lg:min-h-[48px]' : 'boton min-h-[44px] lg:min-h-[40px]';
   return (
@@ -4172,7 +4223,7 @@ function BotonesMandar({ link, whatsapp, correo, onMandar, grande = false, ver =
       <button type="button" className={clase} disabled={!link} onClick={() => onMandar('link')}>
         📋 Copiar link
       </button>
-      {link && (
+      {link && !sinVer && (
         <a href={link} target="_blank" rel="noreferrer" className={`tecla ${clase}`} onClick={() => onMandar('ver')}>{ver}</a>
       )}
     </div>

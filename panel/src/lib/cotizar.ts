@@ -443,7 +443,8 @@ export function lineaDeProducto(
   // **Un menú nuevo toma los invitados que faltan, no todos** (2026-11-10,
   // lo reclamó el cliente: 40 invitados, Lo Pirque con 40 y el de niños con
   // otros 40 eran 80). El primero toma los 40; el segundo nace en 0 y se le
-  // escribe cuántos, bajándole al primero. Sin invitados, nace en 1.
+  // escribe cuántos; desde el 2026-12-02 eso suma gente y los invitados lo
+  // siguen (`invitadosSegunMenus()`). Sin invitados, nace en 1.
   const cantidad = !porPersona ? 1
     : m.tipo === TIPO_PRODUCTO.menu
       ? (invitados > 0 ? Math.max(0, invitados - yaEnMenus) : 1)
@@ -461,31 +462,64 @@ export function lineaDeProducto(
 }
 
 /**
- * **Cambia la cantidad de un menú y se la descuenta al primero** (2026-11-10,
- * lo pidió el cliente). Con 40 invitados, Lo Pirque nace con 40 y Niños con
- * 0; subir Niños a 10 deja Lo Pirque en 30, y bajarlo se los devuelve. Así
- * los menús siguen sumando los invitados sin hacer la resta a mano.
+ * **Cambia la cantidad de una línea, y nada más** (2026-12-02, lo pidió el
+ * cliente: *"en la negociación se suman o se bajan personas… si simplemente
+ * agrego más productos o quito productos, se correlaciona con el número de
+ * asistentes en paso 2"*; eligió que un segundo menú **sume gente**).
  *
- * - El primero en la lista es el que absorbe la diferencia, y **nunca baja
- *   de cero**: si no le queda, el otro no sube más de lo que había.
- * - Cambiar el primero, o cualquier línea que no sea un menú, no mueve nada
- *   más: ahí el aviso de que no calzan dice lo que pasa.
- * - Sin invitados tampoco: no hay un total que conservar.
+ * Hasta ese día, subir un segundo menú se lo descontaba al primero (Niños a
+ * 10 dejaba Lo Pirque en 30) para que el total no se moviera. Ahora cada menú
+ * se mueve solo y **los invitados del paso 2 siguen a la suma**
+ * (`invitadosSegunMenus()`): con 20 Tradiciones, Niños a 5 son 25 invitados.
+ * Para repartir *"de los 20, 5 son niños"* se baja además Tradiciones.
  */
 export function cambiarCantidad<L extends { concepto: string; cantidad: number }>(
-  lineas: L[], i: number, nueva: number, catalogo: Menu[], invitados: number
+  lineas: L[], i: number, nueva: number
 ): L[] {
-  const esMenu = (l: L) => productoDe(l.concepto, catalogo)?.tipo === TIPO_PRODUCTO.menu;
-  const salida = lineas.map((l) => ({ ...l }));
-  let cantidad = Math.max(0, Math.round(nueva) || 0);
-  const primero = salida.findIndex(esMenu);
-  if (invitados > 0 && esMenu(salida[i]) && primero !== -1 && primero !== i) {
-    const antes = salida[i].cantidad;
-    cantidad = Math.min(cantidad, antes + salida[primero].cantidad);
-    salida[primero].cantidad -= cantidad - antes;
-  }
-  salida[i].cantidad = cantidad;
-  return salida;
+  return lineas.map((l, k) => (k === i ? { ...l, cantidad: Math.max(0, Math.round(nueva) || 0) } : { ...l }));
+}
+
+/** Cuánta gente suman los menús de unas líneas: los productos de tipo Menú, por su cantidad. */
+export function genteDeMenus(lineas: { concepto: string; cantidad: number }[], catalogo: Menu[]): number {
+  return lineas.reduce((n, l) => n + (productoDe(l.concepto, catalogo)?.tipo === TIPO_PRODUCTO.menu
+    ? Math.max(0, Math.round(Number(l.cantidad) || 0)) : 0), 0);
+}
+
+/**
+ * **Los invitados siguen a los menús** (2026-12-02, lo pidió el cliente; eligió
+ * *"el paso 3 manda"*). Cada vez que en el paso 3 se sube, baja, escribe,
+ * agrega o quita un menú, los invitados del paso 2 quedan con la suma. Sin
+ * ningún menú, se quedan como estaban: no hay de dónde sacar otro número.
+ *
+ * **Al revés no**: cambiar los invitados a mano en el paso 2 no mueve los
+ * menús (lo decidió el cliente el 2026-11-11: nada sigue solo a los
+ * invitados), y si no calzan lo dice el aviso ámbar. Por eso esto lo llama la
+ * pantalla al tocar un menú, y el servidor no lo fuerza al guardar: no sabría
+ * cuál de los dos se cambió último.
+ */
+export function invitadosSegunMenus(
+  lineas: { concepto: string; cantidad: number }[], catalogo: Menu[], invitados: number
+): number {
+  const gente = genteDeMenus(lineas, catalogo);
+  return gente > 0 ? gente : invitados;
+}
+
+/**
+ * **Los extras por persona que van para más gente que los invitados**
+ * (2026-12-02, lo pidió el cliente al hacer que los invitados sigan a los
+ * menús): la once para 20 cuando ahora son 15. No se bajan solos —10 invitados
+ * pueden ser 8 desayunos, y eso lo decide el vendedor—, pero se avisa.
+ * Solo lo que se cobra por persona y no es un menú; sin invitados, nada.
+ */
+export function extrasDeMas(
+  lineas: { concepto: string; cantidad: number }[], catalogo: Menu[], invitados: number
+): { concepto: string; cantidad: number }[] {
+  if (invitados <= 0) return [];
+  return lineas.filter((l) => {
+    const prod = productoDe(l.concepto, catalogo);
+    return !!prod && prod.tipo !== TIPO_PRODUCTO.menu
+      && normalizar(prod.cobro) === normalizar(COBRO.porPersona) && l.cantidad > invitados;
+  }).map((l) => ({ concepto: l.concepto, cantidad: l.cantidad }));
 }
 
 /**

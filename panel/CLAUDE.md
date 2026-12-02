@@ -1805,7 +1805,7 @@ producción.
   los datos de la persona); el cliente nuevo, **dorado** (*✍ Cliente nuevo*:
   donde se escribe). La franja verde del cliente elegido no cambia.
 - **Paso 2 y *Documento*** (lo eligió el cliente entre tres alternativas):
-  *📅 Cuándo y cuántos* en **dorado** (donde se escribe la fecha y la gente) y
+  *📅 Cuándo y a qué hora* (antes *Cuándo y cuántos*) en **dorado** (donde se escribe la fecha y el horario) y
   *🎉 El evento* en **celeste** (los datos del cliente y su evento); en el paso
   4, *🧾 Documento* pasó de gris a **celeste** (los datos de facturación). Antes,
   las dos del paso 2 iban en gris, una al lado de la otra. `Seccion` aceptó el
@@ -5646,7 +5646,8 @@ debería recontactar de nuevo y cuántos recontactos hubo"*.
   rótulo dice *PRÓXIMO CONTACTO*—. Es el mismo reparto de siempre.
 - **Para que la ventana siguiera cabiendo** (con una cotización mandada
   medía 736px a 1280×650), solo en el computador: ***Mandarla de nuevo* se
-  pliega tras *📤 Mandar…***, como *Recordarme* (ya se mandó: es lo
+  pliega tras *📤 Mandar…*** —**desde el 2026-12-02, *👁 Ver la cotización* a
+  la vista y *📤 Mandar de nuevo***, ver abajo—, como *Recordarme* (ya se mandó: es lo
   secundario); *Enviada el lun 9 nov · vigente hasta el mar 24 nov* va con
   el día corto y en un renglón (también en el celular); y el resumen de
   *Recordarme* dice *5 días sin respuesta · 14 antes del evento*, en un
@@ -5824,7 +5825,7 @@ que ya regía en la ventana del equipo, llevada a los cinco pasos.
   buscador y *+ Cliente nuevo* en su primera fila, y cada cliente es una
   tarjeta de adentro (`marcoTarjeta(…, dentro)`, verde la elegida). *Cliente
   nuevo* es un grupo dorado.
-- **Paso 2**: las dos columnas son dos `Seccion` —*📅 Cuándo y cuántos* y
+- **Paso 2**: las dos columnas son dos `Seccion` —*📅 Cuándo y a qué hora* (hasta el 2026-12-02, *Cuándo y cuántos*) y
   *🎉 El evento*— del mismo alto.
 - **Paso 3**: *Menús* y *Extras y arriendo* son **dos grupos**, cada uno con
   su nombre en negrita a la izquierda de sus botones; *En la cotización* es
@@ -8552,7 +8553,7 @@ en $0 y la pantalla avisa que se escriba en pesos.
   (`localStorage`, `blp-cotizaciones-de`).
 - **La ventana de cotizar** (`CotizacionDialogo`) son cuatro pasos con
   botones: Cliente (buscar o crear, con la misma pregunta de parecidos),
-  Evento (fecha o *todavía no hay día exacto*, invitados con − y +, tipo y
+  Evento (fecha o *todavía no hay día exacto*, el horario —antes los invitados, hasta el 2026-12-02—, tipo y
   notas; *Guardar como candidato*), Productos (botones por producto, precio y
   descuento por línea, descuento total y las cuentas) y Condiciones —antes *Enviar*— (estado, motivo
   de pérdida, Guardar, *Marcar ganada*, copiar link, WhatsApp, documento,
@@ -8606,13 +8607,108 @@ ponía 40 en cada uno —80 personas—. Ahora:
   dice así.
 - **Un menú nuevo toma solo los invitados que faltan** (`lineaDeProducto()`):
   el primero nace con 40, el segundo con 0.
-- **Subir un menú se lo descuenta al primero** (`cambiarCantidad()`), con −
-  y + grandes: Niños a 10 deja Lo Pirque en 30. El primero nunca baja de
-  cero. Cambiar el primero no mueve los demás.
+- ~~**Subir un menú se lo descuenta al primero**~~ — **cambió el
+  2026-12-02**: cada menú se mueve solo y la gente es su suma (ver abajo, "La
+  gente la definen los menús, y el paso 2 pide el horario").
 - **Nada sigue solo a los invitados** (desde el 2026-11-11): ni un menú ni
   la once. Se fuerza en `prepararLineas()`.
-- Si igual no calzan, una línea ámbar dice cuántos sobran o faltan; si
-  calzan, una verde lo confirma. No bloquea.
+- ~~Si igual no calzan, una línea ámbar lo dice~~ — desde el 2026-12-02 no
+  hay dos números que puedan no calzar.
+
+### La gente la definen los menús, y el paso 2 pide el horario (2026-12-02)
+
+Empezó como un pedido chico: *"si se abre el evento con, por ejemplo, 20
+personas, se agregan 20 menús X. Y luego en la negociación se suman o se bajan
+personas. Debería funcionar que desde el paso 3, si simplemente agrego más
+productos o quito productos, se correlaciona con el número de asistentes en paso
+2"*. El cliente eligió que el paso 3 mandara y que un segundo menú sumara gente,
+y al verlo fue más allá: *"hasta está mejor no preguntar en paso 2 por la
+cantidad de gente… La cantidad de personas se define dentro de productos.
+Cuántos productos se venden, menús, niños, bebés, da lo mismo. En paso 2 sería
+mejor… la hora de inicio del evento y… la hora de cierre"*, *"y donde propones
+por estándar la hora de apertura, pero editable, y hora de cierre lo mismo"*.
+
+Hasta ese día había dos números: los invitados del paso 2 y la suma de los
+menús. Podían no calzar (25 menús con 20 invitados), y lo que miraba los
+invitados —el descuento por tramo de una promoción, *· 20 invitados* arriba de
+la ventana, el mensaje a otras empresas, la bandeja— decía otra cosa que lo que
+miraba los menús —el cupo, los mínimos, la reserva, el contrato, la comisión—.
+
+- **El paso 2 ya no pregunta cuántos vienen: pide el horario.** Es el
+  `ElegirHorario` que vivía en el paso 5 (*Desde* y *Hasta* con − y + de media
+  hora, *↺ Volver al de siempre* y el aviso *Pasa del cierre*), con el mismo
+  dato (`Horario`): parte en la apertura y el cierre de Configuración. **En el
+  paso 5 se lee**, con *✎ Cambiar en el paso 2* (lo eligió el cliente: un solo
+  lugar para editarlo).
+- **La gente es la suma de los menús** (`invitadosSegunMenus()` en
+  `lib/cotizar.ts`): todo lo que en Productos es de tipo Menú —adultos, niños,
+  pequeños—. En la ventana, `invitados` sale de ahí (`invitadosSinMenus` es
+  solo lo que la cotización traía guardado) y se guarda en la columna
+  `Invitados` como siempre, así que la lista, el calendario, la bandeja y el
+  mensaje a otras empresas no cambiaron. **El servidor la fuerza al guardar**
+  (`p.invitados = nuevas.personas` en `/api/presupuestos`): ya no hay un
+  segundo número que la pueda contradecir.
+- **Sin menús**, la cotización usa lo que tenía guardado —las de antes, las
+  importadas del CRM— o queda **sin cantidad**: un candidato nuevo no tiene
+  gente hasta que se le agregan menús (lo eligió el cliente; lo aproximado va
+  en las notas). Si se quitan todos los menús, se recuerda el último total
+  (`ponerLineas()`), para que el que se agregue nazca con esa gente.
+- **Un menú nuevo** nace con la gente que falta: el primero con lo guardado, o
+  en 1 si no hay nada; los demás en 0. **Cada menú se mueve solo**
+  (`cambiarCantidad()`): con 20 Tradiciones, Niños a 5 son 25 personas. Hasta
+  ese día, subir un segundo menú se lo restaba al primero.
+- **El aviso de cupo excedido pasó al paso 3**, donde se define la gente (el
+  mismo `avisoCupo` rojo).
+- **Se fueron las líneas** *"los menús suman X y los invitados son Y"* y
+  *"✓ Los menús suman los N invitados"*: ya no hay dos números. **Queda un
+  aviso**: los extras por persona para más gente que la de los menús
+  (`extrasDeMas()`), *Once campestre va para 20 y los invitados son 15*. No se
+  bajan solos —10 personas pueden ser 8 desayunos—. Va en el pie del paso en el
+  computador y en el cuerpo en el celular (`CLASE_AVISO_GENTE`).
+- **Aplicar una promoción sin menús pregunta *¿Para cuántas personas?*** en su
+  ventana (`AplicarPromocion`), partiendo del mínimo de la promoción; con
+  menús, usa su suma. El simulador parte de la suma.
+- **Una ganada en un día cerrado** no cambia: el cambio de gente sale en la
+  lista de la corrección (*de 20 invitados a 25*).
+- Ayudas al día: *Cotizaciones* (el candidato y el paso Evento), *Agregar
+  productos* y *Pasa del cierre*; la ayuda corta *Invitados* se borró. Sin
+  lecturas de Google, columnas ni permisos nuevos. PR #433.
+
+### *👁 Ver la cotización* y *📤 Mandar de nuevo*, en el paso Envío (2026-12-02)
+
+Lo pidió el cliente con una foto del paso 4 de una cotización enviada: *"debería
+ser más amigable, que haya el botón mandar de nuevo, pero también muy visible el
+botón ver cotización"*. En *Seguimiento y envío* había un rótulo *MANDARLA DE
+NUEVO* con *📤 Mandar…* chico a la derecha, y el documento quedaba plegado
+adentro.
+
+- **Dos botones en una fila**, ya mandada (o ganada): ***👁 Ver la
+  cotización***, con borde dorado y un tinte —delineado: el relleno es del
+  próximo paso—, y ***📤 Mandar de nuevo***, que abre *WhatsApp · Copiar correo ·
+  Copiar link* (`BotonesMandar` con `sinVer`). Ver no pregunta *¿La mandaste?*:
+  ya se mandó.
+- **En el celular** los tres de mandar siguen a la vista, con su rótulo, y *Ver
+  la cotización* arriba.
+
+### El estado de una cotización, en su columna (2026-12-02)
+
+Lo marcó el cliente con una foto del día abierto en el calendario de
+Cotizaciones: *"¿regla de columnas? en los avisos de estado de cotización"*. La
+pastilla del estado (*Borrador*, *Enviada*) iba pegada a la empresa, así que
+quedaba donde terminara cada nombre. Eligió llevarlo a Cotizaciones y a la
+Agenda.
+
+- **Las filas de Cotizaciones** (`fila()` en `CotizacionesVista`: el día del
+  calendario, la Lista, *Sin fecha* y *🆕 Nuevas del sitio*): en el computador
+  la grilla (`LISTA_FILAS`) pasó de cinco a siete columnas —el cliente y su
+  empresa · **el estado** · **la fecha** · los avisos · los valores · el N° ·
+  *Se cayó*—. Sin fecha (el día del calendario), su celda queda vacía.
+- **La Agenda** (*📞 Contactar*, *✉ Por mandar* y *Tus pendientes*): cada
+  sección es una grilla (`FILAS_AGENDA`) —*Hoy* y *Próximos días* adentro, cada
+  rótulo en una fila entera— con el cliente y su empresa (se doblan), el N°, el
+  estado, 🗒 y 👤, cada uno en su columna.
+- **Lo mide `revisarColumnas()`** (`data-columna="estado"`, y en la Agenda
+  también `numero`, `notas` y `gestiona`). El celular no cambia.
 
 ### La UF del día (2026-11-10)
 
@@ -8859,7 +8955,8 @@ imprime a PDF desde el navegador como la hoja de la cotización. Código en
   ficha** del cliente, igual que los datos de la factura. Con factura no se
   repiten: son los mismos campos. El RUT se controla (`CampoRut`).
 - **El horario se elige con − y + de media hora** (2026-11-12, lo pidió el
-  cliente: *"siempre el mismo formato"*), y se guarda como `13:00 a 18:00`
+  cliente: *"siempre el mismo formato"*) —**desde el 2026-12-02, en el paso 2,
+  Evento**: en el paso 5 se lee, con *✎ Cambiar en el paso 2*—, y se guarda como `13:00 a 18:00`
   (`normalizarHorario()` en `contrato.ts`, también en el servidor). En
   blanco rige el de Configuración; lo escrito a mano antes se lee si se
   entiende y si no se deja tal cual, con un aviso.
