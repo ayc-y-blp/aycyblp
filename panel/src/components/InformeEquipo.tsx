@@ -28,7 +28,7 @@ import AvisoFijo from './AvisoFijo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AyudaCorta from './AyudaCorta';
 import { Pastilla } from './Pastilla';
-import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
+import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta, BandaGrupo } from './TarjetaLista';
 
 /** Minúsculas y sin tildes, para buscar "jose" y encontrar a José. */
 const llano = (t: string) =>
@@ -2047,9 +2047,7 @@ export default function InformeEquipo() {
           )}
 
           {(visiblesEquipo.length > 0 || (!q && filtro === 'todos' && (!seccion || seccion === 'equipo'))) && (
-          <h2 className="mb-2 text-[14px] font-bold uppercase tracking-widest text-hueso/70">
-            Equipo del restaurante
-          </h2>
+          <BandaGrupo tono="morado" icono="🧑‍🍳" titulo="Equipo del restaurante" className="mb-2 rounded-xl" />
           )}
           {lineas.length === 0 && (!seccion || seccion === 'equipo') ? (
             <p className="mb-8 text-[14px] text-hueso/60">Sin turnos anotados en este periodo.</p>
@@ -2145,9 +2143,7 @@ export default function InformeEquipo() {
               CSV, que es donde hacen falta juntos. */}
           {visiblesExtras.length > 0 && (
             <>
-              <h2 className="mb-2 text-[14px] font-bold uppercase tracking-widest text-hueso/70">
-                Actividades extras
-              </h2>
+              <BandaGrupo tono="anil" icono="🐴" titulo="Actividades extras" className="mb-2 rounded-xl" />
               <ul className={LISTA_TARJETAS}>
                 {ordenExtras.map(({ x: l, g, primero }) => {
                   const pago = pagoDeFila(l.colaborador, l.total, 0);
@@ -2211,9 +2207,7 @@ export default function InformeEquipo() {
               El detalle de cada venta está en *Vendedores*. */}
           {visiblesVendedores.length > 0 && (
             <>
-              <h2 className="mb-2 text-[14px] font-bold uppercase tracking-widest text-hueso/70">
-                {haySocios ? 'Vendedores y socios comerciales' : 'Vendedores'}
-              </h2>
+              <BandaGrupo tono="rosa" icono="💼" titulo={haySocios ? 'Vendedores y socios comerciales' : 'Vendedores'} className="mb-2 rounded-xl" />
               <ul className={LISTA_TARJETAS}>
                 {ordenVendedores.map(({ x: l, g, primero }) => {
                   const pago = pagoDeFila(l.nombre, l.aTransferir, 0);

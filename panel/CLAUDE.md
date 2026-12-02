@@ -1612,6 +1612,48 @@ banda de esa pantalla ya decía *Reservas · Fechas abiertas*.
 - **Ayuda**: las fotos de la ayuda que muestran el menú. Ninguna lectura,
   permiso ni columna.
 
+## Cada sección, su color: tandas 3 y 4 (2026-12-02)
+
+El cliente dijo *"hazlo por todas las tandas"*.
+
+**Tanda 3: Equipo, Turnos, Extras e Informe**
+
+- **Informe** (`InformeEquipo`): los tres títulos de la lista son bandas:
+  *🧑‍🍳 Equipo del restaurante* morado, *🐴 Actividades extras* añil y *💼
+  Vendedores y socios comerciales* rosado. Son los colores del equipo y de los
+  extras en la página del día, y el rosado de las cotizaciones.
+- **Equipo** (`EquipoEditor`): *🧑‍🍳 Trabajadores* en una banda morada, al lado
+  del buscador, y la caja de *Administrar puestos* con marco añil.
+- **Extras** (`CalendarioExtras`): *🎪 Quiénes hacen las actividades*, banda
+  añil.
+- **Turnos y los calendarios de Extras no cambian**: cada celda ya lleva el
+  color del estado de su día.
+
+**Tanda 4: Productos, Configuración, Cuentas y Caja**
+
+- **Configuración** (`ConfigEditor`): cada sección plegable con su color, en
+  orden (`TONOS_SECCION`: celeste, morado, rosado, ámbar, añil, café y verde),
+  con el marco de grupo y el título en una ficha rellena. Antes las siete iban
+  con el título dorado y el marco gris.
+- **Caja** (`CajaChica`): *📒 Movimientos* con banda celeste y sus filtros
+  (*Todo · Por revisar*) dentro de la banda. Salió de `SIN_COLOR`, que quedó
+  vacío.
+- **Productos, Cuentas, Vendedores y Firmas no cambian**: son una sola lista o
+  una tabla, sin secciones; en Productos las pestañas (*Catálogo · Promociones
+  · Otras empresas*) ya separan.
+
+**La prueba** (`revisarColores()`): la banda de un grupo puede ir más adentro
+(el título de una sección de Configuración va dentro de su botón), mientras no
+sea de un grupo de más adentro. `COLOR_BANDA` se exporta desde `TarjetaLista`.
+
+**Lo que queda sin pasar**: las ventanas (el equipo del día, cotizar, la ficha
+de una reserva), la Recepción, Estadísticas, la Bitácora y los links
+personales. No se pidieron en las tandas; se pasan cuando se toquen o si el
+cliente lo pide.
+
+**Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian; las
+fotos de las misiones se rehacen todas antes del *mergea*.
+
 ## Cada sección, su color: tanda 2, Cotizaciones y Clientes (2026-12-02)
 
 El cliente dijo *"dale con la tanda 2"*.

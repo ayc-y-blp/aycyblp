@@ -465,7 +465,8 @@ export async function revisarColores(page) {
     const nombre = (e) => (e.querySelector('h2, h3, summary, [data-banda-grupo]')?.innerText ?? e.innerText ?? '')
       .replace(/\s+/g, ' ').trim().slice(0, 40);
     const tono = (e) => {
-      const b = e.querySelector(':scope > [data-banda-grupo], :scope > summary > [data-banda-grupo]');
+      // La banda es de este grupo: la primera que no pertenece a un grupo de más adentro.
+      const b = [...e.querySelectorAll('[data-banda-grupo]')].find((x) => grupos.filter((g) => g !== e && e.contains(g) && g.contains(x)).length === 0);
       return b ? b.getAttribute('data-banda-grupo') : null;
     };
     const salida = [];

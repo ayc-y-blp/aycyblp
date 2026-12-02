@@ -100,7 +100,7 @@ export function marcoGrupo(tono: boolean | TonoGrupo = false): string {
  * **su propio color**, así se sabe dónde se está sin leer. La letra va en
  * `tinta`, que contrasta con el relleno en el tema claro y en el oscuro.
  */
-const COLOR_BANDA: Record<TonoGrupo, string> = {
+export const COLOR_BANDA: Record<TonoGrupo, string> = {
   neutro: 'bg-hueso/75', verde: 'bg-verde', cielo: 'bg-cielo', rosa: 'bg-rosa', ambar: 'bg-ambar',
   morado: 'bg-morado', oro: 'bg-oro', anil: 'bg-anil', cafe: 'bg-cafe'
 };

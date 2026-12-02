@@ -19,7 +19,7 @@
  */
 import EnviarLink from './EnviarLink';
 import AvisoFijo from './AvisoFijo';
-import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, TITULO_GRUPO, marcoGrupo, marcoTarjeta } from './TarjetaLista';
+import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, TITULO_GRUPO, marcoGrupo, marcoTarjeta, BandaGrupo } from './TarjetaLista';
 import AvisoGuardado from './AvisoGuardado';
 import { usarGuardadoPorFicha } from './usarGuardadoPorFicha';
 import { avisar, copiarConAviso } from './AvisoFlotante';
@@ -498,9 +498,7 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
         </div>
       )}
 
-      <h2 className="mb-3 mt-10 text-[14px] font-bold uppercase tracking-widest text-hueso/70">
-        Quiénes hacen las actividades
-      </h2>
+      <BandaGrupo tono="anil" icono="🎪" titulo="Quiénes hacen las actividades" className="mb-3 mt-10 rounded-xl" />
       <AvisoFijo clave="extras-fichas" className="mb-4 max-w-2xl">
         Se guardan como fichas porque se repiten: el mismo jinete vuelve el
         sábado siguiente. El <strong>monto habitual</strong> es el que se

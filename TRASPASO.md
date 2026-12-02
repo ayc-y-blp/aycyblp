@@ -1045,6 +1045,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   (llega solo a Vendedores) y las secciones de Clientes. En el mismo PR #428.
   **Quedan** las tandas 3 (Equipo, Turnos, Extras e Informe) y 4 (Productos,
   Configuración, Cuentas y Caja), y rehacer las fotos de la ayuda.
+- **Colores, tandas 3 y 4** (02-12-2026, *"hazlo por todas las tandas"*): las
+  secciones del Informe, Equipo, Extras, Configuración y Caja con su color y
+  su banda; `SIN_COLOR` quedó vacío. En el mismo PR #428. **Queda antes del
+  *mergea***: rehacer las fotos de la ayuda. **Sin pasar** (no se pidieron):
+  las ventanas, la Recepción, Estadísticas, la Bitácora y los links
+  personales. Ver `panel/CLAUDE.md`, "Cada sección, su color: tandas 3 y 4".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

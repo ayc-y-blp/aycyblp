@@ -40,7 +40,7 @@ import Campo from './Campo';
 import { copiarConAviso } from './AvisoFlotante';
 import ReengancharSuelto, { cuantos } from './ReengancharSuelto';
 import DesdeCuando from './DesdeCuando';
-import { TITULO_GRUPO, marcoGrupo } from './TarjetaLista';
+import { TITULO_GRUPO, marcoGrupo, BandaGrupo } from './TarjetaLista';
 
 const ENTRADA =
   'w-full rounded border border-hueso/20 bg-tinta px-2 py-1 text-sm ' +
@@ -623,9 +623,7 @@ export default function EquipoEditor() {
           (2026-11-22, la regla del espacio): `lg:contents` no hace falta,
           la caja existe solo para juntarlos. */}
       <div className="lg:mb-3 lg:flex lg:items-center lg:gap-4">
-      <h2 className="mb-3 shrink-0 text-[13px] font-semibold uppercase tracking-widest text-hueso/60 lg:mb-0">
-        Trabajadores
-      </h2>
+      <BandaGrupo tono="morado" icono="🧑‍🍳" titulo="Trabajadores" className="mb-3 shrink-0 rounded-xl lg:mb-0 lg:pr-6" />
       {/* El párrafo que explicaba el link personal se fue al `?` que está
           al lado del botón, dentro de cada ficha: es donde se hace la
           pregunta, y acá arriba eran seis líneas que había que saltarse
@@ -1089,7 +1087,7 @@ export default function EquipoEditor() {
           trabajadores: entre las dos, `/equipo` era una página larguísima
           que había que recorrer entera para llegar a cualquier cosa. Acá
           queda un botón, y la tabla se abre cuando de verdad hace falta. */}
-      <div className="mt-10 rounded border border-hueso/15 bg-panel p-4">
+      <div className="mt-10 rounded-2xl border-[3px] border-anil-fuerte/80 bg-anil/[0.07] p-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button onClick={() => setVerPuestos(true)}
             className="boton font-semibold hover:text-oro">
