@@ -51,6 +51,14 @@ más abajo; esto es la lista para revisar.
   el sitio, el del sitio, que salen del chequeo de Vercel del PR—, junto con las
   capturas. **La única excepción** es un cambio chico que el cliente ya mandó a
   mergear directo (*"luego mergea"*): ahí se mergea y se avisa.
+  **Y apenas existe, se manda** (regla del cliente, 2026-12-02: *"pon de regla
+  una vez por siempre que apenas que haya nuevo link de prueba, mándalo, sin
+  preguntar, en todos los chats"*): en cuanto se abre el PR y Vercel entrega la
+  dirección de la versión de prueba, **se le manda el link en ese mismo
+  mensaje**, sin esperar a que lo pida, sin preguntar si lo quiere y sin
+  esperar a las capturas ni a que terminen las pruebas. Si todavía está
+  construyendo, se dice *"está armándose"*; las capturas y el *"¿mergeo?"* van
+  después. Vale para todos los chats y todos los proyectos.
 - Cada cambio deja escrito en este archivo —o en `panel/CLAUDE.md`— qué
   cambió y por qué.
 - **Mostrar sin preguntar** (regla del cliente, 2026-11-12): todo cambio
@@ -138,6 +146,29 @@ más abajo; esto es la lista para revisar.
   lo que se usa seguido; 40px en el celular, 2026-11-21), letra de 13px o más donde hay un dato, se
   distingue por forma y no solo por color, un solo botón relleno por vista,
   y tres tamaños: hito, acción y secundario.
+- **Se juega como un videojuego, y cada sección tiene su color** (regla del
+  cliente, 2026-12-02: *"distinga las distintas secciones más por colores y
+  contrastes… no te debería tener que decir esto"*, y la aclaró el mismo día:
+  *"es más la jugabilidad, la facilidad de interfaz de un videojuego para
+  editar, agregar, cambiar cosas, que el diseño de un videojuego de los 80; el
+  diseño general de nuestros paneles está estupendo, pero puedes jugar más con
+  contrastes, colores"*). Son dos cosas:
+  - ***Videojuego* es cómo se usa, no cómo se ve**: agregar, editar y cambiar
+    algo se hace ahí mismo, de un toque, con respuesta inmediata y vuelta atrás
+    (*↺ Deshacer*), sin ventanas ni pasos de más. **El aspecto del panel no
+    cambia de estilo**: nada de píxeles ni adornos de juego.
+  - **Cada sección de una pantalla lleva un color propio y contraste de
+    verdad**: una banda rellena arriba con su ícono, su título y cuántos trae
+    (`BandaGrupo` con `marcoGrupo(tono)`, en `TarjetaLista`). Dos secciones
+    vecinas nunca van las dos en gris ni del mismo color. El color dice qué es
+    —dorado donde se escribe, celeste lo que te toca, ámbar lo que espera,
+    morado lo que mandaste, verde lo hecho—, con relleno pleno y letra que se
+    lee al sol, no un tinte al 5%.
+  - **Una sección nueva nace así, sin que el cliente lo pida**; una pantalla
+    vieja se pasa la primera vez que se toca.
+  - **Lo mide una prueba, no la memoria**: `revisarColores()`, dentro de `npm
+    run ventanas`, falla si una sección nace sin su banda de color o igual a
+    su vecina. Lo de antes está anotado en `SIN_COLOR` y solo puede bajar.
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla** (regla del cliente,
@@ -257,6 +288,12 @@ más abajo; esto es la lista para revisar.
   en la bitácora. Vale para el equipo, los extras, **editar o borrar una
   reserva** de ese día y **guardar una cotización ganada** cuya reserva está
   en ese día.
+  **Un toque con *↺ Deshacer* en vez de una segunda confirmación**
+  (2026-12-02, lo pidió el cliente: *"pide muchas veces doble confirmación,
+  por ejemplo, en marcar hecho"*): lo que no está en esa lista y se puede
+  devolver —marcar una tarea hecha, reabrirla— se hace al apretar, y queda
+  *↺ Deshacer* unos segundos. Nunca un botón que abre una caja con otro botón
+  para lo mismo.
 - **Las lecturas de Google son un presupuesto**: 60 por minuto para todo el
   panel. Nada nuevo lee la planilla por su cuenta: se suma a la tanda que la
   ruta ya precarga (`conLecturas()`), y el PR dice cuántas lecturas cuesta.

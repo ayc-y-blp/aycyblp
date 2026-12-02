@@ -405,10 +405,10 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Es la primera pantalla al entrar. Arriba, 🔔 Pendientes de Reservas y de Cotizaciones te llevan a lo que '
       + 'tienes que trabajar en cada una, con cuántos son —en rojo si algo está atrasado—; si no hay ninguno, '
       + 'ese botón no sale. Al encargado de pagos le muestra además a quién falta pagarle.',
-      'Lo que alguien te pide hacer, y lo que tú pides a otros. No es un chat: cada tarea es una cosa por hacer, '
-      + 'con su plazo si lo tiene, y se cierra cuando está hecha.',
-      'Arriba, Para ti: lo que te toca ahora. Abajo, Las que mandaste, con cómo va cada una. Las atrasadas van '
-      + 'primero, en rojo.',
+      'Es la libreta del equipo: lo que alguien te pide hacer y lo que tú pides a otros. Cada tarea es una cosa por '
+      + 'hacer, con su plazo si lo tiene, y debajo lleva su hilo: lo que se fueron diciendo.',
+      'Arriba, Para ti: lo que te toca ahora, también una tarea que mandaste y en la que te escribieron. Abajo, '
+      + 'Las que mandaste, con cómo va cada una. Las atrasadas van primero, en rojo.',
       'Una tarea a un rol entero (todos los encargados de turno, por ejemplo) la cierra el primero que la hace, y '
       + 'queda a su nombre.',
       '💬 Comentarios, al lado, son los que se mandan con Coméntame. Cada uno ve los suyos y la respuesta '
@@ -416,14 +416,14 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'los contestan, les ponen estado y prioridad, y con 📋 Pasar a tarea se lo encargan a alguien.'
     ],
     pasos: [
-      '📋 Nueva tarea: a quién —📌 A mí, una o varias personas con el buscador y uno o varios roles enteros, todos juntos; la cierra el primero—, qué hay que hacer y, si quieres, '
-      + 'para cuándo: desde el día siguiente al plazo, si sigue abierta, se pone roja como atrasada. '
-      + '📅 Unir a un día del calendario es aparte y opcional: la tarea trae un botón a la página de ese día.',
+      'Para mandar una, escribe en la caja de arriba, elige a quién —📌 A mí, una o varias personas con el buscador, o 👥 Un rol… para uno o varios roles enteros, todos juntos; la cierra el primero— y, si quieres, '
+      + 'para cuándo: desde el día siguiente al plazo, si sigue abierta, se pone roja como atrasada. Mandar la deja en el panel de cada uno. '
+      + '📅 Unir a un día… es aparte y opcional: la tarea trae un botón a la página de ese día.',
+      'Para marcarla hecha, aprieta su casilla verde: se cierra al tiro, sin preguntar. Si fue sin querer, abajo queda ↺ Deshacer unos segundos. '
+      + 'Si te entregaron lo que pediste, la casilla también es tuya: queda resuelta a tu nombre.',
+      'Si te falta algo o quieres avisar cómo va, escribe en Responder…, dentro de la tarea, y Enviar. La tarea sigue abierta y el otro la ve en su Para ti.',
       'Mientras está abierta, quien la mandó la puede ✎ Editar: qué hacer, para quién y el plazo. Quien la recibió ve que cambió.',
-      'Quien la recibe aprieta ✓ Hecha (con una nota, si quiere) o ❓ Preguntar, si le falta algo. '
-      + 'Si te entregaron lo que pediste, la cierras tú con ✓ Resuelta.',
-      'Una pregunta te vuelve a ti: la contestas y la tarea sigue pendiente.',
-      'Mientras está abierta, quien la mandó la puede ✕ Anular; hecha, ↺ Reabrir si quedó algo a medias.'
+      'Mientras está abierta, quien la mandó la puede ✕ Anular (pregunta antes: se cierra para todos); hecha, ↺ Reabrir si quedó algo a medias.'
     ],
     ojo: 'La gerencia general y el administrador ven todas las tareas, con un filtro por persona. Los comentarios de todos los ve solo el administrador.'
   },

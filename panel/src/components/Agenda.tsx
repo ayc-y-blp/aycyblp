@@ -20,7 +20,7 @@ import SeCayo from './SeCayo';
 import { UltimaNota } from './LoConversado';
 import { avisar } from './AvisoFlotante';
 import { usarSoloMira } from './SesionCliente';
-import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
+import { marcoGrupo, BandaGrupo } from './TarjetaLista';
 import { PastillaEstado } from './CotizacionesVista';
 import { fraseDe, paraHoy, type ItemAgenda } from '@/lib/agenda';
 import { ESTADO_PRESUPUESTO, estadoNormal, estadoVisible, estaMandada, folioDe, type Presupuesto } from '@/lib/presupuestos';
@@ -109,18 +109,21 @@ export default function Agenda(props: PropsAgenda) {
       </p>
 
       <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
-        <section className={`${marcoGrupo('rosa')} p-3`} aria-label="Contactar">
-          <p className={`mb-2 ${TITULO_GRUPO}`}>📞 Contactar · {agenda.contactar.length}</p>
+        <section className={`${marcoGrupo('ambar')} overflow-hidden`} aria-label="Contactar">
+          <BandaGrupo tono="ambar" icono="📞" titulo="Contactar" cuantos={agenda.contactar.length} />
+          <div className="p-3">
           {agenda.contactar.length === 0 && <p className="text-[14px] text-hueso/60">Nadie a quien contactar esta semana.</p>}
           {contactarHoy.length > 0 && <>{sub('Hoy')}<ul className="space-y-2">{contactarHoy.map(fila)}</ul></>}
           {contactarDespues.length > 0 && <>{sub('Próximos días')}<ul className="space-y-2">{contactarDespues.map(fila)}</ul></>}
+          </div>
         </section>
         {/* **✉ Por mandar** (2026-11-26, lo pidió el cliente: la misma
             cotización salía en las dos secciones): lo prometido y lo listo sin
             confirmar, arriba; lo que no tiene plazo, plegado. Cada cotización
             va en una sola sección (`agendaDe(…, { unaVez })`). */}
-        <section className={`${marcoGrupo('cielo')} p-3`} aria-label="Por mandar">
-          <p className={`mb-2 ${TITULO_GRUPO}`}>✉ Por mandar · {agenda.redactar.length}</p>
+        <section className={`${marcoGrupo('cielo')} overflow-hidden`} aria-label="Por mandar">
+          <BandaGrupo tono="cielo" icono="✉" titulo="Por mandar" cuantos={agenda.redactar.length} />
+          <div className="p-3">
           {agenda.redactar.length === 0 && <p className="text-[14px] text-hueso/60">Ninguna cotización por mandar.</p>}
           {redactarHoy.length > 0 && <>{sub('Hoy')}<ul className="space-y-2">{redactarHoy.map(fila)}</ul></>}
           {redactarDespues.length > 0 && <>{sub('Próximos días')}<ul className="space-y-2">{redactarDespues.map(fila)}</ul></>}
@@ -133,6 +136,7 @@ export default function Agenda(props: PropsAgenda) {
               {sinPlazo && <ul className="mt-2 space-y-2">{redactarSinPlazo.map(fila)}</ul>}
             </>
           )}
+          </div>
         </section>
       </div>
       {caer}

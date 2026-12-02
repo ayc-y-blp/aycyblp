@@ -12,7 +12,7 @@ import { esCanje } from '@/lib/pagos';
 import { PASO, linkACotizacion } from '@/lib/pasos';
 import { usarAlDia, BarraAlDia } from './AlDia';
 import AyudaCorta from './AyudaCorta';
-import { LISTA_TARJETAS, SignoAbrir, marcoGrupo, marcoTarjeta, TITULO_GRUPO } from './TarjetaLista';
+import { LISTA_TARJETAS, SignoAbrir, marcoGrupo, marcoTarjeta, TITULO_GRUPO, BandaGrupo } from './TarjetaLista';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CRM_APAGADO } from '@/lib/crm';
 import Ayuda from './Ayuda';
@@ -87,10 +87,6 @@ function Rotulo({ children, className = '' }: { children: React.ReactNode; class
   return <p className={`mt-5 ${TITULO_GRUPO} ${className}`}>{children}</p>;
 }
 
-/** El título de un bloque —Equipo, Actividades extras—, con el mismo peso. */
-function RotuloBloque({ children }: { children: React.ReactNode }) {
-  return <span className={`${TITULO_GRUPO} lg:whitespace-nowrap`}>{children}</span>;
-}
 
 /**
  * **Cada bloque de la página del día es un grupo** (2026-11-22, regla *el
@@ -100,7 +96,7 @@ function RotuloBloque({ children }: { children: React.ReactNode }) {
  * su borde claro. Antes los cuatro tenían 1px claro, igual que los azulejos
  * de adentro, y no se distinguía qué contenía a qué.
  */
-const BLOQUE = `mt-3 ${marcoGrupo()} px-3 py-2`;
+// (2026-12-02) Cada bloque lleva ahora su color y su banda: `marcoGrupo(tono)` con `BandaGrupo lado`.
 
 /** La acción de un bloque —planificar el equipo, agendar, la propina—: un botón de adentro, con su borde. */
 const ACCION_BLOQUE = 'boton !border-2';
@@ -1195,7 +1191,7 @@ export default function DayView(
           fila entera abajo. Solo si ni así cabe —muchísimos menús— el bloque
           de azulejos pasa completo debajo del día, que es lo que hace el
           `flex-wrap` de esta caja con el ancho mínimo de ese bloque. */}
-      <div className={`${marcoGrupo()} p-3 lg:flex lg:flex-wrap lg:items-start lg:gap-x-4 lg:gap-y-3`}>
+      <div className={`${marcoGrupo('cielo')} p-3 lg:flex lg:flex-wrap lg:items-start lg:gap-x-4 lg:gap-y-3`}>
         {/* El día. En el computador es una grilla: la fecha arriba; debajo,
             el tiempo y las reservas en una línea; al pie, *Al día*. */}
         <div className="lg:grid lg:shrink-0 lg:grid-cols-[auto_1fr] lg:items-center lg:gap-x-3 lg:gap-y-1.5">
@@ -1324,8 +1320,9 @@ export default function DayView(
           .sort((a, b) => Number(a.valorFinal != null) - Number(b.valorFinal != null) || a.nombre.localeCompare(b.nombre, 'es'));
         return (
           <>
-            <section className={BLOQUE}>
-            <Rotulo className="!mt-0">Las mesas</Rotulo>
+            <section className={`mt-3 ${marcoGrupo('verde')} overflow-hidden lg:flex`}>
+              <BandaGrupo lado tono="verde" icono="🍽" titulo="Las mesas" />
+              <div className="min-w-0 flex-1 px-3 py-2">
             <div className="mt-1.5 flex flex-wrap gap-2">
               <Azulejo n={pesosCL(m.total)} titulo="Valor final de las mesas"
                 nota={`${m.conValor} ${m.conValor === 1 ? 'mesa anotada' : 'mesas anotadas'}${m.sinValor ? ` · faltan ${m.sinValor}` : ''}`}
@@ -1371,6 +1368,7 @@ export default function DayView(
                 })}
               </ul>
             </details>
+              </div>
             </section>
           </>
         );
@@ -1433,9 +1431,10 @@ export default function DayView(
          tres columnas a todo el ancho, y al pie, en una fila, lo que costó, lo
          que falta, *Equipo y cuentas del día* y la propina. En el celular, el
          mismo orden apilado. */
-      <div className={BLOQUE}>
+      <div className={`mt-3 ${marcoGrupo('morado')} overflow-hidden lg:flex`}>
+        <BandaGrupo lado tono="morado" icono="👥" titulo="Equipo" />
+        <div className="min-w-0 flex-1 px-3 py-2">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <RotuloBloque>Equipo</RotuloBloque>
           {conGente.length === 0 ? (
             <span className="text-sm text-hueso/55">Nadie asignado todavía.</span>
           ) : (
@@ -1529,6 +1528,7 @@ export default function DayView(
             </div>
           )}
         </div>
+        </div>
       </div>
       )}
 
@@ -1544,9 +1544,10 @@ export default function DayView(
 
           Y, como el equipo, **no existe para quien no tiene su permiso**. */}
       {conExtras && (
-      <div className={BLOQUE}>
+      <div className={`mt-3 ${marcoGrupo('anil')} overflow-hidden lg:flex`}>
+        <BandaGrupo lado tono="anil" icono="🎪" titulo="Actividades extras" />
+        <div className="min-w-0 flex-1 px-3 py-2">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <RotuloBloque>Actividades extras</RotuloBloque>
           {extrasHoy.length === 0 ? (
             <span className="text-sm text-hueso/55">Ninguna este día.</span>
           ) : (
@@ -1594,6 +1595,7 @@ export default function DayView(
             )}
           </p>
         )}
+        </div>
       </div>
       )}
 
@@ -1713,7 +1715,9 @@ export default function DayView(
           color, así se reconoce sin distinguir el dorado del gris. No va
           relleno entero a propósito: el único relleno de esta pantalla es
           *Agregar reserva*, y dos rellenos es no tener ninguno. */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
+      {/* **Reservas, con su banda** (2026-12-02, regla *cada sección, su color*). */}
+      <BandaGrupo tono="oro" icono="📋" titulo="Reservas del día" cuantos={delDia.length} className="mt-4 rounded-xl" />
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         {(['todas','pagadas','abonadas','sinPagar'] as Filtro[]).map((f) => (
           <button key={f} onClick={() => setFiltro(f)}
             aria-pressed={filtro === f}

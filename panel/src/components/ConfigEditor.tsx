@@ -17,12 +17,15 @@ import PasoAProduccion from './PasoAProduccion';
 import ImportarCRM from './ImportarCRM';
 import TraerProduccion from './TraerProduccion';
 import TraerComentarios from './TraerComentarios';
-import { SignoAbrir } from './TarjetaLista';
+import { SignoAbrir, marcoGrupo, COLOR_BANDA, type TonoGrupo } from './TarjetaLista';
 import BuscarEnLista from './BuscarEnLista';
 import { NOMBRE_ROL } from '@/lib/roles';
 import { usarSoloMira } from './SesionCliente';
 import { Aviso } from './CalendarView';
 import { deDiasSemana, idDeDrive, type Config } from '@/lib/config';
+
+/** **Cada sección, su color** (2026-12-02): los tonos de las secciones, en orden. */
+const TONOS_SECCION: TonoGrupo[] = ['cielo', 'morado', 'rosa', 'ambar', 'anil', 'cafe', 'verde'];
 
 /**
  * Lo que se le manda a /api/config. `diasAbiertos` va como TEXTO, tal como
@@ -547,12 +550,13 @@ export default function ConfigEditor() {
       </nav>
 
       <div className="space-y-3 lg:space-y-2">
-        {secciones.map((x) => {
+        {secciones.map((x, n) => {
           const abierta = abiertas.has(x.id);
+          // **Cada sección, su color** (2026-12-02): en orden, sin repetir entre vecinas.
+          const tono = TONOS_SECCION[n % TONOS_SECCION.length];
           return (
           <section key={x.id} id={x.id} aria-labelledby={`t-${x.id}`}
-            className={`scroll-mt-4 rounded-lg border bg-panel px-4 sm:px-5 ${abierta
-              ? 'border-oro/60 pb-0 pt-3' : 'border-hueso/15 py-1'}`}>
+            className={`scroll-mt-4 ${marcoGrupo(tono)} px-4 sm:px-5 ${abierta ? 'pb-0 pt-3' : 'py-1'}`}>
             {/* Para qué sirve la sección, en su `?`, fuera del botón que la
                 abre: apretar el `?` no la pliega. El `?` en la esquina de
                 arriba a la derecha (2026-11-26). */}
@@ -561,7 +565,8 @@ export default function ConfigEditor() {
                 aria-controls={`c-${x.id}`}
                 className="tecla flex min-h-[44px] min-w-0 flex-1 items-center gap-3 text-left">
                 <SignoAbrir abierta={abierta} />
-                <h2 id={`t-${x.id}`} className="text-base font-bold uppercase tracking-wide text-oro">{x.titulo}</h2>
+                <h2 id={`t-${x.id}`} data-banda-grupo={tono}
+                  className={`rounded-lg px-2.5 py-1 text-base font-extrabold uppercase tracking-wide text-tinta ${COLOR_BANDA[tono]}`}>{x.titulo}</h2>
               </button>
               <AyudaCorta titulo={x.titulo}>{x.para}</AyudaCorta>
             </div>

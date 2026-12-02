@@ -16,7 +16,7 @@
 import { useEffect, useState } from 'react';
 import ElegirFecha from './ElegirFecha';
 import BuscarEnLista from './BuscarEnLista';
-import { marcoGrupo, marcoTarjeta, TITULO_GRUPO, LISTA_TARJETAS } from './TarjetaLista';
+import { marcoGrupo, marcoTarjeta, BandaGrupo, LISTA_TARJETAS } from './TarjetaLista';
 import { ESTADOS_COMENTARIO, PRIORIDADES, respuestaSinVer, type ComentarioGuardado } from '@/lib/comentarios';
 import { NOMBRE_ROL } from '@/lib/roles';
 import type { Fecha } from '@/lib/fechas';
@@ -65,10 +65,10 @@ export default function ComentariosVista({ onAvisos }: { onAvisos?: (n: number) 
 
   if (!d.todos) {
     return (
-      <section className={`${marcoGrupo('cielo')} space-y-2 p-3`}>
-        <h2 className={TITULO_GRUPO}>💬 Tus comentarios · {d.comentarios.length}</h2>
-        {d.comentarios.length ? tarjetas(d.comentarios)
-          : <p className="text-[15px] text-hueso/65">Todavía no mandas ninguno. Se mandan con 💬 Coméntame, arriba.</p>}
+      <section className={`${marcoGrupo('rosa')} overflow-hidden`}>
+        <BandaGrupo tono="rosa" icono="💬" titulo="Tus comentarios" cuantos={d.comentarios.length} />
+        <div className="p-3">{d.comentarios.length ? tarjetas(d.comentarios)
+          : <p className="text-[15px] text-hueso/75">Todavía no mandas ninguno. Se mandan con 💬 Coméntame, arriba.</p>}</div>
       </section>
     );
   }
@@ -79,20 +79,20 @@ export default function ComentariosVista({ onAvisos }: { onAvisos?: (n: number) 
   return (
     <div className="space-y-3">
       {error && <p className="text-[15px] text-rojo-texto">{error}</p>}
-      <section className={`${marcoGrupo('cielo')} space-y-2 p-3`}>
-        <h2 className={TITULO_GRUPO}>🆕 Nuevos · {nuevos.length}</h2>
-        {nuevos.length ? tarjetas(nuevos) : <p className="text-[15px] text-hueso/65">No hay comentarios nuevos.</p>}
+      <section className={`${marcoGrupo('rosa')} overflow-hidden`}>
+        <BandaGrupo tono="rosa" icono="🆕" titulo="Nuevos" cuantos={nuevos.length} />
+        <div className="p-3">{nuevos.length ? tarjetas(nuevos) : <p className="text-[15px] text-hueso/75">No hay comentarios nuevos.</p>}</div>
       </section>
-      <section className={`${marcoGrupo()} space-y-2 p-3`}>
-        <h2 className={TITULO_GRUPO}>⏳ En curso · {enCurso.length}</h2>
-        {enCurso.length ? tarjetas(enCurso) : <p className="text-[15px] text-hueso/65">Nada en curso.</p>}
+      <section className={`${marcoGrupo('ambar')} overflow-hidden`}>
+        <BandaGrupo tono="ambar" icono="⏳" titulo="En curso" cuantos={enCurso.length} />
+        <div className="p-3">{enCurso.length ? tarjetas(enCurso) : <p className="text-[15px] text-hueso/75">Nada en curso.</p>}</div>
       </section>
       {cerrados.length > 0 && (
-        <details className={`${marcoGrupo()} p-3`}>
-          <summary className={`${TITULO_GRUPO} tecla flex min-h-[40px] cursor-pointer items-center gap-2`}>
-            ✓ Cerrados · {cerrados.length}
+        <details className={`${marcoGrupo('verde')} overflow-hidden`}>
+          <summary className="tecla block cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <BandaGrupo como="div" tono="verde" icono="✓" titulo="Cerrados · toca para ver" cuantos={cerrados.length} />
           </summary>
-          <div className="mt-2">{tarjetas(cerrados)}</div>
+          <div className="p-3">{tarjetas(cerrados)}</div>
         </details>
       )}
     </div>

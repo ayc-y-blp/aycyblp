@@ -16,6 +16,29 @@ revisan antes de cada cambio en esta carpeta.
   lo que se usa seguido; 40px en el celular, 2026-11-21), letra de 13px o más donde hay un dato, se
   distingue por forma y no solo por color, un solo botón relleno por vista,
   y tres tamaños: hito, acción y secundario.
+- **Se juega como un videojuego, y cada sección tiene su color** (regla del
+  cliente, 2026-12-02: *"distinga las distintas secciones más por colores y
+  contrastes… no te debería tener que decir esto"*, y la aclaró el mismo día:
+  *"es más la jugabilidad, la facilidad de interfaz de un videojuego para
+  editar, agregar, cambiar cosas, que el diseño de un videojuego de los 80; el
+  diseño general de nuestros paneles está estupendo, pero puedes jugar más con
+  contrastes, colores"*). Son dos cosas:
+  - ***Videojuego* es cómo se usa, no cómo se ve**: agregar, editar y cambiar
+    algo se hace ahí mismo, de un toque, con respuesta inmediata y vuelta atrás
+    (*↺ Deshacer*), sin ventanas ni pasos de más. **El aspecto del panel no
+    cambia de estilo**: nada de píxeles ni adornos de juego.
+  - **Cada sección de una pantalla lleva un color propio y contraste de
+    verdad**: una banda rellena arriba con su ícono, su título y cuántos trae
+    (`BandaGrupo` con `marcoGrupo(tono)`, en `TarjetaLista`). Dos secciones
+    vecinas nunca van las dos en gris ni del mismo color. El color dice qué es
+    —dorado donde se escribe, celeste lo que te toca, ámbar lo que espera,
+    morado lo que mandaste, verde lo hecho—, con relleno pleno y letra que se
+    lee al sol, no un tinte al 5%.
+  - **Una sección nueva nace así, sin que el cliente lo pida**; una pantalla
+    vieja se pasa la primera vez que se toca.
+  - **Lo mide una prueba, no la memoria**: `revisarColores()`, dentro de `npm
+    run ventanas`, falla si una sección nace sin su banda de color o igual a
+    su vecina. Lo de antes está anotado en `SIN_COLOR` y solo puede bajar.
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla** (regla del cliente,
@@ -132,6 +155,12 @@ revisan antes de cada cambio en esta carpeta.
   en la bitácora (ver "Corregir un día cerrado: la lista de cambios"). Vale
   para el equipo, los extras, **editar o borrar una reserva** de ese día y
   **guardar una cotización ganada** cuya reserva está en ese día.
+  **Un toque con *↺ Deshacer* en vez de una segunda confirmación**
+  (2026-12-02, lo pidió el cliente: *"pide muchas veces doble confirmación,
+  por ejemplo, en marcar hecho"*): lo que no está en esa lista y se puede
+  devolver —marcar una tarea hecha, reabrirla— se hace al apretar, y queda
+  *↺ Deshacer* unos segundos. Nunca un botón que abre una caja con otro botón
+  para lo mismo.
 - **Las lecturas de Google son un presupuesto**: 60 por minuto para todo el
   panel. Nada nuevo lee la planilla por su cuenta: se suma a la tanda que la
   ruta ya precarga (`conLecturas()`), y el PR dice cuántas lecturas cuesta.
@@ -1582,6 +1611,166 @@ banda de esa pantalla ya decía *Reservas · Fechas abiertas*.
   Estadísticas y el de Cotizaciones siguen igual.
 - **Ayuda**: las fotos de la ayuda que muestran el menú. Ninguna lectura,
   permiso ni columna.
+
+## Cada sección, su color: tandas 3 y 4 (2026-12-02)
+
+El cliente dijo *"hazlo por todas las tandas"*.
+
+**Tanda 3: Equipo, Turnos, Extras e Informe**
+
+- **Informe** (`InformeEquipo`): los tres títulos de la lista son bandas:
+  *🧑‍🍳 Equipo del restaurante* morado, *🐴 Actividades extras* añil y *💼
+  Vendedores y socios comerciales* rosado. Son los colores del equipo y de los
+  extras en la página del día, y el rosado de las cotizaciones.
+- **Equipo** (`EquipoEditor`): *🧑‍🍳 Trabajadores* en una banda morada, al lado
+  del buscador, y la caja de *Administrar puestos* con marco añil.
+- **Extras** (`CalendarioExtras`): *🎪 Quiénes hacen las actividades*, banda
+  añil.
+- **Turnos y los calendarios de Extras no cambian**: cada celda ya lleva el
+  color del estado de su día.
+
+**Tanda 4: Productos, Configuración, Cuentas y Caja**
+
+- **Configuración** (`ConfigEditor`): cada sección plegable con su color, en
+  orden (`TONOS_SECCION`: celeste, morado, rosado, ámbar, añil, café y verde),
+  con el marco de grupo y el título en una ficha rellena. Antes las siete iban
+  con el título dorado y el marco gris.
+- **Caja** (`CajaChica`): *📒 Movimientos* con banda celeste y sus filtros
+  (*Todo · Por revisar*) dentro de la banda. Salió de `SIN_COLOR`, que quedó
+  vacío.
+- **Productos, Cuentas, Vendedores y Firmas no cambian**: son una sola lista o
+  una tabla, sin secciones; en Productos las pestañas (*Catálogo · Promociones
+  · Otras empresas*) ya separan.
+
+**La prueba** (`revisarColores()`): la banda de un grupo puede ir más adentro
+(el título de una sección de Configuración va dentro de su botón), mientras no
+sea de un grupo de más adentro. `COLOR_BANDA` se exporta desde `TarjetaLista`.
+
+**Lo que queda sin pasar**: las ventanas (el equipo del día, cotizar, la ficha
+de una reserva), la Recepción, Estadísticas, la Bitácora y los links
+personales. No se pidieron en las tandas; se pasan cuando se toquen o si el
+cliente lo pide.
+
+**Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian; las
+fotos de las misiones se rehacen todas antes del *mergea*.
+
+## Cada sección, su color: tanda 2, Cotizaciones y Clientes (2026-12-02)
+
+El cliente dijo *"dale con la tanda 2"*.
+
+- **Cotizaciones → Agenda** (`Agenda`): *📞 Contactar* en ámbar (antes rosado,
+  ahora el color de la pastilla 📞) y *✉ Por mandar* en celeste, cada una con
+  su banda y cuántas trae. Salieron de `SIN_COLOR`.
+- ***🆕 Nuevas del sitio*** (`CotizacionesVista`): banda rosada, con su `?`
+  adentro (`BandaGrupo` acepta algo más al final).
+- **Las tarjetas de números de la Lista** (`GrupoTarjetas`, prop `tono`):
+  *En curso* celeste, *Por hacer* ámbar, *Resultado* verde y *💰 Comisiones*
+  dorado, con el marco en su tono y el rótulo en una ficha rellena. **Llega
+  solo a *Vendedores***, que usa la misma pieza para la comisión.
+- **Clientes** (`ClientesEditor`): los títulos de sección son bandas rellenas:
+  *📞 Por contactar* ámbar, *Los demás* celeste y *🆕 Nuevos* rosado.
+- **Lo que no se tocó**: el calendario de Cotizaciones (sus semanas ya van en
+  rosado y los días con el color de su estado; no tiene separador de mes) y la
+  ventana de cotizar.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian;
+  las fotos de las misiones de Cotizaciones y Clientes quedan por rehacer
+  antes del *mergea*, con las de la tanda 1.
+
+## Cada sección, su color: tanda 1, Reservas y la página del día (2026-12-02)
+
+El cliente eligió pasar las pantallas por tandas y dijo *"dale con la tanda
+1"*. Es la regla *se juega como un videojuego, y cada sección tiene su color*.
+
+- **La página del día** (`DayView`): cada bloque con su color y su banda
+  (`BandaGrupo lado`: **de pestaña a la izquierda en el computador**, así no
+  suma alto; arriba en el celular). El encabezado del día, en celeste (sin
+  banda: su título es la fecha); *🍽 Las mesas*, verde; *👥 Equipo*, morado;
+  *🎪 Actividades extras*, añil; *🧾 El día en Fudo*, café (tono nuevo `cafe`);
+  y la lista parte con la banda dorada *📋 Reservas del día* con cuántas son.
+  Se fueron `BLOQUE` y `RotuloBloque`: el título de cada bloque es su banda.
+- **El calendario de Reservas** (`CalendarView`): el mes dejó de ser una línea
+  fina en gris y es una banda dorada (*📅 Noviembre 2026 · 7 días*). Las
+  tarjetas de los días no cambian: su color ya dice el estado del día.
+- **`BandaGrupo` ganó `lado`**: para un bloque de una o dos filas.
+- **Lo que no se tocó**: la ventana del equipo, la ficha de una reserva y la
+  Recepción (van con la tanda 3 y las ventanas).
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian;
+  **las fotos de las misiones que muestran el día y el calendario quedan por
+  rehacer** antes del *mergea*.
+
+## La libreta del equipo, etapa 1 (2026-12-02)
+
+Lo pidió el cliente sobre *Mi panel*: *"es muy arcaico, poco amigable, pide
+muchas veces doble confirmación, por ejemplo, en marcar hecho… una propuesta
+amigable, entretenida, que funciona como un mejor bloc de nota intercomunicado
+entre los distintos trabajadores, colaboradores… una mini red social, pero…
+es solo de trabajo"*, **una intranet**. Se le propuso con una maqueta y eligió
+las cuatro recomendadas: **la libreta por etapas**, **los que no tienen cuenta
+leen y marcan desde su link personal**, **los comentarios de 💬 en la misma
+lista** y **hecha de un toque con *Deshacer***.
+
+**Las etapas**
+
+1. **Hecha de un toque, responder en el hilo y escribir sin ventana** (esta).
+2. **📣 Avisos con *👍 Visto*, 📝 notas para mí y los comentarios de 💬 en la
+   misma lista**, con pestañas (*Para mí · Lo que mandé · Avisos · Hecho*).
+   Dos columnas nuevas al final de `Tareas` (el tipo y quién lo vio).
+3. **El refresco solo** (al volver a la pestaña y cada dos minutos: una lectura
+   de Google por vez) **y el link personal** de trabajadores y colaboradores:
+   ven lo que les mandan, marcan *Visto* o *Hecho* y responden; no mandan.
+
+**Lo que trae la etapa 1** (`TareasVista`, `lib/tareas.ts`, `/api/tareas`)
+
+- **Se escribe arriba, sin ventana**: la caja está siempre abierta (*Escribe ·
+  Para · Para cuándo*), con *Mandar* —el único botón relleno— en la fila del
+  plazo. *👥 Un rol…* y *📅 Unir a un día…* van plegados detrás de su botón. Se
+  fue *📋 Nueva tarea*. La ventana queda solo para *✎ Editar* (la misma pieza,
+  `NuevaTarea`, con `enLinea`).
+- **La casilla verde de cada tarea la marca hecha al apretarla**, sin caja ni
+  segundo botón. Abajo queda *✓ Hecha. … ya lo ve. ↺ Deshacer* ocho segundos.
+  Antes eran *✓ Hecha* → una caja con nota opcional → *✓ Marcar hecha* → y
+  recargar toda la lista. *↺ Reabrir* también es de un toque.
+- ***↺ Deshacer* es `reabrir`**: desde ahora también la reabre **quien la marcó
+  hecha** (antes, solo quien la mandó). Una anulada, solo quien la mandó.
+- **Cada tarea es un hilo**: *Responder…* siempre a la vista en una abierta,
+  para quien la recibió y quien la mandó; Enter o *Enviar*. Es la acción nueva
+  `comentar` (mensaje de tipo `mensaje`), que **no cambia el estado**: la tarea
+  ya no se traba en *❓ Pregunta*. Se fueron los botones *❓ Preguntar* y *↩
+  Contestar*; las acciones siguen existiendo en el servidor, y una pregunta de
+  antes, contestada en el hilo por quien mandó la tarea, vuelve a pendiente.
+- **A quién le toca** (`leToca()`, `meEscribieron()`): una pendiente, a quien la
+  recibió; y **además a quien la mandó, si lo último del hilo es un mensaje de
+  otro**. Así el contador de la portada le avisa.
+- **Solo *✕ Anular* sigue preguntando**: se cierra para todos (caso 6 de la
+  regla de autoguardado).
+- **Cada acción cambia solo su tarjeta**, con lo que devuelve el servidor: ya
+  no se relee toda la lista.
+- **La regla de autoguardado ganó un párrafo**: lo que no está en la lista de
+  lo que se confirma y se puede devolver va de un toque con *↺ Deshacer*.
+- **Cada sección, su color** (el mismo día, regla nueva del cliente: cada sección con su color y contraste): *✍ Escribir* en dorado, *👉 Para ti* en
+  celeste, *⏳ A tu rol, esperando respuesta* en ámbar, *📤 Las que mandaste* en
+  morado, *👥 Del equipo* en añil y *✓ Hecho* en verde; en Comentarios, *Nuevos*
+  y *Tus comentarios* en rosado, *En curso* en ámbar y *Cerrados* en verde.
+  Cada una con su banda rellena (`BandaGrupo`, pieza nueva en `TarjetaLista`;
+  `marcoGrupo` ganó el tono `anil`). El hilo de cada tarea va con fondo
+  celeste. **Las demás pantallas con grupos en gris quedan por pasar**: se le
+  pregunta al cliente cuáles primero.
+- **Lo mide una prueba** (lo pidió el cliente: *"se agrega una nueva sección y
+  te tengo que explicarlo de nuevo"*; eligió *prueba ahora, pantallas por
+  tandas*): `revisarColores()` (`pruebas/alineacion.mjs`), dentro de `npm run
+  ventanas`, pasa por todas las `PANTALLAS` y **falla** si una sección —lo que
+  lleva `marcoGrupo()` y tiene título— no tiene su `BandaGrupo`, la tiene en
+  gris, o va del mismo color que su vecina. Lo de antes está anotado en
+  `SIN_COLOR` y solo puede bajar: hoy, *Movimientos* de Caja (1). `VENTANAS_SOLO_COLORES=1` solo cuenta.
+  **Límite conocido**: ve las secciones hechas con `marcoGrupo()`; las
+  pantallas que dibujan sus bloques de otra forma (la página del día, Equipo,
+  Informe, Configuración) no las ve hasta que se pasen a la pieza. **Las
+  tandas que quedan** (la 1, Reservas y día, hecha el mismo día): Cotizaciones y Clientes · Equipo,
+  Turnos, Extras e Informe · Productos, Configuración, Cuentas y Caja.
+- **Lecturas de Google**: las mismas (escribir en el hilo relee `Tareas`, como
+  toda acción). **Permisos y columnas**: ninguno. **Ayuda**: el `?` de *Mi
+  panel*. **Ventanas**: `v-nueva-tarea` y `v-nueva-tarea-varios` miden la caja
+  de arriba.
 
 ## Las tareas internas (2026-11-26)
 

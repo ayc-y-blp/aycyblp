@@ -31,7 +31,7 @@ import { porCoordinar } from '@/lib/presupuestos';
 import { PASO, pasoDelEstado, pasoDeTexto } from '@/lib/pasos';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import AyudaCorta from './AyudaCorta';
-import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
+import { marcoGrupo, BandaGrupo } from './TarjetaLista';
 import Ayuda from './Ayuda';
 import { usarSoloMira } from './SesionCliente';
 import { Aviso } from './CalendarView';
@@ -904,10 +904,11 @@ export default function CotizacionesVista() {
           quien asigna. Arriba del calendario, de *Sin fecha* y de la Lista;
           salen con la primera nota. Sin ninguna, no se dibuja. */}
       {nuevas.length > 0 && (
-        <section className={`mb-4 lg:mb-3 ${marcoGrupo('rosa')} p-3`} aria-label="Nuevas del sitio">
-          <p className={`${TITULO_GRUPO} mb-2 flex items-center gap-2`}>
-            <span className="flex-1">🆕 Nuevas del sitio · {nuevas.length}</span><AyudaCorta tema="nuevasDelSitio" />
-          </p>
+        <section className={`mb-4 lg:mb-3 ${marcoGrupo('rosa')} overflow-hidden`} aria-label="Nuevas del sitio">
+          <BandaGrupo tono="rosa" icono="🆕" titulo="Nuevas del sitio" cuantos={nuevas.length}>
+            <AyudaCorta tema="nuevasDelSitio" />
+          </BandaGrupo>
+          <div className="p-3">
           <ul className={LISTA_FILAS} data-columnas="nuevas del sitio">
             {nuevas.map((p) => fila(p, true, (
               <>
@@ -924,6 +925,7 @@ export default function CotizacionesVista() {
               </>
             )))}
           </ul>
+          </div>
         </section>
       )}
 

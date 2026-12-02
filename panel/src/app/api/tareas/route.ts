@@ -20,8 +20,8 @@ export const dynamic = 'force-dynamic';
  *   administrador), a quién se le puede mandar una y los nombres de cada
  *   cuenta.
  * - `POST { para, que, plazo?, enlace? }`: manda una.
- * - `PATCH { id, accion, texto? }`: ✓ Hecha, ❓ Preguntar, responder, anular
- *   o reabrir. Lo que se puede lo decide `puedeHacer()`, con lo escrito en la
+ * - `PATCH { id, accion, texto? }`: ✓ Hecha, escribir en el hilo (`comentar`),
+ *   anular o reabrir (y preguntar / responder, de antes de la libreta). Lo que se puede lo decide `puedeHacer()`, con lo escrito en la
  *   planilla al momento.
  *
  * **Quién**: todas las cuentas que entran al panel (`tareas`). El texto de la
@@ -99,10 +99,10 @@ export const POST = conLecturas([HOJA_TAREAS, HOJA_USUARIOS], async function POS
   }
 });
 
-const ACCIONES: AccionTarea[] = ['hecha', 'preguntar', 'responder', 'anular', 'reabrir'];
+const ACCIONES: AccionTarea[] = ['hecha', 'preguntar', 'responder', 'anular', 'reabrir', 'comentar'];
 const EN_LA_BITACORA: Record<AccionTarea, string> = {
   hecha: 'Marcó una tarea hecha', preguntar: 'Preguntó sobre una tarea', responder: 'Contestó una pregunta de una tarea',
-  anular: 'Anuló una tarea', reabrir: 'Reabrió una tarea'
+  anular: 'Anuló una tarea', reabrir: 'Reabrió una tarea', comentar: 'Escribió en una tarea'
 };
 
 export const PATCH = conLecturas([HOJA_TAREAS, HOJA_USUARIOS], async function PATCH(req: Request) {

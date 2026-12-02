@@ -28,6 +28,15 @@ Lo que se puede medir, se mide con una prueba y no con la memoria.
   grueso ni esquinas de botón (una pastilla fina).
 - Los números que se miran de lejos van grandes.
 
+- **Se juega como un videojuego, y cada sección tiene su color.** *Videojuego*
+  es **cómo se usa**, no cómo se ve: agregar, editar y cambiar algo se hace ahí
+  mismo, de un toque, con respuesta inmediata y vuelta atrás, sin ventanas ni
+  pasos de más; el estilo del panel no cambia (nada de píxeles ni adornos). Y
+  **cada sección de una pantalla lleva un color propio y contraste de verdad**:
+  una banda rellena arriba con su ícono, su título y cuántos trae; dos
+  secciones vecinas nunca van las dos en gris ni del mismo color. Una sección
+  nueva nace así, sin que el cliente lo pida.
+
 ## 2. Flujos simples
 
 Pocos pasos, botones a la vista en vez de desplegables, y **una frase que
@@ -114,6 +123,10 @@ que:
 7. toca cuentas, roles o links;
 8. cambia el nombre de algo que otros usan, o la configuración que afecta al
    sitio público.
+
+**Lo que no está en esa lista y se puede devolver se hace de un toque, con
+*↺ Deshacer* unos segundos** (marcar una tarea hecha, reabrirla): nunca un botón
+que abre una caja con otro botón para lo mismo.
 
 Lo manual pregunta con una ventana que dice qué va a pasar; si pide motivo,
 queda en la bitácora. **Corregir un día cerrado no pide un motivo escrito**: el

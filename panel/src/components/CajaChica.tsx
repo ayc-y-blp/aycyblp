@@ -23,7 +23,7 @@ import AyudaCorta from './AyudaCorta';
 import Azulejo from './Azulejo';
 import FechaDia from './FechaDia';
 import { avisar } from './AvisoFlotante';
-import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
+import { marcoGrupo, TITULO_GRUPO, BandaGrupo } from './TarjetaLista';
 import {
   TIPO_CAJA, ICONO_CAJA, partesRecibido, llevaFoto, esLaPersona, type Movimiento, type Saldos, type TipoCaja
 } from '@/lib/caja';
@@ -311,20 +311,21 @@ export default function CajaChica() {
       )}
 
       {/* Los movimientos, el más nuevo arriba. */}
-      <section className={`${marcoGrupo(false)} p-3`}>
-        <div className="flex flex-wrap items-center gap-2">
-          <p className={`${TITULO_GRUPO} flex-1`}>Movimientos</p>
+      <section className={`${marcoGrupo('cielo')} overflow-hidden p-3`}>
+        {/* **Movimientos, con su banda** (2026-12-02, regla *cada sección, su
+            color*): los filtros van dentro de la banda, a la derecha. */}
+        <BandaGrupo tono="cielo" icono="📒" titulo="Movimientos" className="-mx-3 -mt-3 mb-3">
           {d.puede.revisar && (
-            <span className="flex gap-2">
+            <span className="flex gap-2 normal-case tracking-normal">
               <button type="button" onClick={() => setFiltro('todo')}
-                className={`boton min-h-[40px] !text-[14px] ${filtro === 'todo' ? '!border-oro !font-bold text-oro' : ''}`}>Todo</button>
+                className={`boton min-h-[36px] bg-panel !text-[14px] text-hueso ${filtro === 'todo' ? '!border-oro !font-bold text-oro' : ''}`}>Todo</button>
               <button type="button" onClick={() => setFiltro('revisar')}
-                className={`boton min-h-[40px] !text-[14px] ${filtro === 'revisar' ? '!border-oro !font-bold text-oro' : ''}`}>
+                className={`boton min-h-[36px] bg-panel !text-[14px] text-hueso ${filtro === 'revisar' ? '!border-oro !font-bold text-oro' : ''}`}>
                 Por revisar ({porRevisar.length})
               </button>
             </span>
           )}
-        </div>
+        </BandaGrupo>
         {!lista.length ? (
           <p className="mt-2 text-[15px] text-hueso/70">
             {filtro === 'revisar' ? 'No queda nada por revisar.' : 'Todavía no hay movimientos. El efectivo que se cobra en las mesas entra solo.'}

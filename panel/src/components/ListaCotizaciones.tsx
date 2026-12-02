@@ -201,7 +201,7 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
             ? ` · ${r.cotizado.borradores} sin mandar${r.cotizado.montoBorradores ? ` (${enPesos(r.cotizado.montoBorradores)})` : ''}` : ''}`}
             tono="border-rosa/50 bg-rosa/[0.05]" activa={filtro === 'mandadas'} onClick={() => alternar('mandadas')} />
         </GrupoTarjetas>
-        <GrupoTarjetas titulo="Por hacer" columnas="grid-cols-2 sm:grid-cols-3" ancho={r.comision ? ANCHO_GRUPO.ancho : ''}>
+        <GrupoTarjetas titulo="Por hacer" tono="ambar" columnas="grid-cols-2 sm:grid-cols-3" ancho={r.comision ? ANCHO_GRUPO.ancho : ''}>
           {/* **🗓 Agenda** (2026-11-23, reemplaza a *Por seguir*): lo que toca
               hoy —contactar o mandar una cotización prometida—. Se aprieta y se
               ve la agenda entera. */}
@@ -224,7 +224,7 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
             tono={r.porCobrar.monto ? 'border-ambar-fuerte/50 bg-ambar/[0.07] text-ambar-texto' : 'border-hueso/20 bg-panel'}
             activa={filtro === 'porCobrar'} onClick={() => alternar('porCobrar')} />
         </GrupoTarjetas>
-        <GrupoTarjetas titulo="Resultado" columnas="grid-cols-2" ancho={r.comision ? ANCHO_GRUPO.mitad : ''}>
+        <GrupoTarjetas titulo="Resultado" tono="verde" columnas="grid-cols-2" ancho={r.comision ? ANCHO_GRUPO.mitad : ''}>
           <Tarjeta que="Ganado" ayuda="listaGanado" valor={enPesos(r.ganado.monto)}
             nota={`${r.ganado.n} ${r.ganado.n === 1 ? 'evento' : 'eventos'}`}
             tono="border-verde-fuerte/40 bg-verde/[0.06] text-verde-texto" activa={filtro === 'ganadas'} onClick={() => alternar('ganadas')} />

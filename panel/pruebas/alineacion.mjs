@@ -437,3 +437,48 @@ export async function revisarDesborde(page, { peorCaso = false } = {}) {
     return [...malos];
   }, peorCaso);
 }
+
+/**
+ * **Cada sección, su color** (2026-12-02, regla del cliente: *"distinga las
+ * distintas secciones más por colores y contrastes… se agrega una nueva
+ * sección y te tengo que explicarlo de nuevo"*). Mira los grupos de la
+ * pantalla —lo que lleva `marcoGrupo()` (`rounded-2xl border-[3px] shadow-md`)
+ * y tiene título: un `<section>`, un `<details>` o algo con su `h2`— y avisa de:
+ *
+ * - un grupo **sin su banda de color** (`BandaGrupo`, `data-banda-grupo`), o
+ *   con la banda en gris (`neutro`);
+ * - **dos grupos vecinos del mismo color** (hermanos seguidos en la página).
+ *
+ * Devuelve una frase por hallazgo. Lo que ya estaba así se anota por pantalla
+ * en `SIN_COLOR` de `ventanas.mjs` y solo puede bajar.
+ */
+export async function revisarColores(page) {
+  return page.evaluate(() => {
+    const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const grupos = [...document.querySelectorAll('main .rounded-2xl.shadow-md')]
+      .filter((e) => e.className.includes('border-[3px]') && visible(e) && !e.closest('[role=dialog]'))
+      // Una sección tiene título: un `<section>`, un `<details>` o algo con su `h2` o su banda.
+      // Una tarjeta de una lista o un botón con el mismo marco no es una sección.
+      .filter((e) => !['A', 'BUTTON', 'LI'].includes(e.tagName)
+        && (e.tagName === 'SECTION' || e.tagName === 'DETAILS'
+          || e.querySelector(':scope > h2, :scope > [data-banda-grupo], :scope > summary')));
+    const nombre = (e) => (e.querySelector('h2, h3, summary, [data-banda-grupo]')?.innerText ?? e.innerText ?? '')
+      .replace(/\s+/g, ' ').trim().slice(0, 40);
+    const tono = (e) => {
+      // La banda es de este grupo: la primera que no pertenece a un grupo de más adentro.
+      const b = [...e.querySelectorAll('[data-banda-grupo]')].find((x) => grupos.filter((g) => g !== e && e.contains(g) && g.contains(x)).length === 0);
+      return b ? b.getAttribute('data-banda-grupo') : null;
+    };
+    const salida = [];
+    for (const g of grupos) {
+      const t = tono(g);
+      if (!t) salida.push(`sección sin su banda de color: "${nombre(g)}"`);
+      else if (t === 'neutro') salida.push(`sección en gris: "${nombre(g)}"`);
+      const sig = g.nextElementSibling;
+      if (t && t !== 'neutro' && sig && grupos.includes(sig) && tono(sig) === t) {
+        salida.push(`dos secciones vecinas del mismo color (${t}): "${nombre(g)}" y "${nombre(sig)}"`);
+      }
+    }
+    return salida;
+  });
+}

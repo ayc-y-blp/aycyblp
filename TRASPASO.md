@@ -1014,6 +1014,43 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
 - **Las tareas no llegan al instante** (01-12-2026, lo preguntó el cliente): se
   ven al abrir o recargar una pantalla. El cliente va a confirmar primero que le
   llegan, y **al final quiere avisos al celular** (pendiente 18).
+- **La libreta del equipo, etapa 1** (02-12-2026, lo pidió el cliente: *Mi
+  panel* era *"arcaico… pide muchas veces doble confirmación"*; quiere una
+  intranet de trabajo, un bloc de notas entre todos): la tarea se marca hecha
+  con su casilla, de un toque, con *↺ Deshacer*; cada tarea es un hilo con
+  *Responder…* a la vista (se fueron *Preguntar* y *Contestar*); y se escribe
+  arriba, sin ventana. Regla nueva dentro de autoguardado: un toque con
+  *Deshacer* en vez de doble confirmación. **Decidido para las etapas que
+  siguen**: (2) avisos con *👍 Visto*, notas para mí y los comentarios de 💬 en
+  la misma lista; (3) refresco solo y el link personal de trabajadores y
+  colaboradores (leen, marcan y responden; no mandan). PR #428. **Dos reglas
+  nuevas el mismo día**: *apenas hay un link de prueba, se manda* y *se juega
+  como un videojuego, y cada sección tiene su color* (banda rellena `BandaGrupo`; por ahora
+  solo en Mi panel, las demás pantallas quedan por pasar). Ver
+  `panel/CLAUDE.md`, "La libreta del equipo, etapa 1".
+- **El color por sección lo mide una prueba** (02-12-2026): `revisarColores()`
+  dentro de `npm run ventanas`, con lo viejo anotado en `SIN_COLOR`. **Quedan
+  las pantallas por tandas, cada una en su PR** (lo eligió el cliente): Reservas
+  y día · Cotizaciones y Clientes · Equipo, Turnos, Extras e Informe ·
+  Productos, Configuración, Cuentas y Caja. La prueba solo ve secciones hechas
+  con `marcoGrupo()`: al pasar cada pantalla, sus bloques se llevan a esa pieza.
+- **Colores, tanda 1: Reservas y la página del día** (02-12-2026, el cliente:
+  *"dale con la tanda 1"*): cada bloque del día con su color y su banda al
+  costado, y el mes del calendario en una banda dorada. En el mismo PR #428
+  (la sesión solo puede subir a su rama). **Quedan** las tandas 2 a 4 y rehacer
+  las fotos de la ayuda del día y del calendario. Ver `panel/CLAUDE.md`, "Cada
+  sección, su color: tanda 1".
+- **Colores, tanda 2: Cotizaciones y Clientes** (02-12-2026, *"dale con la
+  tanda 2"*): la Agenda, *Nuevas del sitio*, los grupos de tarjetas de la Lista
+  (llega solo a Vendedores) y las secciones de Clientes. En el mismo PR #428.
+  **Quedan** las tandas 3 (Equipo, Turnos, Extras e Informe) y 4 (Productos,
+  Configuración, Cuentas y Caja), y rehacer las fotos de la ayuda.
+- **Colores, tandas 3 y 4** (02-12-2026, *"hazlo por todas las tandas"*): las
+  secciones del Informe, Equipo, Extras, Configuración y Caja con su color y
+  su banda; `SIN_COLOR` quedó vacío. En el mismo PR #428. **Queda antes del
+  *mergea***: rehacer las fotos de la ayuda. **Sin pasar** (no se pidieron):
+  las ventanas, la Recepción, Estadísticas, la Bitácora y los links
+  personales. Ver `panel/CLAUDE.md`, "Cada sección, su color: tandas 3 y 4".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
@@ -2131,6 +2168,8 @@ misma pasada.
 - **El link de prueba, siempre** (25-11-2026): cada cambio terminado va con el
   link de la versión de prueba y las capturas, salvo uno chico que el cliente ya
   mandó a mergear directo.
+  **Apenas existe el link, se manda** (02-12-2026), sin preguntar y sin esperar
+  a las capturas ni a las pruebas.
 - **No inventar datos del negocio** (precios, horarios, capacidades,
   direcciones): si falta, se pide; mejor un hueco visible que algo plausible
   y falso.
@@ -2159,6 +2198,9 @@ misma pasada.
   (**44px** lo que se usa seguido; **40px en el celular**), **letra de 13px o
   más** donde hay un dato, se distingue por forma y no solo por color, **un
   solo botón relleno por vista**, y tres tamaños: hito, acción y secundario.
+- **Se juega como un videojuego, y cada sección tiene su color** (02-12-2026):
+  *videojuego* es la facilidad para agregar, editar y cambiar, no el aspecto; y
+  cada sección lleva su banda rellena (`BandaGrupo`) con contraste de verdad.
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla**: se mide en 1280×650 (y,

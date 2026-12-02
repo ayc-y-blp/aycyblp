@@ -46,6 +46,8 @@
    cliente dice *"mergea"*, también lo chico y también un arreglo urgente
    (se pregunta diciendo que es urgente y qué está roto). Antes de
    preguntar: pruebas y chequeos en verde; se le manda el link de la preview.
+   **Apenas existe un link de prueba nuevo, se le manda**, sin que lo pida y sin
+   preguntar, aunque todavía falten las capturas o las pruebas.
 6. **Dejar escrito qué cambió y por qué**, con fecha y la frase del cliente
    que lo pidió, en el `CLAUDE.md` del proyecto. Al cerrar cada etapa se
    actualiza `TRASPASO.md` (estado, hecho, decisiones, problemas, pendientes).
