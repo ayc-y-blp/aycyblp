@@ -1612,6 +1612,27 @@ banda de esa pantalla ya decía *Reservas · Fechas abiertas*.
 - **Ayuda**: las fotos de la ayuda que muestran el menú. Ninguna lectura,
   permiso ni columna.
 
+## Cada sección, su color: el paso Productos de cotizar (2026-12-02)
+
+Lo marcó el cliente con una foto del paso 3 de la ventana de cotizar, como
+ejemplo de lo que falta (*"ahí puedes trabajar"*): sus cuatro grupos iban en
+gris.
+
+- ***Menús*** en dorado (como en el formulario de una reserva), ***Extras y
+  arriendo*** en añil (el color de los extras), ***Fuera del local*** en
+  celeste y ***🧾 En la cotización*** en el rosado de las cotizaciones
+  (`TONO_CATALOGO` en `CotizacionDialogo`). El marco de cada grupo en su tono y
+  el título en su ficha rellena (`fichaTitulo`).
+- **Mide lo mismo**: 700px a 1280×650 (ya anotada en `NO_CABEN`).
+- *Extras y arriendo* se dobla en dos renglones dentro de su ficha: su columna
+  mide 9,5rem.
+- **Lo que falta de las ventanas** (para el próximo chat): el paso 1 de
+  cotizar y su cabecera; las ventanas chicas de cotizaciones (Notas, Pedir
+  condiciones, Se cayó, Aplicar promoción, Cambiar vendedor, Cancelar evento,
+  Corregir ganada, Editar cliente); las fichas de cliente, producto, promoción,
+  vendedor, trabajador y colaborador; y la reserva abierta en la Recepción.
+- Lecturas, permisos y columnas: nada. Ninguna ayuda lo describe.
+
 ## La libreta del equipo, etapa 3: el refresco solo y el link personal (2026-12-02)
 
 El cliente: *"vaya con etapa 3"*. Al proponer la libreta había elegido que
