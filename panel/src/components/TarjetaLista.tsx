@@ -133,6 +133,14 @@ export function BandaGrupo({ tono, icono, titulo, cuantos, como: Como = 'h2', la
 export const fichaTitulo = (tono: TonoGrupo) =>
   `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-[15px] font-extrabold uppercase leading-snug tracking-wide text-tinta ${COLOR_BANDA[tono]}`;
 
+/**
+ * **La ficha del título en una ventana chica** (2026-12-02): en un renglón,
+ * nunca doblada. Dos secciones hermanas le suman el mismo ancho fijo
+ * (`w-[…]`), el de la más larga. Sin aire vertical: así la ficha mide lo
+ * que medía el título en negrita y la ventana no crece, tampoco en el celular.
+ */
+export const FICHA_VENTANA = 'shrink-0 whitespace-nowrap !py-0 !leading-tight';
+
 /** El título de un grupo: el nombre del puesto, en negrita y un punto más grande. */
 export const TITULO_GRUPO = 'text-[16px] font-bold leading-tight';
 

@@ -76,7 +76,7 @@ import { abrirWhatsApp } from './BotonWhatsApp';
 import { cupoParaGanar } from '@/lib/dias';
 import { tieneArriendo, esExclusivo, exclusividadDe, plazoParaLiberar } from '@/lib/exclusivo';
 import { usarSoloMira } from './SesionCliente';
-import { marcoGrupo, marcoTarjeta, TITULO_GRUPO, fichaTitulo } from './TarjetaLista';
+import { marcoGrupo, marcoTarjeta, TITULO_GRUPO, fichaTitulo, FICHA_VENTANA } from './TarjetaLista';
 import SimularEvento from './SimularEvento';
 import EditarCliente from './EditarCliente';
 import ElegirFecha from './ElegirFecha';
@@ -2121,10 +2121,7 @@ export default function CotizacionDialogo({
                 <div className="mt-2">
                   <EditarCliente cliente={cliente} columnas={2} onClientes={alEditarCliente}
                     onListo={() => setEditandoCliente(false)}
-                    titulo={<>
-                      <span aria-hidden>👤</span>{cliente.nombre}
-                      <span className="text-[14px] font-normal text-hueso/70">· se guarda en su ficha</span>
-                    </>} />
+                    titulo={<><span aria-hidden>👤</span>{cliente.nombre}</>} notaTitulo="· se guarda en su ficha" />
                 </div>
               </Dialogo>
             )}
@@ -3057,9 +3054,9 @@ export default function CotizacionDialogo({
                 <Dialogo titulo="Datos de facturación" onCerrar={() => setFacturaAbierta(false)} ancho="max-w-xl">
                   {/* En su marco de grupo (2026-11-22), con el nombre del cliente:
                       se sabe de quién es la ficha que se está llenando. */}
-                  <div className={`mt-2 ${marcoGrupo()} p-3`}>
-                  <p className={`flex items-center gap-2 ${TITULO_GRUPO}`}>
-                    <span aria-hidden>🧾</span>{cliente?.nombre ?? 'El cliente'}
+                  <div className={`mt-2 ${marcoGrupo('cielo')} p-3`}>
+                  <p className="flex flex-wrap items-center gap-2">
+                    <span data-banda-grupo="cielo" className={`${fichaTitulo('cielo')} ${FICHA_VENTANA} !normal-case`}><span aria-hidden>🧾</span>{cliente?.nombre ?? 'El cliente'}</span>
                     <span className="text-[14px] font-normal text-hueso/70">· se guarda en su ficha</span>
                   </p>
                   <div className="mt-3">{camposFactura}</div>

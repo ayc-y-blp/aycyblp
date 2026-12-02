@@ -31,7 +31,10 @@
  */
 import { useState } from 'react';
 import Dialogo from './Dialogo';
-import { marcoGrupo, marcoTarjeta, TITULO_GRUPO } from './TarjetaLista';
+import { marcoGrupo, marcoTarjeta, fichaTitulo, FICHA_VENTANA } from './TarjetaLista';
+
+/** Las tres secciones, con fichas del mismo ancho (regla de los títulos hermanos). */
+const FICHA = `${FICHA_VENTANA} w-[19rem]`;
 import {
   ARRIENDO_PROMO, beneficioDePromocion, rigePromocion, aplicarALineas, faltaAnticipacion, porPrecio, precioMasBajo,
   esFinDeSemana, type Promocion
@@ -93,7 +96,7 @@ export default function AplicarPromocion({ promociones, catalogo, invitados, fec
         </p>
       ) : (
         <div className={`${marcoGrupo('oro')} p-3`}>
-          <p className={TITULO_GRUPO}>Promociones activas</p>
+          <p className="flex"><span data-banda-grupo="oro" className={`${fichaTitulo('oro')} ${FICHA}`}><span aria-hidden>🎁</span>Promociones activas</span></p>
           <div role="radiogroup" aria-label="Promoción" className="mt-2 grid gap-2 lg:grid-cols-2">
             {activas.map((p) => {
               const es = elegida?.id === p.id;
@@ -122,8 +125,8 @@ export default function AplicarPromocion({ promociones, catalogo, invitados, fec
       )}
 
       {elegida && elegida.menus.length > 1 && (
-        <div className={`${marcoGrupo(false)} mt-3 p-3`}>
-          <p className={TITULO_GRUPO}>¿Qué menú?</p>
+        <div className={`${marcoGrupo('cielo')} mt-3 p-3`}>
+          <p className="flex"><span data-banda-grupo="cielo" className={`${fichaTitulo('cielo')} ${FICHA}`}><span aria-hidden>🍽</span>¿Qué menú?</span></p>
           <div role="radiogroup" aria-label="Menú" className="mt-2 flex flex-wrap gap-2">
             {elegida.menus.map((m) => (
               <button key={m} type="button" role="radio" aria-checked={m === menu} onClick={() => setMenu(m)}
@@ -136,8 +139,8 @@ export default function AplicarPromocion({ promociones, catalogo, invitados, fec
       )}
 
       {elegida && sinGente && (
-        <div className={`${marcoGrupo(false)} mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 p-3`}>
-          <p className={TITULO_GRUPO}>¿Para cuántas personas?</p>
+        <div className={`${marcoGrupo('ambar')} mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 p-3`}>
+          <p className="flex"><span data-banda-grupo="ambar" className={`${fichaTitulo('ambar')} ${FICHA}`}><span aria-hidden>👥</span>¿Para cuántas personas?</span></p>
           <div className="flex items-center gap-2">
             <button type="button" className="boton h-11 w-11 text-xl" aria-label="Una persona menos"
               onClick={() => setParaCuantos(Math.max(1, gente - 1))}>−</button>
