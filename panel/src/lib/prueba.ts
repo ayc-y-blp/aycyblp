@@ -29,6 +29,7 @@ import { ESTADO_PAGO, esPrivada } from './columnas.ts';
 import { leerConfigDe, aFilasConfig, aDiasSemana, deDiasSemana, aDescuentos, aFechas,
          POR_DEFECTO, CLAVES } from './config.ts';
 import { prepararLineas, esDiaPublico, clienteDe, conCliente, otrasAlternativas, grupoSinGanar, seCayo, enCarrera, lineaDeProducto, yaEstaEnLaCotizacion, cambiarCantidad,
+  invitadosSegunMenus, genteDeMenus, extrasDeMas,
          alternativasDe, letraDe, principalDe, sigueViva, vivasDelGrupo, faltaElegir, paraElLink,
          ESTADOS_A_MANO, productoDe, showDe, reglaShowDe, showQuedaBajoMinimo, showBajoMinimoDe,
          reglaArriendoDe, minimoDeArriendo, esPublicoParaArriendo, arriendoQuedaBajoMinimo, arriendoDe } from './cotizar.ts';
@@ -4795,16 +4796,28 @@ console.log('\nCotizaciones, fase 2');
     const cat2 = [...catalogo, nuevoProducto({ nombre: 'Niños', cotizacion: true })];
     const ls = [{ concepto: catalogo[0].nombre, cantidad: 40 }, { concepto: 'Niños', cantidad: 0 },
       { concepto: catalogo[1].nombre, cantidad: 40 }];
-    const a = cambiarCantidad(ls, 1, 10, cat2, 40);
-    ok(a[0].cantidad === 30 && a[1].cantidad === 10 && a[2].cantidad === 40,
-       'subir los niños a 10 deja el primer menú en 30, y la once no se toca');
-    ok(cambiarCantidad(a, 1, 4, cat2, 40)[0].cantidad === 36, 'bajarlos se los devuelve al primero');
-    const b = cambiarCantidad(ls, 1, 55, cat2, 40);
-    ok(b[0].cantidad === 0 && b[1].cantidad === 40, 'el primero nunca baja de cero');
-    ok(cambiarCantidad(ls, 0, 35, cat2, 40)[1].cantidad === 0, 'cambiar el primero no mueve a los demás');
-    ok(cambiarCantidad(ls, 1, 10, cat2, 0)[0].cantidad === 40, 'sin invitados no se reparte nada');
+    // **Desde el 2026-12-02 un segundo menú suma gente** y los invitados
+    // siguen a los menús (lo pidió el cliente): ya no se le resta al primero.
+    const a = cambiarCantidad(ls, 1, 10);
+    ok(a[0].cantidad === 40 && a[1].cantidad === 10 && a[2].cantidad === 40,
+       'subir los niños a 10 no toca al primer menú ni a la once');
+    ok(invitadosSegunMenus(a, cat2, 40) === 50, 'los invitados siguen a los menús: 40 + 10 niños son 50');
+    ok(invitadosSegunMenus(cambiarCantidad(a, 0, 30), cat2, 50) === 40,
+       'bajar el primero a 30 deja 40 invitados: "de los 40, 10 son niños"');
+    ok(invitadosSegunMenus(ls.filter((l) => l.concepto !== catalogo[0].nombre), cat2, 40) === 40,
+       'sin gente en los menús, los invitados se quedan como estaban');
+    ok(invitadosSegunMenus([ls[0], ls[2]], cat2, 25) === 40,
+       'cambiar los invitados a mano no mueve los menús; tocar un menú los vuelve a igualar');
+    ok(genteDeMenus(ls, cat2) === 40, 'la once no es gente: solo los menús suman');
+    ok(cambiarCantidad(ls, 1, -3)[1].cantidad === 0 && cambiarCantidad(ls, 1, 2.6)[1].cantidad === 3,
+       'una cantidad nunca baja de cero y va en enteros');
+    ok(extrasDeMas(ls, cat2, 30).map((e) => e.concepto).join() === catalogo[1].nombre
+       && extrasDeMas(ls, cat2, 40).length === 0 && extrasDeMas(ls, cat2, 0).length === 0,
+       'la once para 40 con 30 invitados se avisa; para todos, o sin invitados, no');
+    ok(extrasDeMas([{ concepto: catalogo[0].nombre, cantidad: 50 }], cat2, 30).length === 0,
+       'un menú con más gente no es un extra de más: eso lo dice el aviso de los menús');
     const once = [{ concepto: catalogo[1].nombre, cantidad: 10 }];
-    const ocho = cambiarCantidad(once, 0, 8, cat2, 10)[0];
+    const ocho = cambiarCantidad(once, 0, 8)[0];
     ok(ocho.cantidad === 8, '8 onces para 10 invitados');
     ok(prepararLineas([{ ...lineaDeProducto(catalogo[1], 'PRE-1', 10, 8000), ...ocho }], catalogo, 10, false)[0].cantidad === 8,
        'al guardar, las 8 onces quedan en 8 y no vuelven a 10');

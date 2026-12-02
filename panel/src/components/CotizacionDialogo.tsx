@@ -40,6 +40,7 @@ import {
 } from '@/lib/presupuestos';
 import {
   prepararLineas, esDiaPublico, lineaDeProducto, yaEstaEnLaCotizacion, productoDe, showDe, cambiarCantidad,
+  invitadosSegunMenus, extrasDeMas,
   alternativasDe, letraDe, grupoDe, vivasDelGrupo, sigueViva, paraElLink,
   MOTIVOS_PERDIDA, aplicaReglaShow, minimoShowEnLinea, enCarrera, type ReglaShow,
   arriendoDelDia, personasParaMinimos, enFormaDeLinea, conMinimoShow, conMinimoArriendo, type ReglaArriendo
@@ -156,6 +157,9 @@ export interface DatosCotizar {
 /** El 4 se llamaba *Enviar* y ahí no se manda nada solo: tiene el documento,
  *  el pago, el contrato y el cierre (2026-11-11). Mandarla es un botón más. */
 const PASOS = ['Cliente', 'Evento', 'Productos', 'Envío', 'Contrato'] as const;
+/** El aviso ámbar de la gente del paso 3: menús que no calzan, o extras para más gente (2026-12-02). */
+const CLASE_AVISO_GENTE = 'flex flex-wrap items-center gap-1.5 rounded border border-ambar/50 bg-ambar/5 px-3 py-2 '
+  + 'text-[14px] font-semibold text-ambar-texto lg:py-1';
 const TIPOS_EVENTO = ['Cumpleaños', 'Matrimonio', 'Empresa', 'Paseo', 'Otro'];
 
 /** Qué es ese día, en palabras, para el paso 2. */
@@ -948,13 +952,26 @@ export default function CotizacionDialogo({
     );
   };
 
+  /**
+   * **Las líneas cambian y los invitados siguen a los menús** (2026-12-02, lo
+   * pidió el cliente: *"si simplemente agrego más productos o quito
+   * productos, se correlaciona con el número de asistentes en paso 2"*). Lo
+   * usan agregar, quitar, − y + y aplicar una promoción: lo que puede cambiar
+   * la gente de los menús. Cambiar los invitados a mano en el paso 2 no mueve
+   * los menús (`invitadosSegunMenus()`).
+   */
+  const ponerLineas = (nuevas: typeof vistas) => {
+    setLineas(nuevas);
+    setInvitados(invitadosSegunMenus(nuevas, datos.menus, invitados));
+  };
+
   const agregar = (m: Menu) => {
     // Una sola vez por cotización: ver `yaEstaEnLaCotizacion()`.
     if (yaEstaEnLaCotizacion(vistas, m.nombre)) return;
     // En UF, el precio en pesos lo pone `prepararLineas()` con la UF de la
     // cotización; si todavía no tiene, se pide la de hoy.
     const precio = m.moneda === MONEDA.uf ? 0 : Math.round(precioParaCotizar(m));
-    setLineas([...vistas, lineaDeProducto(m, p?.id ?? '', invitados, precio, enMenus)]);
+    ponerLineas([...vistas, lineaDeProducto(m, p?.id ?? '', invitados, precio, enMenus)]);
     if (m.moneda === MONEDA.uf && !uf) void traerUF();
   };
   const hayUF = vistas.some((l) => l.precioUF > 0);
@@ -965,7 +982,7 @@ export default function CotizacionDialogo({
    * (`aplicarALineas()`). Todo queda editable.
    */
   const aplicarPromocion = (promo: Promocion, menu: string) => {
-    setLineas(aplicarALineas(promo, menu, invitados, p?.id ?? '', datos.menus, vistas).lineas);
+    ponerLineas(aplicarALineas(promo, menu, invitados, p?.id ?? '', datos.menus, vistas).lineas);
     setPromocion(promo.id);
     const b = beneficioDePromocion(promo, invitados, fechaReal);
     if (b.descuento) setDescuento(b.descuento);
@@ -1792,18 +1809,36 @@ export default function CotizacionDialogo({
     </>
   );
 
-  /** Que los menús sumen los invitados: en verde si calzan, en ámbar si no. No bloquea. */
-  const avisoMenus = invitados > 0 && enMenus > 0 && enMenus !== invitados ? (
-    <p className="rounded border border-ambar/50 bg-ambar/5 px-3 py-2 text-[14px] font-semibold text-ambar-texto lg:py-1">
+  /**
+   * Que los menús sumen los invitados: en verde si calzan, en ámbar si no. No
+   * bloquea. **Desde el 2026-12-02 los invitados siguen a los menús**, así que
+   * no calzan solo si se cambiaron a mano en el paso 2 (o en una cotización de
+   * antes): tocar un menú los vuelve a igualar, y eso lo dice el `?`.
+   */
+  const lineaMenus = invitados > 0 && enMenus > 0 && enMenus !== invitados ? (
+    <p className={CLASE_AVISO_GENTE}>
       Los menús suman {enMenus} {enMenus === 1 ? 'persona' : 'personas'} y los
-      invitados son {invitados}.{' '}
-      {enMenus > invitados ? 'Baja la cantidad de algún menú.' : `Faltan ${invitados - enMenus} en los menús.`}
+      invitados del paso 2 son {invitados}. <AyudaCorta tema="invitados" />
     </p>
   ) : invitados > 0 && enMenus === invitados ? (
     <p className="text-[14px] font-semibold text-verde-texto">
       ✓ Los menús suman los {invitados} invitados.
     </p>
   ) : null;
+  /**
+   * **Los extras por persona que van para más gente que los invitados**
+   * (2026-12-02, lo eligió el cliente): la once para 20 cuando ahora son 15.
+   * No se bajan solos (`extrasDeMas()`).
+   */
+  const deMas = extrasDeMas(vistas, datos.menus, invitados);
+  const lineaExtras = deMas.length === 0 ? null : (
+    <p className={CLASE_AVISO_GENTE}>
+      {deMas.length === 1
+        ? `${deMas[0].concepto} va para ${deMas[0].cantidad} y los invitados son ${invitados}.`
+        : `${deMas.slice(0, -1).map((e) => e.concepto).join(', ')} y ${deMas[deMas.length - 1].concepto} van para más que los ${invitados} invitados.`}
+    </p>
+  );
+  const avisoMenus = lineaMenus || lineaExtras ? <>{lineaMenus}{lineaExtras}</> : null;
 
   const hitoEnvio: React.ReactNode = !p || cancelada || noQuedo ? null
     : ganada ? (
@@ -2389,6 +2424,10 @@ export default function CotizacionDialogo({
         {/* ---------- 3. Productos ---------- */}
         {paso === 3 && (
           <div className="space-y-4 lg:space-y-2">
+            {/* **El cupo del día, también acá** (2026-12-02, lo eligió el
+                cliente): desde que los invitados siguen a los menús, la gente
+                se cambia en este paso, y el aviso rojo salía solo en el 2. */}
+            {avisoCupo}
             {cotizables.length === 0 ? (
               <p className="rounded border border-ambar/50 bg-ambar/5 p-3 text-[14px]">
                 Ningún producto está marcado “se puede cotizar”. Márcalos en <a href="/menus"
@@ -2576,7 +2615,7 @@ export default function CotizacionDialogo({
                         ) : arriendoFijo ? null : (
                           <button type="button" className="boton hover:border-rojo-fuerte hover:text-rojo-texto
                                                            lg:col-start-6 lg:row-start-1"
-                            onClick={() => setLineas(vistas.filter((_, k) => k !== i))}>Quitar</button>
+                            onClick={() => ponerLineas(vistas.filter((_, k) => k !== i))}>Quitar</button>
                         )}
                       </div>
                       {!esShowIncluido && (
@@ -2587,17 +2626,16 @@ export default function CotizacionDialogo({
                           {(!prod || prod.cobro !== COBRO.fijo) && (
                           <Campo etiqueta="Cantidad" ancho="w-auto lg:col-start-2 lg:row-start-1" rotuloClase="lg:sr-only">
                             {/* − y + grandes, y el número se puede escribir. En un
-                                menú, lo que sube se le resta al primero
-                                (`cambiarCantidad()`). */}
+                                menú, los invitados del paso 2 siguen a la suma
+                                (`ponerLineas()`, 2026-12-02). */}
                             <div className="flex items-center gap-2">
                               <button type="button" className="boton h-11 w-11 text-xl" aria-label="Uno menos"
-                                onClick={() => setLineas(cambiarCantidad(vistas, i, l.cantidad - 1, datos.menus, invitados))}>−</button>
+                                onClick={() => ponerLineas(cambiarCantidad(vistas, i, l.cantidad - 1))}>−</button>
                               <input type="number" min={0} value={l.cantidad}
-                                onChange={(e) => setLineas(cambiarCantidad(vistas, i,
-                                  Number(e.target.value) || 0, datos.menus, invitados))}
+                                onChange={(e) => ponerLineas(cambiarCantidad(vistas, i, Number(e.target.value) || 0))}
                                 className={`${ENTRADA} h-11 !w-20 text-center text-[17px] font-bold`} />
                               <button type="button" className="boton h-11 w-11 text-xl" aria-label="Uno más"
-                                onClick={() => setLineas(cambiarCantidad(vistas, i, l.cantidad + 1, datos.menus, invitados))}>+</button>
+                                onClick={() => ponerLineas(cambiarCantidad(vistas, i, l.cantidad + 1))}>+</button>
                             </div>
                           </Campo>
                           )}
@@ -2736,7 +2774,7 @@ export default function CotizacionDialogo({
                 menú nuevo toma solo los que faltan; si igual no calzan, se
                 dice en ámbar, sin bloquear: puede que cambien los invitados. */}
             {/* En el computador este aviso va en el pie, junto a *volver*. */}
-            {avisoMenus && <div className="lg:hidden">{avisoMenus}</div>}
+            {avisoMenus && <div className="space-y-2 lg:hidden">{avisoMenus}</div>}
 
             {/* Las cuentas, como en una cotización: neto, descuento, IVA y total.
                 Al pie del grupo de lo cotizado, bajo una raya, como el total

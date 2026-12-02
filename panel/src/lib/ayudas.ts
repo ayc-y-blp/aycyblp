@@ -1009,6 +1009,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'Aparecen los productos marcados "Se puede cotizar" en Productos, con el precio que proponen: arriba los menús, abajo los extras y el arriendo.',
       'Cada producto va una sola vez: ya agregado, su botón queda apagado con un ✓ y la cantidad se cambia en su línea.',
+      'Los menús son la gente: al subir, bajar, agregar o quitar uno, los invitados del paso 2 quedan con la suma de los menús. Si con eso se pasa del cupo del día, aquí sale el aviso rojo.',
       'El precio se cambia en la línea: es parte de la negociación. "Otra línea" es para algo que no está en el catálogo.',
       '📝, en cada línea: qué incluye ese producto, lo que dicen la cotización y el contrato. Nace con el texto del producto y se cambia ahí, solo para esta cotización. 📝 ✎, en dorado, es que ya se cambió.',
       'En un día privado con poca gente, el show ecuestre tiene un precio mínimo (Configuración → Extras y arriendo). Si no va, quítalo.',
@@ -1129,7 +1130,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Los invitados',
     texto: [
       'La cantidad de personas completa, adultos y niños.',
-      'Los menús se reparten este número; la once y el desayuno nacen con todos y se ajustan con − y +.'
+      'Al subir, bajar, agregar o quitar un menú en el paso 3, este número queda con la suma de los menús. Cambiarlo aquí a mano no mueve los menús.',
+      'La once, el desayuno y lo demás por persona nacen con todos y se ajustan con − y +. Si quedan para más gente que los invitados, el paso 3 lo avisa.'
     ]
   },
   simulador: {
