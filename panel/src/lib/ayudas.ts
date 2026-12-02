@@ -946,6 +946,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'El panel busca en Fudo la venta de la mesa que dice la reserva, ese día: el total, lo pagado por cada medio y la propina.',
       'Si la reserva tiene varias mesas, suma las ventas de todas y debajo dice cuánto lleva cada una. Una mesa sin venta se nombra.',
+      'La anfitriona elige las mesas y ve la venta. Pasarla al panel —usar su total como valor final, o cargar la reserva— es de la encargada de turno hacia arriba.',
       '«Usar como valor final» copia el total de Fudo al valor final de la reserva; se guarda con su botón.',
       '«Cargar la reserva en Fudo» agrega a la mesa abierta los menús de la reserva con el precio que corresponde: el acordado, el anotado o el del local, y $0 si ya pagó. Primero muestra la lista y se confirma. La mesa la abre el garzón en Fudo, como siempre: el panel no puede abrirla. Una reserva se carga una sola vez.',
       'Si un producto se llama distinto en Fudo, su nombre de allá se escribe en Productos, en «En Fudo».'

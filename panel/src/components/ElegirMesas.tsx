@@ -6,10 +6,11 @@
  * distintas mesas… tenemos que tener la posibilidad de marcar más mesas a una
  * reserva"*; eligió *botones con las mesas de Fudo*).
  *
- * - Cada mesa elegida es una ficha con su ✕, y ***+ Mesa*** abre las teclas con
- *   las mesas que existen en Fudo, por salón: se marcan varias. En el computador
- *   flota bajo el botón, sin empujar la página (como `FiltroConBuscador`); en
- *   el celular va en la página, a todo el ancho (flotando se salía del borde).
+ * - Cada mesa elegida es una ficha con su ✕, y ***+ Mesa*** abre **una ventana**
+ *   con las mesas que existen en Fudo, por salón: se marcan varias y *Listo*
+ *   las deja. **Es una ventana y no una caja que flota** (2026-12-01, lo marcó
+ *   el cliente con una foto): flotando bajo el botón, la tarjeta de la reserva
+ *   la recortaba y no se veían todos los salones.
  * - **Una mesa que ya tiene otra reserva ese día va marcada con su nombre y se
  *   puede elegir igual** (lo decidió el cliente): dos grupos pueden compartir
  *   una mesa larga.
@@ -18,7 +19,7 @@
  *   *11, 12*.
  *
  * Se guarda en la misma columna `Mesa`, separadas por coma (`juntarMesas()`).
- * `onCambio` se llama **al cerrar las teclas** o al quitar una ficha, no en
+ * `onCambio` se llama **con *Listo*** o al quitar una ficha, no en
  * cada toque: donde se guarda solo, es una sola escritura.
  *
  * **`siempreAbierto`** (2026-12-01, lo pidió el cliente: *"elegir mesa
@@ -27,9 +28,11 @@
  * fichas, ni *Listo*. Marca y desmarca sobre `valor` y avisa en cada toque
  * (`onCambio`): quien la usa guarda cuando corresponde. Es lo que abre
  * *🍽 Elegir mesa* de la tarjeta (`PanelMesa`) y el paso *Llegó* de la
- * Recepción.
+ * Recepción. **Ese modo no abre la ventana**: sus teclas van en la página,
+ * que es donde quien lo usa las pone.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import Dialogo from './Dialogo';
 import { mesasEscritas, juntarMesas, textoDeMesa, esLaMesa, type MesaFudo } from '@/lib/fudoVentas';
 
 interface Tomada { mesa: string; nombre: string; id?: string }
@@ -50,7 +53,7 @@ export const olvidarMesas = (fecha: string) => { memoria.delete(fecha); };
 
 const FICHA = 'inline-flex min-h-[36px] items-center gap-1 rounded-full border-2 border-hueso/30 px-2.5 text-[14px] font-bold';
 
-export default function ElegirMesas({ valor, onCambio, fecha = '', propia, nombre, derecha = false, siempreAbierto = false, className = '' }: {
+export default function ElegirMesas({ valor, onCambio, fecha = '', propia, nombre, siempreAbierto = false, className = '' }: {
   /** Lo guardado: *"11, 12"*. */
   valor: string;
   /** `deTecla`: el cambio vino de apretar una tecla (no de escribir). */
@@ -61,8 +64,6 @@ export default function ElegirMesas({ valor, onCambio, fecha = '', propia, nombr
   propia?: string;
   /** De quién es la reserva, para el nombre accesible. */
   nombre?: string;
-  /** Las teclas se abren hacia la izquierda (el botón está al borde derecho). */
-  derecha?: boolean;
   /** Solo las teclas, a la vista, y `onCambio` en cada toque (ver arriba). */
   siempreAbierto?: boolean;
   className?: string;
@@ -71,31 +72,17 @@ export default function ElegirMesas({ valor, onCambio, fecha = '', propia, nombr
   const [abierto, setAbierto] = useState(false);
   const [borrador, setBorrador] = useState<string[]>([]);
   const [otra, setOtra] = useState('');
-  const caja = useRef<HTMLDivElement>(null);
-  const cerradoEn = useRef(0);
 
   useEffect(() => { let vivo = true; void mesasDe(fecha).then((d) => vivo && setDatos(d)); return () => { vivo = false; }; }, [fecha]);
 
   const elegidas = mesasEscritas(valor);
-  const cerrar = (guardar = true) => {
+  /** *Listo* de la ventana: guarda lo marcado, y lo escrito en *Otra* si quedó algo. */
+  const listo = () => {
     setAbierto(false);
-    cerradoEn.current = Date.now();
-    if (!guardar) return;
     const nuevo = juntarMesas(otra.trim() ? [...borrador, otra.trim()] : borrador);
     setOtra('');
     if (nuevo !== juntarMesas(elegidas)) { olvidarMesas(fecha); onCambio(nuevo); }
   };
-  // Tocar fuera o Escape cierra y guarda lo marcado: es lo que se ve elegido.
-  const cerrarRef = useRef(cerrar);
-  cerrarRef.current = cerrar;
-  useEffect(() => {
-    if (!abierto) return;
-    const fuera = (e: MouseEvent) => { if (caja.current && !caja.current.contains(e.target as Node)) cerrarRef.current(); };
-    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); cerrarRef.current(); } };
-    document.addEventListener('mousedown', fuera);
-    document.addEventListener('keydown', tecla, true);
-    return () => { document.removeEventListener('mousedown', fuera); document.removeEventListener('keydown', tecla, true); };
-  }, [abierto]);
 
   // Sin las mesas de Fudo, el campo de siempre. Siempre abierto, se escribe y
   // avisa en cada letra: quien lo usa lo junta al guardar.
@@ -190,7 +177,7 @@ export default function ElegirMesas({ valor, onCambio, fecha = '', propia, nombr
   }
 
   return (
-    <div ref={caja} className={`relative flex flex-wrap items-center gap-1.5 ${className}`} data-mesas>
+    <div className={`flex flex-wrap items-center gap-1.5 ${className}`} data-mesas>
       {elegidas.map((m) => (
         <span key={m} className={FICHA}>
           Mesa {m}
@@ -198,32 +185,30 @@ export default function ElegirMesas({ valor, onCambio, fecha = '', propia, nombr
             onClick={() => { olvidarMesas(fecha); onCambio(juntarMesas(elegidas.filter((x) => x !== m))); }}>✕</button>
         </span>
       ))}
-      <button type="button" aria-expanded={abierto} className="boton min-h-[44px] px-3 !font-semibold"
+      <button type="button" aria-haspopup="dialog" className="boton min-h-[44px] px-3 !font-semibold"
         aria-label={nombre ? `Elegir las mesas de ${nombre}` : 'Elegir las mesas'}
-        onClick={() => {
-          if (abierto) { cerrar(); return; }
-          if (Date.now() - cerradoEn.current < 300) return;
-          setBorrador(elegidas); setAbierto(true);
-        }}>
+        onClick={() => { setBorrador(elegidas); setOtra(''); setAbierto(true); }}>
         {elegidas.length ? '+ Otra mesa' : '+ Elegir mesa'}
       </button>
       {abierto && (
-        <div role="dialog" aria-label="Las mesas"
-          className={`mt-1 w-full basis-full rounded-xl border-[3px] border-oro bg-panel p-2.5 text-left shadow-xl sm:absolute sm:top-full sm:z-40 sm:w-[22rem] ${derecha ? 'sm:right-0' : 'sm:left-0'}`}>
-          {teclas}
-          <div className="flex items-center gap-2">
-            <label className="flex min-w-0 flex-1 items-center gap-2 text-[14px] font-semibold">
-              Otra
-              <input type="text" value={otra} maxLength={30} placeholder="que no esté acá"
-                className="h-11 min-w-0 flex-1 rounded border-2 border-hueso/25 bg-tinta px-2 text-[15px] font-normal focus:border-oro focus:outline-none"
-                onChange={(e) => setOtra(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); cerrar(); } }} />
-            </label>
-            <button type="button" className="boton min-h-[44px] px-4 !font-bold" onClick={() => cerrar()}>
-              Listo{borrador.length + (otra.trim() ? 1 : 0) > 0 ? ` · ${borrador.length + (otra.trim() ? 1 : 0)}` : ''}
-            </button>
+        <Dialogo titulo={nombre ? `Las mesas de ${nombre}` : 'Las mesas'} onCerrar={() => setAbierto(false)} ancho="max-w-2xl">
+          <div className="text-left" data-teclas-mesas>
+            {teclas}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <label className="flex min-w-[12rem] flex-1 items-center gap-2 text-[14px] font-semibold">
+                Otra
+                <input type="text" value={otra} maxLength={30} placeholder="que no esté acá"
+                  className="h-11 min-w-0 flex-1 rounded border-2 border-hueso/25 bg-tinta px-2 text-[15px] font-normal focus:border-oro focus:outline-none"
+                  onChange={(e) => setOtra(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); listo(); } }} />
+              </label>
+              <button type="button" className="boton min-h-[44px] px-4" onClick={() => setAbierto(false)}>Cancelar</button>
+              <button type="button" className="boton-relleno min-h-[44px] px-5 !font-bold" onClick={listo}>
+                Listo{borrador.length + (otra.trim() ? 1 : 0) > 0 ? ` · ${borrador.length + (otra.trim() ? 1 : 0)}` : ''}
+              </button>
+            </div>
           </div>
-        </div>
+        </Dialogo>
       )}
     </div>
   );

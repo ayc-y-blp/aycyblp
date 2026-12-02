@@ -92,6 +92,7 @@ interface Datos {
   cobrar?: boolean;
   /** Si anota reservas de hoy desde acá (2026-11-28): la anfitriona y quien ya anota. */
   anotar?: boolean;
+  confirmaFudo?: boolean;
   menus?: string[];
   catalogo?: Menu[];
 }
@@ -379,7 +380,7 @@ export default function RecepcionVista() {
                   {!noVino && <IngresoFudo ingreso={r.ingreso} />}
                   {vino && (
                     <MesaReserva r={r} fecha={d.fecha} reservadas={reservadas} opciones={r.opciones ?? []} preciosLista={preciosDelLocal} editable={!bloqueada} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
-                      cobrar={!!d.cobrar} revisado={!!r.cobroRevisado} />
+                      cobrar={!!d.cobrar} revisado={!!r.cobroRevisado} confirmaFudo={!!d.confirmaFudo} />
                   )}
                   {!bloqueada && (
                     <div className="flex flex-wrap gap-2">

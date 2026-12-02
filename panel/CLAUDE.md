@@ -601,9 +601,16 @@ ya tomada salga **marcada pero se pueda elegir**.
   formulario de una reserva, *La mesa* (página del día y Recepción) y *✎
   Editar* de la anfitriona. Cada mesa elegida es una ficha con su ✕;
   ***+ Elegir mesa*** / ***+ Otra mesa*** abre las teclas con las mesas de Fudo
-  por salón, y se marcan varias. Se cierra con *Listo*, Escape o tocando fuera,
-  **y recién ahí guarda** (una sola escritura). En el computador flota bajo el
-  botón; en el celular va en la página, a todo el ancho.
+  por salón, y se marcan varias. **Se abren en una ventana** (`Dialogo`):
+  *Listo* guarda (una sola escritura); *Cancelar*, Escape o tocar fuera no
+  cambian nada. **Nació como una caja que flotaba bajo el botón y el cliente
+  la marcó con una foto el mismo día**: la tarjeta de la reserva la recortaba
+  y con sus salones (Barra, Salón y más) no se veían todos. En el ejemplo
+  había solo dos salones; ahora el Fudo de mentira trae cinco. **La ventana no
+  está en `ESCENAS`**: `npm run ventanas` corre sin Fudo, y sin Fudo no hay
+  teclas; con cinco salones mide 650px de alto a 1280 y se desliza en el
+  celular. **El modo `siempreAbierto`** (`PanelMesa` y el paso *Llegó*,
+  PR #425) **no abre la ventana**: sus teclas van en la página, como antes.
 - **Una mesa que ya tiene otra reserva ese día** va con borde punteado ámbar y
   el primer nombre de esa reserva; al marcarla dice *La 11 ya la tiene Martín
   Araya: quedan compartiéndola*. No se bloquea.
@@ -627,6 +634,15 @@ ya tomada salga **marcada pero se pueda elegir**.
   su venta.**
 - ***Cargar la reserva en Fudo*** (sigue apagado) carga en una sola mesa: la
   primera que esté abierta.
+- **La anfitriona elige las mesas igual que todos; pasar lo de Fudo al panel
+  es de la encargada de turno hacia arriba** (el mismo día, lo pidió el
+  cliente: *"ella tiene que poder editar las mesas de esta forma… confirmar que
+  se ingresan los datos desde Fudo al panel, esto queda en mano de la encargada
+  de turnos"*; eligió *solo el botón de Fudo*). La anfitriona ve la venta y
+  *↻ Traer de Fudo*; **no tiene *Usar $X como valor final* ni *Cargar la
+  reserva en Fudo*** (`confirmaFudo` de `MesaReserva`: quien tiene `equipo`), y
+  `/api/fudo/cargar` pide `equipo` en vez de `asistencia`. El valor final a
+  mano lo sigue escribiendo, como antes. Ningún permiso nuevo. PR #422.
 - **Lecturas de Google**: una (Reservas) al abrir una pantalla con las teclas,
   solo con Fudo encendido; se recuerda 30 segundos por día. **Ningún permiso ni
   columna.** **Ayuda**: `numeroMesa`, `fudoMesa` y `fudoDelDia`.

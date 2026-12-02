@@ -29,13 +29,15 @@ const pesos = (n: number) => '$' + Math.round(n).toLocaleString('es-CL');
  *   reserva, no carga de nuevo (409).
  *
  * **Escribe solo en producción** (`fudoEscribe()`): en una versión de prueba
- * responde con lo que cargaría y `prueba: true`. Lo pueden quienes marcan quién
- * vino (`asistencia`), y queda en la bitácora.
+ * responde con lo que cargaría y `prueba: true`. Lo puede quien planifica el
+ * equipo (`equipo`: la encargada de turno hacia arriba), y queda en la bitácora.
  *
  * Lecturas de Google: una tanda (Reservas, Menús, Presupuestos y sus líneas).
  */
 export const POST = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HOJA_LINEAS], async function POST(req: Request) {
-  const no = await exigir(req, 'asistencia');
+  // **Lo confirma la encargada de turno hacia arriba** (`equipo`, 2026-12-01, lo
+  // decidió el cliente): la anfitriona elige las mesas y ve la venta, no carga.
+  const no = await exigir(req, 'equipo');
   if (no) return no;
   if (!fudoEncendido() || empresaActual().id !== laCasa().id) {
     return NextResponse.json({ error: 'Fudo no está conectado.' }, { status: 409 });

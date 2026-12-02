@@ -989,8 +989,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   Fudo por salón; una ya tomada ese día sale marcada con su nombre y se puede
   compartir. La venta de la reserva es la suma de sus mesas, y para cerrar el
   día cada mesa anotada tiene que tener su venta. Misma columna `Mesa`,
-  separadas por coma. Ver `panel/CLAUDE.md`, "Una reserva puede tener varias
-  mesas".
+  separadas por coma. **La anfitriona elige las mesas igual; usar el total de
+  Fudo como valor final y cargar la reserva en Fudo es de la encargada de turno
+  hacia arriba** (PR #422). Ver `panel/CLAUDE.md`, "Una reserva puede tener
+  varias mesas".
 - **El botón *⇄ Ir a Asados y Corderos* se ve en producción** (01-12-2026, lo
   preguntó el cliente): porque `AYC_GOOGLE_SHEET_ID` está en Production y la
   cuenta tiene rol allá. Dijo *"déjalo como es"*.

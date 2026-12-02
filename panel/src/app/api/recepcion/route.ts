@@ -109,6 +109,9 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
       // el cliente): la anfitriona (solo hoy) y quien ya anota reservas. Con
       // los menús del sitio y sus precios, que son públicos.
       anotar: quien.rol === ROL.anfitrion || puede(quien.rol, 'anotar'),
+      // Pasar lo de Fudo al panel —usar su total, cargar la reserva— es de la
+      // encargada de turno hacia arriba (2026-12-01); la anfitriona lo ve.
+      confirmaFudo: puede(quien.rol, 'equipo'),
       menus: delSitio,
       // Con el show (2026-11-28): su precio propone el del show a la carta.
       catalogo: menus.filter((m) => m.activo && (paraReservar(menus).includes(m) || m.tipo === TIPO_PRODUCTO.show))
