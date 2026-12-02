@@ -51,6 +51,14 @@ más abajo; esto es la lista para revisar.
   el sitio, el del sitio, que salen del chequeo de Vercel del PR—, junto con las
   capturas. **La única excepción** es un cambio chico que el cliente ya mandó a
   mergear directo (*"luego mergea"*): ahí se mergea y se avisa.
+  **Y apenas existe, se manda** (regla del cliente, 2026-12-02: *"pon de regla
+  una vez por siempre que apenas que haya nuevo link de prueba, mándalo, sin
+  preguntar, en todos los chats"*): en cuanto se abre el PR y Vercel entrega la
+  dirección de la versión de prueba, **se le manda el link en ese mismo
+  mensaje**, sin esperar a que lo pida, sin preguntar si lo quiere y sin
+  esperar a las capturas ni a que terminen las pruebas. Si todavía está
+  construyendo, se dice *"está armándose"*; las capturas y el *"¿mergeo?"* van
+  después. Vale para todos los chats y todos los proyectos.
 - Cada cambio deja escrito en este archivo —o en `panel/CLAUDE.md`— qué
   cambió y por qué.
 - **Mostrar sin preguntar** (regla del cliente, 2026-11-12): todo cambio

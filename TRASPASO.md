@@ -2142,6 +2142,8 @@ misma pasada.
 - **El link de prueba, siempre** (25-11-2026): cada cambio terminado va con el
   link de la versión de prueba y las capturas, salvo uno chico que el cliente ya
   mandó a mergear directo.
+  **Apenas existe el link, se manda** (02-12-2026), sin preguntar y sin esperar
+  a las capturas ni a las pruebas.
 - **No inventar datos del negocio** (precios, horarios, capacidades,
   direcciones): si falta, se pide; mejor un hueco visible que algo plausible
   y falso.

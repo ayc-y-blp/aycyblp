@@ -70,6 +70,9 @@ decisión, actualizar también `TRASPASO.md`.
 ## 6. Preguntar el merge (siempre)
 
 Mandar **las capturas y el link de la preview** y preguntar *"¿mergeo?"*.
+**Apenas hay un link de prueba nuevo, se manda** —en el mismo mensaje en que se abre el PR,
+sin que lo pidan, sin preguntar y sin esperar a las capturas ni a las pruebas; si todavía
+está construyendo, se dice—.
 **El link de prueba va siempre** (el del panel y, si toca el sitio, el del sitio:
 salen del chequeo del hosting en el PR); la única excepción es un cambio chico que
 el cliente ya mandó a mergear directo.
