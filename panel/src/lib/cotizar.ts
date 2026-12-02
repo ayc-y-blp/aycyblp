@@ -11,7 +11,7 @@
 import { normalizar, estaCerrado, esPrivada } from './columnas.ts';
 import { canonizar, TIPO_PRODUCTO, IVA_PRECIO, MONEDA, COBRO, textosDelProducto, type Menu } from './menus.ts';
 import {
-  normalizarLineas, ESTADO_PRESUPUESTO, estadoNormal, IVA,
+  normalizarLineas, ESTADO_PRESUPUESTO, estadoNormal, IVA, juntarLinks,
   type LineaEntrante, type LineaPresupuesto, type Presupuesto
 } from './presupuestos.ts';
 import type { Cliente } from './clientes.ts';
@@ -562,6 +562,30 @@ export function alternativasDe<T extends Pick<Presupuesto, 'id' | 'grupo'>>(p: T
   if (!del.some((x) => x.id === p.id)) del.push(p);
   // En el orden en que se crearon: el id lleva la hora.
   return del.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/**
+ * **Qué pasa al borrar una alternativa** (2026-12-02, lo pidió el cliente: *"uno
+ * prepara dos o tres alternativas pero al final el cliente decide antes y solo
+ * se debe poder borrar la alternativa para que no aparezca en la cotización"*;
+ * eligió borrarla de verdad). `null` si es la única: entonces se borra la
+ * cotización entera, como siempre.
+ *
+ * - **`queda`**: la que recibe lo suyo y donde sigue la ventana. La ganada si
+ *   hay; si no, la primera que sigue en carrera; si no, la primera.
+ * - **`otrosLinks`**: el `Otros links` de la que queda, con el token de la
+ *   borrada (y los que ella ya juntaba): el link que el cliente tiene sigue
+ *   abriendo la cotización (`porToken()`).
+ *
+ * Sus pagos pasan a la que queda: son del evento, como al ganar.
+ */
+export function alBorrarAlternativa<T extends Pick<Presupuesto, 'id' | 'grupo' | 'token' | 'otrosLinks' | 'idReserva' | 'estado'>>(
+  p: T, lista: T[]
+): { queda: T; otrosLinks: string } | null {
+  const otras = alternativasDe(p, lista).filter((x) => x.id !== p.id);
+  if (!otras.length) return null;
+  const queda = otras.find((x) => !!x.idReserva) ?? otras.find((x) => sigueViva(x)) ?? otras[0];
+  return { queda, otrosLinks: juntarLinks(queda.token, queda.otrosLinks, p.token, p.otrosLinks) };
 }
 
 /** La letra de una alternativa (A, B, C…), o vacío si es la única. */

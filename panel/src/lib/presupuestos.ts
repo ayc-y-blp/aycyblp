@@ -300,7 +300,15 @@ export const COL_PRESUPUESTOS = {
    * línea de $44.000 queda en $44.000), y el pie dice un solo total. La marca
    * cualquiera que cotiza.
    */
-  sinIva: 'Sin IVA'
+  sinIva: 'Sin IVA',
+  /**
+   * **Los links de las alternativas que se borraron** (2026-12-02, lo pidió
+   * el cliente: *"uno prepara dos o tres alternativas pero al final el cliente
+   * decide antes y solo se debe poder borrar la alternativa"*). Al borrar una,
+   * su token pasa a la que queda, separado con `|`: así el link que el
+   * cliente ya tiene sigue abriendo la cotización (`porToken()`).
+   */
+  otrosLinks: 'Otros links'
 } as const;
 
 /** Una fila por línea cotizada. También por nombre de columna. */
@@ -511,6 +519,8 @@ export interface Presupuesto {
   promocion?: string;
   /** Sin IVA en esta cotización: ver `COL_PRESUPUESTOS.sinIva`. */
   sinIva?: boolean;
+  /** Tokens de alternativas borradas que abren esta: ver `COL_PRESUPUESTOS.otrosLinks`. */
+  otrosLinks?: string;
   exclusividad?: string;
   diaPausado?: string;
   /** La comisión congelada del vendedor: *"285000 · cómo se calculó"*. */
@@ -1188,7 +1198,25 @@ export function folioDe(p: Pick<Presupuesto, 'id'>): string {
 export function porToken(lista: Presupuesto[], token: string): Presupuesto | null {
   const t = String(token ?? '').trim();
   if (!t) return null;
-  return lista.find((p) => p.token && p.token === t) ?? null;
+  // **El link de una alternativa borrada abre la que quedó** (2026-12-02,
+  // `COL_PRESUPUESTOS.otrosLinks`): el cliente puede tener ese link.
+  return lista.find((p) => p.token && p.token === t)
+    ?? lista.find((p) => linksDe(p.otrosLinks).includes(t)) ?? null;
+}
+
+/** Los tokens guardados en `Otros links`, sin vacíos. */
+export function linksDe(texto: string | undefined): string[] {
+  return String(texto ?? '').split('|').map((x) => x.trim()).filter(Boolean);
+}
+
+/**
+ * **Junta links en un `Otros links`**, sin repetir y sin el token propio de la
+ * cotización que los recibe (ese ya la abre).
+ */
+export function juntarLinks(propio: string, ...partes: (string | undefined)[]): string {
+  const vistos = new Set<string>();
+  for (const parte of partes) for (const t of linksDe(parte)) if (t !== propio) vistos.add(t);
+  return [...vistos].join('|');
 }
 
 /* ---------- leer y escribir ---------- */
@@ -1240,6 +1268,7 @@ export function leerPresupuestosDe(filas: string[][]): Presupuesto[] {
       coordinadas: en(f, i.coordinadas).trim(),
       promocion: en(f, i.promocion).trim(),
       sinIva: /^s[ií]/i.test(en(f, i.sinIva).trim()),
+      otrosLinks: en(f, i.otrosLinks).trim(),
       comisionSocio: en(f, i.comisionSocio).trim(),
       saldoDias: numeroONulo(en(f, i.saldoDias), 365),
       uf: aPrecio(en(f, i.uf)),
@@ -1327,6 +1356,7 @@ export function filaPresupuesto(
   poner(i.coordinadas, p.coordinadas ?? '');
   poner(i.promocion, p.promocion ?? '');
   poner(i.sinIva, p.sinIva ? 'sí' : '');
+  poner(i.otrosLinks, p.otrosLinks ?? '');
   poner(i.comisionSocio, p.comisionSocio ?? '');
   poner(i.saldoDias, p.saldoDias === null ? '' : String(p.saldoDias));
   poner(i.uf, p.uf ? String(p.uf) : '');
