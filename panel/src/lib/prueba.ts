@@ -32,8 +32,8 @@ import { prepararLineas, esDiaPublico, clienteDe, conCliente, otrasAlternativas,
   invitadosSegunMenus, genteDeMenus, extrasDeMas,
          alternativasDe, letraDe, principalDe, sigueViva, vivasDelGrupo, faltaElegir, paraElLink,
          ESTADOS_A_MANO, productoDe, showDe, reglaShowDe, showQuedaBajoMinimo, showBajoMinimoDe,
-         reglaArriendoDe, minimoDeArriendo, esPublicoParaArriendo, arriendoQuedaBajoMinimo, arriendoDe } from './cotizar.ts';
-import { estadoNormal, cuentasDe, documentoDe, DOCUMENTO, numeroONulo } from './presupuestos.ts';
+         reglaArriendoDe, minimoDeArriendo, esPublicoParaArriendo, arriendoQuedaBajoMinimo, arriendoDe , alBorrarAlternativa } from './cotizar.ts';
+import { estadoNormal, cuentasDe, documentoDe, DOCUMENTO, numeroONulo , juntarLinks, linksDe } from './presupuestos.ts';
 import { condicionesDe, estadoCobros, leerCobrosDe, filaCobro, ENCABEZADO_COBROS, limpiarCobro,
          montoCobro, cobrosDe, CONCEPTO_COBRO, avisosDeCobro, diasEntre, porRevisar,
          problemaConArchivo, puedeGanar, nombreDelPago, faltaComprobante, cobrosDeReserva } from './cobros.ts';
@@ -9150,3 +9150,33 @@ console.log('\nA quién falta pagarle (2026-12-01)');
 
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);
+
+/* ---------- borrar una alternativa (2026-12-02) ---------- */
+{
+  const enc = ENCABEZADO_PRESUPUESTOS;
+  const base = leerPresupuestosDe([enc, ['PRE-900', '2026-12-20']])[0];
+  const a = { ...base, id: 'PRE-900', grupo: 'PRE-900', token: 'tokA', estado: 'Enviada' };
+  const b = { ...base, id: 'PRE-901', grupo: 'PRE-900', token: 'tokB', estado: 'Enviada' };
+  const c = { ...base, id: 'PRE-902', grupo: 'PRE-900', token: 'tokC', estado: 'Perdida' };
+  const sola = { ...base, id: 'PRE-950', grupo: '', token: 'tokS' };
+  ok(alBorrarAlternativa(sola, [sola]) === null, 'la única no es una alternativa: se borra la cotización entera');
+  const plan = alBorrarAlternativa(a, [a, b, c]);
+  ok(plan?.queda.id === 'PRE-901' && plan?.otrosLinks === 'tokA',
+     'al borrar la A queda la que sigue en carrera, y su link pasa a ella');
+  ok(alBorrarAlternativa(b, [a, b, c])?.queda.id === 'PRE-900', 'al borrar la B queda la A');
+  const ganada = { ...b, idReserva: 'MANUAL-1', estado: 'Ganada' };
+  ok(alBorrarAlternativa(c, [a, ganada, c])?.queda.id === 'PRE-901', 'si hay una ganada, lo de la borrada va a la ganada');
+  const conLinks = { ...a, otrosLinks: 'tokViejo' };
+  const plan2 = alBorrarAlternativa(conLinks, [conLinks, b]);
+  ok(plan2?.otrosLinks === 'tokA|tokViejo', 'los links que la borrada ya juntaba también pasan');
+  ok(juntarLinks('tokB', 'tokB|tokA', 'tokA', '') === 'tokA', 'sin repetir y sin el token propio');
+  ok(linksDe(' x | |y ').join() === 'x,y', 'los links se leen sin vacíos');
+  // El link de la borrada abre la que quedó; uno vacío no abre nada.
+  const quedo = { ...b, otrosLinks: 'tokA' };
+  ok(porToken([quedo], 'tokA')?.id === 'PRE-901' && porToken([quedo], 'tokB')?.id === 'PRE-901',
+     'el link de la alternativa borrada abre la que quedó');
+  ok(porToken([quedo], '') === null && porToken([{ ...quedo, otrosLinks: '' }], 'tokA') === null,
+     'un link vacío o que nadie guarda no abre nada');
+  const vuelta = leerPresupuestosDe([enc, filaPresupuesto(enc, quedo)])[0];
+  ok(vuelta.otrosLinks === 'tokA', 'los otros links van y vuelven de la planilla');
+}

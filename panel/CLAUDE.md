@@ -301,6 +301,52 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Borrar una alternativa de una cotización (2026-12-02)
+
+Lo pidió el cliente: *"falta poder eliminar alternativas dentro de la
+cotización, pasa que uno prepara dos o tres alternativas pero al final el
+cliente decide antes y solo se debe poder borrar la alternativa para que no
+aparezca en la cotización misma"*. Hasta ahí había un *Borrar* solo al pie del
+paso Envío, que decía *¿Borrar esta cotización?* aunque borraba la alternativa
+abierta, cerraba la ventana entera, dejaba sus pagos sueltos y, si el link que
+tenía el cliente era el de esa alternativa, el link dejaba de abrir. Se le
+propuso con alternativas y eligió **borrarla de verdad**.
+
+- ***🗑 Borrar la B***, **pegado a la pestaña de la alternativa abierta**, en
+  la fila *Alternativas* de todos los pasos (desde el 2): se ve cuál se borra.
+  En el computador es solo el ícono (con *Borrar la alternativa B* al pasar el
+  mouse) para que la fila no baje a otro renglón; en el celular dice *🗑 Borrar
+  la B*. No sale en una ganada, en una cancelada ni cuando queda una sola: ahí
+  sigue el *Borrar* del pie, para la cotización entera, que ya no aparece con
+  varias alternativas.
+- **Pregunta antes** (borra): *¿Borrar la alternativa B ($3.670.000)? Sale de
+  la cotización y del link del cliente; queda la A, y sus pagos pasan a ella. No
+  se puede deshacer.* La ventana sigue abierta en la que queda, y las letras se
+  reordenan (si se borra la B de A, B y C, la C pasa a ser la B).
+- **Lo que pasa en el servidor** (`DELETE /api/presupuestos`,
+  `alBorrarAlternativa()` en `lib/cotizar.ts`, con pruebas):
+  - **la que queda** es la ganada si hay, si no la primera que sigue en
+    carrera, si no la primera;
+  - **sus pagos pasan a la que queda** (`moverCobros()`, el mismo de ganar): son
+    del evento;
+  - **su link sigue abriendo**: el token de la borrada (y los que ella ya
+    juntaba) va a la columna nueva **`Otros links`** de la que queda, y
+    `porToken()` también busca ahí. Así el link que el cliente ya tiene abre la
+    cotización con lo que queda;
+  - las notas van por grupo y no se pierden; la bitácora dice *Borró una
+    alternativa · N° … · la B · queda la A · 1 pago pasa a ella*.
+- **Al crear una alternativa, sus *Otros links* no se copian**: quedan en la de
+  origen.
+- **Con alternativas, *🗒 Notas* es un poco más angosto** en el computador
+  (28rem en vez de 36rem): le deja ancho a las pestañas, al 🗑 y a *+
+  Alternativa C* (en el computador dice así, sin *Crear*, con dos o más). La
+  ventana mide lo mismo con o sin alternativas.
+- **Columna nueva al final de `Presupuestos`: `Otros links`** (tokens con
+  `|`). **Lecturas de Google**: borrar una alternativa, la de `Cobros` para
+  mover sus pagos (ninguna más al abrir nada). **Permisos**: ninguno nuevo
+  (borra quien puede editar esa cotización, como siempre). **Ayuda**:
+  `alternativas`.
+
 ## Los pagos en etapas, con su comprobante (2026-12-02)
 
 Lo pidió el cliente: *"puede pasar que pagos que llegan en distintas etapas,

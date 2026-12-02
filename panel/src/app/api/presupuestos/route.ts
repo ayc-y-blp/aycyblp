@@ -19,7 +19,7 @@ import {
   leerPresupuestos, leerLineasPresupuesto, guardarPresupuesto, guardarLineas,
   borrarPresupuesto, leerMenus, leerConfig, leerClientes, leerFechas, anotar, leerCobros,
   sincronizarReserva, leerReservas, leerVendedores, leerUsuarios, leerCierres, leerNotasOCrear, leerPromociones,
-  leerOtrasEmpresas
+  leerOtrasEmpresas, moverCobros
 } from '@/lib/datos';
 import { HOJA_OTRAS_EMPRESAS, type OtraEmpresa } from '@/lib/otrasEmpresas';
 import { HOJA_CIERRES } from '@/lib/cierres';
@@ -38,7 +38,7 @@ import {
 import {
   prepararLineas, esDiaPublico, conCliente, ESTADOS_A_MANO, grupoDe, otrasAlternativas, reglaShowDe,
   showQuedaBajoMinimo, showBajoMinimoDe, reglaArriendoDe, arriendoDelDia,
-  arriendoQuedaBajoMinimo, personasParaMinimos, conMinimoShow, conMinimoArriendo
+  arriendoQuedaBajoMinimo, personasParaMinimos, conMinimoShow, conMinimoArriendo, alBorrarAlternativa, letraDe
 } from '@/lib/cotizar';
 import { ocupaLugar } from '@/lib/ocupacion';
 import { esExclusivo } from '@/lib/exclusivo';
@@ -405,6 +405,8 @@ export const POST = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_MENUS, HOJ
       const todas = await leerLineasPresupuesto();
       const nueva: Omit<Presupuesto, 'fila'> = {
         ...base, id, grupo: grupoDe(base), token: nuevoToken(), idReserva: '',
+        // Los links de alternativas borradas siguen en la de origen (2026-12-02).
+        otrosLinks: '',
         estado: ESTADO_PRESUPUESTO.borrador, motivo: '',
         // El contrato firmado es de la cotización que se firmó, no de una
         // alternativa: la copia nace sin firmar.
@@ -918,7 +920,8 @@ export const DELETE = conLecturas([], async function DELETE(req: Request) {
   if (no) return no;
   try {
     const { id } = await req.json();
-    const previo = (await leerPresupuestos()).find((x) => x.id === String(id ?? '').trim());
+    const lista = await leerPresupuestos();
+    const previo = lista.find((x) => x.id === String(id ?? '').trim());
     if (!previo) return NextResponse.json({ ok: true });
     const quien = await quienEs(req);
     if (!puedeTocarPresupuesto(quien.rol as Rol, quien.usuario, previo.creadoPor)) {
@@ -932,9 +935,25 @@ export const DELETE = conLecturas([], async function DELETE(req: Request) {
         error: 'Esta cotización ya es una reserva, así que no se borra.'
       }, { status: 409 });
     }
+    // **Una alternativa de varias** (2026-12-02, `alBorrarAlternativa()`): sus
+    // pagos y su link pasan a la que queda, antes de borrarla. Si algo falla
+    // entremedio, la alternativa sigue ahí y se puede volver a borrar.
+    const plan = alBorrarAlternativa(previo, lista);
+    let movidos = 0;
+    if (plan) {
+      movidos = await moverCobros(previo.id, plan.queda.id);
+      if (plan.otrosLinks !== (plan.queda.otrosLinks ?? '')) {
+        const { fila: _f, ...queda } = plan.queda;
+        await guardarPresupuesto({ ...queda, otrosLinks: plan.otrosLinks });
+      }
+    }
     await borrarPresupuesto(previo.id);
-    await anotar({ ...quien, accion: 'Borró una cotización', detalle: folioDe(previo) });
-    return NextResponse.json({ ok: true });
+    await anotar({ ...quien, accion: plan ? 'Borró una alternativa' : 'Borró una cotización',
+      detalle: folioDe(previo) + (plan
+        ? ` · la ${letraDe(previo, lista)} · queda la ${letraDe(plan.queda, lista)}`
+          + (movidos ? ` · ${movidos} pago${movidos === 1 ? '' : 's'} pasa${movidos === 1 ? '' : 'n'} a ella` : '')
+        : '') });
+    return NextResponse.json({ ok: true, queda: plan?.queda.id ?? '' });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

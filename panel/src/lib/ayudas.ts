@@ -999,6 +999,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Son versiones de la misma cotización para el mismo cliente: otro menú, otro precio, otro día. Cada una tiene su letra y su total.',
       'Crear una copia esta tal cual —menús, precios y descuentos— para que cambies lo que difiere.',
       'Se mandan todas juntas en un solo link. Ganar una la elige: las otras pasan a "No elegida" y el link muestra solo la ganada.',
+      'Si el cliente ya decidió y una sobra, 🗑 Borrar la B la saca de la cotización y del link. Sus pagos pasan a la que queda, y el link que el cliente ya tiene sigue abriendo. Las letras se reordenan.',
       'En el calendario cuentan una sola vez, la de más gente.'
     ]
   },

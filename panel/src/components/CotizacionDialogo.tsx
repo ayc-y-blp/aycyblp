@@ -21,7 +21,7 @@
 import BuscarEnLista from './BuscarEnLista';
 import CambiarVendedor from './CambiarVendedor';
 import AgregarVendedor from './AgregarVendedor';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import AyudaCorta from './AyudaCorta';
 import PagosEnEtapas from './PagosEnEtapas';
 import BotonGuardar from './BotonGuardar';
@@ -1316,6 +1316,37 @@ export default function CotizacionDialogo({
     }
   }
 
+  /**
+   * **Borrar una alternativa** (2026-12-02, lo pidió el cliente: *"uno prepara
+   * dos o tres alternativas pero al final el cliente decide antes y solo se
+   * debe poder borrar la alternativa para que no aparezca en la cotización"*;
+   * eligió borrarla de verdad). La ventana sigue abierta en la que queda; sus
+   * pagos y su link pasan a esa (`alBorrarAlternativa()`, en el servidor).
+   */
+  const [borrandoAlt, setBorrandoAlt] = useState(false);
+  async function borrarAlternativa() {
+    if (!p) return;
+    const letra = letraDe(p, alternativas);
+    const quedan = alternativasDe(p, alternativas).filter((a) => a.id !== p.id).map((a) => letraDe(a, alternativas));
+    if (!confirm(`¿Borrar la alternativa ${letra} (${enPesos(cuentas.total)})? Sale de la cotización y del link `
+      + `del cliente; ${quedan.length === 1 ? `queda la ${quedan[0]}` : `quedan la ${quedan.join(' y la ')}`}`
+      + `${cobros.length ? ', y sus pagos pasan a ella' : ''}. No se puede deshacer.`)) return;
+    setBorrandoAlt(true); setError('');
+    try {
+      const r = await fetch('/api/presupuestos', {
+        method: 'DELETE', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: p.id })
+      });
+      const d = await r.json().catch(() => ({ error: `No se pudo borrar (error ${r.status}). Prueba de nuevo.` }));
+      if (d.error) return setError(d.error);
+      avisar(`Alternativa ${letra} borrada`);
+      onCambio();
+      if (d.queda && onAbrir) onAbrir(d.queda, paso); else onCerrar();
+    } catch {
+      setError('No hubo conexión con el panel: la alternativa no se borró. Prueba de nuevo.');
+    } finally { setBorrandoAlt(false); }
+  }
+
   async function borrar() {
     if (!p || !confirm('¿Borrar esta cotización? No se puede deshacer.')) return;
     const r = await fetch('/api/presupuestos', {
@@ -1755,7 +1786,8 @@ export default function CotizacionDialogo({
           <AyudaCorta tema="corregirGanada" />
         </span>
       )}
-      {p && !ganada && puedeEditar && (
+      {/* Con varias alternativas se borra cada una al lado de sus pestañas. */}
+      {p && !ganada && puedeEditar && alts.length < 2 && (
         <button type="button" onClick={() => void borrar()}
           className="boton hover:border-rojo-fuerte hover:text-rojo-texto">
           Borrar
@@ -1981,10 +2013,14 @@ export default function CotizacionDialogo({
           // pidió el cliente: *"se debe destacar más el botón Notas… solo jugar
           // más con contrastes y colores"*): el rosado del seguimiento, con
           // un anillo por dentro —no engorda el botón— y su rótulo en color.
-          className="boton mb-4 flex min-h-[48px] w-full flex-wrap items-center justify-center gap-x-2 text-[15px]
+          // **Con alternativas, un poco más angosto** (2026-12-02): les deja
+          // ancho a las pestañas y al 🗑, así no bajan a otro renglón; la nota
+          // ya se corta con "…" y se lee entera al abrirla.
+          className={`boton mb-4 flex min-h-[48px] w-full flex-wrap items-center justify-center gap-x-2 text-[15px]
                      !border-rosa bg-rosa/[0.12] !text-rosa-texto ring-2 ring-inset ring-rosa/70 hover:bg-rosa/20
-                     font-bold sm:w-auto lg:order-last lg:mb-0 lg:min-h-[44px] lg:min-w-[15rem] lg:max-w-[36rem]
-                     lg:flex-1 lg:flex-nowrap lg:justify-start">
+                     font-bold sm:w-auto lg:order-last lg:mb-0 lg:min-h-[44px] lg:min-w-[15rem]
+                     ${alts.length > 1 ? 'lg:max-w-[28rem]' : 'lg:max-w-[36rem]'}
+                     lg:flex-1 lg:flex-nowrap lg:justify-start`}>
           <span className="shrink-0">🗒 Notas{notasDelGrupo ? ` · ${notasDelGrupo}` : ''}</span>
           {esFecha(recontactar) && (
             <span className={`shrink-0 ${recontactar <= datos.hoy ? 'text-rojo-texto' : 'text-ambar-texto'}`}>
@@ -2013,7 +2049,8 @@ export default function CotizacionDialogo({
               const fuera = !sigueViva(a);
               const elegidaYa = !fuera && vivas.length === 1 && alts.length > 1;
               return (
-                <button key={a.id} type="button" aria-pressed={a.id === p.id}
+                <Fragment key={a.id}>
+                <button type="button" aria-pressed={a.id === p.id}
                   onClick={() => { if (a.id !== p.id) void abrirAlternativa(a.id); }}
                   className={`boton min-h-[48px] min-w-[48px] gap-1.5 lg:min-h-[36px] ${a.id === p.id ? '!border-oro bg-oro/15 font-semibold' : ''}
                               ${fuera ? 'opacity-60' : ''}`}>
@@ -2022,12 +2059,27 @@ export default function CotizacionDialogo({
                   {elegidaYa && <span className="text-[13px] font-semibold text-verde-texto">✓ elegida</span>}
                   {fuera && <span className="text-[13px]">no quedó</span>}
                 </button>
+                {/* **🗑 Borrar la B** (2026-12-02), pegado a la pestaña abierta:
+                    se ve cuál se borra. En el computador, solo el ícono, para
+                    que la fila no baje a otro renglón. */}
+                {a.id === p.id && puedeEditar && !p.idReserva && !cancelada && (
+                  <button type="button" disabled={guardando || borrandoAlt} onClick={() => void borrarAlternativa()}
+                    title={`Borrar la alternativa ${letraDe(a, alternativas)}`}
+                    aria-label={`Borrar la alternativa ${letraDe(a, alternativas)}`}
+                    className="boton min-h-[48px] hover:border-rojo-fuerte hover:text-rojo-texto lg:min-h-[36px] lg:min-w-[36px] lg:!px-2">
+                    {borrandoAlt ? 'Borrando…' : <>🗑<span className="lg:hidden"> Borrar la {letraDe(a, alternativas)}</span></>}
+                  </button>
+                )}
+                </Fragment>
               );
             })}
             {puedeEditar && !grupoGanado && !cancelada && (
               <button type="button" disabled={guardando} onClick={() => void duplicar(paso >= 3 ? 3 : 2)}
-                className="boton min-h-[48px] border-dashed lg:min-h-[36px]">+ Crear alternativa {siguienteLetra}</button>
+                className="boton min-h-[48px] border-dashed lg:min-h-[36px]">
+                + <span className={alts.length > 1 ? 'lg:hidden' : ''}>Crear alternativa</span>
+                {alts.length > 1 && <span className="hidden lg:inline">Alternativa</span>} {siguienteLetra}</button>
             )}
+
           </div>
           {noQuedo && laElegida && (
             <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-ambar/50 bg-ambar/10 px-3 py-2">
