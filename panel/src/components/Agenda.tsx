@@ -67,11 +67,12 @@ export interface PropsAgenda {
  * **Las filas de la Agenda, en columnas** (2026-12-02, lo marcó el cliente con
  * una foto de los estados de las cotizaciones: *"¿regla de columnas?"*). En el
  * computador cada lista es una grilla y sus filas usan las mismas columnas
- * (`subgrid`): el cliente y su empresa (se doblan), el N°, el estado y lo
- * demás (🗒 y 👤). Así el estado queda a la misma altura en todas las filas.
+ * (`subgrid`): el cliente y su empresa (se doblan), el N°, el estado, 🗒 y
+ * 👤. Así el estado queda a la misma altura en todas las filas. *Hoy* y
+ * *Próximos días* van en la misma grilla, cada rótulo en una fila entera.
  * Lo mide `revisarColumnas()`. En el celular, la fila se dobla como antes.
  */
-const FILAS_AGENDA = 'space-y-2 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] lg:gap-x-3';
+const FILAS_AGENDA = 'space-y-2 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] lg:gap-x-3';
 
 export default function Agenda(props: PropsAgenda) {
   const { agenda, soloHoy = false, anotadasHoy = 0 } = props;
@@ -100,8 +101,11 @@ export default function Agenda(props: PropsAgenda) {
   const redactarSinPlazo = agenda.redactar.filter((x) => x.cuando === 'sinPlazo');
   const quedan = contactarHoy.length + redactarHoy.length;
 
-  const sub = (texto: string) => (
-    <p className="mb-1.5 mt-3 text-[13px] font-semibold uppercase tracking-wider text-hueso/60 first:mt-0">{texto}</p>
+  /** El rótulo de un tramo (*Hoy*, *Próximos días*), como una fila entera de la grilla. */
+  const sub = (texto: string, primero: boolean) => (
+    <li className={`list-none lg:col-span-full ${primero ? '' : 'pt-2'}`}>
+      <p className="text-[13px] font-semibold uppercase tracking-wider text-hueso/60">{texto}</p>
+    </li>
   );
 
   return (
@@ -123,8 +127,12 @@ export default function Agenda(props: PropsAgenda) {
           <BandaGrupo tono="ambar" icono="📞" titulo="Contactar" cuantos={agenda.contactar.length} />
           <div className="p-3">
           {agenda.contactar.length === 0 && <p className="text-[14px] text-hueso/60">Nadie a quien contactar esta semana.</p>}
-          {contactarHoy.length > 0 && <>{sub('Hoy')}<ul className={FILAS_AGENDA} data-columnas="contactar hoy">{contactarHoy.map(fila)}</ul></>}
-          {contactarDespues.length > 0 && <>{sub('Próximos días')}<ul className={FILAS_AGENDA} data-columnas="contactar después">{contactarDespues.map(fila)}</ul></>}
+          {agenda.contactar.length > 0 && (
+            <ul className={FILAS_AGENDA} data-columnas="contactar">
+              {contactarHoy.length > 0 && <>{sub('Hoy', true)}{contactarHoy.map(fila)}</>}
+              {contactarDespues.length > 0 && <>{sub('Próximos días', contactarHoy.length === 0)}{contactarDespues.map(fila)}</>}
+            </ul>
+          )}
           </div>
         </section>
         {/* **✉ Por mandar** (2026-11-26, lo pidió el cliente: la misma
@@ -135,8 +143,12 @@ export default function Agenda(props: PropsAgenda) {
           <BandaGrupo tono="cielo" icono="✉" titulo="Por mandar" cuantos={agenda.redactar.length} />
           <div className="p-3">
           {agenda.redactar.length === 0 && <p className="text-[14px] text-hueso/60">Ninguna cotización por mandar.</p>}
-          {redactarHoy.length > 0 && <>{sub('Hoy')}<ul className={FILAS_AGENDA} data-columnas="por mandar hoy">{redactarHoy.map(fila)}</ul></>}
-          {redactarDespues.length > 0 && <>{sub('Próximos días')}<ul className={FILAS_AGENDA} data-columnas="por mandar después">{redactarDespues.map(fila)}</ul></>}
+          {redactarHoy.length + redactarDespues.length > 0 && (
+            <ul className={FILAS_AGENDA} data-columnas="por mandar">
+              {redactarHoy.length > 0 && <>{sub('Hoy', true)}{redactarHoy.map(fila)}</>}
+              {redactarDespues.length > 0 && <>{sub('Próximos días', redactarHoy.length === 0)}{redactarDespues.map(fila)}</>}
+            </ul>
+          )}
           {redactarSinPlazo.length > 0 && (
             <>
               <button type="button" aria-expanded={sinPlazo} onClick={() => setSinPlazo(!sinPlazo)}
@@ -198,11 +210,13 @@ function FilaAgenda({ x, hoy, notasPorGrupo, ultimaPorGrupo, puedeTocar, puedeAn
           </span>
           <span data-columna="numero" className="text-[13px] text-hueso/65 lg:whitespace-nowrap">N° {folioDe(p)}</span>
           <span data-columna="estado" className="inline-flex"><PastillaEstado estado={estadoVisible(p, hoy)} /></span>
-          <span className="contents lg:flex lg:items-center lg:gap-x-2">
-            {notas > 0 && <span className="text-[13px] text-hueso/65">🗒 {notas}</span>}
-            {/* Quién la gestiona (2026-12-01): se ve en todas partes. */}
-            <Gestiona nombre={p.creadoPor} />
-          </span>
+          {/* 🗒 y 👤, cada uno en su columna: sin notas, su lugar queda vacío en
+              el computador, y 👤 no se corre. */}
+          {notas > 0
+            ? <span data-columna="notas" className="text-[13px] text-hueso/65 lg:whitespace-nowrap">🗒 {notas}</span>
+            : <span aria-hidden className="hidden lg:block" />}
+          {/* Quién la gestiona (2026-12-01): se ve en todas partes. */}
+          <span data-columna="gestiona" className="inline-flex"><Gestiona nombre={p.creadoPor} /></span>
         </span>
         <span className={`mt-0.5 block text-[15px] lg:col-span-full ${TONO[frase.tono]}`}>
           {frase.texto}

@@ -71,8 +71,11 @@ export const NO_CABEN = {
   // Con el 📝 de cada línea (2026-11-24, qué incluye en esta cotización), la
   // del show, que solo tenía su pastilla, crece 2px: 700.
   'v-cotizar-3-productos': 700,
-  'v-cotizar-4-envio': 665,
-  'v-cotizar-4-envio-vendedor': 665,
+  // ***👁 Ver la cotización* y *📤 Mandar de nuevo*, a la vista** (2026-12-02,
+  // lo pidió el cliente: *"muy visible el botón ver cotización"*): dos botones
+  // de 44px donde había un rótulo con un botón chico, 665 → 675px.
+  'v-cotizar-4-envio': 675,
+  'v-cotizar-4-envio-vendedor': 675,
   'v-cotizar-5-contrato': 678,
   'v-cotizar-5-contrato-vendedor': 678
 };

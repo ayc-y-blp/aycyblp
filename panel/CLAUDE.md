@@ -8620,11 +8620,12 @@ Agenda.
   la grilla (`LISTA_FILAS`) pasó de cinco a siete columnas —el cliente y su
   empresa · **el estado** · **la fecha** · los avisos · los valores · el N° ·
   *Se cayó*—. Sin fecha (el día del calendario), su celda queda vacía.
-- **La Agenda** (*📞 Contactar*, *✉ Por mandar* y *Tus pendientes*): cada lista
-  es una grilla (`FILAS_AGENDA`) con el cliente y su empresa (se doblan), el
-  N°, el estado y lo demás (🗒 y 👤).
+- **La Agenda** (*📞 Contactar*, *✉ Por mandar* y *Tus pendientes*): cada
+  sección es una grilla (`FILAS_AGENDA`) —*Hoy* y *Próximos días* adentro, cada
+  rótulo en una fila entera— con el cliente y su empresa (se doblan), el N°, el
+  estado, 🗒 y 👤, cada uno en su columna.
 - **Lo mide `revisarColumnas()`** (`data-columna="estado"`, y en la Agenda
-  también `numero`). El celular no cambia.
+  también `numero`, `notas` y `gestiona`). El celular no cambia.
 
 ### La UF del día (2026-11-10)
 
