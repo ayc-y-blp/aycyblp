@@ -397,7 +397,9 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
                             ${oc ? COLOR_TARJETA(oc) : 'border-hueso/10 bg-panel'}`}>
                 {/* Las mismas tres líneas fijas de Turnos: la fecha y el punto,
                     el pronóstico, y la palabra del estado con todo el ancho. */}
-                <span className="flex items-start justify-between gap-1">
+                {/* La línea de la fecha mide lo mismo con o sin *HOY* (2026-12-02): si
+                    no, la celda de hoy bajaba sus renglones 4px respecto de la semana. */}
+                <span className="flex h-[22px] items-center justify-between gap-1">
                   <FechaDia fecha={f} tamano="celda" apagada={!(oc || delDia.length)} />
                   {estado && <span aria-hidden className="text-[14px] leading-none">{estado.punto}</span>}
                 </span>

@@ -1701,11 +1701,17 @@ propuso con alternativas y eligió **pastillas parejas + banda**.
   en Extras (las actividades), con *‹ Mes anterior* y *Mes siguiente ›* adentro
   y el resumen del mes al final. Antes, una línea gris; las dos pantallas
   tenían la barra copiada.
-- **Dentro de la celda la pastilla va sin su aire vertical** (20px de alto):
-  así la celda no queda más alta que con el texto de antes.
-- **Medidas** (alto de la página, panel de ejemplo): Turnos 1.569 → 1.464 en el
-  computador y 2.405 → 2.335 en el celular; Extras 1.654 → 1.648 y 2.486 →
-  2.485.
+- **Dentro de la celda la pastilla va sin su aire vertical**, en renglones de
+  22px sin margen entre ellos (22 es lo que mide *faltan*, con su borde
+  grueso): así la celda no queda más alta que con el texto de antes.
+- **La línea de la fecha mide 22px con o sin *HOY***: la pastilla *HOY* hacía
+  bajar 4px los renglones de la celda de hoy (lo encontró la prueba).
+- **La banda ocupa la fila entera** (el resumen del mes se estira hasta el
+  borde, como `BandaGrupo`): si no, `revisarEspacio()` la leía como media fila
+  con la de los días de la semana debajo.
+- **Medidas** (alto de la página, panel de ejemplo): Turnos 1.569 → 1.478 en el
+  computador y 2.405 → 2.349 en el celular; Extras 1.654 → 1.650 y 2.486 →
+  2.460.
 - **Lo que no cambió**: el color de cada día (su estado), *N por marcar* y
   *✓ Cerrado / ! Sin cerrar* al pie, y la ventana del día.
 - **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian;

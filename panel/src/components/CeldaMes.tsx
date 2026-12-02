@@ -34,14 +34,16 @@ export function BandaMes({ tono, icono, mes, onAnterior, onSiguiente, children }
         <span aria-hidden className="text-[18px]">{icono}</span>{mes}
       </h2>
       <button type="button" onClick={onSiguiente} className="boton min-h-[40px] bg-panel text-hueso">Mes siguiente ›</button>
-      <span className="flex-1" />
-      {children && <span className="text-[14px] font-semibold">{children}</span>}
+      {/* El resumen se estira hasta el borde: la banda ocupa la fila entera,
+          como `BandaGrupo` (y la prueba de espacio no la lee como media fila). */}
+      <span className="min-w-0 flex-1 text-right text-[14px] font-semibold">{children}</span>
     </div>
   );
 }
 
 /**
- * Un renglón de la celda, de 20px: la pastilla va sin su aire vertical para
+ * Un renglón de la celda, de 22px (lo que mide una pastilla de borde grueso,
+ * como *faltan*): la pastilla va sin su aire vertical para
  * que la celda no quede más alta que con el texto suelto de antes. Sin nada adentro y sin `reservado`, no se dibuja;
  * sin nada adentro y `reservado`, deja su lugar vacío.
  */
@@ -51,7 +53,7 @@ export function Renglon({ clave, reservado, children }: {
   const hay = children !== null && children !== undefined && children !== false;
   if (!hay && !reservado) return null;
   return (
-    <span data-pareja={clave} className="mt-0.5 flex min-h-[20px] flex-wrap items-center gap-1 [&>span]:!py-0">
+    <span data-pareja={clave} className="flex min-h-[22px] flex-wrap items-center gap-1 [&>span]:!py-0">
       {hay ? children : null}
     </span>
   );

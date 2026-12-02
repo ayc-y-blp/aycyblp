@@ -264,7 +264,9 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
                   pronóstico, y en un teléfono "preparación" no cabía y se
                   cortaba: un dato que desaparece a medias es peor que uno
                   chico. */}
-              <span className="flex items-start justify-between gap-1">
+              {/* La línea de la fecha mide lo mismo con o sin *HOY* (2026-12-02): si
+                  no, la celda de hoy bajaba sus renglones 4px respecto de la semana. */}
+              <span className="flex h-[22px] items-center justify-between gap-1">
                 {/* **La fecha es lo primero que se busca** (2026-11-06, lo
                     pidió el cliente: iba a 11px, más chica que todo lo que
                     tenía debajo). Va a 18, en negrita si el día tiene algo,
