@@ -57,8 +57,13 @@ export const NO_CABEN = {
   // **El cotizador en su marco** (2026-11-25, lo pidió el cliente: *"en un marco
   // y en un campo bien visible, que aquí estoy dentro de un configurador"*), y el
   // link en su propia fila: 629 → 677px. Sin juntar el link con otra cosa —lo que
-  // pidió separar— no cabe.
-  'ficha-promocion': 677,
+  // pidió separar— no cabe. **677 → 721** (2026-12-02): el catálogo de ejemplo
+  // ganó un quinto menú de adultos (el *Combate de Parrillas*, solo en
+  // promociones) y los menús ocupan tres filas. El diseño es el mismo.
+  'ficha-promocion': 721,
+  // **Una promoción por precio** (2026-12-02): la de arriba, con la tabla de
+  // tres tramos —cabecera y una fila por tramo— en vez de dos de descuento.
+  'ficha-promocion-precio': 782,
   // El formulario de un ajuste abierto dentro de la línea de una persona.
   'v-equipo-del-dia-con-ajuste': 839,
   // La cara de reservas es una lista: crece con las reservas del día.
