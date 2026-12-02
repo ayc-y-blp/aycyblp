@@ -146,18 +146,26 @@ más abajo; esto es la lista para revisar.
   lo que se usa seguido; 40px en el celular, 2026-11-21), letra de 13px o más donde hay un dato, se
   distingue por forma y no solo por color, un solo botón relleno por vista,
   y tres tamaños: hito, acción y secundario.
-- **Se ve como un videojuego: cada sección, su color** (regla del cliente,
-  2026-12-02: *"distinga las distintas secciones más por colores y contrastes…
-  no te debería tener que decir esto. Se tiene que ver como un videojuego. Eso
-  tiene que ser la regla. Para que la generación actual pueda interactuar con
-  este sistema"*). En una pantalla, **cada sección lleva un color propio y una
-  banda rellena arriba** con su ícono, su título en mayúscula y cuántos trae
-  (`BandaGrupo` con `marcoGrupo(tono)`, en `TarjetaLista`): se sabe dónde se
-  está sin leer. Dos secciones vecinas nunca van las dos en gris. El color
-  dice qué es —dorado donde se escribe, celeste lo que te toca, ámbar lo que
-  espera, morado lo que mandaste, verde lo hecho—, y **el contraste es de
-  verdad**: relleno pleno con letra que se lee al sol, no un tinte al 5%. Una
-  pantalla nueva nace así; una vieja se pasa la primera vez que se toca.
+- **Se juega como un videojuego, y cada sección tiene su color** (regla del
+  cliente, 2026-12-02: *"distinga las distintas secciones más por colores y
+  contrastes… no te debería tener que decir esto"*, y la aclaró el mismo día:
+  *"es más la jugabilidad, la facilidad de interfaz de un videojuego para
+  editar, agregar, cambiar cosas, que el diseño de un videojuego de los 80; el
+  diseño general de nuestros paneles está estupendo, pero puedes jugar más con
+  contrastes, colores"*). Son dos cosas:
+  - ***Videojuego* es cómo se usa, no cómo se ve**: agregar, editar y cambiar
+    algo se hace ahí mismo, de un toque, con respuesta inmediata y vuelta atrás
+    (*↺ Deshacer*), sin ventanas ni pasos de más. **El aspecto del panel no
+    cambia de estilo**: nada de píxeles ni adornos de juego.
+  - **Cada sección de una pantalla lleva un color propio y contraste de
+    verdad**: una banda rellena arriba con su ícono, su título y cuántos trae
+    (`BandaGrupo` con `marcoGrupo(tono)`, en `TarjetaLista`). Dos secciones
+    vecinas nunca van las dos en gris ni del mismo color. El color dice qué es
+    —dorado donde se escribe, celeste lo que te toca, ámbar lo que espera,
+    morado lo que mandaste, verde lo hecho—, con relleno pleno y letra que se
+    lee al sol, no un tinte al 5%.
+  - **Una sección nueva nace así, sin que el cliente lo pida**; una pantalla
+    vieja se pasa la primera vez que se toca.
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla** (regla del cliente,
