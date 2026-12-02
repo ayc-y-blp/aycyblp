@@ -1069,7 +1069,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   nueva: los títulos de secciones hermanas pesan lo mismo** (mismo ancho, un
   renglón, el mismo borde), también en los pasos 2, 4 y 5. Ninguna ventana
   crece. Faltan las ventanas chicas de cotizaciones, las fichas de las listas y
-  la Recepción por dentro. Ver `panel/CLAUDE.md`, "Cada sección, su color: la
+  la Recepción por dentro. PR #432. Ver `panel/CLAUDE.md`, "Cada sección, su color: la
   ventana de cotizar".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
