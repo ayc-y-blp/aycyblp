@@ -2216,7 +2216,7 @@ export default function CotizacionDialogo({
                 su marco de grupo, con su título** (2026-11-22, la regla *el
                 marco de la tarjeta manda*): la misma `Seccion` de los pasos 4
                 y 5. */}
-            <Seccion tono="neutro" icono="📅" titulo="Cuándo y cuántos">
+            <Seccion tono="oro" icono="📅" titulo="Cuándo y cuántos">
             <div className="space-y-4 lg:space-y-3">
             <div className="flex flex-wrap items-end gap-3">
               {!sinFecha && (
@@ -2284,7 +2284,7 @@ export default function CotizacionDialogo({
             </div>
             </Seccion>
 
-            <Seccion tono="neutro" icono="🎉" titulo="El evento">
+            <Seccion tono="cielo" icono="🎉" titulo="El evento">
             <div className="space-y-4 lg:space-y-3">
             <div>
               <p className="mb-1 text-[13px] font-medium uppercase tracking-wide text-hueso/60">
@@ -2985,7 +2985,7 @@ export default function CotizacionDialogo({
             <div className="space-y-4 lg:space-y-2">
             <fieldset disabled={cancelada} className="min-w-0 space-y-4">
             {/* ---------- Documento ---------- */}
-            <Seccion tono="neutro" icono="🧾" titulo="Documento" ayudaPc="documento">
+            <Seccion tono="cielo" icono="🧾" titulo="Documento" ayudaPc="documento">
             {/* **El documento de la venta** (2026-11-10). Nace por definir;
                 apretar el elegido lo vuelve a dejar por definir. Por ahora
                 no cambia el precio. Con factura pide los datos de
@@ -4056,7 +4056,7 @@ function PieDePaso({ paso, guardando, puede, porQueNo, aviso, medio, antesDeSegu
  */
 const TEXTO_TONO = {
   verde: 'text-verde-texto', cielo: 'text-cielo-texto', rosa: 'text-rosa-texto',
-  ambar: 'text-ambar-texto', neutro: 'text-hueso'
+  ambar: 'text-ambar-texto', neutro: 'text-hueso', oro: 'text-oro'
 } as const;
 /**
  * **La ficha del título, sin aire de más** (2026-12-02): en los pasos 1 y 3 el

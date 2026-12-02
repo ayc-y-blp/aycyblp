@@ -1065,7 +1065,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   etapa 2".
 - **Cada sección, su color: la ventana de cotizar, pasos 1 y 3** (02-12-2026):
   *Clientes* celeste y *Cliente nuevo* dorado; *Menús* dorado, *Extras y
-  arriendo* añil, *Fuera del local* ámbar y *En la cotización* rosado. Y **regla
+  arriendo* añil, *Fuera del local* ámbar y *En la cotización* rosado; en el
+  paso 2, *Cuándo y cuántos* dorado y *El evento* celeste, y *Documento* celeste
+  (lo eligió el cliente). Y **regla
   nueva: los títulos de secciones hermanas pesan lo mismo** (mismo ancho, un
   renglón, el mismo borde), también en los pasos 2, 4 y 5. Ninguna ventana
   crece. Faltan las ventanas chicas de cotizaciones, las fichas de las listas y

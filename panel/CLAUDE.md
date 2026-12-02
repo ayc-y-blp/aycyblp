@@ -1705,10 +1705,14 @@ Recepción por dentro). Solo clases de color, marcos y títulos.
   2.837); pasos 2, 4 y 5 iguales.
 - **Ojo**: con más menús en el catálogo, la fila de *Menús* se dobla antes que
   hoy (la columna del título ganó 64px).
+- **El paso 2 y *Documento*** (lo eligió el cliente el mismo día, entre tres
+  alternativas): *📅 Cuándo y cuántos* en **dorado** (donde se escribe la fecha
+  y la gente) y *🎉 El evento* en **celeste** (los datos del cliente y su
+  evento); en el paso 4, *🧾 Documento* pasó de gris a **celeste** (los datos
+  de facturación). Antes, las dos del paso 2 iban en gris, una al lado de la
+  otra. `Seccion` aceptó el tono `oro`. Miden lo mismo.
 - **Lo que no se tocó**: la cabecera con los cinco pasos (es navegación: el paso
-  en que se está va relleno en dorado) y el paso 2, donde *Cuándo y cuántos* y
-  *El evento* siguen las dos en gris: es una decisión del cliente (se le
-  preguntó).
+  en que se está va relleno en dorado).
 - **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian;
   las fotos de las misiones que muestran la ventana de cotizar se rehacen antes
   del *mergea*.
