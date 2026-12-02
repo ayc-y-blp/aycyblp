@@ -166,6 +166,9 @@ más abajo; esto es la lista para revisar.
     lee al sol, no un tinte al 5%.
   - **Una sección nueva nace así, sin que el cliente lo pida**; una pantalla
     vieja se pasa la primera vez que se toca.
+  - **Lo mide una prueba, no la memoria**: `revisarColores()`, dentro de `npm
+    run ventanas`, falla si una sección nace sin su banda de color o igual a
+    su vecina. Lo de antes está anotado en `SIN_COLOR` y solo puede bajar.
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla** (regla del cliente,

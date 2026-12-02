@@ -36,7 +36,7 @@
  */
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { revisarAlineacion, revisarTarjetasParejas, revisarLineaDeLaFecha, revisarEspacio, revisarFilaFija, revisarColumnas, revisarDesborde } from './alineacion.mjs';
+import { revisarAlineacion, revisarTarjetasParejas, revisarLineaDeLaFecha, revisarEspacio, revisarFilaFija, revisarColumnas, revisarDesborde, revisarColores } from './alineacion.mjs';
 import { revisarPlayStation } from './playstation.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -104,6 +104,20 @@ export const ESPACIO_ACEPTADO = {
   'cotizaciones-lista': ['"✕ Se cayó…" y debajo'],
   'cotizaciones-lista-todo': ['"✕ Se cayó…" y debajo'],
   'cotizaciones-lista-recontactar': ['"✕ Se cayó…" y debajo']
+};
+
+/**
+ * **Cada sección, su color** (2026-12-02, `revisarColores()`). Cuántas
+ * secciones de cada pantalla siguen sin su banda de color, de antes de la
+ * regla. **Solo puede bajar**: una pantalla que no está acá tiene que dar
+ * cero, y una sección nueva nace con `BandaGrupo`. Se van pasando por tandas
+ * (lo decidió el cliente); al pasar una pantalla, se baja o se borra su número.
+ */
+export const SIN_COLOR = {
+  // Cotizaciones → Agenda: *📞 Contactar* y *✉ Por mandar* tienen color en el marco, sin banda.
+  'cotizaciones-agenda': 2,
+  // Caja: *Movimientos*, en gris.
+  'caja': 1
 };
 
 /**
@@ -572,6 +586,7 @@ const pedidas = process.argv.slice(2);
 const fallas = [], bajaron = [], sinAbrir = [];
 const medidas = {};
 for (const [nombre, abrir] of Object.entries(ESCENAS)) {
+  if (process.env.VENTANAS_SOLO_COLORES) break;
   if (pedidas.length && !pedidas.some((x) => nombre.startsWith(x))) continue;
   // Lo que una escena intercepta no sigue en la de después.
   await p.unroute('**/api/equipo/trabajador').catch(() => {});
@@ -678,6 +693,17 @@ if (!SOLO_MEDIR && !process.argv.slice(2).length) {
     if (dobladas.length) fallas.push(`${nombre} · línea de la fecha`);
   }
 }
+// Solo contar los colores de cada pantalla (`VENTANAS_SOLO_COLORES=1`): para armar o bajar `SIN_COLOR`.
+if (process.env.VENTANAS_SOLO_COLORES) {
+  for (const [nombre, ruta, preparar] of PANTALLAS) {
+    await ir(ruta);
+    if (preparar) { await preparar(p); await p.waitForTimeout(700); }
+    const col = await revisarColores(p);
+    if (col.length) console.log(`  '${nombre}': ${col.length},  // ${col.slice(0, 3).join(' · ')}`);
+  }
+  await b.close();
+  process.exit(0);
+}
 // **El espacio de cada pantalla** (2026-11-22): dos filas seguidas que cabrían
 // en una. Solo en el computador y en una pasada completa.
 if (!SOLO_MEDIR && !process.argv.slice(2).length && ANCHO >= 1024) {
@@ -688,6 +714,13 @@ if (!SOLO_MEDIR && !process.argv.slice(2).length && ANCHO >= 1024) {
     const h = (await revisarEspacio(p)).filter((x) => !(ESPACIO_ACEPTADO[nombre] ?? []).some((a) => x.includes(a)));
     console.log(`  ${h.length ? 'FALLA ' : 'ok     '} espacio · ${nombre}${h.length ? '\n           · ' + h.join('\n           · ') : ''}`);
     if (h.length) fallas.push(`espacio · ${nombre}`);
+    // **Cada sección, su color** (2026-12-02, regla del cliente).
+    const col = await revisarColores(p);
+    const antes = SIN_COLOR[nombre] ?? 0;
+    if (col.length > antes) {
+      console.log(`  FALLA  colores · ${nombre}: ${col.length} sin color${antes ? ` (anotadas ${antes})` : ''}\n           · ${col.join('\n           · ')}`);
+      fallas.push(`colores · ${nombre}`);
+    } else if (col.length < antes) bajaron.push(`colores · ${nombre}: quedan ${col.length} de ${antes}; baja su número en SIN_COLOR`);
     // **El mismo dato, en la misma columna** (2026-11-26, regla del cliente):
     // en toda pantalla que tenga una lista marcada con `data-columnas`.
     const c = await revisarColumnas(p);

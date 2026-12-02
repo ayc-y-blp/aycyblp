@@ -1028,6 +1028,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   como un videojuego, y cada sección tiene su color* (banda rellena `BandaGrupo`; por ahora
   solo en Mi panel, las demás pantallas quedan por pasar). Ver
   `panel/CLAUDE.md`, "La libreta del equipo, etapa 1".
+- **El color por sección lo mide una prueba** (02-12-2026): `revisarColores()`
+  dentro de `npm run ventanas`, con lo viejo anotado en `SIN_COLOR`. **Quedan
+  las pantallas por tandas, cada una en su PR** (lo eligió el cliente): Reservas
+  y día · Cotizaciones y Clientes · Equipo, Turnos, Extras e Informe ·
+  Productos, Configuración, Cuentas y Caja. La prueba solo ve secciones hechas
+  con `marcoGrupo()`: al pasar cada pantalla, sus bloques se llevan a esa pieza.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

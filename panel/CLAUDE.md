@@ -36,6 +36,9 @@ revisan antes de cada cambio en esta carpeta.
     lee al sol, no un tinte al 5%.
   - **Una sección nueva nace así, sin que el cliente lo pida**; una pantalla
     vieja se pasa la primera vez que se toca.
+  - **Lo mide una prueba, no la memoria**: `revisarColores()`, dentro de `npm
+    run ventanas`, falla si una sección nace sin su banda de color o igual a
+    su vecina. Lo de antes está anotado en `SIN_COLOR` y solo puede bajar.
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla** (regla del cliente,
@@ -1666,6 +1669,19 @@ lista** y **hecha de un toque con *Deshacer***.
   `marcoGrupo` ganó el tono `anil`). El hilo de cada tarea va con fondo
   celeste. **Las demás pantallas con grupos en gris quedan por pasar**: se le
   pregunta al cliente cuáles primero.
+- **Lo mide una prueba** (lo pidió el cliente: *"se agrega una nueva sección y
+  te tengo que explicarlo de nuevo"*; eligió *prueba ahora, pantallas por
+  tandas*): `revisarColores()` (`pruebas/alineacion.mjs`), dentro de `npm run
+  ventanas`, pasa por todas las `PANTALLAS` y **falla** si una sección —lo que
+  lleva `marcoGrupo()` y tiene título— no tiene su `BandaGrupo`, la tiene en
+  gris, o va del mismo color que su vecina. Lo de antes está anotado en
+  `SIN_COLOR` y solo puede bajar: hoy, la Agenda de Cotizaciones (2) y
+  *Movimientos* de Caja (1). `VENTANAS_SOLO_COLORES=1` solo cuenta.
+  **Límite conocido**: ve las secciones hechas con `marcoGrupo()`; las
+  pantallas que dibujan sus bloques de otra forma (la página del día, Equipo,
+  Informe, Configuración) no las ve hasta que se pasen a la pieza. **Las
+  tandas que quedan**: Reservas y día · Cotizaciones y Clientes · Equipo,
+  Turnos, Extras e Informe · Productos, Configuración, Cuentas y Caja.
 - **Lecturas de Google**: las mismas (escribir en el hilo relee `Tareas`, como
   toda acción). **Permisos y columnas**: ninguno. **Ayuda**: el `?` de *Mi
   panel*. **Ventanas**: `v-nueva-tarea` y `v-nueva-tarea-varios` miden la caja
