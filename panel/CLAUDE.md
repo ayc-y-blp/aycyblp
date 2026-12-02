@@ -201,7 +201,7 @@ revisan antes de cada cambio en esta carpeta.
   | Lo cotizado (solo lo mandado) y la gente posible, ganadas, esperando, lo tuyo sin mandar | `Pastilla` / `PastillaCotizado` (con `onAbrir`, se aprieta y abre las cotizaciones del día) |
   | Las cotizaciones en curso de un día, una por fila, con sus productos | `CotizadoDelDia` (el calendario de Reservas y la página del día), con `cotizadoPorDia()` |
   | Quién gestiona una cotización o una reserva | `Gestiona` (*👤 Jorge*): se ve donde sea que se muestre una |
-  | En las celdas de Turnos y Extras: el equipo del día y lo que cuesta (👥, dorado; el costo también arriba de la ventana del día) y las actividades y su costo (🎠, añil) | `Pastilla` tipo `equipo` / `extras` |
+  | En las celdas de Turnos y Extras: las reservas (👤, `reservas`), el equipo del día y lo que cuesta en una pastilla (👥, dorado; el costo también arriba de la ventana del día), lo que falta (`alerta`) y las actividades y su costo en una pastilla (🎠, añil), cada dato en su renglón fijo | `Pastilla` tipo `reservas` / `equipo` / `alerta` / `extras`, dentro de `Renglon` (`CeldaMes.tsx`); el mes, `BandaMes` |
   | Lo que le falta a una ficha para poder pagarle: *falta su cuenta*, *falta su factura* | `Pastilla` tipo `falta`: un aviso fino, nunca con forma de botón (Informe, Vendedores, Equipo y Extras) |
   | Cómo va el pago de una reserva | `PastillaPago`; la pastilla sola, para ponerla en una línea de texto, `EstadoDelPago` (la bandeja de lo que revisa pagos) |
   | Lo de la cuenta y lo de todos | `BotonMias` / `BotonTodos` |
@@ -1673,6 +1673,44 @@ proponer la libreta (ver la etapa 1, más abajo).
   desde otra cuenta y leer *Visto por 1 de 6*.
 - **Queda para la etapa 3**: el refresco solo y el link personal de
   trabajadores y colaboradores.
+
+## Turnos y Extras: los datos de la celda, parejos, y el mes en su banda (2026-12-02)
+
+Lo pidió el cliente con una foto de Turnos: *"está muy desequilibrado la
+relación entre el aviso, cuántas personas ya están confirmados, cuántos
+clientes y las cotizaciones posibles. No extremadamente cambiarlo, pero
+llevarlo a un equilibrio visual que siga la regla del videojuego"*. Se le
+propuso con alternativas y eligió **pastillas parejas + banda**.
+
+- **Qué pasaba**: lo cotizado (*120 posibles*) era una pastilla con borde; la
+  gente reservada (*26 personas*) y el aviso (*faltan 2*), texto suelto. Tres
+  datos del mismo nivel con tres pesos distintos, y cada uno a una altura
+  distinta según el día.
+- **Cada dato en su renglón fijo, con la misma pastilla** (`Renglon` en
+  `CeldaMes.tsx`, todas del mismo tamaño): en Turnos, el pronóstico, el
+  estado, ***👤 26 personas*** (`Pastilla tipo="reservas"`, nueva, sin color
+  propio), ***👥 6 · $233.000*** (el equipo y lo que cuesta, en una pastilla
+  dorada; antes eran dos), ***faltan 2*** (ámbar, borde grueso: un aviso) y lo
+  cotizado en rosado. En Extras, el pronóstico, el estado, las reservas y
+  ***🎠 2 · $310.000*** (las actividades y su costo, en una pastilla añil).
+- **Si un día de la semana tiene el dato, los demás le dejan su lugar**
+  (`renglonesPorSemana()`): el mismo dato queda a la misma altura en toda la
+  fila, y una semana sin nada no crece. Lo mide `revisarTarjetasParejas()`, que
+  ahora pasa también por Turnos y Extras (`data-tarjeta` / `data-pareja`).
+- **El mes, en una banda** (`BandaMes`): morada en Turnos (el equipo) y añil
+  en Extras (las actividades), con *‹ Mes anterior* y *Mes siguiente ›* adentro
+  y el resumen del mes al final. Antes, una línea gris; las dos pantallas
+  tenían la barra copiada.
+- **Dentro de la celda la pastilla va sin su aire vertical** (20px de alto):
+  así la celda no queda más alta que con el texto de antes.
+- **Medidas** (alto de la página, panel de ejemplo): Turnos 1.569 → 1.464 en el
+  computador y 2.405 → 2.335 en el celular; Extras 1.654 → 1.648 y 2.486 →
+  2.485.
+- **Lo que no cambió**: el color de cada día (su estado), *N por marcar* y
+  *✓ Cerrado / ! Sin cerrar* al pie, y la ventana del día.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian;
+  las fotos `enc-turnos`, `enc-cerrar`, `ope-turnos` y `ope-corregir` se
+  rehicieron.
 
 ## Cada sección, su color: la ventana de cotizar, pasos 1 y 3 (2026-12-02)
 

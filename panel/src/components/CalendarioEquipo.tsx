@@ -36,6 +36,7 @@ import { Aviso } from './CalendarView';
 import EquipoDialogo from './EquipoDialogo';
 import { COLOR_TARJETA } from './TarjetaDia';
 import { partesDelDia } from './PuntoDia';
+import { BandaMes, Renglon, renglonesPorSemana } from './CeldaMes';
 import Clima, { usePronostico } from './Clima';
 import { resumenEquipo, esPreparacion,
          type Puesto, type Trabajador, type Turno } from '@/lib/equipo';
@@ -120,6 +121,16 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
   // Cuántos días del mes tienen equipo, y cuántos de esos son preparación.
   const conEquipo = dias.filter((f) => resumenDe(f).total > 0);
   const preparacion = conEquipo.filter(prepara);
+  // **Qué renglones lleva cada semana** (2026-12-02, `CeldaMes.tsx`): si un día
+  // de la fila tiene el dato, los demás le dejan su lugar.
+  const renglones = renglonesPorSemana(dias, columna(dias[0] ?? hoy()), (f) => {
+    const oc = porFecha.get(f); const r = resumenDe(f);
+    return [
+      pronostico.get(f) ? 'clima' : '', partesDelDia(oc, prepara(f)) ? 'estado' : '',
+      oc && !oc.bloqueada ? 'reservas' : '', r.total > 0 ? 'equipo' : '', r.faltan > 0 ? 'faltan' : '',
+      oc && oc.presupuestos > 0 ? 'cotizado' : ''
+    ].filter(Boolean);
+  });
   // Los días que ya pasaron, tienen equipo y nadie cerró todavía. Es lo que
   // el encargado tiene que ir a mirar, y por eso va arriba y no escondido
   // en una celda del mes.
@@ -193,26 +204,13 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
       {/* La caja del mes, con el tono de Turnos, como las cajas de semana de
           Reservas y Cotizaciones. */}
       <div className={`rounded-lg border p-3 ${TONO.cielo.caja}`}>
-      <div className="mb-4 flex flex-wrap items-center gap-3 border-b border-hueso/10 pb-3">
-        <button onClick={() => setMes(sumarMeses(mes, -1))}
-          className="boton">
-          ‹ Mes anterior
-        </button>
-        <h2 className="text-sm font-semibold uppercase tracking-wide capitalize">
-          {mesEnPalabras(mes)}
-        </h2>
-        <button onClick={() => setMes(sumarMeses(mes, 1))}
-          className="boton">
-          Mes siguiente ›
-        </button>
-        <span className="flex-1" />
-        <span className="text-[13px] text-hueso/60">
-          {conEquipo.length} {conEquipo.length === 1 ? 'día' : 'días'} con equipo
-          {preparacion.length > 0 && (
-            <> · {preparacion.length} de preparación</>
-          )}
-        </span>
-      </div>
+      {/* **El mes, en una banda morada** (2026-12-02): el color del equipo, con
+          los botones de mes adentro. Antes, una línea gris. */}
+      <BandaMes tono="morado" icono="👥" mes={mesEnPalabras(mes)}
+        onAnterior={() => setMes(sumarMeses(mes, -1))} onSiguiente={() => setMes(sumarMeses(mes, 1))}>
+        {conEquipo.length} {conEquipo.length === 1 ? 'día' : 'días'} con equipo
+        {preparacion.length > 0 && <> · {preparacion.length} de preparación</>}
+      </BandaMes>
 
       {/* Siete columnas no caben en un teléfono sin volver ilegible cada
           celda, así que el mes se desplaza de lado DENTRO de su caja. Es lo
@@ -249,7 +247,7 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
           // Con `flex-col` y `justify-start` queda siempre en la primera línea y
           // lo demás se va acumulando debajo.
           return (
-            <button key={f} onClick={() => setPlanificando(f)} disabled={!equipo}
+            <button key={f} data-tarjeta onClick={() => setPlanificando(f)} disabled={!equipo}
               title={`${enPalabras(f)} · planificar el equipo`}
               className={`flex min-h-[104px] flex-col items-stretch justify-start
                           overflow-hidden rounded border p-2
@@ -283,65 +281,55 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
                 <FechaDia fecha={f} tamano="celda" apagada={!(oc || preparando || res.total > 0)} />
                 {estado && <span aria-hidden className="text-[14px] leading-none">{estado.punto}</span>}
               </span>
-              {pronostico.get(f) && <span className="mt-1 block"><Clima c={pronostico.get(f)} /></span>}
-              {estado && (
-                <span className={`mt-1 block whitespace-nowrap text-[13px] font-semibold uppercase tracking-wide ${estado.clase}`}>
-                  {estado.texto}
-                </span>
-              )}
-
-              {oc && !oc.bloqueada && (
-                <span className="mt-1.5 block text-hueso/80">
-                  {oc.tomadas > 0
-                    ? <><b className="font-bold text-hueso">{oc.tomadas}</b> <span className="text-hueso/65">personas</span></>
-                    : <span className="text-hueso/55">sin reservas</span>}
-                </span>
-              )}
-
-              {/* **Lo cotizado, en rosado, al lado de lo demás y no en vez
-                  de** (2026-11-01). Un presupuesto no es un estado del día
-                  —eso lo dice `PuntoDia`: público, cerrado, preparación— es
-                  una capa encima. Un sábado cerrado puede tener una
-                  cotización dando vueltas, y las dos cosas son ciertas.
-
-                  Está acá porque un día con 43 personas posibles es un día
-                  que quizás haya que armar, y esta es la pantalla donde se
-                  decide a quién se le avisa. */}
-              {oc && oc.presupuestos > 0 && (
-                <span className="mt-1 block">
-                  {/* La misma pastilla de la portada y Cotizaciones, corta
-                      para la celda (`Pastilla.tsx`, 2026-11-13). */}
-                  <PastillaCotizado cotizaciones={oc.presupuestos} posibles={oc.presupuestadas} corta />
-                </span>
-              )}
-
-              {/* El equipo del día en su pastilla dorada (2026-11-13): la
-                  misma pieza que las actividades en Extras y lo cotizado. */}
-              {res.total > 0 && (
-                <span className="mt-1 flex flex-wrap gap-1">
-                  <Pastilla tipo="equipo" className="max-w-full flex-wrap !whitespace-normal" title={`${res.total} en el equipo`}>
-                    <span aria-hidden>👥</span><b className="font-bold tabular-nums">{res.total}</b>
-                    {/* En la celda angosta del celular, solo el número: el 👥 ya dice qué es. */}
-                    <span className="sr-only sm:not-sr-only">en el equipo</span>
+              {/* **Cada dato en su renglón fijo, con la misma pastilla** (2026-12-02,
+                  lo pidió el cliente: *"muy desequilibrado la relación entre el
+                  aviso, cuántas personas… y las cotizaciones posibles"*). En orden:
+                  el pronóstico, el estado, las reservas, el equipo con su costo,
+                  lo que falta y lo cotizado. Si un día de la semana tiene el dato,
+                  los demás dejan su lugar (`Renglon`, `CeldaMes.tsx`). */}
+              <Renglon clave="clima" reservado={renglones.get(f)?.has('clima') ?? false}>
+                {pronostico.get(f) && <Clima c={pronostico.get(f)} />}
+              </Renglon>
+              <Renglon clave="estado" reservado={renglones.get(f)?.has('estado') ?? false}>
+                {estado && (
+                  <span className={`whitespace-nowrap text-[13px] font-semibold uppercase tracking-wide ${estado.clase}`}>
+                    {estado.texto}
+                  </span>
+                )}
+              </Renglon>
+              <Renglon clave="reservas" reservado={renglones.get(f)?.has('reservas') ?? false}>
+                {oc && !oc.bloqueada && (
+                  <Pastilla tipo="reservas" className={oc.tomadas > 0 ? '' : 'text-hueso/60'}>
+                    {oc.tomadas > 0
+                      ? <><span aria-hidden>👤</span><b className="font-bold tabular-nums">{oc.tomadas}</b> personas</>
+                      : 'sin reservas'}
                   </Pastilla>
-                  {/* **Lo que cuesta el equipo del día** (2026-11-24, lo pidió
-                      el cliente: *"agregar también el monto total del costo de
-                      sueldos del equipo, como lo tienes en reservas"*). El mismo
-                      número de la tarjeta de Reservas (`costoPlanificado()`:
-                      cuenta a quien todavía no está marcado, sin los que no
-                      vinieron) y la misma forma que el costo en Extras: su
-                      propia pastilla, al lado de la gente. Sin propina: no es
-                      sueldo. */}
-                  {res.costo > 0 && (
-                    <Pastilla tipo="equipo" title="Lo que cuesta el equipo del día, sin la propina">
-                      <span className="tabular-nums">{enPesos(res.costo)}</span>
-                    </Pastilla>
-                  )}
-                </span>
-              )}
-              {res.faltan > 0 && (
-                <span className="mt-0.5 block font-semibold text-ambar-texto">faltan {res.faltan}</span>
-              )}
+                )}
+              </Renglon>
+              {/* El equipo del día y lo que cuesta, en una pastilla dorada
+                  (2026-11-13 y 2026-11-24): el mismo número de la tarjeta de
+                  Reservas, sin la propina. */}
+              <Renglon clave="equipo" reservado={renglones.get(f)?.has('equipo') ?? false}>
+                {res.total > 0 && (
+                  <Pastilla tipo="equipo" title={`${res.total} en el equipo${res.costo > 0 ? ` · ${enPesos(res.costo)} sin la propina` : ''}`}>
+                    <span aria-hidden>👥</span><b className="font-bold tabular-nums">{res.total}</b>
+                    <span className="sr-only">en el equipo</span>
+                    {res.costo > 0 && <span className="tabular-nums">· {enPesos(res.costo)}</span>}
+                  </Pastilla>
+                )}
+              </Renglon>
+              {/* Lo que falta es un aviso: borde ámbar grueso, como lo que espera. */}
+              <Renglon clave="faltan" reservado={renglones.get(f)?.has('faltan') ?? false}>
+                {res.faltan > 0 && <Pastilla tipo="alerta">faltan {res.faltan}</Pastilla>}
+              </Renglon>
+              {/* **Lo cotizado, en rosado, al lado de lo demás y no en vez de**
+                  (2026-11-01): un presupuesto no es un estado del día, es una
+                  capa encima. La misma pastilla de la portada y Cotizaciones. */}
+              <Renglon clave="cotizado" reservado={renglones.get(f)?.has('cotizado') ?? false}>
+                {oc && oc.presupuestos > 0 && (
+                  <PastillaCotizado cotizaciones={oc.presupuestos} posibles={oc.presupuestadas} corta />
+                )}
+              </Renglon>
               {/* **Cerrado o no, de un vistazo** (2026-11-05, lo pidió el
                   cliente). Un día cerrado lleva una pastilla verde llena;
                   uno que ya pasó y nadie cerró, una ámbar con borde y

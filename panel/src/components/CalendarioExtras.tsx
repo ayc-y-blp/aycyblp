@@ -19,6 +19,7 @@
  */
 import EnviarLink from './EnviarLink';
 import AvisoFijo from './AvisoFijo';
+import { BandaMes, Renglon, renglonesPorSemana } from './CeldaMes';
 import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, TITULO_GRUPO, marcoGrupo, marcoTarjeta, BandaGrupo } from './TarjetaLista';
 import AvisoGuardado from './AvisoGuardado';
 import { usarGuardadoPorFicha } from './usarGuardadoPorFicha';
@@ -136,6 +137,14 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
   const delMes = extras.filter((e) => e.fecha.startsWith(mes));
   const totalDelMes = delMes.reduce((s, e) => s + costoDeExtra(e), 0);
   const conActividades = dias.filter((f) => extrasDelDia(extras, f).length > 0);
+  // **Qué renglones lleva cada semana** (2026-12-02, `CeldaMes.tsx`).
+  const renglones = renglonesPorSemana(dias, columna(dias[0] ?? hoy()), (f) => {
+    const oc = porFecha.get(f);
+    return [
+      pronostico.get(f) ? 'clima' : '', partesDelDia(oc) ? 'estado' : '',
+      oc && !oc.bloqueada ? 'reservas' : '', extrasDelDia(extras, f).length > 0 ? 'extras' : ''
+    ].filter(Boolean);
+  });
 
   /**
    * **Cada ficha se guarda sola** (2026-11-12, regla del cliente:
@@ -335,28 +344,13 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
 
       {/* La caja del mes, con el tono de Extras, como la de Turnos. */}
       <div className={`rounded-lg border p-3 ${TONO.anil.caja}`}>
-      <div className="mb-4 flex flex-wrap items-center gap-3 border-b border-hueso/10 pb-3">
-        <button onClick={() => setMes(sumarMeses(mes, -1))}
-          className="boton">
-          ‹ Mes anterior
-        </button>
-        <h2 className="text-sm font-semibold uppercase tracking-wide capitalize">
-          {mesEnPalabras(mes)}
-        </h2>
-        <button onClick={() => setMes(sumarMeses(mes, 1))}
-          className="boton">
-          Mes siguiente ›
-        </button>
-        <span className="flex-1" />
-        <span className="text-[13px] text-hueso/65">
-          {conActividades.length} {conActividades.length === 1 ? 'día' : 'días'} con
-          actividades
-          {totalDelMes > 0 && (
-            <> · <strong className="tabular-nums text-anil-texto">{enPesos(totalDelMes)}</strong>
-              {' '}en el mes</>
-          )}
-        </span>
-      </div>
+      {/* **El mes, en una banda añil** (2026-12-02): el color de las actividades,
+          con los botones de mes adentro. Antes, una línea gris. */}
+      <BandaMes tono="anil" icono="🎪" mes={mesEnPalabras(mes)}
+        onAnterior={() => setMes(sumarMeses(mes, -1))} onSiguiente={() => setMes(sumarMeses(mes, 1))}>
+        {conActividades.length} {conActividades.length === 1 ? 'día' : 'días'} con actividades
+        {totalDelMes > 0 && <> · <strong className="tabular-nums">{enPesos(totalDelMes)}</strong> en el mes</>}
+      </BandaMes>
 
       {/* `relative` no es decorativo: sin él la caja clipea el mes pero el
           documento igual queda 95px más ancho que la pantalla, y en un
@@ -394,7 +388,7 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
             // un día con actividades se pintaba dorado y perdía el color que
             // dice si abre, que es justo lo que esta pantalla quiere mostrar.
             return (
-              <button key={f} onClick={() => setEditando(f)}
+              <button key={f} data-tarjeta onClick={() => setEditando(f)}
                 title={`${enPalabras(f)} · actividades extras`}
                 className={`flex min-h-[104px] flex-col items-stretch justify-start
                             overflow-hidden rounded border p-2
@@ -407,44 +401,41 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
                   <FechaDia fecha={f} tamano="celda" apagada={!(oc || delDia.length)} />
                   {estado && <span aria-hidden className="text-[14px] leading-none">{estado.punto}</span>}
                 </span>
-                {pronostico.get(f) && <span className="mt-1 block"><Clima c={pronostico.get(f)} /></span>}
-                {estado && (
-                  <span className={`mt-1 block whitespace-nowrap text-[13px] font-semibold uppercase tracking-wide ${estado.clase}`}>
-                    {estado.texto}
-                  </span>
-                )}
-
-                {oc && !oc.bloqueada && (
-                  <span className="mt-1.5 block text-hueso/80">
-                    {oc.tomadas > 0
-                      ? <><b className="font-bold text-hueso">{oc.tomadas}</b> <span className="text-hueso/65">personas</span></>
-                      : <span className="text-hueso/55">sin reservas</span>}
-                  </span>
-                )}
-
-                {/* **Las actividades, en añil**: el tono de la sección, como
-                    *en el equipo* va en dorado en Turnos. */}
-                {/* **En pastilla y no en texto suelto** (2026-11-13, lo pidió
-                    el cliente: *"los 40 mil… no deberían ser texto libre"*):
-                    la misma pieza que lo cotizado en los otros calendarios,
-                    en el añil de Extras. Lo que se contrató y lo que cuesta,
-                    juntos. */}
-                {delDia.length > 0 && (
-                  <span className="mt-1 flex flex-wrap gap-1">
-                    {/* Dos pastillas y no una: en la celda angosta del
-                        celular las dos juntas se partían en una burbuja. El
-                        🎠 ya dice qué es; el detalle va en el nombre accesible. */}
-                    <Pastilla tipo="extras" title={`${delDia.length} ${delDia.length === 1 ? 'actividad' : 'actividades'}`}>
+                {/* **Cada dato en su renglón fijo, con la misma pastilla** (2026-12-02,
+                    como en Turnos): el pronóstico, el estado, las reservas y las
+                    actividades con lo que cuestan. Si un día de la semana tiene el
+                    dato, los demás dejan su lugar (`Renglon`, `CeldaMes.tsx`). */}
+                <Renglon clave="clima" reservado={renglones.get(f)?.has('clima') ?? false}>
+                  {pronostico.get(f) && <Clima c={pronostico.get(f)} />}
+                </Renglon>
+                <Renglon clave="estado" reservado={renglones.get(f)?.has('estado') ?? false}>
+                  {estado && (
+                    <span className={`whitespace-nowrap text-[13px] font-semibold uppercase tracking-wide ${estado.clase}`}>
+                      {estado.texto}
+                    </span>
+                  )}
+                </Renglon>
+                <Renglon clave="reservas" reservado={renglones.get(f)?.has('reservas') ?? false}>
+                  {oc && !oc.bloqueada && (
+                    <Pastilla tipo="reservas" className={oc.tomadas > 0 ? '' : 'text-hueso/60'}>
+                      {oc.tomadas > 0
+                        ? <><span aria-hidden>👤</span><b className="font-bold tabular-nums">{oc.tomadas}</b> personas</>
+                        : 'sin reservas'}
+                    </Pastilla>
+                  )}
+                </Renglon>
+                {/* Las actividades y lo que cuestan, en una pastilla añil (2026-11-13:
+                    *"los 40 mil… no deberían ser texto libre"*). */}
+                <Renglon clave="extras" reservado={renglones.get(f)?.has('extras') ?? false}>
+                  {delDia.length > 0 && (
+                    <Pastilla tipo="extras" title={`${delDia.length} ${delDia.length === 1 ? 'actividad' : 'actividades'}${costo > 0 ? ` · ${enPesos(costo)}` : ''}`}>
                       <span aria-hidden>🎠</span><b className="font-bold tabular-nums">{delDia.length}</b>
                       <span className="sr-only">{delDia.length === 1 ? ' actividad' : ' actividades'}</span>
+                      {costo > 0 && <span className="tabular-nums">· {enPesos(costo)}</span>}
                     </Pastilla>
-                    {costo > 0 && (
-                      <Pastilla tipo="extras" title="Lo que cuestan las actividades del día">
-                        <span className="tabular-nums">{enPesos(costo)}</span>
-                      </Pastilla>
-                    )}
-                  </span>
-                )}
+                  )}
+                </Renglon>
+
                 {/* **Lo que falta marcar, solo en un día que ya pasó**: *sin
                     confirmar* es que nadie dijo si vino, y en un día que no
                     llega es lo normal. Va abajo, siempre en el mismo lugar, con

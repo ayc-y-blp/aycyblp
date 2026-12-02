@@ -1073,6 +1073,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   crece. Faltan las ventanas chicas de cotizaciones, las fichas de las listas y
   la Recepción por dentro. PR #432. Ver `panel/CLAUDE.md`, "Cada sección, su color: la
   ventana de cotizar".
+- **Turnos y Extras, parejos** (02-12-2026, lo pidió el cliente con una foto;
+  eligió *pastillas parejas + banda*): en cada celda las reservas, el equipo con
+  su costo, lo que falta y lo cotizado son pastillas del mismo tamaño, cada una
+  en su renglón fijo en toda la semana; el mes, en una banda morada (Turnos) o
+  añil (Extras). Las páginas quedan igual de largas o más cortas. PR #432. Ver
+  `panel/CLAUDE.md`, "Turnos y Extras: los datos de la celda, parejos".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
