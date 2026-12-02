@@ -1147,6 +1147,14 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   `verificar.sh` dio 15 de 15 después. El cliente trajo los datos de
   producción a la planilla de pruebas (el Combate de Parrillas no estaba ahí).
   Ver `panel/CLAUDE.md`, "Los pagos en etapas".
+- **Borrar una alternativa de una cotización** (02-12-2026, lo pidió el
+  cliente: *"uno prepara dos o tres alternativas pero al final el cliente decide
+  antes"*; eligió borrarla de verdad): *🗑 Borrar la B*, pegado a la pestaña de
+  la alternativa abierta. Pregunta antes; sus pagos pasan a la que queda y su
+  link sigue abriendo (columna nueva al final de `Presupuestos`: `Otros
+  links`). El *Borrar* del pie queda solo para una cotización sin
+  alternativas. PR #440. Ver `panel/CLAUDE.md`, "Borrar una alternativa de una
+  cotización".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
