@@ -15,7 +15,7 @@
  */
 import { Gestiona } from './CotizadoDelDia';
 import AvisoFijo from './AvisoFijo';
-import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
+import { CUERPO_ABIERTO, FichaTitulo, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
 import { useEffect, useMemo, useState } from 'react';
 import Ayuda from './Ayuda';
 import { usarSoloMira } from './SesionCliente';
@@ -480,9 +480,7 @@ export default function ClientesEditor() {
                         que pide varias, o dos opciones, las ve juntas acá. */}
                     <div className="mb-4">
                       <div className="mb-2 flex flex-wrap items-center gap-2">
-                        <p className="text-[13px] font-semibold uppercase tracking-wide text-hueso/60">
-                          Cotizaciones
-                        </p>
+                        <p className="flex"><FichaTitulo tono="rosa">Cotizaciones</FichaTitulo></p>
                         {/* **La última nota, a la vista** (2026-11-25, lo pidió el
                             cliente: *"se tiene que mostrar el último comentario…
                             en todos lados"*): con las notas plegadas, la última de

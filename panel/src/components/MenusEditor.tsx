@@ -17,7 +17,7 @@
  * panel es enterarse cuando dejan de estarlo. Ver src/lib/menus.ts.
  */
 import AvisoFijo from './AvisoFijo';
-import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
+import { CUERPO_ABIERTO, FichaTitulo, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
 import BotonGuardar from './BotonGuardar';
 import AyudaCorta from './AyudaCorta';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -552,9 +552,9 @@ export default function MenusEditor() {
                 )}
 
                 {m.cotizacion && (
-                  <div className="space-y-4 rounded border border-rosa/30 p-3 lg:min-w-0 lg:flex-1 lg:space-y-1.5 lg:px-3 lg:py-2">
-                    <p className="flex items-center justify-between text-[13px] font-semibold uppercase tracking-wide text-rosa-texto">
-                      En una cotización
+                  <div className="space-y-4 rounded-xl border-2 border-rosa-fuerte/70 p-3 lg:min-w-0 lg:flex-1 lg:space-y-1.5 lg:px-3 lg:py-2">
+                    <p className="flex items-center justify-between">
+                      <FichaTitulo tono="rosa">En una cotización</FichaTitulo>
                       <AyudaCorta titulo="En una cotización">
                         Es el precio que propone: en cada cotización se puede cambiar o
                         aplicarle un descuento.

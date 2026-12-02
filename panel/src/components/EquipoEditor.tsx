@@ -17,7 +17,7 @@
 import EnviarLink from './EnviarLink';
 import AvisoFijo from './AvisoFijo';
 import ElegirPuesto from './ElegirPuesto';
-import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
+import { CUERPO_ABIERTO, FichaTitulo, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
 import BotonGuardar from './BotonGuardar';
 import AvisoGuardado from './AvisoGuardado';
 import { usarGuardadoPorFicha } from './usarGuardadoPorFicha';
@@ -802,7 +802,7 @@ export default function EquipoEditor() {
                     en `globals.css`). Antes cada campo traía su ancho y
                     ninguna columna calzaba con la de arriba. */}
                 <div className="fila-ficha">
-                  <span className="rotulo-ficha">Datos</span>
+                  <FichaTitulo tono="cielo" ancho="w-[9rem]">Datos</FichaTitulo>
                   <div className="caja-campos"><div className="rejilla-campos">
                   <Campo etiqueta="Nombre" ancho="campo-2">
                     <input type="text" value={nombreEscrito[i] ?? t.nombre} className={ENTRADA}
@@ -867,8 +867,8 @@ export default function EquipoEditor() {
                           56px respecto de los campos de las otras filas. La
                           columna mide 11rem para que *Link personal* y su `?`
                           quepan en una línea. */}
-                      <span className="rotulo-ficha flex items-center whitespace-nowrap">
-                        Link personal<Ayuda tema="link" />
+                      <span className="flex items-center whitespace-nowrap">
+                        <FichaTitulo tono="morado" ancho="w-[9rem]">Link personal</FichaTitulo><Ayuda tema="link" />
                       </span>
                       <div className="flex flex-wrap items-center gap-3">
                       {!t.nombre.trim() ? (
@@ -939,7 +939,7 @@ export default function EquipoEditor() {
                   <fieldset disabled={soloMira || soloSueldos}
                     className="m-0 mt-3 min-w-0 border-0 border-t border-hueso/10 p-0 pt-3">
                     <div className="fila-ficha">
-                      <span className="rotulo-ficha">Pago</span>
+                      <FichaTitulo tono="verde" ancho="w-[9rem]">Pago</FichaTitulo>
                       <div className="caja-campos"><div className="rejilla-campos">
                       <Campo etiqueta="Modalidad" ayuda="modalidad">
                         <select value={t.modalidad} className={ENTRADA}
@@ -1006,7 +1006,7 @@ export default function EquipoEditor() {
                   <fieldset disabled={soloMira || soloSueldos}
                     className="m-0 mt-3 min-w-0 border-0 border-t border-hueso/10 p-0 pt-3">
                     <div className="fila-ficha">
-                      <span className="rotulo-ficha">Transferencia</span>
+                      <FichaTitulo tono="oro" ancho="w-[9rem]">Transferencia</FichaTitulo>
                       <DatosBancarios
                         banco={t.banco} nombre={t.nombre}
                         onCambio={(b) => cambiarBanco(i, b)} />

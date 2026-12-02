@@ -17,7 +17,7 @@ import AyudaCorta from './AyudaCorta';
 import BotonGuardar from './BotonGuardar';
 import { Aviso } from './CalendarView';
 import { avisar, avisarChoque, copiarConAviso } from './AvisoFlotante';
-import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, TITULO_GRUPO, marcoGrupo, marcoTarjeta } from './TarjetaLista';
+import { CUERPO_ABIERTO, FichaTitulo, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoDentro, marcoGrupo, marcoTarjeta, type TonoGrupo } from './TarjetaLista';
 import { enPesos } from '@/lib/ocupacion';
 import { productoDe } from '@/lib/cotizar';
 import { IVA_PRECIO, COBRO, TIPO_PRODUCTO, precioParaCotizar, type Menu } from '@/lib/menus';
@@ -73,16 +73,18 @@ function Elegir({ opciones, elegidos, onCambio, etiqueta, uno = false }: {
  * *Condición*, cada una en su marco, más fino que el de la tarjeta (la regla
  * *el marco de la tarjeta manda*).
  */
-function Seccion({ titulo, ayuda, accion, children }: {
-  titulo: string; ayuda?: string;
+function Seccion({ titulo, icono, tono, ayuda, accion, children }: {
+  titulo: string; icono: string; tono: TonoGrupo; ayuda?: string;
   /** Un botón en la línea del título, a la derecha (*+ Otro tramo*). */
   accion?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <section className={`${marcoTarjeta(false, 'normal', false, true)} space-y-2 p-2.5 lg:space-y-1.5 lg:p-2`}>
+    <section className={`${marcoDentro(tono)} space-y-2 p-2.5 lg:space-y-1.5 lg:p-2`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center text-[15px] font-bold">{titulo}{ayuda && <AyudaCorta tema={ayuda} />}</p>
+        {/* Cada sección con su color, como los grupos del paso Productos de
+            cotizar (2026-12-02): las cuatro fichas del mismo ancho. */}
+        <p className="flex items-center"><FichaTitulo tono={tono} icono={icono} ancho="w-[10rem]">{titulo}</FichaTitulo>{ayuda && <AyudaCorta tema={ayuda} />}</p>
         {accion}
       </div>
       {children}
@@ -471,7 +473,7 @@ export default function PromocionesEditor({ catalogo, soloMira }: { catalogo: Me
                   )}
                   <section aria-label="Cotizador" className={`${marcoGrupo('oro')} space-y-2.5 p-2.5 lg:space-y-1.5 lg:p-1.5`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className={`${TITULO_GRUPO} flex items-center`}>🧮 Cotizador<AyudaCorta tema="promoCotizador" /></p>
+                    <p className="flex items-center"><FichaTitulo tono="oro" icono="🧮">Cotizador</FichaTitulo><AyudaCorta tema="promoCotizador" /></p>
                     {/* **La anticipación, en la fila del título** (2026-11-25): es un
                         ajuste de todo el cotizador, de una línea; como sección suelta
                         quedaba corrida respecto de los tramos de la columna de al lado. */}
@@ -500,7 +502,7 @@ export default function PromocionesEditor({ catalogo, soloMira }: { catalogo: Me
                   </div>
                   <div className="grid gap-3 lg:grid-cols-2 lg:gap-1.5">
                     <div className="space-y-3 lg:space-y-1.5">
-                      <Seccion titulo="🍽 Menús" ayuda="promoMenu">
+                      <Seccion titulo="Menús" icono="🍽" tono="oro" ayuda="promoMenu">
                         <FilaSeccion rotulo="Adultos">
                           <Elegir etiqueta="Menú de adultos" opciones={menus} elegidos={p.menus} onCambio={(v) => cambiar(i, { menus: v })} />
                         </FilaSeccion>
@@ -512,7 +514,7 @@ export default function PromocionesEditor({ catalogo, soloMira }: { catalogo: Me
                       {/* **Por descuento o por precio** (2026-12-02): dos botones en la
                           línea del título, con *+ Otro tramo*. Por precio, el menú de
                           adulto vale lo del tramo y no hay descuento. */}
-                      <Seccion titulo="🏷 Condición" ayuda="promoCondicion" accion={(
+                      <Seccion titulo="Condición" icono="🏷" tono="verde" ayuda="promoCondicion" accion={(
                         <div className="flex flex-wrap items-center gap-1.5">
                           <div role="radiogroup" aria-label="La condición va" className="flex gap-1.5">
                             {([[false, 'Por descuento'], [true, 'Por precio']] as const).map(([v, texto]) => (
@@ -558,12 +560,12 @@ export default function PromocionesEditor({ catalogo, soloMira }: { catalogo: Me
                         segmentar esto"*). Es el mismo control; lo de fuera del local va
                         aparte del total, con quién lo cobra. */}
                     <div className="space-y-3 lg:space-y-1.5">
-                      <Seccion titulo="➕ Extras" ayuda="promoSuma">
+                      <Seccion titulo="Extras" icono="➕" tono="anil" ayuda="promoSuma">
                         <Extras extras={extras.filter((m) => !m.loCobra)} incluye={p.incluye} suma={p.suma}
                           onCambio={(incluye, suma) => cambiar(i, { incluye, suma })} />
                       </Seccion>
                       {extras.some((m) => m.loCobra) && (
-                        <Seccion titulo="🚐 Fuera del local" ayuda="loCobra">
+                        <Seccion titulo="Fuera del local" icono="🚐" tono="cielo" ayuda="loCobra">
                           <Extras extras={extras.filter((m) => m.loCobra)} incluye={p.incluye} suma={p.suma}
                             onCambio={(incluye, suma) => cambiar(i, { incluye, suma })} />
                         </Seccion>

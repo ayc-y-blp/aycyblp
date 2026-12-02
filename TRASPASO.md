@@ -1095,7 +1095,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   Aplicar promoción, Cambiar vendedor, Cancelar evento, Corregir ganada, Editar
   cliente y Datos de facturación, cada sección con su marco y su ficha de color;
   ninguna crece, tampoco en el celular. Quedan las fichas de las listas y la
-  Recepción por dentro. PR siguiente al #435. Ver `panel/CLAUDE.md`.
+  Recepción por dentro. PR #437, mergeado el 02-12-2026 con el *"mergea"*
+  del cliente; `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`.
+- **Cada sección, su color: las fichas de las listas** (02-12-2026, *"mergea y
+  sigue con las fichas de las listas"*): trabajador, colaborador, cliente,
+  producto, vendedor y promoción, con `FichaTitulo` y `marcoDentro`; ninguna
+  crece. Queda la Recepción por dentro. Ver `panel/CLAUDE.md`.
 - **Cotizar: la gente la definen los menús y el paso 2 pide el horario**
   (02-12-2026, lo pidió el cliente: *"la cantidad de personas se define dentro
   de productos… En paso 2… la hora de inicio del evento y… la hora de

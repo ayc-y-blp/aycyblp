@@ -20,7 +20,7 @@
 import EnviarLink from './EnviarLink';
 import AvisoFijo from './AvisoFijo';
 import { BandaMes, Renglon, renglonesPorSemana } from './CeldaMes';
-import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, TITULO_GRUPO, marcoGrupo, marcoTarjeta, BandaGrupo } from './TarjetaLista';
+import { CUERPO_ABIERTO, FichaTitulo, LISTA_TARJETAS, PieCerrar, SignoAbrir, TITULO_GRUPO, marcoGrupo, marcoTarjeta, BandaGrupo } from './TarjetaLista';
 import AvisoGuardado from './AvisoGuardado';
 import { usarGuardadoPorFicha } from './usarGuardadoPorFicha';
 import { avisar, copiarConAviso } from './AvisoFlotante';
@@ -598,7 +598,7 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
               {/* La misma rejilla que la ficha de un trabajador (2026-11-21,
                   regla *los formularios van alineados*): ver `EquipoEditor`. */}
               <div className="fila-ficha">
-                <span className="rotulo-ficha">Datos</span>
+                <FichaTitulo tono="cielo" ancho="w-[9rem]">Datos</FichaTitulo>
                 <div className="caja-campos"><div className="rejilla-campos">
                 <Campo etiqueta="Nombre" ancho="campo-2">
                   <input type="text" value={nombreEscrito[i] ?? c.nombre} className={ENTRADA}
@@ -638,8 +638,8 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
                     {/* Qué abre el link, en su `?` (2026-11-21, regla *lo que
                         explica va en su ?*). Va con el rótulo, en su columna:
                         así los botones parten donde parten los campos. */}
-                    <span className="rotulo-ficha flex items-center whitespace-nowrap">
-                      Link personal<AyudaCorta tema="linkColaborador" />
+                    <span className="flex items-center whitespace-nowrap">
+                      <FichaTitulo tono="morado" ancho="w-[9rem]">Link personal</FichaTitulo><AyudaCorta tema="linkColaborador" />
                     </span>
                     <div className="flex flex-wrap items-center gap-3">
                     {!c.nombre.trim() || (nombreEscrito[i] !== undefined && nombreEscrito[i].trim() !== c.nombre) ? (
@@ -670,7 +670,7 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
               {verSueldos && (
                 <div className="mt-3 border-t border-hueso/10 pt-3">
                   <div className="fila-ficha">
-                    <span className="rotulo-ficha">Transferencia</span>
+                    <FichaTitulo tono="oro" ancho="w-[9rem]">Transferencia</FichaTitulo>
                     <div className="min-w-0">
                       <fieldset disabled={soloSueldos} className="m-0 min-w-0 border-0 p-0">
                       <DatosBancarios
