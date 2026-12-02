@@ -20,6 +20,7 @@ import { useEffect, useState } from 'react';
 import AyudaCorta from './AyudaCorta';
 import { avisar } from './AvisoFlotante';
 import { ventasDeLaReserva, resumenVenta, resumenVentas, type VentaFudo, type ResumenVenta } from '@/lib/fudoVentas';
+import { FichaTitulo } from './TarjetaLista';
 
 const pesos = (n: number) => '$' + Math.round(n).toLocaleString('es-CL');
 
@@ -85,10 +86,10 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
   }
 
   return (
-    <div data-fudo className="mt-2 rounded-xl border-2 border-hueso/20 bg-panel p-2.5">
+    <div data-fudo className="mt-2 rounded-xl border-2 border-cafe-fuerte/60 bg-panel p-2.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="flex items-center gap-1.5 text-[14px] font-semibold uppercase tracking-widest text-hueso/60">
-          🧾 La venta en Fudo <AyudaCorta tema="fudoMesa" />
+        <p className="flex items-center gap-1.5">
+          <FichaTitulo tono="cafe" icono="🧾">La venta en Fudo</FichaTitulo><AyudaCorta tema="fudoMesa" />
         </p>
         {dia.error ? <span className="text-[14px] font-semibold text-rojo-texto">{dia.error}</span>
           : sinMesa ? <span className="text-[14px] text-hueso/65">Elige la mesa para traer su venta.</span>

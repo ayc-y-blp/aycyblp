@@ -7,6 +7,7 @@
  * pagó, $ se cobra, ½ abonó una parte, ! ojo— y la franja de su color.
  */
 import type { Acordado, Ingreso } from '@/lib/fudo';
+import { FichaTitulo } from './TarjetaLista';
 
 const ESTILO: Record<Ingreso['tono'], { caja: string; texto: string; icono: string }> = {
   verde: { caja: 'border-verde-fuerte/60 bg-verde/10', texto: 'text-verde-texto', icono: '✓' },
@@ -40,7 +41,7 @@ export default function IngresoFudo({ ingreso, compacto = false }: {
       <span aria-hidden className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2
                                     border-current text-[17px] font-extrabold ${e.texto}`}>{e.icono}</span>
       <div className="min-w-0">
-        <p className="text-[13px] font-semibold uppercase tracking-wide text-hueso/60">En Fudo</p>
+        <p className="flex"><FichaTitulo tono="cafe" icono="🧾" ancho="w-[10.5rem]">En Fudo</FichaTitulo></p>
         <p className={`font-bold leading-tight ${compacto ? 'text-[14px]' : 'text-[16px]'} ${e.texto}`}>
           {ingreso.titulo}
         </p>

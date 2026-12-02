@@ -1,4 +1,5 @@
 import type React from 'react';
+import type { ReactNode } from 'react';
 /**
  * **La tarjeta de una lista que se abre**: el marco, el signo + / − y el pie
  * para cerrarla (2026-11-21, lo pidió el cliente: *"aplica los bordes más
@@ -140,6 +141,32 @@ export const fichaTitulo = (tono: TonoGrupo) =>
  * que medía el título en negrita y la ventana no crece, tampoco en el celular.
  */
 export const FICHA_VENTANA = 'shrink-0 whitespace-nowrap !py-0 !leading-tight';
+
+/**
+ * **El marco de una sección dentro de otro marco** (2026-12-02): el color de su
+ * tono, con 2px —menos que el marco de afuera, que manda—. Las secciones del
+ * cotizador de una promoción.
+ */
+export function marcoDentro(tono: TonoGrupo): string {
+  return `rounded-xl border-2 ${COLOR_GRUPO[tono]}`;
+}
+
+/**
+ * **El título de una sección de una ficha, en su ficha rellena** (2026-12-02,
+ * las fichas de las listas): letra de 13px y sin aire vertical, así mide lo
+ * que medía el rótulo de antes. `ancho` es el mismo para las secciones
+ * hermanas (regla *los títulos de secciones hermanas pesan lo mismo*).
+ */
+export function FichaTitulo({ tono, icono, ancho = '', children }: {
+  tono: TonoGrupo; icono?: string; ancho?: string; children: ReactNode;
+}) {
+  return (
+    <span data-banda-grupo={tono}
+      className={`${fichaTitulo(tono)} ${FICHA_VENTANA} !text-[13px] !tracking-normal ${ancho}`}>
+      {icono && <span aria-hidden>{icono}</span>}{children}
+    </span>
+  );
+}
 
 /** El título de un grupo: el nombre del puesto, en negrita y un punto más grande. */
 export const TITULO_GRUPO = 'text-[16px] font-bold leading-tight';

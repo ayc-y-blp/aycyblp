@@ -1935,6 +1935,56 @@ propuso con alternativas y eligió **pastillas parejas + banda**.
   las fotos `enc-turnos`, `enc-cerrar`, `ope-turnos` y `ope-corregir` se
   rehicieron.
 
+## Cada sección, su color: la reserva abierta, en la Recepción y en el día (2026-12-02)
+
+La última de las cuatro tareas de la pasada de colores (el cliente: *"sigue con
+la recepción"*). Solo color, marcos y títulos, con `FichaTitulo`.
+
+- **Las secciones de una reserva abierta**, cada una en su ficha y todas de
+  10,5rem: ***🧾 En Fudo*** en café (el color de Fudo, como *El día en Fudo*),
+  ***💵 Los pagos*** en verde (era una ficha de su propio ancho) y ***🍽 La
+  mesa*** en celeste (su caja ya era celeste). **El color de la caja de *En
+  Fudo* no cambió**: dice cómo viene el pago (verde pagada, azul abonada…).
+- ***🧾 La venta en Fudo***, dentro de *La mesa*, en su ficha café y con su
+  borde café.
+- **Son piezas compartidas** (`IngresoFudo`, `MesaReserva`, `FudoMesa`): el
+  cambio llega a la Recepción y a la página del día.
+- **Medidas**: todas iguales o menos —la reserva con sus pagos baja de 798 a
+  787px (`NO_CABEN`), el cobro en la Recepción de 638 a 632—; en el celular,
+  iguales o menos.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian; se
+  rehicieron las fotos `anf-recepcion`, `anf-llego`, `anf-mesa`, `anf-aviso` y
+  `enc-recepcion` (`enc-dia` y `ope-dia` salieron iguales).
+
+## Cada sección, su color: las fichas de las listas (2026-12-02)
+
+La tercera de las cuatro tareas de la pasada de colores (el cliente: *"mergea y
+sigue con las fichas de las listas"*). Solo color, marcos y títulos.
+
+- **Pieza nueva, `FichaTitulo`** (`TarjetaLista`): el título de una sección en
+  su ficha rellena, de 13px y sin aire vertical (mide lo que medía el rótulo
+  gris de antes), con `ancho` para que las secciones hermanas midan lo mismo.
+  Y **`marcoDentro(tono)`**: el marco de 2px de una sección que va dentro de
+  otro marco.
+- **Trabajador** (Equipo) y **colaborador** (Extras): en la columna de los
+  rótulos (`fila-ficha`), *Datos* celeste, *Link personal* morado, *Pago*
+  verde y *Transferencia* dorado, todas de 9rem.
+- **Cliente**: *Cotizaciones* en rosado.
+- **Producto**: el recuadro *En una cotización* con marco rosado de 2px y su
+  título en ficha rosada.
+- **Vendedor**: *Cómo se le paga* en una ficha verde y su recuadro con borde
+  verde (la comisión ya iba en dorado).
+- **Promoción**: *Cotizador* en ficha dorada; adentro, *Menús* dorado (como en
+  el paso Productos de cotizar), *Condición* verde, *Extras* añil y *Fuera del
+  local* celeste, cada una con su marco (`marcoDentro`) y fichas de 10rem.
+- **Medidas** (1280×650): iguales o menos —la promoción bajó de 721 a 714 y la
+  de precio de 782 a 776 (`NO_CABEN`), el vendedor de 647 a 636—; en el celular,
+  iguales o menos.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian; la foto
+  `ven-resumen` se volvió a sacar y salió igual (a 400px no alcanza a *Cómo se
+  le paga*).
+- **Queda** la Recepción por dentro (la reserva abierta con +).
+
 ## Cada sección, su color: las ventanas chicas de cotizaciones (2026-12-02)
 
 La segunda de las cuatro tareas de la pasada de colores (el cliente: *"sí, sigue

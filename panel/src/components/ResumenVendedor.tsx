@@ -34,7 +34,7 @@
  *    se confirman.
  */
 import AvisoFijo from './AvisoFijo';
-import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
+import { CUERPO_ABIERTO, FichaTitulo, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
 import { useEffect, useState } from 'react';
 import AvisoGuardado from './AvisoGuardado';
 import AyudaCorta from './AyudaCorta';
@@ -477,10 +477,10 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
 
           </div>
           {/* 6. Cómo se le paga: se lee en una frase; se cambia en su ventana. */}
-          <section className="space-y-3 rounded-2xl border-2 border-hueso/15 bg-panel p-4 xl:min-w-0 xl:p-3">
+          <section className="space-y-3 rounded-2xl border-2 border-verde-fuerte/70 bg-panel p-4 xl:min-w-0 xl:p-3">
             <div>
-              <h2 className="flex items-start gap-1.5 text-[13px] font-semibold uppercase tracking-widest text-hueso/65">
-                <span className="min-w-0 flex-1">{tu ? 'Cómo se te paga' : 'Cómo se le paga'}</span><AyudaCorta tema="vendEtapas" />
+              <h2 className="-my-1 flex items-center gap-1.5">
+                <span className="flex min-w-0 flex-1"><FichaTitulo tono="verde" icono="💵">{tu ? 'Cómo se te paga' : 'Cómo se le paga'}</FichaTitulo></span><AyudaCorta tema="vendEtapas" />
                 {!esSocio && (ficha ?? datos.ficha).conSocio < 100 && <AyudaCorta tema="vendConSocio" />}
               </h2>
               <div className="mt-1 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
