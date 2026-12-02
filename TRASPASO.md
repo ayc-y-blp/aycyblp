@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 01-12-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 02-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1068,10 +1068,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   o un colaborador sin cuenta se le manda con *🧑‍🍳 Del equipo…*; lo ve en su
   link personal (*📋 Tu libreta*), marca hecho o visto y responde, sin
   JavaScript (`POST /mi/<token>/libreta`). Ninguna columna ni permiso.
-  PR #430. Ver `panel/CLAUDE.md`, "La libreta del equipo, etapa 3".
+  PR #430, **mergeado el 02-12-2026** con el *"mergea"* del cliente;
+  `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "La libreta del
+  equipo, etapa 3".
 - **Colores en el paso Productos de cotizar** (02-12-2026, lo marcó el cliente
-  con una foto): sus cuatro grupos, cada uno en su color. En un PR aparte del
-  #430. **Falta de las ventanas**, para el próximo chat: el paso 1 de cotizar,
+  con una foto): sus cuatro grupos, cada uno en su color, con las fichas de
+  los títulos iguales y en columna (su corrección). Mergeado en el PR #430. **Falta de las ventanas**, para el próximo chat: el paso 1 de cotizar,
   las ventanas chicas de cotizaciones, las fichas de las listas y la reserva
   abierta en la Recepción (la lista está en `panel/CLAUDE.md`).
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
