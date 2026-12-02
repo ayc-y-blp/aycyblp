@@ -1040,6 +1040,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   (la sesión solo puede subir a su rama). **Quedan** las tandas 2 a 4 y rehacer
   las fotos de la ayuda del día y del calendario. Ver `panel/CLAUDE.md`, "Cada
   sección, su color: tanda 1".
+- **Colores, tanda 2: Cotizaciones y Clientes** (02-12-2026, *"dale con la
+  tanda 2"*): la Agenda, *Nuevas del sitio*, los grupos de tarjetas de la Lista
+  (llega solo a Vendedores) y las secciones de Clientes. En el mismo PR #428.
+  **Quedan** las tandas 3 (Equipo, Turnos, Extras e Informe) y 4 (Productos,
+  Configuración, Cuentas y Caja), y rehacer las fotos de la ayuda.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

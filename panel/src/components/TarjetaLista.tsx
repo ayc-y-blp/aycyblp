@@ -1,3 +1,4 @@
+import type React from 'react';
 /**
  * **La tarjeta de una lista que se abre**: el marco, el signo + / − y el pie
  * para cerrarla (2026-11-21, lo pidió el cliente: *"aplica los bordes más
@@ -103,8 +104,10 @@ const COLOR_BANDA: Record<TonoGrupo, string> = {
   neutro: 'bg-hueso/75', verde: 'bg-verde', cielo: 'bg-cielo', rosa: 'bg-rosa', ambar: 'bg-ambar',
   morado: 'bg-morado', oro: 'bg-oro', anil: 'bg-anil', cafe: 'bg-cafe'
 };
-export function BandaGrupo({ tono, icono, titulo, cuantos, como: Como = 'h2', lado = false, className = '' }: {
+export function BandaGrupo({ tono, icono, titulo, cuantos, como: Como = 'h2', lado = false, className = '', children }: {
   tono: TonoGrupo; icono: string; titulo: string; cuantos?: number; como?: 'h2' | 'div';
+  /** Algo más al final de la banda: el `?` de la sección. */
+  children?: React.ReactNode;
   /** **Al costado en el computador**: para un bloque de una o dos filas, la banda va de pestaña a la izquierda y no suma alto. El grupo lleva `lg:flex`. */
   lado?: boolean; className?: string;
 }) {
@@ -116,6 +119,7 @@ export function BandaGrupo({ tono, icono, titulo, cuantos, como: Como = 'h2', la
       {cuantos !== undefined && (
         <span className="rounded-full bg-tinta px-2.5 text-[15px] tabular-nums text-hueso">{cuantos}</span>
       )}
+      {children}
     </Como>
   );
 }

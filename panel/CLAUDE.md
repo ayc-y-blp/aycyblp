@@ -1612,6 +1612,28 @@ banda de esa pantalla ya decía *Reservas · Fechas abiertas*.
 - **Ayuda**: las fotos de la ayuda que muestran el menú. Ninguna lectura,
   permiso ni columna.
 
+## Cada sección, su color: tanda 2, Cotizaciones y Clientes (2026-12-02)
+
+El cliente dijo *"dale con la tanda 2"*.
+
+- **Cotizaciones → Agenda** (`Agenda`): *📞 Contactar* en ámbar (antes rosado,
+  ahora el color de la pastilla 📞) y *✉ Por mandar* en celeste, cada una con
+  su banda y cuántas trae. Salieron de `SIN_COLOR`.
+- ***🆕 Nuevas del sitio*** (`CotizacionesVista`): banda rosada, con su `?`
+  adentro (`BandaGrupo` acepta algo más al final).
+- **Las tarjetas de números de la Lista** (`GrupoTarjetas`, prop `tono`):
+  *En curso* celeste, *Por hacer* ámbar, *Resultado* verde y *💰 Comisiones*
+  dorado, con el marco en su tono y el rótulo en una ficha rellena. **Llega
+  solo a *Vendedores***, que usa la misma pieza para la comisión.
+- **Clientes** (`ClientesEditor`): los títulos de sección son bandas rellenas:
+  *📞 Por contactar* ámbar, *Los demás* celeste y *🆕 Nuevos* rosado.
+- **Lo que no se tocó**: el calendario de Cotizaciones (sus semanas ya van en
+  rosado y los días con el color de su estado; no tiene separador de mes) y la
+  ventana de cotizar.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian;
+  las fotos de las misiones de Cotizaciones y Clientes quedan por rehacer
+  antes del *mergea*, con las de la tanda 1.
+
 ## Cada sección, su color: tanda 1, Reservas y la página del día (2026-12-02)
 
 El cliente eligió pasar las pantallas por tandas y dijo *"dale con la tanda
@@ -1697,8 +1719,7 @@ lista** y **hecha de un toque con *Deshacer***.
   ventanas`, pasa por todas las `PANTALLAS` y **falla** si una sección —lo que
   lleva `marcoGrupo()` y tiene título— no tiene su `BandaGrupo`, la tiene en
   gris, o va del mismo color que su vecina. Lo de antes está anotado en
-  `SIN_COLOR` y solo puede bajar: hoy, la Agenda de Cotizaciones (2) y
-  *Movimientos* de Caja (1). `VENTANAS_SOLO_COLORES=1` solo cuenta.
+  `SIN_COLOR` y solo puede bajar: hoy, *Movimientos* de Caja (1). `VENTANAS_SOLO_COLORES=1` solo cuenta.
   **Límite conocido**: ve las secciones hechas con `marcoGrupo()`; las
   pantallas que dibujan sus bloques de otra forma (la página del día, Equipo,
   Informe, Configuración) no las ve hasta que se pasen a la pieza. **Las

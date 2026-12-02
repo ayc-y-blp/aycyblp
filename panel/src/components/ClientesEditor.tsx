@@ -408,8 +408,10 @@ export default function ClientesEditor() {
         {/* El rótulo de los grupos de la Agenda (*Hoy · Próximos días*). */}
         {/* Un título de verdad (2026-11-25): abre su sección. */}
         {sec.titulo && (
-          <h3 className={`mb-1.5 text-[13px] font-semibold uppercase tracking-wider lg:col-span-full
-                          ${k > 0 ? 'lg:mt-5' : ''} ${sec.nuevos ? 'text-rosa-texto' : 'text-hueso/60'}`}>
+          /* **Cada sección, su color** (2026-12-02): el título es una banda rellena. */
+          <h3 data-banda-grupo={sec.nuevos ? 'rosa' : sec.clave === 'dia' ? 'ambar' : 'cielo'}
+            className={`mb-2 flex min-h-[40px] items-center rounded-xl px-3 text-[15px] font-extrabold uppercase tracking-wide text-tinta lg:col-span-full
+                          ${k > 0 ? 'lg:mt-5' : ''} ${sec.nuevos ? 'bg-rosa' : sec.clave === 'dia' ? 'bg-ambar' : 'bg-cielo'}`}>
             {sec.titulo}
           </h3>
         )}

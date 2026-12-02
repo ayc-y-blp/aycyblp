@@ -114,8 +114,6 @@ export const ESPACIO_ACEPTADO = {
  * (lo decidió el cliente); al pasar una pantalla, se baja o se borra su número.
  */
 export const SIN_COLOR = {
-  // Cotizaciones → Agenda: *📞 Contactar* y *✉ Por mandar* tienen color en el marco, sin banda.
-  'cotizaciones-agenda': 2,
   // Caja: *Movimientos*, en gris.
   'caja': 1
 };
