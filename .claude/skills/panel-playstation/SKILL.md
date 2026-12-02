@@ -36,6 +36,10 @@ Lo que se puede medir, se mide con una prueba y no con la memoria.
   una banda rellena arriba con su ícono, su título y cuántos trae; dos
   secciones vecinas nunca van las dos en gris ni del mismo color. Una sección
   nueva nace así, sin que el cliente lo pida.
+- **Los títulos de secciones hermanas pesan lo mismo** (regla del cliente,
+  2026-12-02): fichas o bandas del **mismo ancho**, en **un renglón** y con el
+  **mismo borde izquierdo**. Nunca cada ficha a la medida de su texto, ni una
+  doblada en dos renglones. Se fija el ancho de la más larga.
 
 ## 2. Flujos simples
 

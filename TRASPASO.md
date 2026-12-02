@@ -1063,6 +1063,14 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   PR #429. **Queda la etapa 3**: refresco solo y el link personal de
   trabajadores y colaboradores. Ver `panel/CLAUDE.md`, "La libreta del equipo,
   etapa 2".
+- **Cada sección, su color: la ventana de cotizar, pasos 1 y 3** (02-12-2026):
+  *Clientes* celeste y *Cliente nuevo* dorado; *Menús* dorado, *Extras y
+  arriendo* añil, *Fuera del local* ámbar y *En la cotización* rosado. Y **regla
+  nueva: los títulos de secciones hermanas pesan lo mismo** (mismo ancho, un
+  renglón, el mismo borde), también en los pasos 2, 4 y 5. Ninguna ventana
+  crece. Faltan las ventanas chicas de cotizaciones, las fichas de las listas y
+  la Recepción por dentro. Ver `panel/CLAUDE.md`, "Cada sección, su color: la
+  ventana de cotizar".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

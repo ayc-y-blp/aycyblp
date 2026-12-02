@@ -39,6 +39,13 @@ revisan antes de cada cambio en esta carpeta.
   - **Lo mide una prueba, no la memoria**: `revisarColores()`, dentro de `npm
     run ventanas`, falla si una sección nace sin su banda de color o igual a
     su vecina. Lo de antes está anotado en `SIN_COLOR` y solo puede bajar.
+  - **Los títulos de secciones hermanas pesan lo mismo** (regla del cliente,
+    2026-12-02: *"los títulos de secciones hermanas pesan lo mismo: fichas del
+    MISMO ancho, en un renglón y con el mismo borde izquierdo. Nunca cada ficha
+    a la medida de su texto, ni una doblada en dos renglones"*). Las fichas o
+    bandas de las secciones que se ven juntas (los grupos de un paso, las
+    secciones de una ventana) llevan **un solo ancho fijo**, el que necesita la
+    más larga, con `whitespace-nowrap`, y parten en la misma vertical.
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla** (regla del cliente,
@@ -1666,6 +1673,45 @@ proponer la libreta (ver la etapa 1, más abajo).
   desde otra cuenta y leer *Visto por 1 de 6*.
 - **Queda para la etapa 3**: el refresco solo y el link personal de
   trabajadores y colaboradores.
+
+## Cada sección, su color: la ventana de cotizar, pasos 1 y 3 (2026-12-02)
+
+Es la primera de las cuatro tareas que dejó pendientes la pasada de colores
+(cotizar, las ventanas chicas de cotizaciones, las fichas de las listas y la
+Recepción por dentro). Solo clases de color, marcos y títulos.
+
+- **Paso 1 · Cliente**: la lista, en marco y ficha **celeste** (*📇 Clientes*:
+  los datos de la persona); el cliente nuevo, **dorado** (*✍ Cliente nuevo*:
+  donde se escribe). La franja verde del cliente elegido no cambia.
+- **Paso 3 · Productos**: *🍽 Menús* **dorado** (lo principal que se agrega),
+  *🎪 Extras y arriendo* **añil** (las actividades), *🤝 Fuera del local*
+  **ámbar** (lo que se coordina con otra empresa) y *🧾 En la cotización*
+  **rosado** (el color de las cotizaciones). Antes, las cuatro en gris.
+- **Los títulos hermanos pesan lo mismo** (regla nueva del cliente, el mismo
+  día): las cuatro fichas del paso 3 miden 13,5rem (`FICHA_PRODUCTOS`) y las de
+  `Seccion` (pasos 2, 4 y 5), 15rem (`FICHA_SECCION`), en un renglón. *En la
+  cotización* se corre 14px a la izquierda para partir en el mismo borde que
+  *Menús*. Un solo ancho para la ventana no sirve: con 15rem en el paso 3 los
+  menús bajaban de renglón.
+- **Para caber**: la columna de los títulos del paso 3 pasó de 9,5 a 13,5rem
+  (igual para *Menús* y *Extras*, así los botones de las dos filas parten en la
+  misma vertical) y la de *Fuera del local*, de 12 a 15,5rem. El `?` de
+  *Agregar* va dentro de la ficha de *Menús*, a la derecha. En los pasos 1 y 3
+  la ficha va sin aire vertical (`FICHA_BAJA`), y sus contenedores son `flex`:
+  así el celular no queda más largo.
+- **Medidas** (1280×650): paso 1, 529 y 436px (eran 529 y 437); paso 3, 700 (el
+  mismo, anotado en `NO_CABEN`); pasos 2, 4 y 5 iguales (582, 667 y 683). En el
+  celular (393×740): paso 1, 891 y 645 (eran 892 y 646); paso 3, 2.832 (era
+  2.837); pasos 2, 4 y 5 iguales.
+- **Ojo**: con más menús en el catálogo, la fila de *Menús* se dobla antes que
+  hoy (la columna del título ganó 64px).
+- **Lo que no se tocó**: la cabecera con los cinco pasos (es navegación: el paso
+  en que se está va relleno en dorado) y el paso 2, donde *Cuándo y cuántos* y
+  *El evento* siguen las dos en gris: es una decisión del cliente (se le
+  preguntó).
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian;
+  las fotos de las misiones que muestran la ventana de cotizar se rehacen antes
+  del *mergea*.
 
 ## Cada sección, su color: las ventanas, la Recepción, Estadísticas y los links personales (2026-12-02)
 
