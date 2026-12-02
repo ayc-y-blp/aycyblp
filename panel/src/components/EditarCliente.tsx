@@ -28,7 +28,7 @@ import AyudaCorta from './AyudaCorta';
 import AvisoGuardado from './AvisoGuardado';
 import { avisar } from './AvisoFlotante';
 import { usarGuardadoPorFicha } from './usarGuardadoPorFicha';
-import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
+import { marcoGrupo, fichaTitulo, FICHA_VENTANA } from './TarjetaLista';
 import { avisoCorreo } from '@/lib/contacto';
 import type { Cliente, DatosCliente } from '@/lib/clientes';
 
@@ -122,7 +122,7 @@ export function CamposCliente({ datos, poner, quien, columnas = 4 }: {
  * botón relleno por vista).
  */
 export default function EditarCliente({
-  cliente, onClientes, columnas = 4, soloMira = false, pie, titulo, onListo
+  cliente, onClientes, columnas = 4, soloMira = false, pie, titulo, notaTitulo, onListo
 }: {
   cliente: Cliente;
   /** La lista de fichas como quedó en el servidor, después de cada guardado. */
@@ -131,6 +131,8 @@ export default function EditarCliente({
   soloMira?: boolean;
   pie?: ReactNode;
   titulo?: ReactNode;
+  /** Lo que va al lado de la ficha del título, en letra normal. */
+  notaTitulo?: ReactNode;
   onListo?: () => void;
 }) {
   const [edicion, setEdicion] = useState<DatosCliente>(() => datosDeCliente(cliente));
@@ -200,8 +202,17 @@ export default function EditarCliente({
   return (
     <>
       {titulo ? (
-        <div className={`${marcoGrupo()} p-3`}>
-          <p className={`mb-3 flex flex-wrap items-center gap-x-2 ${TITULO_GRUPO}`}>{titulo}</p>
+        // Los datos de la persona, en celeste; el título, en su ficha rellena
+        // (2026-12-02). El nombre va sin mayúsculas: es un nombre.
+        <div className={`${marcoGrupo('cielo')} p-3`}>
+          {/* La ficha lleva el nombre (se dobla si no cabe, no se corta) y la
+              nota sigue al lado como texto: dentro de una fila flex bajaba a
+              otro renglón en el celular y la ventana crecía. En el celular la
+              nota no va: no cabía al lado y es una explicación. */}
+          <p className="mb-3 leading-tight">
+            <span data-banda-grupo="cielo" className={`${fichaTitulo('cielo')} !inline !py-0.5 !leading-tight !normal-case [box-decoration-break:clone]`}>{titulo}</span>
+            {notaTitulo && <span className="ml-1.5 hidden text-[14px] text-hueso/70 sm:inline">{notaTitulo}</span>}
+          </p>
           {campos}
         </div>
       ) : campos}

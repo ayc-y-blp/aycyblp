@@ -1703,11 +1703,10 @@ gris.
   *Extras y arriendo* se doblaba en dos y *En la cotización* iba corrida hacia
   adentro. **Regla que queda**: los títulos de secciones hermanas van en
   fichas del mismo ancho y en la misma vertical, no cada una a su medida.
-- **Lo que falta de las ventanas** (para el próximo chat): el paso 1 de
-  cotizar y su cabecera; las ventanas chicas de cotizaciones (Notas, Pedir
-  condiciones, Se cayó, Aplicar promoción, Cambiar vendedor, Cancelar evento,
-  Corregir ganada, Editar cliente); las fichas de cliente, producto, promoción,
-  vendedor, trabajador y colaborador; y la reserva abierta en la Recepción.
+- **Lo que falta de las ventanas**: el paso 1 de cotizar y las ventanas chicas
+  de cotizaciones ya están (ver arriba); quedan las fichas de cliente,
+  producto, promoción, vendedor, trabajador y colaborador, y la reserva
+  abierta en la Recepción.
 - Lecturas, permisos y columnas: nada. Ninguna ayuda lo describe.
 
 ## La libreta del equipo, etapa 3: el refresco solo y el link personal (2026-12-02)
@@ -1855,6 +1854,35 @@ propuso con alternativas y eligió **pastillas parejas + banda**.
 - **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian;
   las fotos `enc-turnos`, `enc-cerrar`, `ope-turnos` y `ope-corregir` se
   rehicieron.
+
+## Cada sección, su color: las ventanas chicas de cotizaciones (2026-12-02)
+
+La segunda de las cuatro tareas de la pasada de colores (el cliente: *"sí, sigue
+con las ventanas chicas de cotizaciones"*). Solo color, marcos y títulos: cada
+sección con `marcoGrupo(tono)` y su título en una ficha rellena
+(`fichaTitulo(tono)` con `FICHA_VENTANA`, nueva en `TarjetaLista`: un renglón y
+sin aire vertical, así la ficha mide lo que medía el título en negrita).
+
+| Ventana | Secciones |
+|---|---|
+| *🗒 Notas* | *Anotar* dorado (antes rosado: es donde se escribe) · *Lo conversado* rosado, con su marco **solo en el computador** (en el celular sumaba 40px). Fichas de 14rem |
+| *✋ Pedir condiciones especiales* | *Lo que pides* ámbar (como estaba: espera aprobación) |
+| *✕ Se cayó…* | *Por qué* rosado (como estaba) |
+| *🎁 Aplicar una promoción* | *Promociones activas* dorado · *¿Qué menú?* celeste (antes gris) · *¿Para cuántas personas?* ámbar (sale cuando la cotización no tiene menús: falta un dato). Fichas de 19rem |
+| *Cambiar vendedor* | *Pasa a* celeste (la persona; antes gris) |
+| *Cancelar el evento* | *Lo que dice el contrato* celeste (el del contrato) · *Al cancelar* verde (la devolución; antes gris). Fichas de 19rem |
+| *Corregir la ganada* | *¿Qué pasó?* dorado (lo que se elige; antes gris) |
+| *✎ Editar cliente* | celeste (los datos de la persona; antes gris). El nombre va en la ficha, sin mayúsculas, y se dobla si no cabe; *· se guarda en su ficha* sigue al lado, **solo desde 640px**: en el celular bajaba a otro renglón (`notaTitulo` de `EditarCliente`) |
+| *Datos de facturación* (paso 4) | celeste, como *Documento*: es la misma pieza parecida |
+
+- **Medidas** (1280×650): todas iguales o 1–2px menos (Aplicar una promoción
+  549, Cancelar 516, Corregir 570, Editar cliente 505, Notas 477, Pedir
+  condiciones 440, Se cayó 362, Cambiar vendedor 362). **En el celular, iguales
+  o menos** (Notas 926, era 929; Editar cliente 817, igual).
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: ninguna foto ni texto
+  muestra estas ventanas.
+- **Quedan** las fichas de las listas (cliente, producto, promoción, vendedor,
+  trabajador, colaborador) y la Recepción por dentro.
 
 ## Cada sección, su color: la ventana de cotizar, pasos 1, 2 y 4 (2026-12-02)
 

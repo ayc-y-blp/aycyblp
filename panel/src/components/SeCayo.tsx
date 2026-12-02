@@ -22,7 +22,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import Dialogo from './Dialogo';
-import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
+import { marcoGrupo, fichaTitulo, FICHA_VENTANA } from './TarjetaLista';
 import { avisar } from './AvisoFlotante';
 import { MOTIVOS_PERDIDA } from '@/lib/cotizar';
 
@@ -74,7 +74,7 @@ export default function SeCayo({ id, cliente, alternativas = 1, antes, onCerrar,
   return (
     <Dialogo titulo={titulo || `¿Se cayó la cotización de ${cliente || 'este cliente'}?`} onCerrar={onCerrar} ancho="max-w-lg">
       <div className={`${marcoGrupo('rosa')} p-3`}>
-        <p className={TITULO_GRUPO}>Por qué</p>
+        <p className="flex"><span data-banda-grupo="rosa" className={`${fichaTitulo('rosa')} ${FICHA_VENTANA}`}><span aria-hidden>✕</span>Por qué</span></p>
         <div role="radiogroup" aria-label="Motivo" className="mt-2 flex flex-wrap gap-2">
           {motivos.map((o) => (
             <button key={o} type="button" role="radio" aria-checked={o === motivo}

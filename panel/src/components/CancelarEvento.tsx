@@ -12,7 +12,10 @@
 import { useEffect, useState } from 'react';
 import Dialogo from './Dialogo';
 import AyudaCorta from './AyudaCorta';
-import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
+import { marcoGrupo, fichaTitulo, FICHA_VENTANA } from './TarjetaLista';
+
+/** Las dos secciones, con fichas del mismo ancho. */
+const FICHA = `${FICHA_VENTANA} w-[19rem]`;
 import { avisar } from './AvisoFlotante';
 import { enPesos } from '@/lib/ocupacion';
 import { enPalabras } from '@/lib/fechas';
@@ -88,7 +91,7 @@ export default function CancelarEvento({ p, onCerrar, onListo }: {
         <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
         {s && (
           <div className={`${marcoGrupo('cielo')} p-3`}>
-          <p className={`${TITULO_GRUPO} text-cielo-texto`}>📄 Lo que dice el contrato</p>
+          <p className="flex"><span data-banda-grupo="cielo" className={`${fichaTitulo('cielo')} ${FICHA}`}><span aria-hidden>📄</span>Lo que dice el contrato</span></p>
           <ul className="mt-2 space-y-1.5">
             <li>
               {s.dias >= 0 ? <>Faltan <strong>{s.dias} días</strong> para el evento.</>
@@ -112,8 +115,8 @@ export default function CancelarEvento({ p, onCerrar, onListo }: {
         )}
 
         {s && (
-          <div className={`space-y-4 ${marcoGrupo()} p-3`}>
-            <p className={TITULO_GRUPO}>Al cancelar</p>
+          <div className={`space-y-4 ${marcoGrupo('verde')} p-3`}>
+            <p className="flex"><span data-banda-grupo="verde" className={`${fichaTitulo('verde')} ${FICHA}`}><span aria-hidden>💵</span>Al cancelar</span></p>
             <label className="block">
               <span className="mb-1 flex items-center text-[13px] font-medium uppercase tracking-wide text-hueso/60">
                 Se le devuelve

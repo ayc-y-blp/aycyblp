@@ -16,7 +16,7 @@
  */
 import { useState } from 'react';
 import Dialogo from './Dialogo';
-import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
+import { marcoGrupo, fichaTitulo, FICHA_VENTANA } from './TarjetaLista';
 import BuscarEnLista from './BuscarEnLista';
 import AyudaCorta from './AyudaCorta';
 import { avisar } from './AvisoFlotante';
@@ -92,8 +92,8 @@ export default function CambiarVendedor({
             // **En su marco de grupo** (2026-11-22, lo pidió el cliente: *"ponle
             // marco también a las ventanitas"*): a quién pasa, con la casilla y
             // la frase de lo que va a pasar adentro; los botones, al pie.
-            <div className={`mt-3 ${marcoGrupo()} p-3`}>
-              <p className={`mb-2 ${TITULO_GRUPO}`}>Pasa a</p>
+            <div className={`mt-3 ${marcoGrupo('cielo')} p-3`}>
+              <p className="mb-2 flex"><span data-banda-grupo="cielo" className={`${fichaTitulo('cielo')} ${FICHA_VENTANA}`}><span aria-hidden>👤</span>Pasa a</span></p>
               {elegido ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-lg border-2 border-oro bg-oro/15 px-3 py-2 text-[15px] font-semibold">✓ {elegido.nombre}</span>

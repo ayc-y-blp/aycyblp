@@ -27,7 +27,7 @@ import { avisar, copiarConAviso } from './AvisoFlotante';
 import { abrirWhatsApp } from './BotonWhatsApp';
 import { enlaceWhatsApp, saludoAlCliente, telefonoParaEnlace } from '@/lib/contacto';
 import { estaTapado } from '@/lib/privacidad';
-import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
+import { marcoGrupo, fichaTitulo, FICHA_VENTANA } from './TarjetaLista';
 import { MEDIOS, iconoDeMedio, notasPorDia, sePuedeCorregir, LARGO_NOTA, QUIEN_CRM, type Nota } from '@/lib/notas';
 import { esFecha, sumarDias, type Fecha } from '@/lib/fechas';
 import type { Presupuesto } from '@/lib/presupuestos';
@@ -129,9 +129,13 @@ export default function NotasCotizacion({ p, grupo, notas, hoy, usuario, onCambi
     <Dialogo titulo={`Notas · ${nombreConEmpresa(p.cliente || 'Sin cliente', p.empresaCliente)}`} onCerrar={onCerrar} ancho="max-w-2xl lg:max-w-5xl">
       <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
       <div>
-      <div className={`mt-2 ${marcoGrupo('rosa')} p-3`}>
-        <p className={`mb-2 flex items-center gap-2 ${TITULO_GRUPO}`}>
-          <span aria-hidden>🗒</span><span className="flex-1">Anotar</span><AyudaCorta tema="notas" />
+      {/* **Cada sección, su color** (2026-12-02): anotar en dorado (donde se
+          escribe) y lo conversado en el rosado del seguimiento, las dos fichas
+          del mismo ancho. */}
+      <div className={`mt-2 ${marcoGrupo('oro')} p-3`}>
+        <p className="mb-2 flex items-center gap-2">
+          <span data-banda-grupo="oro" className={`${fichaTitulo('oro')} ${FICHA_VENTANA} w-[14rem]`}><span aria-hidden>🗒</span>Anotar</span>
+          <span className="flex-1" /><AyudaCorta tema="notas" />
         </p>
         {/* Los nombres arriba de su campo, todos en la misma vertical: en la
             columna de la ventana no hay ancho para tenerlos al lado. */}
@@ -176,8 +180,12 @@ export default function NotasCotizacion({ p, grupo, notas, hoy, usuario, onCambi
       </div>
 
       </div>
-      <div className="mt-4 lg:mt-2">
-        <p className={`mb-2 ${TITULO_GRUPO}`}>Lo conversado · {delGrupo.length}</p>
+      {/* El marco de lo conversado, solo en el computador: en el celular
+          sumaba 40px a una ventana que ya se desliza. */}
+      <div className="mt-4 lg:mt-2 lg:rounded-2xl lg:border-[3px] lg:border-rosa-fuerte/80 lg:bg-rosa/[0.06] lg:p-3 lg:shadow-md">
+        <p className="mb-2 flex">
+          <span data-banda-grupo="rosa" className={`${fichaTitulo('rosa')} ${FICHA_VENTANA} w-[14rem]`}><span aria-hidden>💬</span>Lo conversado · {delGrupo.length}</span>
+        </p>
         <HistorialNotas notas={delGrupo} hoy={hoy} usuario={usuario} onCambio={onCambio} />
       </div>
       </div>
