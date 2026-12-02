@@ -19,10 +19,12 @@ import { Aviso } from './CalendarView';
 import { avisar, avisarChoque, copiarConAviso } from './AvisoFlotante';
 import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, TITULO_GRUPO, marcoGrupo, marcoTarjeta } from './TarjetaLista';
 import { enPesos } from '@/lib/ocupacion';
+import { productoDe } from '@/lib/cotizar';
 import { IVA_PRECIO, COBRO, TIPO_PRODUCTO, precioParaCotizar, type Menu } from '@/lib/menus';
 import {
   EN_EL_SITIO, ARRIENDO_PROMO, nombreEnElSitio, menusAdultoParaPromo, menusNinosParaPromo, extrasParaPromo,
-  nuevaPromocion, nuevoIdPromocion, promocionesParaElSitio, linkDeCampana, type Promocion, type Tramo
+  nuevaPromocion, nuevoIdPromocion, promocionesParaElSitio, linkDeCampana, porPrecio,
+  type Promocion, type Tramo, type TramoPrecio
 } from '@/lib/promociones';
 
 /** Los botones de la ficha: 40px en el celular, 36 en el computador para que la tarjeta quepa. */
@@ -185,6 +187,56 @@ function Tramos({ p, onCambio }: { p: Promocion; onCambio: (c: Partial<Promocion
 }
 
 /**
+ * **Los tramos por precio** (2026-12-02, lo pidió el cliente con el curso de
+ * parrilla del *Combate de Parrillas*: *"en vez de dar solo descuento por
+ * porcentaje, agregar distintos tramos con distintos precios"*, y *"todo
+ * editable"*). Cada tramo: desde cuántas personas y el precio por persona del
+ * menú de lunes a viernes y de sábado o domingo. Rige el tramo más alto que
+ * alcanza el grupo (`precioDelTramo()`). **Los nombres van una vez, arriba**,
+ * como columnas: con el nombre en cada fila no cabía en media tarjeta y cada
+ * tramo se doblaba en dos renglones.
+ */
+function TramosPrecio({ p, onCambio }: { p: Promocion; onCambio: (c: Partial<Promocion>) => void }) {
+  const numero = (v: string, max: number) => Math.min(max, Math.max(0, Math.round(Number(v) || 0)));
+  const cambiarTramo = (k: number, t: Partial<TramoPrecio>) => {
+    const precios = p.precios.map((x, j) => (j === k ? { ...x, ...t } : x));
+    // El primero es el mínimo de la promoción: van juntos.
+    onCambio({ precios, ...(k === 0 && t.desde !== undefined ? { minimo: t.desde } : {}) });
+  };
+  const GRILLA = 'grid grid-cols-[4.5rem_minmax(0,7.5rem)_minmax(0,7.5rem)_2.5rem] items-center gap-x-2';
+  return (
+    <FilaSeccion rotulo="Tramos" ayuda="promoPrecios">
+      <div className="space-y-1">
+        <div className={`${GRILLA} rotulo-ficha`} aria-hidden="true">
+          <span>Desde</span><span>Lun a vie</span><span>Sáb y dom</span><span />
+        </div>
+        {p.precios.map((t, k) => (
+          <div key={k} className={GRILLA}>
+            <input type="number" min={1} value={t.desde || ''} placeholder="1"
+              aria-label={k === 0 ? 'Mínimo de personas' : `Tramo ${k + 1}: desde cuántas personas`}
+              onChange={(e) => cambiarTramo(k, { desde: numero(e.target.value, 10000) })}
+              className={`${ENTRADA} text-center lg:py-1`} />
+            <input type="number" min={0} step={1000} value={t.semana || ''} placeholder="$"
+              aria-label={`Tramo ${k + 1}: precio por persona de lunes a viernes`}
+              onChange={(e) => cambiarTramo(k, { semana: numero(e.target.value, 100_000_000) })}
+              className={`${ENTRADA} lg:py-1`} />
+            <input type="number" min={0} step={1000} value={t.finde || ''} placeholder="$"
+              aria-label={`Tramo ${k + 1}: precio por persona de sábado y domingo`}
+              onChange={(e) => cambiarTramo(k, { finde: numero(e.target.value, 100_000_000) })}
+              className={`${ENTRADA} lg:py-1`} />
+            {k > 0 ? (
+              <button type="button" aria-label={`Quitar el tramo ${k + 1}`} title="Quitar el tramo"
+                onClick={() => onCambio({ precios: p.precios.filter((_, j) => j !== k) })}
+                className={`${BOTON} !px-2.5 hover:border-rojo-fuerte hover:text-rojo-texto`}>✕</button>
+            ) : <span />}
+          </div>
+        ))}
+      </div>
+    </FilaSeccion>
+  );
+}
+
+/**
  * Una fila **dentro de una sección**: la columna del nombre es más angosta que
  * la de la ficha (7rem), para que los botones no se doblen en tres renglones
  * en media tarjeta. Los nombres de una sección miden lo mismo: los valores
@@ -317,7 +369,12 @@ export default function PromocionesEditor({ catalogo, soloMira }: { catalogo: Me
                 )}
                 {p.minimo > 0 && <span className="text-[14px] text-hueso/70">desde {p.minimo} personas</span>}
                 {desde(p) > 0 && <span className="text-[14px] text-hueso/70">· desde {enPesos(desde(p))} + IVA por persona</span>}
-                {(p.descuento > 0 || p.tramos.length > 0) && (
+                {porPrecio(p) && (
+                  <span className="text-[14px] font-semibold text-verde-texto">
+                    por precio · {p.precios.length} {p.precios.length === 1 ? 'tramo' : 'tramos'}
+                  </span>
+                )}
+                {!porPrecio(p) && (p.descuento > 0 || p.tramos.length > 0) && (
                   <span className="text-[14px] font-semibold text-verde-texto">
                     −{p.descuento}%{p.tramos.length ? ` a −${Math.max(p.descuento, ...p.tramos.map((t) => t.descuento))}%` : ''}
                   </span>
@@ -452,13 +509,35 @@ export default function PromocionesEditor({ catalogo, soloMira }: { catalogo: Me
                             onCambio={(v) => cambiar(i, { ninos: v })} />
                         </FilaSeccion>
                       </Seccion>
-                      <Seccion titulo="🏷 Condición" ayuda="promoCondicion" accion={p.tramos.length < 5 && (
-                        <button type="button" className={`${BOTON} text-[14px]`}
-                          onClick={() => cambiar(i, { tramos: [...p.tramos, { desde: 0, descuento: 0 }] })}>
-                          + Otro tramo
-                        </button>
+                      {/* **Por descuento o por precio** (2026-12-02): dos botones en la
+                          línea del título, con *+ Otro tramo*. Por precio, el menú de
+                          adulto vale lo del tramo y no hay descuento. */}
+                      <Seccion titulo="🏷 Condición" ayuda="promoCondicion" accion={(
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <div role="radiogroup" aria-label="La condición va" className="flex gap-1.5">
+                            {([[false, 'Por descuento'], [true, 'Por precio']] as const).map(([v, texto]) => (
+                              <button key={texto} type="button" role="radio" aria-checked={porPrecio(p) === v}
+                                onClick={() => {
+                                  if (porPrecio(p) === v) return;
+                                  if (!v) return cambiar(i, { precios: [] });
+                                  // Parte con el precio del menú de adultos, para que no nazca en cero.
+                                  const base = Math.round(precioParaCotizar(productoDe(p.menus[0] ?? '', catalogo)));
+                                  cambiar(i, { precios: [{ desde: Math.max(1, p.minimo), semana: base, finde: base }], descuento: 0, tramos: [] });
+                                }}
+                                className={`${BOTON} text-[14px] ${porPrecio(p) === v ? ELEGIDO : ''}`}>{texto}</button>
+                            ))}
+                          </div>
+                          {(porPrecio(p) ? p.precios.length < 6 : p.tramos.length < 5) && (
+                            <button type="button" className={`${BOTON} text-[14px]`}
+                              onClick={() => cambiar(i, porPrecio(p)
+                                ? { precios: [...p.precios, { desde: 0, semana: 0, finde: 0 }] }
+                                : { tramos: [...p.tramos, { desde: 0, descuento: 0 }] })}>
+                              + Otro tramo
+                            </button>
+                          )}
+                        </div>
                       )}>
-                        <Tramos p={p} onCambio={(c) => cambiar(i, c)} />
+                        {porPrecio(p) ? <TramosPrecio p={p} onCambio={(c) => cambiar(i, c)} /> : <Tramos p={p} onCambio={(c) => cambiar(i, c)} />}
                         <FilaSeccion rotulo="Arriendo" ayuda="promoArriendo">
                           <div role="radiogroup" aria-label="Arriendo" className="flex flex-wrap gap-1.5">
                             {Object.values(ARRIENDO_PROMO).map((a) => (

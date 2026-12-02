@@ -45,7 +45,7 @@ import {
   MOTIVOS_PERDIDA, aplicaReglaShow, minimoShowEnLinea, enCarrera, type ReglaShow,
   arriendoDelDia, personasParaMinimos, enFormaDeLinea, conMinimoShow, conMinimoArriendo, type ReglaArriendo
 } from '@/lib/cotizar';
-import { paraCotizar, precioParaCotizar, aPrecio, TIPO_PRODUCTO, MONEDA, COBRO, textosDelProducto, type Menu } from '@/lib/menus';
+import { paraCotizar, precioParaCotizar, aPrecio, TIPO_PRODUCTO, MONEDA, COBRO, textosDelProducto, canonizar, type Menu } from '@/lib/menus';
 import { igualAlProducto } from '@/lib/detalle';
 import {
   condicionesDe, estadoCobros, montoCobro, CONCEPTO_COBRO, ganaSinRespaldo, type Cobro
@@ -87,7 +87,7 @@ import AplicarPromocion from './AplicarPromocion';
 import TextoDeLinea from './TextoDeLinea';
 import { empresaDe, mensajeParaCoordinar, type OtraEmpresa } from '@/lib/otrasEmpresas';
 import {
-  promocionDe, beneficioDePromocion, rigePromocion, aplicarALineas, type Promocion
+  promocionDe, beneficioDePromocion, rigePromocion, aplicarALineas, porPrecio, type Promocion
 } from '@/lib/promociones';
 
 const ENTRADA =
@@ -640,6 +640,17 @@ export default function CotizacionDialogo({
   };
   const descuentoEnLineas = !!promoAplicada && beneficio.descuento > 0 && descuento === 0
     && vistas.some((l) => !lineaSinPromo(l) && (Number(l.descuento) || 0) === beneficio.descuento);
+  /**
+   * **Una promoción por precio** (2026-12-02, el *Combate de Parrillas*): las
+   * líneas de su menú de adulto que no van al precio del tramo —el grupo
+   * creció o bajó de tramo, o cambió el día—. *Usar $X* las pone; el precio
+   * sigue editable, como el *Usar −N%* de un descuento.
+   */
+  const clavePromo = (n: string) => normalizar(canonizar(n));
+  const menuDelTramo = (l: { concepto: string }) => !!promoAplicada && porPrecio(promoAplicada)
+    && promoAplicada.menus.some((n) => clavePromo(n) === clavePromo(l.concepto));
+  const fueraDelTramo = beneficio.precio !== null
+    && vistas.some((l) => menuDelTramo(l) && Math.round(Number(l.precio) || 0) !== beneficio.precio);
   // Lo que cobra otra empresa (el karting): fuera del total, dicho debajo.
   const otras = otrasEmpresas(vistas);
   /**
@@ -994,7 +1005,7 @@ export default function CotizacionDialogo({
    * (`aplicarALineas()`). Todo queda editable.
    */
   const aplicarPromocion = (promo: Promocion, menu: string, personas: number) => {
-    ponerLineas(aplicarALineas(promo, menu, personas, p?.id ?? '', datos.menus, vistas).lineas);
+    ponerLineas(aplicarALineas(promo, menu, personas, p?.id ?? '', datos.menus, vistas, fechaReal).lineas);
     setPromocion(promo.id);
     const b = beneficioDePromocion(promo, personas, fechaReal);
     if (b.descuento) setDescuento(b.descuento);
@@ -2798,13 +2809,21 @@ export default function CotizacionDialogo({
                                    bg-oro/10 py-0.5 pl-2.5 pr-1 text-[13px]">
                     <b className="text-[14px]">🎁 {promoAplicada.nombre}</b>
                     {rigePromocion(promoAplicada, invitados)
-                      ? <span>−{beneficio.descuento}%{beneficio.sinArriendo ? ' · sin arriendo' : ''}</span>
+                      ? <span>{beneficio.precio !== null ? `${enPesos(beneficio.precio)} c/u` : `−${beneficio.descuento}%`}
+                          {beneficio.sinArriendo ? ' · sin arriendo' : ''}</span>
                       : <span className="font-semibold text-ambar-texto">pide desde {Math.max(1, promoAplicada.minimo)}: no rige</span>}
                     <AyudaCorta tema="promoEnCotizacion" />
-                    {rigePromocion(promoAplicada, invitados) && descuento !== beneficio.descuento && !descuentoEnLineas && (
+                    {rigePromocion(promoAplicada, invitados) && !porPrecio(promoAplicada)
+                      && descuento !== beneficio.descuento && !descuentoEnLineas && (
                       <button type="button" className="boton boton-angosto min-h-[36px]"
                         onClick={() => setDescuento(beneficio.descuento)}>
                         Usar −{beneficio.descuento}%
+                      </button>
+                    )}
+                    {fueraDelTramo && beneficio.precio !== null && (
+                      <button type="button" className="boton boton-angosto min-h-[36px]"
+                        onClick={() => setLineas(vistas.map((l) => (menuDelTramo(l) ? { ...l, precio: beneficio.precio! } : l)))}>
+                        Usar {enPesos(beneficio.precio)}
                       </button>
                     )}
                     <button type="button" className="boton boton-angosto min-h-[36px]" onClick={quitarPromocion}>

@@ -95,7 +95,19 @@ export const COL_PROMOCIONES = {
    * siempre. Vale en el sitio y cuando un vendedor la aplica
    * (`faltaAnticipacion()`).
    */
-  anticipacion: 'Días de anticipación'
+  anticipacion: 'Días de anticipación',
+  /**
+   * **Los tramos por precio** (2026-12-02, lo pidió el cliente con el curso de
+   * parrilla del *Combate de Parrillas*: *"agregues a la sección tramos en
+   * promociones la posibilidad de, en vez de dar solo descuento por
+   * porcentaje, agregar distintos tramos con distintos precios totales"*).
+   * `10:90000:100000 | 21:85000:95000` es $90.000 por persona de lunes a
+   * viernes y $100.000 sábado y domingo desde 10 personas, y así. **Con
+   * tramos acá, la promoción va por precio**: el menú de adulto se cotiza con
+   * el precio del tramo, y no lleva descuento (`Descuento` y `Más tramos`
+   * quedan en blanco). En blanco, va por descuento, como antes.
+   */
+  precios: 'Precios por tramo'
 } as const;
 
 export const ENCABEZADO_PROMOCIONES: string[] = Object.values(COL_PROMOCIONES);
@@ -165,6 +177,14 @@ export type ArriendoPromo = (typeof ARRIENDO_PROMO)[keyof typeof ARRIENDO_PROMO]
 /** Un tramo de la condición: desde cuántas personas, cuánto descuento. */
 export interface Tramo { desde: number; descuento: number }
 
+/**
+ * **Un tramo por precio** (2026-12-02): desde cuántas personas y cuánto vale
+ * el menú por persona de lunes a viernes y sábado o domingo, escrito como el
+ * precio del producto (neto si es *+ IVA*). Lo eligió el cliente: *"como lo
+ * recomendado pero todo editable"*.
+ */
+export interface TramoPrecio { desde: number; semana: number; finde: number }
+
 export interface Promocion {
   id: string;
   nombre: string;
@@ -189,7 +209,15 @@ export interface Promocion {
   mostrar: boolean;
   /** Los días de anticipación que pide; 0 es sin plazo. Ver `COL_PROMOCIONES.anticipacion`. */
   anticipacion: number;
+  /**
+   * **Los tramos por precio**, de menos a más gente (2026-12-02). Vacío, la
+   * promoción va por descuento. Ver `COL_PROMOCIONES.precios` y `porPrecio()`.
+   */
+  precios: TramoPrecio[];
 }
+
+/** Si la promoción va por precio (tiene tramos por precio) en vez de por descuento. */
+export const porPrecio = (p: Partial<Pick<Promocion, 'precios'>> | undefined) => !!p?.precios?.length;
 
 export function nuevaPromocion(p: Partial<Promocion> & { id: string }): Promocion {
   // El ID primero, para que se lea —y se compare— igual que una leída de la planilla.
@@ -198,7 +226,7 @@ export function nuevaPromocion(p: Partial<Promocion> & { id: string }): Promocio
     id, nombre: '', sitio: '', activa: true, menus: [], ninos: [], incluye: [], suma: [],
     minimo: 0, descuento: 0, arriendo: ARRIENDO_PROMO.siempre, cotizador: true, tramos: [],
     // Una nueva no sale en la lista hasta que se marque (el modo estricto).
-    mostrar: false, anticipacion: 0, ...resto
+    mostrar: false, anticipacion: 0, precios: [], ...resto
   };
 }
 
@@ -235,6 +263,62 @@ export function descuentoPara(p: Pick<Promocion, 'minimo' | 'descuento' | 'tramo
   for (const t of p.tramos ?? []) if (personas >= t.desde) d = t.descuento;
   return d;
 }
+
+/**
+ * **Los tramos por precio, limpios** (2026-12-02): desde al menos 1 persona,
+ * de menos a más gente, sin dos desde el mismo número, a lo más seis, y cada
+ * uno con sus dos precios. **Un precio en blanco toma el del otro día**: un
+ * tramo con un solo precio vale lo mismo toda la semana. Uno sin ningún
+ * precio se descarta. Llegan como `10:90000:100000 | 21:85000:95000` o como
+ * lista.
+ */
+export function tramosPrecioDe(v: unknown): TramoPrecio[] {
+  const crudos = Array.isArray(v) ? v
+    : String(v ?? '').split('|').filter((t) => t.trim())
+      .map((t) => { const [d, s, f] = t.split(':'); return { desde: d, semana: s, finde: f }; });
+  const vistos = new Set<number>();
+  return crudos
+    .map((t) => {
+      const x = t as Partial<Record<keyof TramoPrecio, unknown>>;
+      const semana = entero(x?.semana, 100_000_000);
+      const finde = entero(x?.finde, 100_000_000);
+      return { desde: Math.max(1, entero(x?.desde, 10000)), semana: semana || finde, finde: finde || semana };
+    })
+    .filter((t) => t.semana > 0 && !vistos.has(t.desde) && vistos.add(t.desde))
+    .sort((a, b) => a.desde - b.desde)
+    .slice(0, 6);
+}
+
+/**
+ * **Si el día se cobra con el precio de fin de semana**: sábado o domingo.
+ * **Sin día exacto, también**: es el precio más alto de la tabla, y el
+ * vendedor lo baja cuando haya día (lo que se promete sin fecha no debe
+ * quedar corto).
+ */
+export function esFinDeSemana(fecha: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return true;
+  const d = diaSemana(fecha);
+  return d === 0 || d === 6;
+}
+
+/**
+ * **El precio por persona de una promoción por precio** (2026-12-02): el del
+ * tramo más alto que alcanza el grupo, el de lunes a viernes o el de sábado y
+ * domingo según el día (`esFinDeSemana()`). `null` si la promoción va por
+ * descuento o el grupo no llega al primer tramo. Lo usan el sitio
+ * (`cotizarPromocion()`), la ventana de cotizar y la promoción aplicada.
+ */
+export function precioDelTramo(p: Partial<Pick<Promocion, 'precios'>> | undefined, personas: number, fecha: string): number | null {
+  const tramos = p?.precios ?? [];
+  let t: TramoPrecio | undefined;
+  for (const x of tramos) if (personas >= x.desde) t = x;
+  if (!t) return null;
+  return esFinDeSemana(fecha) ? t.finde : t.semana;
+}
+
+/** El precio más bajo de la tabla: el *desde* de una promoción por precio. 0 si va por descuento. */
+export const precioMasBajo = (p: Partial<Pick<Promocion, 'precios'>> | undefined) =>
+  (p?.precios ?? []).reduce((m, t) => Math.min(m, t.semana, t.finde), Infinity) || 0;
 
 /**
  * **Un menú de niños** (2026-11-24): *Niños*, *Pequeños*… En la promoción
@@ -277,7 +361,8 @@ export function leerPromocionesDe(filas: string[][]): Promocion[] {
       tramos: tramosDe(en(f, i.tramos), entero(en(f, i.minimo), 10000)),
       // En blanco es sí: una promoción de antes de la columna sigue saliendo.
       mostrar: en(f, i.mostrar).trim() === '' ? true : esSi(en(f, i.mostrar)),
-      anticipacion: entero(en(f, i.anticipacion), 365)
+      anticipacion: entero(en(f, i.anticipacion), 365),
+      precios: tramosPrecioDe(en(f, i.precios))
     });
   }
   return salida;
@@ -290,7 +375,8 @@ export function aFilasPromociones(promos: Promocion[]): string[][] {
     p.descuento ? String(p.descuento) : '', p.arriendo, p.cotizador ? 'sí' : 'no',
     (p.tramos ?? []).map((t) => `${t.desde}:${t.descuento}`).join(' | '),
     p.mostrar ? 'sí' : 'no',
-    p.anticipacion ? String(p.anticipacion) : ''
+    p.anticipacion ? String(p.anticipacion) : '',
+    (p.precios ?? []).map((t) => `${t.desde}:${t.semana}:${t.finde}`).join(' | ')
   ])];
 }
 
@@ -300,7 +386,10 @@ export function nuevoIdPromocion(promos: Pick<Promocion, 'id'>[]): string {
   return `PR-${String(n + 1).padStart(2, '0')}`;
 }
 
-/** Lo que se ofrece como menú de una promoción: los menús que se cotizan, en pesos. */
+/**
+ * Lo que se ofrece como menú de una promoción: los menús que se cotizan, en
+ * pesos. **También los *Solo en promociones***: se venden justamente acá.
+ */
 export const menusParaPromo = (catalogo: Menu[]) => catalogo.filter((m) =>
   m.activo && m.cotizacion && m.tipo === TIPO_PRODUCTO.menu && m.moneda !== MONEDA.uf);
 /** Los menús de adulto, para la fila *Menú*. */
@@ -322,7 +411,11 @@ export function limpiarPromocion(x: Partial<Record<keyof Promocion, unknown>>, c
   const enCatalogo = (nombres: unknown) => (Array.isArray(nombres) ? nombres : lista(nombres))
     .map((n) => productoDe(String(n), catalogo)?.nombre ?? '')
     .filter((n, i, a) => n && a.indexOf(n) === i);
-  const minimo = entero(x?.minimo, 10000);
+  // **Por precio** (2026-12-02): el mínimo es el primer tramo, y no lleva
+  // descuento: el precio del tramo ya es lo que vale. Así una promoción no
+  // queda con las dos condiciones a la vez.
+  const precios = tramosPrecioDe(x?.precios);
+  const minimo = precios.length ? precios[0].desde : entero(x?.minimo, 10000);
   // Lo incluido no se puede además sumar: cada extra va una vez.
   const incluye = enCatalogo(x?.incluye);
   return {
@@ -335,13 +428,14 @@ export function limpiarPromocion(x: Partial<Record<keyof Promocion, unknown>>, c
     incluye,
     suma: enCatalogo(x?.suma).filter((n) => !incluye.includes(n)),
     minimo,
-    descuento: entero(x?.descuento, 100),
+    descuento: precios.length ? 0 : entero(x?.descuento, 100),
     arriendo: arriendoDe(x?.arriendo),
     cotizador: typeof x?.cotizador === 'boolean' ? x.cotizador : true,
-    tramos: tramosDe(x?.tramos, minimo),
+    tramos: precios.length ? [] : tramosDe(x?.tramos, minimo),
     // Sin el dato (una pantalla de antes), sí: guardar no la saca de la lista.
     mostrar: typeof x?.mostrar === 'boolean' ? x.mostrar : true,
-    anticipacion: entero(x?.anticipacion, 365)
+    anticipacion: entero(x?.anticipacion, 365),
+    precios
   };
 }
 
@@ -386,11 +480,25 @@ export const rigePromocion = (promo: Pick<Promocion, 'minimo'> | undefined, invi
  * no da nada: la promoción no rige.
  */
 export function beneficioDePromocion(
-  promo: Pick<Promocion, 'minimo' | 'descuento' | 'tramos' | 'arriendo'> | undefined, invitados: number, fecha: string
-): { descuento: number; sinArriendo: boolean } {
-  if (!promo || !rigePromocion(promo, invitados)) return { descuento: 0, sinArriendo: false };
-  return { descuento: descuentoPara(promo, invitados), sinArriendo: perdonaArriendo(promo, fecha) };
+  promo: Pick<Promocion, 'minimo' | 'descuento' | 'tramos' | 'arriendo'> & Partial<Pick<Promocion, 'precios'>> | undefined,
+  invitados: number, fecha: string
+): { descuento: number; sinArriendo: boolean; precio: number | null } {
+  if (!promo || !rigePromocion(promo, invitados)) return { descuento: 0, sinArriendo: false, precio: null };
+  // **Por precio** (2026-12-02): no da descuento; da el precio por persona
+  // del menú, según el grupo y el día.
+  return {
+    descuento: porPrecio(promo) ? 0 : descuentoPara(promo, invitados),
+    sinArriendo: perdonaArriendo(promo, fecha),
+    precio: precioDelTramo(promo, invitados, fecha)
+  };
 }
+
+/**
+ * **El menú de adulto de una promoción**: el único que lleva, o el elegido.
+ * Es la línea que toma el precio del tramo en una promoción por precio.
+ */
+export const menuDeLaPromocion = (promo: Pick<Promocion, 'menus'>, menu: string) =>
+  promo.menus.length === 1 ? promo.menus[0] : menu;
 
 /** La promoción aplicada a una cotización (`Promoción`), si sigue existiendo. */
 export const promocionDe = (promos: Promocion[], id: string | undefined) =>
@@ -408,20 +516,26 @@ export const promocionDe = (promos: Promocion[], id: string | undefined) =>
  */
 export function lineasDeLaPromocion(
   promo: Promocion, menu: string, invitados: number, presupuesto: string, catalogo: Menu[],
-  yaEstan: { concepto: string; personas: number }[] = []
+  yaEstan: { concepto: string; personas: number }[] = [], fecha = ''
 ) {
   const nuevas: ReturnType<typeof lineaDeProducto>[] = [];
   const clave = (n: string) => normalizar(canonizar(n));
   const esta = (n: string) => [...yaEstan, ...nuevas].some((l) => clave(l.concepto) === clave(n));
   let enMenus = yaEstan.reduce((n, l) => n + (Number(l.personas) || 0), 0);
+  // **Por precio** (2026-12-02): el menú de adulto entra con el precio del
+  // tramo del grupo y el día; después se edita como cualquier línea.
+  const delTramo = precioDelTramo(promo, invitados, fecha);
+  const suMenu = clave(menuDeLaPromocion(promo, menu));
   const sumar = (nombre: string) => {
     const m = nombre ? productoDe(nombre, catalogo) : undefined;
     if (!m || esta(m.nombre)) return;
-    const l = lineaDeProducto(m, presupuesto, invitados, m.moneda === MONEDA.uf ? 0 : Math.round(precioParaCotizar(m)), enMenus);
+    const precio = delTramo !== null && clave(m.nombre) === suMenu ? delTramo
+      : m.moneda === MONEDA.uf ? 0 : Math.round(precioParaCotizar(m));
+    const l = lineaDeProducto(m, presupuesto, invitados, precio, enMenus);
     enMenus += l.personas;
     nuevas.push(l);
   };
-  sumar(promo.menus.length === 1 ? promo.menus[0] : menu);
+  sumar(menuDeLaPromocion(promo, menu));
   for (const n of promo.ninos) sumar(n);
   for (const n of promo.incluye) sumar(n);
   return nuevas;
@@ -435,11 +549,11 @@ export function lineasDeLaPromocion(
  * los productos de la promoción que faltan (`lineasDeLaPromocion()`).
  */
 export function aplicarALineas<L extends { concepto: string; personas: number }>(
-  promo: Promocion, menu: string, invitados: number, presupuesto: string, catalogo: Menu[], lineas: L[]
+  promo: Promocion, menu: string, invitados: number, presupuesto: string, catalogo: Menu[], lineas: L[], fecha = ''
 ) {
   // El menú elegido de la promoción: los demás de adulto, aunque la promoción
   // también los ofrezca, son otro menú (la promoción lleva uno).
-  const elegido = normalizar(canonizar(promo.menus.length === 1 ? promo.menus[0] : menu));
+  const elegido = normalizar(canonizar(menuDeLaPromocion(promo, menu)));
   const sale = (l: L) => {
     const m = productoDe(l.concepto, catalogo);
     return !!m && m.tipo === TIPO_PRODUCTO.menu && !esMenuDeNinos(m.nombre)
@@ -447,13 +561,18 @@ export function aplicarALineas<L extends { concepto: string; personas: number }>
   };
   const reemplazadas = lineas.filter(sale);
   const quedan = lineas.filter((l) => !sale(l));
-  const agregadas = lineasDeLaPromocion(promo, menu, invitados, presupuesto, catalogo, quedan);
+  const agregadas = lineasDeLaPromocion(promo, menu, invitados, presupuesto, catalogo, quedan, fecha);
   // El menú de la promoción toma el lugar del primero que reemplaza; lo demás va al final.
   const suMenu = reemplazadas.length ? agregadas.find((l) => normalizar(canonizar(l.concepto)) === elegido) : undefined;
   const resto = agregadas.filter((l) => l !== suMenu);
+  // **Por precio** (2026-12-02): si el menú de la promoción ya estaba en la
+  // cotización, toma el precio del tramo (el que entra nuevo ya lo trae).
+  const delTramo = precioDelTramo(promo, invitados, fecha);
+  const conPrecio = (l: L): L => delTramo !== null && 'precio' in l && normalizar(canonizar(l.concepto)) === elegido
+    ? { ...l, precio: delTramo } : l;
   const enOrden: (L | (typeof agregadas)[number])[] = [];
   for (const l of lineas) {
-    if (!sale(l)) enOrden.push(l);
+    if (!sale(l)) enOrden.push(conPrecio(l));
     else if (suMenu && l === reemplazadas[0]) enOrden.push(suMenu);
   }
   return { lineas: [...enOrden, ...resto], agregadas, reemplazadas };
@@ -608,12 +727,16 @@ export function cotizarPromocion(promo: Promocion | undefined, e: Eleccion, ctx:
     const pedidos = entero(e.cuantos?.[k], 2000);
     productos.push([productoDe(n, ctx.catalogo), pedidos > 0 ? Math.min(invitados, pedidos) : invitados]);
   }
-  if (productos.some(([p]) => !p || p.moneda === MONEDA.uf || !(precioParaCotizar(p) > 0))) {
+  // **Por precio** (2026-12-02): el menú de adulto vale lo que dice el tramo
+  // del grupo ese día, aunque en el catálogo no tenga precio.
+  const delTramo = precioDelTramo(promo, invitados, e.fecha);
+  const precioDe = (p: Menu | undefined) => (delTramo !== null && p === menu ? delTramo : precioParaCotizar(p));
+  if (productos.some(([p]) => !p || p.moneda === MONEDA.uf || !(precioDe(p) > 0))) {
     return { ok: false, codigo: 'sinPrecio' };
   }
   const entrantes: LineaEntrante[] = productos.map(([p, cantidad]) => ({
     presupuesto: '', concepto: p!.nombre, cantidad: p!.cobro === COBRO.fijo ? 1 : cantidad,
-    precio: precioParaCotizar(p), personas: 0, ivaIncluido: p!.iva !== IVA_PRECIO.mas,
+    precio: precioDe(p), personas: 0, ivaIncluido: p!.iva !== IVA_PRECIO.mas,
     // Lo que incluye, el del producto (2026-11-24): queda escrito en la cotización.
     ...textosDelProducto(p)
   }));
@@ -652,8 +775,8 @@ export function cotizarPromocion(promo: Promocion | undefined, e: Eleccion, ctx:
     ctx.diasAbiertos, quiereExclusivo, ctx.reservasDelDia(e.fecha));
   const lineas = prepararLineas(entrantes, ctx.catalogo, invitados, publicoParaElGrupo, 0, ctx.reglaShow, arriendo);
   const minimo = arriendo ? arriendo(personasParaMinimos(lineas, invitados)) : null;
-  // El descuento del tramo que alcanza el grupo (2026-11-24).
-  const descuento = descuentoPara(promo, invitados);
+  // El descuento del tramo que alcanza el grupo (2026-11-24). Por precio, ninguno.
+  const descuento = porPrecio(promo) ? 0 : descuentoPara(promo, invitados);
   // **Con el lugar exclusivo, el descuento va línea por línea** y deja afuera
   // el arriendo (2026-11-25: *"el arriendo… usa el valor estándar, no con el
   // descuento aplicado… después se puede negociar el vendedor"*). Tampoco
@@ -739,6 +862,15 @@ export interface PromocionSitio {
    * los que descuentan algo. El sitio los muestra como *Descuento por grupo*.
    */
   tramos: { desde: number; descuento: number }[];
+  /**
+   * **Los tramos por precio** (2026-12-02): desde cuántas personas y cuánto
+   * vale el menú por persona de lunes a viernes y sábado o domingo, como se
+   * escribe en el producto (`menus[0].masIva` dice si es neto). Vacío, la
+   * promoción va por descuento. El sitio los muestra como *Precio por grupo*.
+   * **Un `cotizador.js` de antes no los lee**: ve el menú con el precio más
+   * bajo de la tabla y el total que calcula el panel, que es el correcto.
+   */
+  precios: TramoPrecio[];
 }
 
 /**
@@ -786,16 +918,24 @@ export function promocionesParaElSitio(promos: Promocion[], catalogo: Menu[], ar
     const suma = p.suma.map(buscar);
     const todos = [...menus, ...incluye, ...suma, ...ninos];
     const arriendoCat = arriendoDelCatalogo(catalogo);
-    if (!menus.length || todos.some((m) => !m || !m.activo || m.moneda === MONEDA.uf || !(precioParaCotizar(m) > 0))) continue;
+    // **Por precio** (2026-12-02): el menú de adulto vale lo del tramo; su
+    // precio del catálogo no importa (un *Solo en promociones* puede no tenerlo).
+    const precios = porPrecio(p) ? p.precios : [];
+    const masBajo = precioMasBajo(p);
+    const tienePrecio = (m: Menu | undefined) => !!m && (precios.length && menus.includes(m) ? masBajo > 0 : precioParaCotizar(m) > 0);
+    if (!menus.length || todos.some((m) => !m || !m.activo || m.moneda === MONEDA.uf || !tienePrecio(m))) continue;
     const porPersona = (incluye as Menu[]).filter((m) => m.cobro !== COBRO.fijo).reduce((n, m) => n + neto(m), 0);
-    const masBarato = Math.min(...(menus as Menu[]).map(neto));
+    const netoDe = (m: Menu, precio: number) => (m.iva === IVA_PRECIO.mas ? precio : precio / (1 + IVA));
+    const masBarato = precios.length
+      ? Math.min(...(menus as Menu[]).map((m) => netoDe(m, masBajo)))
+      : Math.min(...(menus as Menu[]).map(neto));
     salida.push({
-      sitio: p.sitio, nombre: p.nombre, minimo: Math.max(1, p.minimo), descuento: p.descuento,
-      menus: (menus as Menu[]).map(paraSitio),
+      sitio: p.sitio, nombre: p.nombre, minimo: Math.max(1, p.minimo), descuento: precios.length ? 0 : p.descuento,
+      menus: (menus as Menu[]).map((m) => (precios.length ? { ...paraSitio(m), precio: masBajo } : paraSitio(m))),
       ninos: (ninos as Menu[]).map(paraSitio),
       incluye: (incluye as Menu[]).map((m) => m.nombre),
       suma: (suma as Menu[]).map(paraSitio),
-      desde: Math.round((masBarato + porPersona) * (1 - p.descuento / 100)),
+      desde: Math.round((masBarato + porPersona) * (1 - (precios.length ? 0 : p.descuento) / 100)),
       anticipacion: p.anticipacion,
       arriendo: arriendoCat && arriendoCat.moneda !== MONEDA.uf && precioParaCotizar(arriendoCat) > 0
         ? paraSitio(arriendoCat) : null,
@@ -803,8 +943,9 @@ export function promocionesParaElSitio(promos: Promocion[], catalogo: Menu[], ar
       arriendoFinde: arriendoCat && (arriendo.finde ?? 0) > 0 ? Math.round(arriendo.finde!) : 0,
       arriendoIncluido: p.arriendo === ARRIENDO_PROMO.nunca,
       detalles: detallesPropios(todos as Menu[]),
-      tramos: [{ desde: Math.max(1, p.minimo), descuento: p.descuento }, ...(p.tramos ?? [])]
-        .filter((t) => t.descuento > 0)
+      tramos: precios.length ? [] : [{ desde: Math.max(1, p.minimo), descuento: p.descuento }, ...(p.tramos ?? [])]
+        .filter((t) => t.descuento > 0),
+      precios: precios.map((t) => ({ ...t }))
     });
   }
   return salida;

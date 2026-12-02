@@ -92,7 +92,16 @@ H['Menús'] = men.aFilasMenus([
   // Las promociones del sitio (2026-11-23): la clase del Combate y el karting,
   // que lo cobra otra empresa y va aparte del total.
   P({ nombre: 'Clase de parrilla', tipo: 'Extra', sitioPublico: false, cotizacion: true, precioCotizacion: 15000, iva: '+ IVA', costo: 6000 }),
-  P({ nombre: 'Karting', tipo: 'Extra', sitioPublico: false, cotizacion: true, precioCotizacion: 35000, iva: '+ IVA', loCobra: 'Karting Pirque' })
+  P({ nombre: 'Karting', tipo: 'Extra', sitioPublico: false, cotizacion: true, precioCotizacion: 35000, iva: '+ IVA', loCobra: 'Karting Pirque' }),
+  // **El curso del Combate de Parrillas** (2026-12-02): solo en su promoción, sin
+  // precio en el catálogo (lo pone el tramo), con lo que incluye de la presentación.
+  P({ nombre: 'Combate de Parrillas', sitioPublico: false, cotizacion: true, soloPromo: true, iva: '+ IVA',
+    descripcion: 'Curso de parrilla: profesor de parrilla y ayudante, parrilla maestra y una parrilla cada 4 a 5 personas, con carbón y leña, todos los ingredientes del curso, personal de servicio y decoración básica.\n'
+      + 'Cóctel: mini sopaipillas con pebre; mini sopaipillas con puré de prietas y cebolla caramelizada; brochetas caprese; tabla campestre de jamones, embutidos y quesos artesanales; crocante de mechada con salsa bbq; camembert apanado con salsa de frutos rojos.\n'
+      + 'Entradas (2 a elección): malaya crocante con toques de limón; malaya a la pizza; berenjenas rellenas con camembert y pesto; mollejas a la plancha; champiñones parís con queso azul; crocante de papas ralladas y queso parmesano.\n'
+      + 'Plato principal (2 a elección): entraña americana al rescoldo; punta de ganso en dos cocciones; salmón en papillote con limón y eneldo; salmón al jengibre estilo asiático; trucha entera rellena.\n'
+      + 'Postre (1 a elección): manzana rellena con chocolate, asada al papillote; frutas asadas con caramelo o manjar.',
+    bebestibles: 'Aperitivos: agua mineral, jugo de fruta, bebidas línea Coca-Cola, sangría, cerveza, Aperol y tinto reserva para acompañar el curso.' })
 ]);
 
 /* ---------- Otras empresas (2026-11-24): la del karting, con datos inventados ---------- */
@@ -107,8 +116,10 @@ H['Promociones'] = prm.aFilasPromociones([
   PR({ id: 'PR-01', nombre: 'Fin de año', sitio: 'fin-de-ano', menus: ['Lo Pirque', 'A Brasas abiertas', 'Sommelier'],
     minimo: 22, descuento: 11, arriendo: prm.ARRIENDO_PROMO.semana, mostrar: true }),
   // Combate, solo con su link (2026-11-24): no sale en la lista de la página.
-  PR({ id: 'PR-02', nombre: 'Combate de Parrillas', sitio: 'combate', menus: ['A Brasas abiertas'],
-    incluye: ['Clase de parrilla'], minimo: 22, mostrar: false }),
+  // **Por precio** (2026-12-02): tres tramos, de lunes a viernes y de fin de semana.
+  PR({ id: 'PR-02', nombre: 'Combate de Parrillas', sitio: 'combate', menus: ['Combate de Parrillas'],
+    minimo: 10, mostrar: false, precios: [{ desde: 10, semana: 90000, finde: 100000 },
+      { desde: 21, semana: 85000, finde: 95000 }, { desde: 40, semana: 80000, finde: 90000 }] }),
   PR({ id: 'PR-03', nombre: 'Gran Premio de Fin de Año', sitio: 'gran-premio', menus: ['Lo Pirque', 'A Brasas abiertas', 'Sommelier'],
     incluye: ['Show ecuestre'], suma: ['Karting'], minimo: 22, descuento: 10,
     // Un tramo sobre el tope del vendedor (15%): Andrés Pino, con 80, lleva el 20%.

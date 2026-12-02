@@ -327,6 +327,11 @@ export const ESCENAS = {
   'ficha-promocion': async () => {
     await ir('/menus?ver=promociones'); await clic(boton(/Gran Premio de Fin de Año/));
   },
+  // **Una promoción por precio** (2026-12-02): el Combate de Parrillas, con sus
+  // tres tramos de lunes a viernes y de fin de semana.
+  'ficha-promocion-precio': async () => {
+    await ir('/menus?ver=promociones'); await clic(boton(/Combate de Parrillas/));
+  },
   // Otra empresa abierta (2026-11-24): Productos → 🤝 Otras empresas.
   'ficha-otra-empresa': async () => {
     await ir('/menus?ver=empresas'); await clic(boton(/Karting Pirque/));

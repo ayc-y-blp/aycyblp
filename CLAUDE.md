@@ -1466,6 +1466,13 @@ Brasas y Mesa de Directorio—.
   (`paseo-carreta`), el galpón montado (`g27`, a falta de una foto de una
   charla) y la mesa servida (`g18`).
 - **La foto del Combate de Parrillas** (2026-11-25, lo pidió el cliente: *"cambia la promo combate por la carne en la espada"*): pasó de `g20` a `assets/gallery/asado-estaca.jpg`, vertical, encuadrada abajo (`.foco-asado`, `object-position` 50% 80%). Ese mismo día el cliente subió nueve fotos más —parrilla, familia en el jardín, dos salones de evento, el karting aéreo y de pista, el picadero y un picnic—, achicadas a 2000px y guardadas en `assets/gallery/` **sin usar todavía** (`parrilla-brasas`, `familia-jardin`, `salon-empresa`, `salon-aniversario`, `karting-aereo`, `karting-pista`, `picadero`, `picnic-jardin`). Las dos de salón muestran a personas de empresas (Ab InBev, UDLA): **no se publican en una página sin confirmar el permiso**.
+- **El Combate de Parrillas, con el curso de verdad** (2026-12-02, lo pidió el cliente con la presentación del curso de parrilla de Asados & Corderos; eligió las cuatro recomendaciones):
+  - **La foto** pasó a `assets/imgs3/asador-completo.jpg`, los dos parrilleros con el cordero al palo (la misma de Experiencias), encuadrada a la derecha para el celular (`.foco-asador`, `object-position` 72% 55%). La de la estaca (`asado-estaca.jpg`) queda en `assets/gallery/` sin usar.
+  - **El texto sale de la presentación**: la promesa y la bajada dicen *profesor de parrilla* (se fue el nombre del chef, que no estaba en ninguna parte) y *Incluye* es la lista del curso —profesor y ayudante, la parrilla maestra y una cada 4 a 5 personas con carbón y leña, los ingredientes, el menú y el personal de servicio—. Se fue *Bar abierto*: el curso trae aperitivos.
+  - **Los datos ya no son de ejemplo**: *desde $80.000 + IVA por persona*, *10 personas en adelante* y *1 parrilla cada 4 a 5 personas*, sin la etiqueta *de ejemplo*.
+  - **Precio por grupo, en una tabla** (`.precio-tramos`, en vez de *Condición especial · Por definir*): personas · lunes a viernes · sábado y domingo, $90.000 / $100.000 de 10 a 20, $85.000 / $95.000 de 21 a 39 y $80.000 / $90.000 desde 40, todos + IVA. **Viven en `precios.json` → `paquetes.combate`** (con su nota `_combate`: confirmados) y **tienen que decir lo mismo que los tramos de la promoción en el panel**, que es la que cotiza: con la promoción conectada, `cotizador.js` cambia la tabla escrita por la del panel (`data-cot="grupo"`). Los otros cuatro paquetes siguen de ejemplo.
+  - **El `?` del producto**: `#detalles-productos` suma *combate de parrillas*, con el curso y el menú en corto, en los tres idiomas. En la página en español manda lo escrito en *Productos*.
+  - La promoción por precio y el producto *Solo en promociones*, en `panel/CLAUDE.md`, "Promociones por precio".
 - Los nombres en inglés y portugués (*Grill Battle*, *Duelo de Churrasco*…)
   los escribió Claude.
 
@@ -1651,6 +1658,7 @@ solo en `promociones.html`). La mitad del panel —las promociones en
   un café oscuro— y una sombra suave; de día los pasos van en blanco encima. De
   paso se arregló que el precio de un extra se partía en tres renglones: la regla
   que lo deja bajo el nombre la pisaba otra que va más abajo en la hoja.
+- **El precio por grupo, del panel** (2026-12-02, el Combate de Parrillas): una promoción que va *por precio* manda `precios` —desde cuántas personas y el precio por persona de lunes a viernes y de fin de semana— en vez de `tramos`. `cotizador.js` dibuja ***Precio por grupo*** en una tabla (`tablaPrecios()`, con la frase *Por persona + IVA. Mientras más son, menos paga cada uno.*) donde estaba la condición especial o la tabla escrita (`data-cot="grupo"`), y en el paso ③ el precio del menú es el del tramo de cuántos son y qué día (`precioDelTramo()`; sin día, el de fin de semana, como el panel), y se reescribe al cambiar el grupo o el día. El total lo sigue calculando el panel. Un panel de antes no manda `precios`: el bloque queda como lo escribe la página.
 - **El descuento por grupo y lo que se puede sumar, del panel** (2026-11-25,
   lo pidió el cliente: *"de forma simple y promocional mostramos los
   descuentos… frase enganche"*; eligió la frase *Mientras más son, menos paga
