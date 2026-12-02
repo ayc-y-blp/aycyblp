@@ -1707,8 +1707,9 @@ propuso con alternativas y eligió **pastillas parejas + banda**.
 - **La línea de la fecha mide 22px con o sin *HOY***: la pastilla *HOY* hacía
   bajar 4px los renglones de la celda de hoy (lo encontró la prueba).
 - **La banda ocupa la fila entera** (el resumen del mes se estira hasta el
-  borde, como `BandaGrupo`): si no, `revisarEspacio()` la leía como media fila
-  con la de los días de la semana debajo.
+  borde) **y lleva un borde fino**: `revisarEspacio()` mide una caja entera
+  solo si tiene borde, y sin él leía la banda como media fila con la de los
+  días de la semana debajo.
 - **Medidas** (alto de la página, panel de ejemplo): Turnos 1.569 → 1.478 en el
   computador y 2.405 → 2.349 en el celular; Extras 1.654 → 1.650 y 2.486 →
   2.460.
