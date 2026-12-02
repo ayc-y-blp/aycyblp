@@ -262,8 +262,11 @@
 
   .promo-hero .hero-full-bg{ animation: promo-acerca var(--promo-ciclo) linear forwards; }
   .promo-foto{ position:absolute; inset:0; }
-  /* La foto del Combate es vertical y la carne va en el tercio de abajo: se encuadra ahí (2026-11-25). */
-  .promo-foto.foco-asado{ object-position: 50% 80%; }
+  /* La foto del Combate (2026-12-02): el asador con los dos parrilleros. En el
+     celular se ve una franja vertical: se encuadra hacia la derecha, en el
+     parrillero y el cordero al palo (en el computador la foto entra a lo
+     ancho y esto no se nota). */
+  .promo-foto.foco-asador{ object-position: 86% 55%; }
   .promo-f1, .promo-f2{ opacity:0; }
   .promo-f1{ animation: promo-b1 var(--promo-ciclo) ease forwards; }
   .promo-f2{ animation: promo-b2 var(--promo-ciclo) ease forwards; }
@@ -439,6 +442,20 @@
   .desc-tramo i{ display:block; font-family:'Fraunces',Georgia,serif; font-style:italic; font-size:1.7rem; line-height:1.1; color: var(--gold); }
   .desc-tramo span{ display:block; margin-top:2px; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color: var(--ink-dim); }
   .desc-tramo.mayor{ border:2px solid var(--gold); }
+  /* El precio por grupo (2026-12-02, el Combate de Parrillas): cuando la
+     promoción va por precio y no por descuento. Una tabla, porque son dos
+     precios por tramo —de lunes a viernes y de fin de semana— y se comparan
+     de un vistazo. La escribe la página con los precios de precios.json, y
+     assets/js/cotizador.js la cambia por la del panel, que es la que cotiza. */
+  .precio-tramos{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  .precio-tramos th, .precio-tramos td{ padding:5px 8px; text-align:right; border-bottom:1px solid var(--line); }
+  .precio-tramos tr:last-child th, .precio-tramos tr:last-child td{ border-bottom:0; }
+  .precio-tramos th:first-child{ text-align:left; padding-left:0; }
+  .precio-tramos td:last-child, .precio-tramos thead th:last-child{ padding-right:0; }
+  .precio-tramos thead th{ padding-top:0; font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color: var(--ink-dim); }
+  .precio-tramos tbody th{ font-size:0.95rem; font-weight:600; color: var(--ink); white-space:nowrap; }
+  .precio-tramos td{ font-family:'Fraunces',Georgia,serif; font-style:italic; font-size:1.15rem; color: var(--gold); white-space:nowrap; }
+  .precio-tramos tr.mayor td{ font-weight:700; }
   .desc-hasta{
     display:inline-block; margin-top:8px; padding:2px 10px; border-radius:999px;
     background: var(--gold); color: var(--bg); font-style:normal; font-size:0.85rem; font-weight:600; white-space:nowrap;
@@ -1070,7 +1087,7 @@
 <link rel="stylesheet" href="assets/css/tema.css?v=8bedec7b">
 <script src="assets/js/tema.js?v=9398876b"></script>
 <script src="assets/js/idioma.js?v=30e2a7c2" defer></script>
-<script src="assets/js/cotizador.js?v=86c1ed79" defer></script>
+<script src="assets/js/cotizador.js?v=4668e98a" defer></script>
 </head>
 <body>
   <div class="topbar">
@@ -1137,13 +1154,13 @@
     </div>
     <div class="promo-slide ps1">
       <div class="hero-full-bg">
-        <img class="promo-foto foco-asado" src="assets/gallery/asado-estaca.jpg" alt="Carne asándose en la estaca sobre las brasas" width="1335" height="2000" loading="lazy" decoding="async">
+        <img class="promo-foto foco-asador" src="assets/imgs3/asador-completo.jpg" alt="Dos parrilleros en el asador, con el cordero al palo sobre las brasas" width="1600" height="1066" loading="lazy" decoding="async">
         <div class="scrim"></div>
       </div>
       <div class="hero-full-content">
         <p class="promo-sello">Empresas · 01</p>
         <h2 class="hero-full-title promo-titulo">Combate de Parrillas</h2>
-        <p class="promo-promesa">Tu equipo compite, aprende con un chef parrillero y se come el resultado.</p>
+        <p class="promo-promesa">Tu equipo compite, aprende con un profesor de parrilla y se come el resultado.</p>
       </div>
     </div>
     <div class="promo-slide ps2">
@@ -1242,23 +1259,36 @@
         <div class="paquete-texto">
           <p class="kicker">Para recursos humanos y jefes de área que buscan una actividad de integración</p>
           <h2 class="paquete-nombre">Combate de Parrillas</h2>
-          <p class="lede">Cóctel campestre de bienvenida y, después, una competencia por equipos que también es clase de parrilla. Al final todos comen lo que prepararon.</p>
+          <p class="lede">Cóctel de bienvenida y, después, un curso de parrilla por equipos: cada uno cocina en su parrilla las entradas, los platos principales y el postre, y al final todos comen lo que prepararon.</p>
           <p class="paquete-rotulo">Incluye</p>
           <ul class="paquete-incluye">
-            <li>Cóctel campestre de bienvenida</li>
-            <li>Competencia por equipos y clase de parrilla con el chef Ismael Barros</li>
-            <li>Almuerzo con lo que prepara cada equipo</li>
-            <li>Bar abierto</li>
+            <li>Profesor de parrilla y ayudante</li>
+            <li>La parrilla maestra y una parrilla cada 4 a 5 personas, listas con carbón y leña</li>
+            <li>Todos los ingredientes del curso</li>
+            <li>Cóctel, entradas, plato principal, postre y aperitivos</li>
+            <li>Personal de servicio y decoración básica</li>
           </ul>
           <p class="paquete-extras"><b>Se puede sumar:</b> Traslado desde Santiago · mesa sin límite</p>
         </div>
         <div class="paquete-cierre">
           <div class="oferta paquete-datos">
-          <div class="oferta-dato" data-cot="precio"><b><i class="monto" data-lista="texto:paquetes.combate">$85.000</i></b><span>+ IVA por persona</span><em class="de-ejemplo">Precio de ejemplo</em></div>
-          <div class="oferta-dato" data-cot="minimo"><b>22</b><span>personas en adelante</span><em class="de-ejemplo">Mínimo de ejemplo</em></div>
-          <div class="oferta-dato"><b>Bar abierto</b><span>incluido</span></div>
+          <div class="oferta-dato" data-cot="precio"><b><i class="monto">desde <span data-lista="texto:paquetes.combate.desde_40.semana">$80.000</span></i></b><span>+ IVA por persona</span></div>
+          <div class="oferta-dato" data-cot="minimo"><b>10</b><span>personas en adelante</span></div>
+          <div class="oferta-dato"><b>1 parrilla</b><span>cada 4 a 5 personas</span></div>
           </div>
-          <div class="condicion-especial"><b>Condición especial</b><span>Por definir</span></div>
+          <!-- El precio por grupo (2026-12-02): con los precios de precios.json; assets/js/cotizador.js la cambia por la del panel. -->
+          <div class="desc-grupo precio-grupo" data-cot="grupo">
+            <p class="desc-grupo-rotulo">Precio por grupo</p>
+            <p class="desc-grupo-frase">Por persona + IVA. Mientras más son, menos paga cada uno.</p>
+            <table class="precio-tramos">
+              <thead><tr><th scope="col">Personas</th><th scope="col">Lun a vie</th><th scope="col">Sáb y dom</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">10 a 20</th><td data-lista="texto:paquetes.combate.desde_10.semana">$90.000</td><td data-lista="texto:paquetes.combate.desde_10.finde">$100.000</td></tr>
+                <tr><th scope="row">21 a 39</th><td data-lista="texto:paquetes.combate.desde_21.semana">$85.000</td><td data-lista="texto:paquetes.combate.desde_21.finde">$95.000</td></tr>
+                <tr class="mayor"><th scope="row">40 o más</th><td data-lista="texto:paquetes.combate.desde_40.semana">$80.000</td><td data-lista="texto:paquetes.combate.desde_40.finde">$90.000</td></tr>
+              </tbody>
+            </table>
+          </div>
           <div class="hero-cta">
             <a href="https://wa.me/56933858575?text=Hola%2C%20quiero%20cotizar%20el%20Combate%20de%20Parrillas%20para%20mi%20empresa" class="btn btn-whatsapp" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.5l.4-.5c.1-.1.2-.3.2-.4 0-.1 0-.3 0-.4-.1-.1-.5-1.3-.7-1.8-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 3.9 3.5.5.2 1 .4 1.3.5.5.2 1 .1 1.4.1.4-.1 1.4-.6 1.6-1.1.2-.5.2-.9.1-1.1-.1-.1-.2-.2-.4-.3z"/></svg>
@@ -1858,6 +1888,7 @@
   <div data-producto="taller de queso"><p>Cada alumno elabora y se lleva sus propios quesos, con degustación final maridada.</p></div>
   <div data-producto="karting"><p>Velocidad y trabajo en equipo, ideal para team building corporativo.</p></div>
   <div data-producto="taller de asado|clase de parrilla"><p>Técnicas de parrilla junto a expertos asadores, para fortalecer vínculos de equipo.</p></div>
+  <div data-producto="combate de parrillas|curso de parrilla"><p>Curso de parrilla con profesor y ayudante: cada equipo, de 4 a 5 personas, cocina en su parrilla.</p><p>Cóctel: mini sopaipillas con pebre o con puré de prietas, brochetas caprese, tabla campestre de jamones, embutidos y quesos, crocante de mechada y camembert apanado.</p><p>Entradas: 2 a elección. Plato principal: 2 a elección, entre entraña, punta de ganso, salmón y trucha. Postre: 1 a elección.</p><p>Aperitivos: agua, jugo, bebidas, sangría, cerveza, Aperol y tinto reserva.</p></div>
 </div>
 </body>
 </html>

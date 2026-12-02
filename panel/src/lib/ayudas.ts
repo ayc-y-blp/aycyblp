@@ -510,6 +510,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'puede cotizar. Los precios de reserva valen para las reservas anotadas '
       + 'a mano; el precio de cotización es el que propone una cotización, y '
       + 'ahí se puede cambiar.',
+      '*Solo en promociones* (con *Se puede cotizar*): el producto no sale al '
+      + 'armar una cotización ni al anotar una reserva; se elige en una '
+      + 'promoción y entra con ella, como el curso del Combate de Parrillas.',
       'En una reserva comprada por el sitio manda lo que cobró la tienda, no '
       + 'esto: el total viene con el pedido.',
       'Los cambios esperan *Guardar cambios*. Un producto nuevo se guarda con '
@@ -531,8 +534,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'coordinar. Cambiarle el nombre arrastra sus productos y cotizaciones.',
       '*🎁 Promociones* son las de la página de promociones del sitio: cada una '
       + 'es una receta de estos productos —el menú, lo que incluye, lo que se '
-      + 'puede sumar (y para cuántos), desde cuántas personas, su descuento y '
-      + 'con cuántos días de anticipación— y se conecta a su bloque. Ahí el '
+      + 'puede sumar (y para cuántos), desde cuántas personas, su descuento '
+      + '(o su precio por persona en tramos, de lunes a viernes y de fin de '
+      + 'semana) y con cuántos días de anticipación— y se conecta a su bloque. Ahí el '
       + 'cliente la cotiza solo, con las reglas de siempre: el show incluido en '
       + 'un día público y el arriendo mínimo en uno que no.',
       'En la página salen solo las marcadas con *Mostrar en el sitio*; las '
@@ -1069,6 +1073,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       '"🎁 Promoción…", al lado del descuento sobre el total, la aplica: su menú reemplaza al de adulto que haya, suma lo que incluye y pone su descuento. Después se edita todo como siempre.',
       'Su descuento vale aunque pase el tope del vendedor: es el del tramo que alcanza el grupo. Si cambian los invitados, "Usar −N%" pone el que corresponde.',
+      'Una promoción por precio pone el precio por persona de su menú según el grupo y el día (sin día, el de fin de semana). Si el grupo cambia de tramo o cambia el día, "Usar $X" lo pone; el precio se sigue pudiendo cambiar a mano.',
       'Una cotización del sitio con el lugar exclusivo trae el descuento en cada línea, menos el arriendo, que va a su precio estándar: ahí no se ofrece "Usar −N%", porque lo pondría dos veces.',
       'Si la promoción no cobra arriendo ese día (de lunes a viernes, o nunca), el arriendo mínimo no se agrega.',
       'Bajo su mínimo de personas no rige: ni su descuento ni su arriendo. "Quitar" la saca; los productos quedan.',
@@ -1716,14 +1721,29 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     ]
   },
   promoCondicion: {
-    titulo: 'La condición: personas y descuento',
+    titulo: 'La condición: personas y descuento, o precio',
     texto: [
-      'El primer tramo dice desde cuántas personas se cotiza en el sitio y su descuento sobre el total.',
+      'Va por descuento o por precio: se elige arriba, al lado de + Otro tramo.',
+      'Por descuento, el primer tramo dice desde cuántas personas se cotiza en el sitio y su descuento sobre el total.',
       '+ Otro tramo agrega un descuento mayor desde más gente: rige el tramo más alto que alcanza el grupo. '
       + 'Por ejemplo, 10% desde 22 y 15% desde 50: con 60 personas, el 15%.',
       'Es la condición especial: la pone quien arma la promoción.',
       'En el sitio, los tramos salen en el bloque de la promoción como «Descuento por grupo», y '
-      + '«hasta −N% por grupo» bajo el precio.'
+      + '«hasta −N% por grupo» bajo el precio.',
+      'Por precio, cada tramo dice cuánto vale el menú por persona: ver el ? de Tramos.'
+    ]
+  },
+  promoPrecios: {
+    titulo: 'Los tramos por precio',
+    texto: [
+      'Cada tramo: desde cuántas personas, y cuánto vale el menú de adultos por persona de lunes a viernes y '
+      + 'sábado o domingo. Rige el tramo más alto que alcanza el grupo: con 25 personas y tramos desde 10 y '
+      + 'desde 21, el de 21.',
+      'El precio se escribe como el del producto: si el producto es + IVA, sin el IVA.',
+      'Sin día exacto, una cotización toma el precio de fin de semana; con el día, el que corresponde.',
+      'Por precio no hay descuento: el precio del tramo ya es lo que vale. Lo que se incluye o se suma va '
+      + 'con su propio precio, y el vendedor puede cambiar todo en la cotización.',
+      'En el sitio, los tramos salen en el bloque como «Precio por grupo», y «desde $X» bajo el precio.'
     ]
   },
   promoArriendo: {

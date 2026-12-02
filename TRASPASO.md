@@ -1106,6 +1106,20 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después. Ver
   `panel/CLAUDE.md`, "La gente la definen los menús…" y "El estado de una
   cotización, en su columna".
+- **Combate de Parrillas: promociones por precio y productos *Solo en
+  promociones*** (02-12-2026, lo pidió el cliente con la presentación del curso
+  de parrilla de Asados & Corderos): en *Productos*, la casilla *Solo en
+  promociones* (no sale al cotizar ni al reservar; entra con su promoción); en
+  la ficha de una promoción, la condición *Por descuento · Por precio*, con
+  tramos de precio por persona de lunes a viernes y de sábado y domingo (sin
+  día, el de fin de semana); en la cotización, *Usar $X* si el grupo cambia de
+  tramo; y en `promociones.html`, el bloque del Combate con el curso, los datos
+  de verdad (desde $80.000 + IVA, desde 10), *Precio por grupo* en una tabla y
+  la foto de los dos parrilleros. Dos columnas nuevas al final: `Menús → Solo
+  en promociones` y `Promociones → Precios por tramo`. **El producto y la
+  promoción los crea el cliente en el panel de producción** (los textos y los
+  tramos se le mandaron). PR #435. Ver `panel/CLAUDE.md`, "Promociones por
+  precio", y `CLAUDE.md`, "Seis promociones…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

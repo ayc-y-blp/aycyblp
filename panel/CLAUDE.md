@@ -300,6 +300,70 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Promociones por precio, y productos *Solo en promociones* (2026-12-02)
+
+Lo pidió el cliente con la presentación del curso de parrilla de Asados &
+Corderos, para la promoción *Combate de Parrillas*: *"agregues a la sección
+tramos en promociones la posibilidad de, en vez de dar solo descuento por
+porcentaje, agregar distintos tramos con distintos precios totales. Y además
+este producto no debería aparecer como producto en cotizaciones… sino solo
+dentro de esta promoción… una casilla donde confirmo producto solo disponible en
+promoción"*. Eligió, en preguntas con alternativas: **precio por persona por
+tramo, de lunes a viernes y de sábado y domingo, todo editable**; la lista de lo
+que incluye el curso **en el sitio y al inicio de *Qué incluye***; la foto de
+**los dos parrilleros** (`imgs3/asador-completo.jpg`); y el nombre **Combate de
+Parrillas**.
+
+**El producto: *Solo en promociones*** (`Menu.soloPromo`)
+- Un interruptor más en la ficha de *Productos*, que sale con *Se puede
+  cotizar* encendido (sin eso no se cotiza de ninguna forma, y
+  `limpiarProducto()` lo apaga). Los interruptores van de a cuatro en el
+  computador.
+- **No sale entre los botones del paso Productos de cotizar** (`paraCotizar()`)
+  **ni al anotar una reserva** (`paraReservar()`). **Sí se elige en una
+  promoción** (`menusParaPromo()`, `extrasParaPromo()`) y entra a la cotización
+  cuando se aplica esa promoción, del vendedor o del sitio. En la cotización es
+  una línea más: se edita como cualquiera.
+- Columna nueva al final de `Menús`: **`Solo en promociones`** (`sí` o en
+  blanco).
+
+**La promoción: *Por descuento · Por precio***
+- En la ficha de una promoción, en la línea del título de *🏷 Condición*, dos
+  botones —*Por descuento* y *Por precio*— y *+ Otro tramo*. **Por precio**,
+  los tramos son una tabla: *Desde · Lun a vie · Sáb y dom*, con los nombres
+  una vez arriba (con el nombre en cada fila, cada tramo se doblaba en dos
+  renglones). Pasar a *Por precio* parte con el precio del menú elegido; hasta
+  seis tramos; un precio en blanco toma el del otro día.
+- **Rige el tramo más alto que alcanza el grupo, con el precio del día**
+  (`precioDelTramo()`, `esFinDeSemana()`): sábado o domingo, el de fin de
+  semana; de lunes a viernes, el otro; **sin día exacto, el de fin de semana**
+  (el más alto: lo que se promete sin fecha no queda corto).
+- **El precio del tramo es el del menú de adultos**, por persona y escrito como
+  el producto (neto si es *+ IVA*). **No hay descuento**: el primer tramo es el
+  mínimo, y `Descuento` y `Más tramos` quedan en blanco (`limpiarPromocion()`).
+  Los niños, lo que se incluye y lo que se suma van con su propio precio.
+- Columna nueva al final de `Promociones`: **`Precios por tramo`**
+  (`10:90000:100000 | 21:85000:95000`). En blanco, la promoción va por
+  descuento, como antes (`porPrecio()`).
+- **En la cotización del vendedor** (`aplicarALineas(…, fecha)`): su menú entra
+  —o queda, si ya estaba— con el precio del tramo y del día. La pastilla dice
+  *🎁 Combate de Parrillas · $85.000 c/u*, y si el grupo cambia de tramo o
+  cambia el día, ***Usar $X*** pone el precio que corresponde (no lo cambia
+  solo: el precio se negocia). *🎁 Promoción…* dice *Con 25 personas, $85.000
+  por persona en Combate de Parrillas (de lunes a viernes)*.
+- **En el sitio** (`cotizarPromocion()`, `promocionesParaElSitio()`): cotiza con
+  el precio del tramo, aunque el producto no tenga precio en el catálogo, y
+  manda `precios`; el *desde* es el precio más bajo de la tabla. Un
+  `cotizador.js` de antes ve el menú con ese precio y el total que calcula el
+  panel, que es el correcto. Lo del sitio, en el `CLAUDE.md` de la raíz, "El
+  cotizador de promociones".
+- **Lecturas de Google, permisos**: nada nuevo. **Ayuda**: el `?` de
+  *Productos*, `promoCondicion`, `promoEnCotizacion` y una nueva,
+  `promoPrecios`. **Ventanas**: `ficha-promocion-precio`.
+- **El panel de ejemplo**: el producto *Combate de Parrillas* (solo en
+  promociones, con su *Qué incluye* y sus *Bebestibles*) y la promoción PR-02
+  por precio, con los tres tramos de la presentación.
+
 ## La mesa, a un toque: en la tarjeta y al marcar *Llegó* (2026-12-01)
 
 Lo pidió el cliente con una foto de la página del día: *"elegir mesa debería

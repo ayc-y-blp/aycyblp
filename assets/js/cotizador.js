@@ -79,6 +79,8 @@
       desde: 'desde', porPersonaIva: '+ IVA por persona', enAdelante: 'personas en adelante',
       descGrupo: 'Descuento por grupo', descFrase: 'Mientras más son, menos paga cada uno.',
       descDesde: 'desde {n} personas', descHasta: 'hasta −{d}% por grupo', descUno: '−{d}% por grupo',
+      precioGrupo: 'Precio por grupo', precioFrase: 'Por persona{iva}. Mientras más son, menos paga cada uno.',
+      colPersonas: 'Personas', colSemana: 'Lun a vie', colFinde: 'Sáb y dom', rango: '{a} a {b}', oMas: '{n} o más',
       soloLink: 'solo con el link', noSale: 'no sale en el sitio',
       exclusivo: 'Quiero el lugar exclusivo', exclusivoPrecio: '{m} · precio estándar',
       arriendoEstandar: 'Arriendo a precio estándar, sin descuento de la promoción. Tu ejecutivo lo conversa contigo.',
@@ -119,6 +121,8 @@
       desde: 'from', porPersonaIva: '+ VAT per person', enAdelante: 'people and up',
       descGrupo: 'Group discount', descFrase: 'The bigger the group, the less each person pays.',
       descDesde: 'from {n} people', descHasta: 'up to −{d}% for groups', descUno: '−{d}% for groups',
+      precioGrupo: 'Group pricing', precioFrase: 'Per person{iva}. The bigger the group, the less each person pays.',
+      colPersonas: 'People', colSemana: 'Mon to Fri', colFinde: 'Sat and Sun', rango: '{a} to {b}', oMas: '{n} or more',
       soloLink: 'link only', noSale: 'hidden on the site',
       exclusivo: 'I want the venue exclusively', exclusivoPrecio: '{m} · standard price',
       arriendoEstandar: 'Standard rental price, without the offer discount. Your executive goes over it with you.',
@@ -159,6 +163,8 @@
       desde: 'a partir de', porPersonaIva: '+ IVA por pessoa', enAdelante: 'pessoas ou mais',
       descGrupo: 'Desconto por grupo', descFrase: 'Quanto maior o grupo, menos cada um paga.',
       descDesde: 'a partir de {n} pessoas', descHasta: 'até −{d}% por grupo', descUno: '−{d}% por grupo',
+      precioGrupo: 'Preço por grupo', precioFrase: 'Por pessoa{iva}. Quanto maior o grupo, menos cada um paga.',
+      colPersonas: 'Pessoas', colSemana: 'Seg a sex', colFinde: 'Sáb e dom', rango: '{a} a {b}', oMas: '{n} ou mais',
       soloLink: 'só com o link', noSale: 'oculta no site',
       exclusivo: 'Quero o espaço exclusivo', exclusivoPrecio: '{m} · preço padrão',
       arriendoEstandar: 'Aluguel pelo preço padrão, sem o desconto da promoção. Seu executivo conversa com você.',
@@ -516,6 +522,47 @@
     dibujar();
     return caja;
   }
+  /**
+   * **La tabla del precio por grupo** (2026-12-02): una fila por tramo, con
+   * cuántas personas (*10 a 20*, *40 o más*) y el precio por persona de lunes a
+   * viernes y de fin de semana. Es la misma que trae escrita la página, para
+   * que con o sin JavaScript se lea igual.
+   */
+  function tablaPrecios(precios, masIva) {
+    var grupo = el('div', 'desc-grupo precio-grupo');
+    grupo.append(el('p', 'desc-grupo-rotulo', T.precioGrupo),
+      el('p', 'desc-grupo-frase', T.precioFrase.replace('{iva}', masIva ? ' ' + T.masIva : '')));
+    var tabla = el('table', 'precio-tramos');
+    var cab = el('tr');
+    [T.colPersonas, T.colSemana, T.colFinde].forEach(function (t) { var th = el('th', '', t); th.scope = 'col'; cab.appendChild(th); });
+    var thead = el('thead'); thead.appendChild(cab);
+    var tbody = el('tbody');
+    precios.forEach(function (t, i) {
+      var sig = precios[i + 1];
+      var fila = el('tr', i === precios.length - 1 && precios.length > 1 ? 'mayor' : '');
+      var quien = el('th', '', sig ? T.rango.replace('{a}', t.desde).replace('{b}', sig.desde - 1) : T.oMas.replace('{n}', t.desde));
+      quien.scope = 'row';
+      fila.append(quien, el('td', '', pesos(t.semana)), el('td', '', pesos(t.finde)));
+      tbody.appendChild(fila);
+    });
+    tabla.append(thead, tbody); grupo.appendChild(tabla);
+    return grupo;
+  }
+
+  /**
+   * El precio por persona de una promoción por precio, para cuántos son y qué
+   * día: el del tramo más alto que alcanzan, de lunes a viernes o de fin de
+   * semana (sin día, el de fin de semana, como en el panel). `null` si va por
+   * descuento o no llegan al primer tramo.
+   */
+  function precioDelTramo(precios, personas, fecha) {
+    var t = null;
+    precios.forEach(function (x) { if (personas >= x.desde) t = x; });
+    if (!t) return null;
+    var d = fecha ? new Date(fecha + 'T12:00:00').getDay() : 0;
+    return d >= 1 && d <= 5 ? t.semana : t.finde;
+  }
+
   function precioDe(x) {
     return pesos(x.precio) + (x.masIva ? ' ' + T.masIva : '') + ' ' + (x.fijo ? T.fijo : T.porPersona);
   }
@@ -567,6 +614,7 @@
         var c = estado.tocado[x.nombre] ? Math.min(estado.cuantos[x.nombre] || n, n) : n;
         estado.cuantos[x.nombre] = c; x.fila.fijar(c);
       });
+      if (typeof reescribirPrecios === 'function') reescribirPrecios();
       calcular();
     }
     var reloj = null, ultima = null;
@@ -591,8 +639,19 @@
     // lo pidió el cliente: *"de forma simple y promocional mostramos los
     // descuentos… frase enganche"*, y que *Se puede sumar* salga del panel).
     // Un panel de antes no manda `tramos`: el bloque queda como estaba.
-    if (bloque && Array.isArray(promo.tramos)) {
-      var cond = bloque.querySelector('.condicion-especial');
+    // **Por precio** (2026-12-02, el *Combate de Parrillas*): el panel manda
+    // `precios` —desde cuántas personas y el precio por persona de lunes a
+    // viernes y de fin de semana— y el bloque los muestra como *Precio por
+    // grupo*, en una tabla: es lo que se compara de un vistazo. Si la página ya
+    // trae esa tabla escrita (`data-cot="grupo"`, con los precios de
+    // precios.json), se reemplaza por la del panel, que es la que cotiza.
+    var precios = Array.isArray(promo.precios) ? promo.precios.filter(function (t) { return t && t.semana > 0; }) : [];
+    var masIvaMenu = !!(promo.menus[0] && promo.menus[0].masIva);
+    if (bloque && precios.length) {
+      var condP = bloque.querySelector('[data-cot="grupo"], .condicion-especial');
+      if (condP) condP.replaceWith(tablaPrecios(precios, masIvaMenu));
+    } else if (bloque && Array.isArray(promo.tramos)) {
+      var cond = bloque.querySelector('[data-cot="grupo"], .condicion-especial');
       var tramos = promo.tramos.filter(function (t) { return t && t.descuento > 0; });
       if (cond && tramos.length) {
         var grupo = el('div', 'desc-grupo');
@@ -673,11 +732,21 @@
 
     // 3. Qué menú y qué se suma.
     var p2 = paso(3, T.paso2);
+    // **Por precio** (2026-12-02): el precio del menú es el del tramo de cuántos
+    // son y qué día; se reescribe al cambiar el grupo o el día.
+    var preciosMenu = [];
+    function precioDelMenu(m) {
+      var pt = precios.length ? precioDelTramo(precios, Math.max(1, invitados()), estado.fecha) : null;
+      return pt === null ? precioDe(m) : precioDe({ precio: pt, masIva: m.masIva, fijo: false });
+    }
+    function reescribirPrecios() { (preciosMenu || []).forEach(function (x) { x.nodo.textContent = precioDelMenu(x.menu); }); }
+    if (precios.length) alCambiarFecha.push(reescribirPrecios);
     if (promo.menus.length === 1) {
       var fijo = el('p', 'cot-fijo');
+      var precioFijo = el('span', 'cot-precio', precioDelMenu(promo.menus[0]));
+      preciosMenu.push({ nodo: precioFijo, menu: promo.menus[0] });
       fijo.append(el('span', 'cot-rotulo', T.menuFijo),
-        nombreConDetalle(promo.menus[0].nombre, function (c) { fijo.after(c); }),
-        el('span', 'cot-precio', precioDe(promo.menus[0])));
+        nombreConDetalle(promo.menus[0].nombre, function (c) { fijo.after(c); }), precioFijo);
       p2.appendChild(fijo);
     } else {
       var grupo = el('div', 'cot-opciones'); grupo.setAttribute('role', 'radiogroup'); grupo.setAttribute('aria-label', T.paso2);
@@ -686,7 +755,9 @@
         var r = el('input'); r.type = 'radio'; r.name = 'cot-menu-' + promo.sitio; r.value = m.nombre;
         r.addEventListener('change', function () { estado.menu = m.nombre; calcular(); });
         var texto = el('span', 'cot-opcion-texto');
-        texto.append(nombreConDetalle(m.nombre, function (c) { o.after(c); }), el('span', 'cot-precio', precioDe(m)));
+        var pm = el('span', 'cot-precio', precioDelMenu(m));
+        preciosMenu.push({ nodo: pm, menu: m });
+        texto.append(nombreConDetalle(m.nombre, function (c) { o.after(c); }), pm);
         o.append(r, texto); grupo.appendChild(o);
       });
       p2.appendChild(grupo);

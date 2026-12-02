@@ -1163,7 +1163,7 @@ const filasMenus = aFilasMenus(POR_DEFECTO_MENUS);
 ok(filasMenus[0].slice(0, 3).join('|') === 'Menú|Precio en línea|Precio en el local',
    'las tres columnas de siempre van primero y en el mismo orden: una planilla vieja se sigue leyendo');
 ok(filasMenus[0].slice(3).join('|')
-     === 'Tipo|Sitio público|Cotización|Cobro|Precio cotización|IVA|Moneda|Activo|Bono vendedor|Costo|Lo cobra|Descripción|Bebestibles|En Fudo',
+     === 'Tipo|Sitio público|Cotización|Cobro|Precio cotización|IVA|Moneda|Activo|Bono vendedor|Costo|Lo cobra|Descripción|Bebestibles|En Fudo|Solo en promociones',
    'y las del catálogo van al final');
 ok(filasMenus.length === POR_DEFECTO_MENUS.length + 1, 'una fila por menu, mas el encabezado');
 ok(JSON.stringify(leerMenusDe(filasMenus)) === JSON.stringify(POR_DEFECTO_MENUS),
@@ -7731,7 +7731,7 @@ console.log('\nLa agenda del vendedor y sus notas (2026-11-23)');
      'al cotizar, 30 personas llevan el 15%');
   const fila = PR.aFilasPromociones([conTramos])[1];
   ok(PR.leerPromocionesDe([PR.ENCABEZADO_PROMOCIONES, fila])[0].tramos.length === 2
-     && PR.leerPromocionesDe([PR.ENCABEZADO_PROMOCIONES.slice(0, -3), fila.slice(0, -3)])[0].tramos.length === 0,
+     && PR.leerPromocionesDe([PR.ENCABEZADO_PROMOCIONES.slice(0, -4), fila.slice(0, -4)])[0].tramos.length === 0,
      'los tramos se guardan y se leen; una fila de antes, sin la columna, queda con uno solo');
   ok(PR.esMenuDeNinos('Niños') && PR.esMenuDeNinos('Menú Pequeños') && !PR.esMenuDeNinos('Lo Pirque')
      && PR.menusAdultoParaPromo(cat).every((m) => !PR.esMenuDeNinos(m.nombre))
@@ -7927,18 +7927,62 @@ console.log('\nLa agenda del vendedor y sus notas (2026-11-23)');
      'un menú que sí es de la promoción se queda como está');
   const vuelta = PR.leerPromocionesDe(PR.aFilasPromociones([gran, combate, campo]));
   ok(JSON.stringify(vuelta) === JSON.stringify([gran, combate, campo]), 'una promoción se escribe y se vuelve a leer igual');
+  {
+    // **Por precio** (2026-12-02): el Combate de Parrillas, con el precio por
+    // persona en tramos, de lunes a viernes y de fin de semana, y un producto
+    // *Solo en promociones* sin precio en el catálogo.
+    const catP = [...cat, prod('Combate de Parrillas', { soloPromo: true })];
+    const pp = PR.limpiarPromocion({ id: 'PR-10', nombre: 'Combate de Parrillas', sitio: 'combate', menus: ['Combate de Parrillas'],
+      descuento: 10, tramos: '30:15', precios: '21:85000:95000 | 10:90000:100000 | 40:80000:90000 | 50:0:0' }, catP);
+    ok(pp.precios.map((t) => `${t.desde}:${t.semana}:${t.finde}`).join() === '10:90000:100000,21:85000:95000,40:80000:90000'
+       && pp.minimo === 10 && pp.descuento === 0 && pp.tramos.length === 0 && PR.porPrecio(pp) && !PR.porPrecio(gran),
+       'por precio: los tramos en orden y sin el que no tiene precio; el mínimo es el primero, y no lleva descuento');
+    ok(JSON.stringify(PR.leerPromocionesDe(PR.aFilasPromociones([pp]))) === JSON.stringify([pp])
+       && PR.leerPromocionesDe([PR.ENCABEZADO_PROMOCIONES.slice(0, -1), PR.aFilasPromociones([gran])[1].slice(0, -1)])[0].precios.length === 0,
+       'los tramos por precio se escriben y se leen igual; una fila de antes de la columna va por descuento');
+    ok(PR.tramosPrecioDe('10:90000:').map((t) => `${t.semana}:${t.finde}`).join() === '90000:90000'
+       && PR.tramosPrecioDe([{ desde: 0, semana: 0, finde: 5000 }])[0]?.desde === 1,
+       'un precio en blanco toma el del otro día, y un tramo parte desde al menos 1 persona');
+    ok(PR.precioDelTramo(pp, 25, '2026-12-01') === 85000 && PR.precioDelTramo(pp, 25, '2026-11-28') === 95000
+       && PR.precioDelTramo(pp, 45, '2026-11-29') === 90000 && PR.precioDelTramo(pp, 12, '') === 100000
+       && PR.precioDelTramo(pp, 9, '2026-12-01') === null && PR.precioDelTramo(gran, 40, '2026-12-01') === null,
+       'el precio del tramo: el más alto que alcanza el grupo, de lunes a viernes o de fin de semana (sin día, el de fin de semana); bajo el mínimo o por descuento, ninguno');
+    const bp = PR.beneficioDePromocion(pp, 25, '2026-12-01');
+    ok(bp.descuento === 0 && bp.precio === 85000 && PR.beneficioDePromocion(gran, 40, '2026-12-01').precio === null,
+       'lo que da una promoción por precio: su precio por persona, sin descuento');
+    const rp = PR.cotizarPromocion(pp, { adultos: 25, ninos: 0, menu: '', suma: [], fecha: '2026-12-01' }, { ...ctx, catalogo: catP });
+    const rpSab = PR.cotizarPromocion(pp, { adultos: 25, ninos: 0, menu: '', suma: [], fecha: '2026-11-28' }, { ...ctx, catalogo: catP });
+    ok(rp.ok && rp.descuento === 0 && rp.lineas[0]?.precio === 85000 && rp.cuentas.total === 2528750
+       && rpSab.ok && rpSab.lineas[0]?.precio === 95000,
+       'el sitio la cotiza con el precio del tramo y del día, aunque el producto no tenga precio en el catálogo');
+    const sp = PR.promocionesParaElSitio([pp], catP)[0];
+    ok(!!sp && sp.precios.length === 3 && sp.tramos.length === 0 && sp.descuento === 0 && sp.desde === 80000
+       && sp.menus[0]?.precio === 80000 && PR.promocionesParaElSitio([gran], cat)[0]?.precios.length === 0,
+       'el sitio recibe los tramos por precio, y el desde es el precio más bajo de la tabla');
+    ok(PR.lineasDeLaPromocion(pp, '', 25, 'P1', catP, [], '2026-11-28')[0]?.precio === 95000
+       && PR.aplicarALineas(pp, '', 45, 'P1', catP, [{ concepto: 'combate de parrillas', personas: 45, precio: 100000 }], '2026-12-01')
+         .lineas[0]?.precio === 80000,
+       'aplicada por un vendedor, su menú entra o queda con el precio del tramo y del día');
+    // **Solo en promociones**: no sale al cotizar ni al reservar; sí en la promoción.
+    const solo = prod('Curso', { soloPromo: true, sitioPublico: true });
+    ok(!M.paraCotizar([solo]).length && !M.paraReservar([solo]).length && PR.menusAdultoParaPromo([solo]).length === 1
+       && M.limpiarProducto({ nombre: 'X', cotizacion: false, soloPromo: true }).soloPromo === false
+       && M.limpiarProducto({ nombre: 'X', cotizacion: true, soloPromo: true }).soloPromo === true
+       && JSON.stringify(M.leerMenusDe(M.aFilasMenus([solo]))) === JSON.stringify([solo]),
+       'un producto solo en promociones no sale al cotizar ni al reservar, se elige en una promoción, va con «se puede cotizar» y se guarda');
+  }
   // Mostrar en el sitio (2026-11-24): el modo estricto.
   ok(gran.mostrar === false && PR.leerPromocionesDe(PR.aFilasPromociones([{ ...gran, mostrar: true }]))[0].mostrar === true
      && PR.leerPromocionesDe(PR.aFilasPromociones([gran]))[0].mostrar === false,
      'una promoción nueva nace sin mostrar, y la casilla se guarda y se lee');
   const filaMostrar = PR.aFilasPromociones([gran])[1];
-  ok(PR.leerPromocionesDe([PR.ENCABEZADO_PROMOCIONES.slice(0, -2), filaMostrar.slice(0, -2)])[0].mostrar === true
+  ok(PR.leerPromocionesDe([PR.ENCABEZADO_PROMOCIONES.slice(0, -3), filaMostrar.slice(0, -3)])[0].mostrar === true
      && PR.limpiarPromocion({ id: 'x' }, cat).mostrar === true && PR.limpiarPromocion({ id: 'x', mostrar: false }, cat).mostrar === false,
      'una fila de antes de la columna, o una pantalla de antes que no la manda, sigue saliendo');
   // Los días de anticipación (2026-11-24): el karting no se organiza de un día para otro.
   const conPlazo = { ...gran, anticipacion: 14 };
   ok(PR.leerPromocionesDe(PR.aFilasPromociones([conPlazo]))[0].anticipacion === 14
-     && PR.leerPromocionesDe([PR.ENCABEZADO_PROMOCIONES.slice(0, -1), PR.aFilasPromociones([conPlazo])[1].slice(0, -1)])[0].anticipacion === 0
+     && PR.leerPromocionesDe([PR.ENCABEZADO_PROMOCIONES.slice(0, -2), PR.aFilasPromociones([conPlazo])[1].slice(0, -2)])[0].anticipacion === 0
      && gran.anticipacion === 0 && PR.limpiarPromocion({ id: 'x', anticipacion: '20' }, cat).anticipacion === 20,
      'los días de anticipación se guardan y se leen; una fila de antes, sin la columna, no pide plazo');
   ok(PR.faltaAnticipacion(conPlazo, '2026-12-07', '2026-11-24') === 14 && PR.faltaAnticipacion(conPlazo, '2026-12-08', '2026-11-24') === 0

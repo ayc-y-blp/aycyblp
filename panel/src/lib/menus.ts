@@ -61,7 +61,10 @@ export const COL_MENUS = {
   bebestibles: 'Bebestibles',
   // 2026-12-01. Cómo se llama en Fudo, o su número allá, para cargarlo en la
   // mesa (`lib/fudoVentas.ts`). En blanco, el mismo nombre.
-  enFudo: 'En Fudo'
+  enFudo: 'En Fudo',
+  // 2026-12-02. Si se vende solo dentro de una promoción: no sale al armar
+  // una cotización ni al anotar una reserva. En blanco es no. Ver `Menu.soloPromo`.
+  soloPromo: 'Solo en promociones'
 } as const;
 
 /**
@@ -181,6 +184,19 @@ export interface Menu {
    * de acá. Ver `lib/fudoVentas.ts`.
    */
   enFudo: string;
+  /**
+   * **Solo dentro de una promoción** (2026-12-02, lo pidió el cliente con el
+   * curso de parrilla del *Combate de Parrillas*: *"este producto no debería
+   * aparecer como producto en cotizaciones, para venderlo en cotizaciones,
+   * sino solo dentro de esta promoción. Entonces, como un botón, una casilla
+   * donde confirmo producto solo disponible en promoción"*). Se puede elegir
+   * en la ficha de una promoción (`menusParaPromo()`), y entra a una
+   * cotización cuando se aplica esa promoción —la del vendedor o la del
+   * sitio—; no sale entre los botones del paso Productos (`paraCotizar()`) ni
+   * al anotar una reserva (`paraReservar()`). **Va con *Se puede cotizar***:
+   * sin eso no se cotiza de ninguna forma (`limpiarProducto()`).
+   */
+  soloPromo: boolean;
 }
 
 /**
@@ -225,7 +241,7 @@ export function nuevoProducto(p: Partial<Menu> & { nombre: string }): Menu {
     tipo: TIPO_PRODUCTO.menu, sitioPublico: true, cotizacion: false,
     cobro: COBRO.porPersona, precioCotizacion: 0,
     iva: IVA_PRECIO.incluido, moneda: MONEDA.pesos, activo: true, bonoVendedor: false, costo: 0,
-    loCobra: '', descripcion: '', bebestibles: '', enFudo: '',
+    loCobra: '', descripcion: '', bebestibles: '', enFudo: '', soloPromo: false,
     ...resto
   };
 }
@@ -324,7 +340,8 @@ export function leerMenusDe(filas: string[][]): Menu[] {
       loCobra: String(f[13] ?? '').trim(),
       descripcion: textoLargo(f[14]),
       bebestibles: textoLargo(f[15]),
-      enFudo: String(f[16] ?? '').trim().slice(0, 80)
+      enFudo: String(f[16] ?? '').trim().slice(0, 80),
+      soloPromo: esSiCelda(f[17])
     });
   }
   return salida;
@@ -342,7 +359,7 @@ export function aFilasMenus(menus: Menu[]): string[][] {
       m.nombre, monto(m.precioEnLinea), monto(m.precioEnLocal),
       m.tipo, siNo(m.sitioPublico), siNo(m.cotizacion), m.cobro,
       monto(m.precioCotizacion), m.iva, m.moneda, siNo(m.activo), m.bonoVendedor ? 'sí' : '', monto(m.costo), m.loCobra,
-      m.descripcion, m.bebestibles, m.enFudo
+      m.descripcion, m.bebestibles, m.enFudo, m.soloPromo ? 'sí' : ''
     ])
   ];
 }
@@ -353,12 +370,15 @@ export function aFilasMenus(menus: Menu[]): string[][] {
  * una reserva del día, así que no aparecen ahí.
  */
 export function paraReservar(menus: Menu[]): Menu[] {
-  return menus.filter((m) => m.activo && m.tipo === TIPO_PRODUCTO.menu && m.sitioPublico);
+  return menus.filter((m) => m.activo && m.tipo === TIPO_PRODUCTO.menu && m.sitioPublico && !m.soloPromo);
 }
 
-/** Lo que se puede cotizar. Un producto desactivado ya no se ofrece. */
+/**
+ * Lo que se puede cotizar. Un producto desactivado ya no se ofrece, y uno
+ * *Solo en promociones* tampoco: entra con su promoción (2026-12-02).
+ */
 export function paraCotizar(menus: Menu[]): Menu[] {
-  return menus.filter((m) => m.activo && m.cotizacion);
+  return menus.filter((m) => m.activo && m.cotizacion && !m.soloPromo);
 }
 
 /**
@@ -484,7 +504,10 @@ export function limpiarProducto(m: Partial<Record<keyof Menu, unknown>>): Menu {
       ? String(m?.loCobra ?? '').trim().slice(0, 60) : '',
     descripcion: textoLargo(m?.descripcion),
     bebestibles: textoLargo(m?.bebestibles),
-    enFudo: String(m?.enFudo ?? '').trim().slice(0, 80)
+    enFudo: String(m?.enFudo ?? '').trim().slice(0, 80),
+    // Solo en promociones va con *Se puede cotizar*: sin eso no se cotiza de
+    // ninguna forma, y la marca quedaría escrita sin hacer nada.
+    soloPromo: m?.soloPromo === true && (typeof m?.cotizacion === 'boolean' ? m.cotizacion : base.cotizacion)
   };
 }
 

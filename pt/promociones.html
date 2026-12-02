@@ -262,8 +262,11 @@
 
   .promo-hero .hero-full-bg{ animation: promo-acerca var(--promo-ciclo) linear forwards; }
   .promo-foto{ position:absolute; inset:0; }
-  /* La foto del Combate es vertical y la carne va en el tercio de abajo: se encuadra ahí (2026-11-25). */
-  .promo-foto.foco-asado{ object-position: 50% 80%; }
+  /* La foto del Combate (2026-12-02): el asador con los dos parrilleros. En el
+     celular se ve una franja vertical: se encuadra hacia la derecha, en el
+     parrillero y el cordero al palo (en el computador la foto entra a lo
+     ancho y esto no se nota). */
+  .promo-foto.foco-asador{ object-position: 86% 55%; }
   .promo-f1, .promo-f2{ opacity:0; }
   .promo-f1{ animation: promo-b1 var(--promo-ciclo) ease forwards; }
   .promo-f2{ animation: promo-b2 var(--promo-ciclo) ease forwards; }
@@ -439,6 +442,20 @@
   .desc-tramo i{ display:block; font-family:'Fraunces',Georgia,serif; font-style:italic; font-size:1.7rem; line-height:1.1; color: var(--gold); }
   .desc-tramo span{ display:block; margin-top:2px; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color: var(--ink-dim); }
   .desc-tramo.mayor{ border:2px solid var(--gold); }
+  /* El precio por grupo (2026-12-02, el Combate de Parrillas): cuando la
+     promoción va por precio y no por descuento. Una tabla, porque son dos
+     precios por tramo —de lunes a viernes y de fin de semana— y se comparan
+     de un vistazo. La escribe la página con los precios de precios.json, y
+     assets/js/cotizador.js la cambia por la del panel, que es la que cotiza. */
+  .precio-tramos{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  .precio-tramos th, .precio-tramos td{ padding:5px 8px; text-align:right; border-bottom:1px solid var(--line); }
+  .precio-tramos tr:last-child th, .precio-tramos tr:last-child td{ border-bottom:0; }
+  .precio-tramos th:first-child{ text-align:left; padding-left:0; }
+  .precio-tramos td:last-child, .precio-tramos thead th:last-child{ padding-right:0; }
+  .precio-tramos thead th{ padding-top:0; font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color: var(--ink-dim); }
+  .precio-tramos tbody th{ font-size:0.95rem; font-weight:600; color: var(--ink); white-space:nowrap; }
+  .precio-tramos td{ font-family:'Fraunces',Georgia,serif; font-style:italic; font-size:1.15rem; color: var(--gold); white-space:nowrap; }
+  .precio-tramos tr.mayor td{ font-weight:700; }
   .desc-hasta{
     display:inline-block; margin-top:8px; padding:2px 10px; border-radius:999px;
     background: var(--gold); color: var(--bg); font-style:normal; font-size:0.85rem; font-weight:600; white-space:nowrap;
@@ -1070,7 +1087,7 @@
 <link rel="stylesheet" href="../assets/css/tema.css?v=8bedec7b">
 <script src="../assets/js/tema.js?v=9398876b"></script>
 <script src="../assets/js/idioma.js?v=30e2a7c2" defer></script>
-<script src="../assets/js/cotizador.js?v=86c1ed79" defer></script>
+<script src="../assets/js/cotizador.js?v=4668e98a" defer></script>
 </head>
 <body>
   <div class="topbar">
@@ -1137,13 +1154,13 @@
     </div>
     <div class="promo-slide ps1">
       <div class="hero-full-bg">
-        <img class="promo-foto foco-asado" src="../assets/gallery/asado-estaca.jpg" alt="Carne assando no espeto sobre as brasas" width="1335" height="2000" loading="lazy" decoding="async">
+        <img class="promo-foto foco-asador" src="../assets/imgs3/asador-completo.jpg" alt="Dois churrasqueiros no assador, com o cordeiro no espeto sobre as brasas" width="1600" height="1066" loading="lazy" decoding="async">
         <div class="scrim"></div>
       </div>
       <div class="hero-full-content">
         <p class="promo-sello">Empresas · 01</p>
         <h2 class="hero-full-title promo-titulo">Duelo de Churrasco</h2>
-        <p class="promo-promesa">Sua equipe compete, aprende com um chef churrasqueiro e come o resultado.</p>
+        <p class="promo-promesa">Sua equipe compete, aprende com um professor de churrasco e come o resultado.</p>
       </div>
     </div>
     <div class="promo-slide ps2">
@@ -1242,23 +1259,36 @@
         <div class="paquete-texto">
           <p class="kicker">Para RH e líderes de área que buscam uma atividade de integração</p>
           <h2 class="paquete-nombre">Duelo de Churrasco</h2>
-          <p class="lede">Coquetel campestre de boas-vindas e, depois, uma competição por equipes que também é aula de churrasco. No final, todos comem o que prepararam.</p>
+          <p class="lede">Coquetel de boas-vindas e, depois, um curso de churrasco em equipes: cada uma prepara na sua grelha as entradas, os pratos principais e a sobremesa, e no final todos comem o que prepararam.</p>
           <p class="paquete-rotulo">Inclui</p>
           <ul class="paquete-incluye">
-            <li>Coquetel campestre de boas-vindas</li>
-            <li>Competição por equipes e aula de churrasco com o chef Ismael Barros</li>
-            <li>Almoço com o que cada equipe prepara</li>
-            <li>Open bar</li>
+            <li>Professor de churrasco e assistente</li>
+            <li>A grelha mestra e uma grelha para cada 4 a 5 pessoas, prontas com carvão e lenha</li>
+            <li>Todos os ingredientes do curso</li>
+            <li>Coquetel, entradas, prato principal, sobremesa e bebidas</li>
+            <li>Equipe de serviço e decoração básica</li>
           </ul>
           <p class="paquete-extras"><b>Pode ser adicionado:</b> Transfer de Santiago · mesa livre</p>
         </div>
         <div class="paquete-cierre">
           <div class="oferta paquete-datos">
-          <div class="oferta-dato" data-cot="precio"><b><i class="monto" data-lista="texto:paquetes.combate">$85.000 CLP</i></b><span>+ IVA por pessoa</span><em class="de-ejemplo">Preço de exemplo</em></div>
-          <div class="oferta-dato" data-cot="minimo"><b>22</b><span>pessoas ou mais</span><em class="de-ejemplo">Mínimo de exemplo</em></div>
-          <div class="oferta-dato"><b>Open bar</b><span>incluído</span></div>
+          <div class="oferta-dato" data-cot="precio"><b><i class="monto">a partir de <span data-lista="texto:paquetes.combate.desde_40.semana">$80.000 CLP</span></i></b><span>+ IVA por pessoa</span></div>
+          <div class="oferta-dato" data-cot="minimo"><b>10</b><span>pessoas ou mais</span></div>
+          <div class="oferta-dato"><b>1 grelha</b><span>para cada 4 a 5 pessoas</span></div>
           </div>
-          <div class="condicion-especial"><b>Condição especial</b><span>A definir</span></div>
+          <!-- El precio por grupo (2026-12-02): con los precios de precios.json; assets/js/cotizador.js la cambia por la del panel. -->
+          <div class="desc-grupo precio-grupo" data-cot="grupo">
+            <p class="desc-grupo-rotulo">Preço por grupo</p>
+            <p class="desc-grupo-frase">Por pessoa + IVA. Quanto maior o grupo, menos cada um paga.</p>
+            <table class="precio-tramos">
+              <thead><tr><th scope="col">Pessoas</th><th scope="col">Seg a sex</th><th scope="col">Sáb e dom</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">10 a 20</th><td data-lista="texto:paquetes.combate.desde_10.semana">$90.000 CLP</td><td data-lista="texto:paquetes.combate.desde_10.finde">$100.000 CLP</td></tr>
+                <tr><th scope="row">21 a 39</th><td data-lista="texto:paquetes.combate.desde_21.semana">$85.000 CLP</td><td data-lista="texto:paquetes.combate.desde_21.finde">$95.000 CLP</td></tr>
+                <tr class="mayor"><th scope="row">40 ou mais</th><td data-lista="texto:paquetes.combate.desde_40.semana">$80.000 CLP</td><td data-lista="texto:paquetes.combate.desde_40.finde">$90.000 CLP</td></tr>
+              </tbody>
+            </table>
+          </div>
           <div class="hero-cta">
             <a href="https://wa.me/56933858575?text=Ol%C3%A1%2C%20quero%20um%20or%C3%A7amento%20do%20Duelo%20de%20Churrasco%20para%20minha%20empresa" class="btn btn-whatsapp" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.5l.4-.5c.1-.1.2-.3.2-.4 0-.1 0-.3 0-.4-.1-.1-.5-1.3-.7-1.8-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 3.9 3.5.5.2 1 .4 1.3.5.5.2 1 .1 1.4.1.4-.1 1.4-.6 1.6-1.1.2-.5.2-.9.1-1.1-.1-.1-.2-.2-.4-.3z"/></svg>
@@ -1858,6 +1888,7 @@
   <div data-producto="taller de queso"><p>Cada participante produz e leva os seus próprios queijos, com degustação harmonizada no final.</p></div>
   <div data-producto="karting"><p>Velocidade e trabalho em equipe, ideal para team building corporativo.</p></div>
   <div data-producto="taller de asado|clase de parrilla"><p>Técnicas de parrilla com assadores experientes, para fortalecer os laços da equipe.</p></div>
+  <div data-producto="combate de parrillas|curso de parrilla"><p>Curso de churrasco com professor e assistente: cada equipe, de 4 a 5 pessoas, cozinha na sua grelha.</p><p>Coquetel: mini sopaipillas com pebre ou com purê de morcela, espetinhos caprese, tábua campestre de presuntos, embutidos e queijos, crocante de carne desfiada e camembert empanado.</p><p>Entradas: 2 à escolha. Prato principal: 2 à escolha, entre fraldinha, lagarto, salmão e truta. Sobremesa: 1 à escolha.</p><p>Aperitivos: água, suco, refrigerantes, sangria, cerveja, Aperol e vinho tinto reserva.</p></div>
 </div>
 </body>
 </html>

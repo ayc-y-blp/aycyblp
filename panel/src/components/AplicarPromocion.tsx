@@ -25,19 +25,33 @@
  *   productos. **Su descuento vale aunque pase el tope del vendedor**
  *   (lo decidió el cliente: *"que valga el descuento de la promoción"*); lo
  *   comprueba el servidor (`conTopes()` en `/api/presupuestos`).
+ * - **Una promoción por precio** (2026-12-02, el *Combate de Parrillas*): en
+ *   vez de un descuento, el menú entra con el precio por persona del tramo del
+ *   grupo y el día (`precioDelTramo()`), y se edita como cualquier precio.
  */
 import { useState } from 'react';
 import Dialogo from './Dialogo';
 import { marcoGrupo, marcoTarjeta, TITULO_GRUPO } from './TarjetaLista';
 import {
-  ARRIENDO_PROMO, beneficioDePromocion, rigePromocion, aplicarALineas, faltaAnticipacion, type Promocion
+  ARRIENDO_PROMO, beneficioDePromocion, rigePromocion, aplicarALineas, faltaAnticipacion, porPrecio, precioMasBajo,
+  esFinDeSemana, type Promocion
 } from '@/lib/promociones';
+import { enPesos } from '@/lib/ocupacion';
 import { hoy } from '@/lib/fechas';
 import type { Menu } from '@/lib/menus';
 
-/** *−10% · −15% desde 50*: el descuento de la promoción con sus tramos. */
-export const textoDescuentoPromo = (p: Pick<Promocion, 'descuento' | 'tramos'>) =>
-  [p.descuento ? `−${p.descuento}%` : 'sin descuento', ...p.tramos.map((t) => `−${t.descuento}% desde ${t.desde}`)].join(' · ');
+/**
+ * *−10% · −15% desde 50*: el descuento de la promoción con sus tramos. Una por
+ * precio (2026-12-02): *$80.000 a $100.000 por persona, según el grupo y el día*.
+ */
+export const textoDescuentoPromo = (p: Pick<Promocion, 'descuento' | 'tramos'> & Partial<Pick<Promocion, 'precios'>>) => {
+  if (porPrecio(p)) {
+    const alto = Math.max(...p.precios!.flatMap((t) => [t.semana, t.finde]));
+    const bajo = precioMasBajo(p);
+    return `${enPesos(bajo)}${alto > bajo ? ` a ${enPesos(alto)}` : ''} por persona, según el grupo y el día`;
+  }
+  return [p.descuento ? `−${p.descuento}%` : 'sin descuento', ...p.tramos.map((t) => `−${t.descuento}% desde ${t.desde}`)].join(' · ');
+};
 
 export default function AplicarPromocion({ promociones, catalogo, invitados, fecha, pasaPorEncima, yaEstan, onCerrar, onAplicar }: {
   promociones: Promocion[];
@@ -65,7 +79,7 @@ export default function AplicarPromocion({ promociones, catalogo, invitados, fec
   const gente = sinGente ? (paraCuantos || Math.max(1, elegida?.minimo ?? 1)) : invitados;
   const faltaMenu = !!elegida && elegida.menus.length > 1 && !menu;
   const resultado = elegida && !faltaMenu
-    ? aplicarALineas(elegida, menu, gente, '', catalogo, yaEstan) : null;
+    ? aplicarALineas(elegida, menu, gente, '', catalogo, yaEstan, fecha) : null;
   const menuElegido = elegida ? (elegida.menus.length === 1 ? elegida.menus[0] : menu) : '';
   // Si un menú pasa al de la promoción, eso ya se dice arriba: no se repite en *Se agrega*.
   const nuevas = (resultado?.agregadas ?? []).filter((l) => !(resultado?.reemplazadas.length && l.concepto === menuElegido));
@@ -156,12 +170,19 @@ export default function AplicarPromocion({ promociones, catalogo, invitados, fec
           </p>
           {rigePromocion(elegida, gente) ? (
             <p>
-              Con {gente} personas, <b>−{beneficio.descuento}% sobre el total</b>
+              Con {gente} personas,{' '}
+              {beneficio.precio !== null
+                ? <><b>{enPesos(beneficio.precio)} por persona</b> en {menuElegido}
+                  {' '}({/^\d{4}-\d{2}-\d{2}$/.test(fecha)
+                    ? (esFinDeSemana(fecha) ? 'sábado o domingo' : 'de lunes a viernes')
+                    : 'sin día exacto, el de fin de semana'})</>
+                : <b>−{beneficio.descuento}% sobre el total</b>}
               {beneficio.sinArriendo ? <>, y <b>sin arriendo</b> ese día</> : null}.
             </p>
           ) : (
             <p className="text-ambar-texto">
-              ⚠ Pide desde {Math.max(1, elegida.minimo)} personas: con {gente} no rige su descuento
+              ⚠ Pide desde {Math.max(1, elegida.minimo)} personas: con {gente} no rige su
+              {porPrecio(elegida) ? ' precio' : ' descuento'}
               {elegida.arriendo !== ARRIENDO_PROMO.siempre ? ' ni su arriendo' : ''}, hasta que lleguen.
             </p>
           )}

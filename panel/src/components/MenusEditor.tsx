@@ -506,15 +506,24 @@ export default function MenusEditor() {
                 </Campo>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <Interruptor encendido={m.sitioPublico}
                     onCambio={(b) => cambiar(i, { sitioPublico: b })}
                     texto="Se vende en el sitio y en las reservas"
                     ayuda="Aparece al anotar una reserva a mano. No cambia Shopify." />
                   <Interruptor encendido={m.cotizacion}
-                    onCambio={(b) => cambiar(i, { cotizacion: b })}
+                    onCambio={(b) => cambiar(i, b ? { cotizacion: b } : { cotizacion: b, soloPromo: false })}
                     texto="Se puede cotizar"
                     ayuda="Aparece al armar una cotización." />
+                  {/* **Solo en promociones** (2026-12-02, lo pidió el cliente con
+                      el curso del *Combate de Parrillas*): se cotiza solo dentro
+                      de su promoción. Va con *Se puede cotizar*. */}
+                  {m.cotizacion && (
+                    <Interruptor encendido={m.soloPromo}
+                      onCambio={(b) => cambiar(i, { soloPromo: b })}
+                      texto="Solo en promociones"
+                      ayuda="No sale al armar una cotización: entra solo con la promoción que lo trae." />
+                  )}
                   {/* **El bono del vendedor** (2026-11-12): lo marcan los
                       menús más valiosos, que empujan la venta. Ver
                       `lib/vendedores.ts`. */}
