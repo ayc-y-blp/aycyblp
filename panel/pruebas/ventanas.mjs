@@ -54,6 +54,12 @@ const SOLO_MEDIR = !!process.env.VENTANAS_ANCHO;
  * equipo del día, que crece con lo que tenga abierto o con las reservas.
  */
 export const NO_CABEN = {
+  // **Los pagos en etapas** (2026-12-02): una reserva a mano abierta con dos
+  // pagos —el segundo sin comprobante— y el monto del siguiente. Los pagos van
+  // bajo *En Fudo*, al lado de la mesa (era 1020px a todo el ancho), y el resto
+  // del formulario aparece recién al poner un monto. Cada pago es su renglón y
+  // sus botones de 36px: sin bajarlos, no cabe.
+  'ficha-reserva-pagos': 798,
   // **El cotizador en su marco** (2026-11-25, lo pidió el cliente: *"en un marco
   // y en un campo bien visible, que aquí estoy dentro de un configurador"*), y el
   // link en su propia fila: 629 → 677px. Sin juntar el link con otra cosa —lo que
@@ -301,6 +307,12 @@ export const ESCENAS = {
   'ficha-vendedor': vendedor,
   'ficha-recepcion': async () => { await ir('/recepcion'); await clic(p.locator('li > button[aria-expanded]')); },
   'ficha-reserva-del-dia': async () => { await ir('/dia/2026-11-14'); await abrirPrimera(); },
+  // **Los pagos en etapas** (2026-12-02, `PagosEnEtapas`): una reserva a mano
+  // con dos pagos —el segundo sin comprobante— y el formulario del siguiente.
+  'ficha-reserva-pagos': async () => {
+    await ir('/dia/2026-11-13');
+    await clic(p.locator('main button[aria-expanded="false"]', { hasText: 'Grupo Sofía Paredes' }));
+  },
   'ficha-persona-del-informe': personaDelInforme,
   'ficha-cliente-nuevo': async () => { await ir('/clientes'); await clic(boton(/Nuevo cliente/)); },
   // **El recontacto y las notas en la ficha del cliente** (2026-11-25): Gonzalo

@@ -9,8 +9,10 @@ import { menuEfectivo, personasEfectivas, marcaRectificacion } from '@/lib/recti
 import { ASISTENCIA } from '@/lib/columnas';
 import { precioDe } from '@/lib/menus';
 import { puedeTocarReserva, puede, ROL, type Rol } from '@/lib/auth';
-import { editarReserva, borrarReserva, anotar, leerReservas,
+import { editarReserva, borrarReserva, anotar, leerReservas, leerCobros, actualizarPagoDeReservaAMano,
          reservasDeCotizaciones, leerFechas, leerConfig, leerMenus } from '@/lib/datos';
+import { cobrosDeReserva } from '@/lib/cobros';
+import { liberaCupo } from '@/lib/pagos';
 import { folioDe } from '@/lib/presupuestos';
 import { empujarDias } from '@/lib/crm-escribir';
 import { guardaDelDia } from '@/lib/guardaCierre';
@@ -327,6 +329,21 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
       const sera = montoDeMenus(antes.menu, lista, leerPrecios(cambios.precios));
       if (era !== null && sera !== null && Number(antes.monto) === era + show) cambios.monto = sera + show;
     }
+    // **Con pagos en etapas, el pago lo dicen los pagos** (2026-12-02,
+    // `lib/pagosReserva.ts`): en una reserva a mano que ya tiene su lista de
+    // pagos, *Pagada / Abonada / Por pagar* no se escribe a mano —se anota un
+    // pago o se borra uno— y, si cambia el monto, se vuelve a sacar de la suma.
+    // Lo que libera el cupo (cancelar, soltar) sí pasa. Cuesta leer `Cobros`,
+    // solo cuando la edición toca la plata.
+    let conPagos = false;
+    if (antes && esManual(antes.id) && !deCotizacion
+        && ['estadoPago', 'abonado', 'monto'].some((k) => cambios[k] !== undefined)) {
+      conPagos = cobrosDeReserva(await leerCobros(), antes.id).length > 0;
+      if (conPagos && !liberaCupo(cambios.estadoPago)) {
+        delete cambios.estadoPago;
+        delete cambios.abonado;
+      }
+    }
     // **Una reserva de un día cerrado solo se corrige** (2026-11-03): mirando
     // el día donde está y, si se la mueve, el día adonde va.
     const guarda = await guardaDelDia(
@@ -390,6 +407,9 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
       if (nuevos.length) cambios.cambiadoEnPanel = marcaCambiado(antes.cambiadoEnPanel, nuevos, quien0.usuario, ahoraEnChile());
     }
     await editarReserva(fila, cambios);
+    if (conPagos && antes) {
+      await actualizarPagoDeReservaAMano(antes.id, { usuario: quien0.usuario, esPagos: puede(quien0.rol as Rol, 'pagar') });
+    }
     // Los dos días, el de antes y el de después. Si no se movió es el mismo y
     // `empujarDias()` lo manda una sola vez.
     await empujarDias([antes?.fecha ?? '', cambios.fecha ?? antes?.fecha ?? '']);

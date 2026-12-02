@@ -23,6 +23,7 @@ import CambiarVendedor from './CambiarVendedor';
 import AgregarVendedor from './AgregarVendedor';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AyudaCorta from './AyudaCorta';
+import PagosEnEtapas from './PagosEnEtapas';
 import BotonGuardar from './BotonGuardar';
 import { rutValido } from '@/lib/banco';
 import AvisoGuardado from './AvisoGuardado';
@@ -48,7 +49,7 @@ import {
 import { paraCotizar, precioParaCotizar, aPrecio, TIPO_PRODUCTO, MONEDA, COBRO, textosDelProducto, canonizar, type Menu } from '@/lib/menus';
 import { igualAlProducto } from '@/lib/detalle';
 import {
-  condicionesDe, estadoCobros, montoCobro, CONCEPTO_COBRO, ganaSinRespaldo, type Cobro
+  condicionesDe, estadoCobros, ganaSinRespaldo, type Cobro
 } from '@/lib/cobros';
 import { buscarClientes, porNombreCliente, faltaParaFactura, empresaAparte, type Cliente } from '@/lib/clientes';
 import { puedeTocarPresupuesto, puede, esSuya, type Rol } from '@/lib/auth';
@@ -452,10 +453,6 @@ export default function CotizacionDialogo({
   }
   /** Los cobros al cliente. Solo existen para una cotización ya guardada. */
   const [cobros, setCobros] = useState<Cobro[]>([]);
-  const [medio, setMedio] = useState('');
-  /** El id del cobro cuyo comprobante se está subiendo. */
-  const [subiendo, setSubiendo] = useState('');
-  const [otroMonto, setOtroMonto] = useState<null | { monto: string; concepto: string }>(null);
   useEffect(() => {
     if (!p) return;
     fetch(`/api/presupuestos/cobros?id=${encodeURIComponent(p.id)}`).then((r) => r.json())
@@ -1225,39 +1222,28 @@ export default function CotizacionDialogo({
     } finally { setGuardando(false); }
   }
 
-  /** Anota un cobro. Lo comprueba el servidor: el vendedor, solo los suyos. */
-  async function cobrar(monto: number, concepto: string) {
+  /**
+   * Anota un pago desde un atajo (*✓ Anticipo recibido*, *✓ Pagó el saldo*).
+   * Lo comprueba el servidor: el vendedor, solo los suyos. **Sin concepto**:
+   * el servidor lo nombra solo, con los pagos que tiene (2026-12-02). El
+   * comprobante se sube después, en *Pagos del cliente*.
+   */
+  async function cobrar(monto: number) {
     if (!p || !monto) return;
     setGuardando(true); setError('');
     try {
       const r = await fetch('/api/presupuestos/cobros', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ presupuesto: p.id, monto, concepto, medio })
+        body: JSON.stringify({ presupuesto: p.id, monto })
       });
-      const d = await r.json();
+      const d = await r.json().catch(() => ({ error: `No se pudo anotar el pago (error ${r.status}). Prueba de nuevo.` }));
       if (d.error) return setError(d.error);
-      setCobros(d.cobros); setOtroMonto(null);
-      avisar(`${concepto} anotado: ${enPesos(monto)}`);
+      setCobros(d.cobros);
+      avisar(`Pago anotado: ${enPesos(monto)}. Falta subir su comprobante.`);
       onCambio();
+    } catch {
+      setError('No hubo conexión con el panel. El pago no se anotó: prueba de nuevo.');
     } finally { setGuardando(false); }
-  }
-
-  /** Sube el comprobante de un cobro; las fotos se achican antes. */
-  async function subirComprobante(c: Cobro, archivo: File) {
-    setSubiendo(c.id); setError('');
-    try {
-      const f = await achicarFoto(archivo);
-      const datosForm = new FormData();
-      datosForm.set('id', c.id);
-      datosForm.set('archivo', f);
-      const r = await fetch('/api/presupuestos/cobros/comprobante', { method: 'POST', body: datosForm });
-      const d = await r.json().catch(() => ({ error: 'No se pudo subir el comprobante.' }));
-      if (d.error) return setError(d.error);
-      const lista = await fetch(`/api/presupuestos/cobros?id=${encodeURIComponent(c.presupuesto)}`)
-        .then((x) => x.json()).catch(() => ({}));
-      if (lista.cobros) setCobros(lista.cobros);
-      avisar('Comprobante guardado');
-    } finally { setSubiendo(''); }
   }
 
   /**
@@ -1328,18 +1314,6 @@ export default function CotizacionDialogo({
     } finally {
       setRevisando('');
     }
-  }
-
-  async function deshacerCobro(c: Cobro) {
-    if (!confirm(`¿Deshacer el cobro de ${enPesos(c.monto)}? Es para uno anotado por error: `
-      + 'se borra. Si de verdad se devolvió plata, anota un cobro en negativo.')) return;
-    const r = await fetch('/api/presupuestos/cobros', {
-      method: 'DELETE', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: c.id })
-    });
-    const d = await r.json();
-    if (d.error) return setError(d.error);
-    setCobros(d.cobros); avisar('Cobro deshecho'); onCambio();
   }
 
   async function borrar() {
@@ -1717,7 +1691,7 @@ export default function CotizacionDialogo({
         : `Se paga ${cond.saldoHasta
         ? `hasta el ${enPalabras(cond.saldoHasta)}` : `${cond.dias} días antes del evento`}.`}>
       {puedeEditar && (
-        <button type="button" disabled={guardando} onClick={() => void cobrar(cobrado.falta, 'Saldo')}
+        <button type="button" disabled={guardando} onClick={() => void cobrar(cobrado.falta)}
           className="tecla min-h-[56px] w-full rounded-xl border-2 border-verde-fuerte px-5 text-[17px]
                      font-bold text-verde-texto hover:bg-verde/10 disabled:opacity-50 lg:min-h-[48px]">
           ✓ Pagó el saldo · {enPesos(cobrado.falta)}
@@ -1879,7 +1853,7 @@ export default function CotizacionDialogo({
           : 'Si pagó otro monto, anótalo arriba en El pago.'}>
         {puedeEditar && (
           <button type="button" disabled={guardando}
-            onClick={() => void cobrar(cobrado.faltaAnticipo, 'Anticipo')}
+            onClick={() => void cobrar(cobrado.faltaAnticipo)}
             className="tecla min-h-[56px] w-full rounded-xl border-2 border-verde-fuerte px-5 text-[17px]
                        font-bold text-verde-texto hover:bg-verde/10 disabled:opacity-50 lg:min-h-[48px]">
             ✓ Anticipo recibido · {enPesos(cobrado.faltaAnticipo)}
@@ -3191,12 +3165,6 @@ export default function CotizacionDialogo({
                 <p className="mt-1 text-[14px] text-hueso/70">Guarda la cotización para anotar sus pagos.</p>
               ) : (
                 <>
-                  <p className="mt-1 text-[15px]">
-                    Pagado <strong>{enPesos(cobrado.pagado)}</strong>
-                    {cobrado.falta > 0 && <> · Falta <strong>{enPesos(cobrado.falta)}</strong></>}
-                    {cobrado.completo && <span className="ml-2 rounded-full border border-verde/50 px-2 py-0.5
-                      text-[13px] font-semibold text-verde-texto">✓ Pagado completo</span>}
-                  </p>
                   {!otraGanada && cobrosOtras.length > 0 && (
                     <div className="mt-2 rounded-lg border border-cielo-fuerte/50 bg-cielo/10 px-3 py-2 text-[14px]">
                       <p className="font-semibold">Anotado en otra alternativa, cuenta para esta:</p>
@@ -3214,114 +3182,21 @@ export default function CotizacionDialogo({
                       <p className="mt-1 text-[13px] text-hueso/75">Al marcar ganada esta alternativa, esos pagos pasan a ella.</p>
                     </div>
                   )}
-                  {cobros.length > 0 && (
-                    <ul className="mt-2 divide-y divide-hueso/10 border-y border-hueso/10">
-                      {cobros.map((c) => (
-                        <li key={c.id} className="py-2.5 text-[14px]">
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span className="font-semibold">{c.concepto}</span>
-                            <span className={c.monto < 0 ? 'text-rojo-texto' : ''}>
-                              {c.monto < 0 ? `−${enPesos(-c.monto)}` : enPesos(c.monto)}
-                            </span>
-                            <span className="text-hueso/70">{c.fecha}{c.medio && ` · ${c.medio}`}
-                              {c.registradoPor && ` · ${c.registradoPor}`}</span>
-                            {/* **La revisión**, por forma además de color:
-                                verde relleno revisado, ámbar con borde sin revisar.
-                                **Solo la ve quien paga** (2026-11-13, lo pidió el
-                                cliente): revisar es suyo; los demás anotan el
-                                cobro y suben el comprobante. */}
-                            {!puedePagar ? null : c.revisadoPor ? (
-                              <span className="rounded-full border border-verde-fuerte bg-verde/15 px-2 py-0.5
-                                               text-[13px] font-semibold text-verde-texto">
-                                ✓ Revisado por {c.revisadoPor}
-                              </span>
-                            ) : (
-                              <span className="rounded-full border border-ambar/60 px-2 py-0.5 text-[13px]
-                                               font-semibold text-ambar-texto">sin revisar</span>
-                            )}
-                          </div>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {/* El comprobante: se ve a través del panel, nunca por un link público. */}
-                            {c.comprobante ? (
-                              <a href={`/api/presupuestos/cobros/comprobante?id=${encodeURIComponent(c.id)}`}
-                                target="_blank" rel="noopener" className="boton tecla">📎 Ver comprobante</a>
-                            ) : null}
-                            {puedeEditar && (
-                              <label className={`boton tecla cursor-pointer ${subiendo === c.id ? 'opacity-60' : ''}`}>
-                                {subiendo === c.id ? 'Subiendo…'
-                                  : c.comprobante ? 'Cambiar comprobante' : '📎 Subir comprobante'}
-                                <input type="file" accept="image/*,application/pdf" className="sr-only"
-                                  disabled={subiendo !== ''}
-                                  onChange={(e) => {
-                                    const f = e.target.files?.[0];
-                                    e.target.value = '';
-                                    if (f) void subirComprobante(c, f);
-                                  }} />
-                              </label>
-                            )}
-                            {puedePagar && (
-                              <button type="button" disabled={revisando !== ''}
-                                onClick={() => void revisar(c, !c.revisadoPor)}
-                                className={`boton ${c.revisadoPor ? '' : '!border-verde-fuerte text-verde-texto hover:bg-verde/10'}`}>
-                                {revisando === c.id ? 'Guardando…'
-                                  : c.revisadoPor ? 'Quitar revisión' : '✓ Marcar revisado'}
-                              </button>
-                            )}
-                            {/* Una devolución la deshace solo quien paga: la anotó él. */}
-                            {puedeEditar && (!c.revisadoPor || puedePagar)
-                              && (c.concepto !== CONCEPTO_COBRO.devolucion || puedePagar) && (
-                              <button type="button" onClick={() => void deshacerCobro(c)}
-                                className="boton hover:border-rojo-fuerte hover:text-rojo-texto">Deshacer</button>
-                            )}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  {/* **Los pagos en etapas** (2026-12-02, `PagosEnEtapas`): la misma
+                      pieza de la reserva anotada a mano. Cada pago con su fecha,
+                      cómo pagó y su comprobante; nombrados solos. */}
+                  <div className="mt-1">
+                    <PagosEnEtapas pagos={cobros} total={cuentas.total}
+                      pagadoAntes={otraGanada ? 0 : cobrosOtras.reduce((n, c) => n + c.monto, 0)}
+                      anticipo={cobrado.faltaAnticipo} para={{ presupuesto: p.id }}
+                      puedeAnotar={puedeEditar} cerrado={!!cancelada}
+                      puedeRevisar={puedePagar} revisando={revisando}
+                      onRevisar={(c, rv) => void revisar(c as Cobro, rv)}
+                      onPagos={(l) => setCobros(l as Cobro[])} onCambio={onCambio} />
+                  </div>
                   {errorPagos && (
                     <p role="alert" className="mt-2 rounded border border-rojo-fuerte/60 bg-rojo/10 px-3 py-2
                                                text-[14px] font-semibold text-rojo-texto">{errorPagos}</p>
-                  )}
-                  {puedeEditar && !cancelada && cobrado.falta > 0 && (
-                    <div className="mt-3 space-y-2 lg:mt-2">
-                      <input value={medio} onChange={(e) => setMedio(e.target.value)}
-                        placeholder="Cómo pagó: transferencia, efectivo… (opcional)"
-                        className={`${ENTRADA} sm:w-96 lg:w-full`} />
-                      <div className="flex flex-wrap gap-2">
-                        {cobrado.faltaAnticipo > 0 && (
-                          <button type="button" disabled={guardando}
-                            onClick={() => void cobrar(cobrado.faltaAnticipo, 'Anticipo')}
-                            className="boton min-h-[44px] !border-verde-fuerte text-verde-texto hover:bg-verde/10">
-                            ✓ Anticipo recibido · {enPesos(cobrado.faltaAnticipo)}
-                          </button>
-                        )}
-                        <button type="button" disabled={guardando}
-                          onClick={async () => {
-                            // Pagar todo de una son dos cobros: el anticipo y el saldo.
-                            if (cobrado.faltaAnticipo > 0) await cobrar(cobrado.faltaAnticipo, 'Anticipo');
-                            const resto = cobrado.falta - cobrado.faltaAnticipo;
-                            if (resto > 0) await cobrar(resto, 'Saldo');
-                          }}
-                          className="boton min-h-[44px] !border-verde-fuerte text-verde-texto hover:bg-verde/10">
-                          ✓ Pagó todo · {enPesos(cobrado.falta)}
-                        </button>
-                        <button type="button" onClick={() => setOtroMonto({ monto: '', concepto: 'Otro' })}
-                          className="boton min-h-[44px]">Otro monto</button>
-                      </div>
-                      {otroMonto && (
-                        <div className="flex flex-wrap items-end gap-2">
-                          <input type="text" inputMode="numeric" value={otroMonto.monto} autoFocus
-                            placeholder="Monto" className={`${ENTRADA} w-36`}
-                            onChange={(e) => setOtroMonto({ ...otroMonto, monto: e.target.value })} />
-                          <Elegir etiqueta="Concepto" opciones={['Anticipo', 'Saldo', 'Otro']}
-                            valor={otroMonto.concepto}
-                            onElegir={(v) => setOtroMonto({ ...otroMonto, concepto: v || 'Otro' })} />
-                          <button type="button" disabled={guardando || !montoCobro(otroMonto.monto)}
-                            onClick={() => void cobrar(montoCobro(otroMonto.monto), otroMonto.concepto)}
-                            className="boton min-h-[44px]">Anotar</button>
-                        </div>
-                      )}
-                    </div>
                   )}
                 </>
               )}

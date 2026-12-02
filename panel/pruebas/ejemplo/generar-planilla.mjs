@@ -298,7 +298,6 @@ H['Presupuestos'] = [encP, ...PRES.map((p) => pre.filaPresupuesto(encP, p))];
 const encL = pre.ENCABEZADO_LINEAS;
 H['Presupuesto Líneas'] = [encL, ...LINEAS.map((l) => pre.filaLinea(encL, l))];
 const encCob = cob.ENCABEZADO_COBROS;
-H['Cobros'] = [encCob, ...COBROS.map((c) => cob.filaCobro(encCob, c))];
 
 /* ---------- Reservas ---------- */
 const RES = [];
@@ -374,6 +373,17 @@ deShopify({ fecha: '2026-11-13', nombre: 'Familia Muñoz', email: 'fmunoz@ejempl
 aMano({ fecha: '2026-11-13', nombre: 'Grupo Sofía Paredes', telefono: '+56 9 7345 1103', menu: '8 × Tradiciones',
   personas: 8, monto: 392000, estadoPago: 'partially_paid', abonado: 150000, creada: '2026-11-06 11:30', anotadaPor: 'Marcela Díaz',
   notaPago: 'Abonó por transferencia' });
+// **Pagos en etapas** (2026-12-02, `PagosEnEtapas`): abonó en dos transferencias,
+// la segunda todavía sin su comprobante. Lo abonado de la reserva es la suma.
+{
+  const idSofia = RES[RES.length - 1].id;
+  COBROS.push({ id: 'COB-mhs01-p1a1', presupuesto: '', reserva: idSofia, fecha: '2026-11-06', concepto: '1º anticipo',
+    monto: 100000, medio: 'Transferencia', nota: '', registradoPor: 'Marcela Díaz', cuando: '2026-11-06 11:32',
+    comprobante: 'ejemplo-comprobante-sofia', revisadoPor: '', revisado: '' });
+  COBROS.push({ id: 'COB-mhs02-p2b2', presupuesto: '', reserva: idSofia, fecha: '2026-11-11', concepto: '2º anticipo',
+    monto: 50000, medio: 'Transferencia BancoEstado', nota: '', registradoPor: 'Marcela Díaz', cuando: '2026-11-11 18:05',
+    comprobante: '', revisadoPor: '', revisado: '' });
+}
 deShopify({ fecha: '2026-11-13', nombre: 'Ignacio Fernández', email: 'ifernandez@ejemplo.cl', telefono: '+56 9 7345 1104', menu: '2 × A Brasas abiertas',
   personas: 2, monto: 150000, tipoPago: 'Solo reserva', estadoPago: 'pending', creada: '2026-11-12 13:12' });
 deShopify({ fecha: '2026-11-13', nombre: 'Valentina Castro', email: 'vcastro@ejemplo.cl', telefono: '+56 9 7345 1105', menu: '6 × Tradiciones',
@@ -430,6 +440,7 @@ H['Caja chica'] = [caj.ENCABEZADO_CAJA, ...[
 ].map((m) => caj.filaCaja(caj.ENCABEZADO_CAJA, { para: '', recibido: '', comprobante: '', reserva: '', revisado: '', ...m }))];
 
 const encR = Object.values(col.COL_RESERVAS);
+H['Cobros'] = [encCob, ...COBROS.map((c) => cob.filaCobro(encCob, c))];
 H['Reservas'] = [encR, ...RES.map((r) => fil.filaReserva(encR, r).map((c) => (c == null ? '' : String(c))))];
 
 /* ---------- Equipo ---------- */

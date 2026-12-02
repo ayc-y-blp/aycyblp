@@ -3,10 +3,10 @@ import { conLecturas } from '@/lib/sheets';
 import { exigir, exigirVer, quienEs } from '@/lib/permisos';
 import {
   leerPresupuestos, leerCobros, anotarCobro, borrarCobro, actualizarPagoDeReserva, anotar, congelarComision,
-  editarCobro
+  editarCobro, leerLineasPresupuesto
 } from '@/lib/datos';
-import { cobrosDe, limpiarCobro, nuevoIdCobro, CONCEPTO_COBRO } from '@/lib/cobros';
-import { folioDe, HOJA_PRESUPUESTOS, HOJA_LINEAS } from '@/lib/presupuestos';
+import { cobrosDe, limpiarCobro, nuevoIdCobro, nombreDelPago, CONCEPTO_COBRO } from '@/lib/cobros';
+import { folioDe, HOJA_PRESUPUESTOS, HOJA_LINEAS, lineasDe, totalDe } from '@/lib/presupuestos';
 import { HOJA_USUARIOS } from '@/lib/usuarios';
 import { HOJA_VENDEDORES } from '@/lib/vendedores';
 import { HOJA_MENUS } from '@/lib/menus';
@@ -88,8 +88,18 @@ export const POST = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_RESERVAS, 
       }
       limpio.cobro.monto = -Math.abs(limpio.cobro.monto);
     }
+    // **Sin concepto, se nombra solo** (2026-12-02, los pagos en etapas): *1º
+    // anticipo*, *2º anticipo*… y *Pago final* el que completa el total, con
+    // los pagos de todas las alternativas, que son del mismo evento.
+    if (!limpio.cobro.concepto) {
+      const [lista, lineas, cobros] = await Promise.all([leerPresupuestos(), leerLineasPresupuesto(), leerCobros()]);
+      const ids = new Set(alternativasDe(r.p, lista).map((a) => a.id));
+      const total = totalDe(lineasDe(lineas, r.p.id), r.p);
+      limpio.cobro.concepto = nombreDelPago(cobros.filter((c) => ids.has(c.presupuesto)), limpio.cobro.monto, total);
+    }
+    const id = nuevoIdCobro();
     await anotarCobro({
-      ...limpio.cobro, id: nuevoIdCobro(), presupuesto: r.p.id,
+      ...limpio.cobro, id, presupuesto: r.p.id,
       registradoPor: r.quien.usuario, cuando: ahoraEnChile(),
       comprobante: '', revisadoPor: '', revisado: ''
     });
@@ -98,8 +108,9 @@ export const POST = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_RESERVAS, 
     await congelarComision(r.p.id);
     await anotar({ ...r.quien, accion: 'Anotó un cobro',
       detalle: `${folioDe(r.p)} · ${limpio.cobro.concepto} · ${enPesos(limpio.cobro.monto)}`
-        + (limpio.cobro.medio ? ` · ${limpio.cobro.medio}` : '') });
-    return NextResponse.json({ cobros: cobrosDe(await leerCobros(), r.p.id) });
+        + (limpio.cobro.medio ? ` · ${limpio.cobro.medio}` : '') + ` · pagado el ${limpio.cobro.fecha}` });
+    // El `id` del pago nuevo, para subirle el comprobante en el mismo paso.
+    return NextResponse.json({ id, cobros: cobrosDe(await leerCobros(), r.p.id) });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

@@ -49,7 +49,7 @@ import PrecioMenu from './PrecioMenu';
 
 export default function ReservaForm({
   fecha, reserva, menusConocidos, catalogo, diaCerrado = false, desdeCRM, soloHoy = false,
-  onListo, onCancelar, onSeCayo
+  onListo, onCancelar, onSeCayo, pagos = []
 }: {
   fecha: string;
   /**
@@ -86,6 +86,12 @@ export default function ReservaForm({
    * día cuando la reserva sigue en pie y se puede dar por caída.
    */
   onSeCayo?: () => void;
+  /**
+   * **Los pagos en etapas de esta reserva** (2026-12-02, `PagosEnEtapas`). Si
+   * tiene, *Pagada / Abonada / Por pagar* lo dicen ellos: el formulario lo
+   * muestra y se cambia anotando o deshaciendo un pago, en la reserva.
+   */
+  pagos?: { monto: number }[];
 }) {
   const [f, setF] = useState({
     fecha: reserva?.fecha ?? fecha,
@@ -505,7 +511,18 @@ export default function ReservaForm({
               </div>
             )}
 
-            {!deShopify && (<>
+            {/* Con pagos en etapas, el estado lo dicen ellos (2026-12-02). */}
+            {!deShopify && reserva && pagos.length > 0 && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[14px] text-hueso/85">
+                <EstadoDelPago r={reserva} />
+                <span>Pagado <strong className="tabular-nums">
+                  {'$' + pagos.reduce((n, x) => n + x.monto, 0).toLocaleString('es-CL')}</strong>
+                  {' '}en {pagos.length} pago{pagos.length === 1 ? '' : 's'}</span>
+                <span className="basis-full text-[13px] text-hueso/65">
+                  Se anotan en la reserva, en 💵 Los pagos. Si cambias el monto, se vuelve a sacar de la suma.</span>
+              </div>
+            )}
+            {!deShopify && !(reserva && pagos.length > 0) && (<>
               {liberaCupo(f.estadoPago) && (
                 <p className="mt-2 text-[14px] font-semibold text-rojo-texto">
                   ✕ {pagoEnEspanol(f.estadoPago)}: elegir cómo viene la devuelve a la lista.
