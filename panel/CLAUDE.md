@@ -1612,6 +1612,28 @@ banda de esa pantalla ya decía *Reservas · Fechas abiertas*.
 - **Ayuda**: las fotos de la ayuda que muestran el menú. Ninguna lectura,
   permiso ni columna.
 
+## Cada sección, su color: tanda 1, Reservas y la página del día (2026-12-02)
+
+El cliente eligió pasar las pantallas por tandas y dijo *"dale con la tanda
+1"*. Es la regla *se juega como un videojuego, y cada sección tiene su color*.
+
+- **La página del día** (`DayView`): cada bloque con su color y su banda
+  (`BandaGrupo lado`: **de pestaña a la izquierda en el computador**, así no
+  suma alto; arriba en el celular). El encabezado del día, en celeste (sin
+  banda: su título es la fecha); *🍽 Las mesas*, verde; *👥 Equipo*, morado;
+  *🎪 Actividades extras*, añil; *🧾 El día en Fudo*, café (tono nuevo `cafe`);
+  y la lista parte con la banda dorada *📋 Reservas del día* con cuántas son.
+  Se fueron `BLOQUE` y `RotuloBloque`: el título de cada bloque es su banda.
+- **El calendario de Reservas** (`CalendarView`): el mes dejó de ser una línea
+  fina en gris y es una banda dorada (*📅 Noviembre 2026 · 7 días*). Las
+  tarjetas de los días no cambian: su color ya dice el estado del día.
+- **`BandaGrupo` ganó `lado`**: para un bloque de una o dos filas.
+- **Lo que no se tocó**: la ventana del equipo, la ficha de una reserva y la
+  Recepción (van con la tanda 3 y las ventanas).
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: los textos no cambian;
+  **las fotos de las misiones que muestran el día y el calendario quedan por
+  rehacer** antes del *mergea*.
+
 ## La libreta del equipo, etapa 1 (2026-12-02)
 
 Lo pidió el cliente sobre *Mi panel*: *"es muy arcaico, poco amigable, pide
@@ -1680,7 +1702,7 @@ lista** y **hecha de un toque con *Deshacer***.
   **Límite conocido**: ve las secciones hechas con `marcoGrupo()`; las
   pantallas que dibujan sus bloques de otra forma (la página del día, Equipo,
   Informe, Configuración) no las ve hasta que se pasen a la pieza. **Las
-  tandas que quedan**: Reservas y día · Cotizaciones y Clientes · Equipo,
+  tandas que quedan** (la 1, Reservas y día, hecha el mismo día): Cotizaciones y Clientes · Equipo,
   Turnos, Extras e Informe · Productos, Configuración, Cuentas y Caja.
 - **Lecturas de Google**: las mismas (escribir en el hilo relee `Tareas`, como
   toda acción). **Permisos y columnas**: ninguno. **Ayuda**: el `?` de *Mi

@@ -52,7 +52,7 @@ export default function FudoDelDia({ fecha, cargarSolo, version = 0 }: {
   const frenan = cierre?.frenan ?? 0;
   const avisos = cierre?.cobroMenos.length ?? 0;
   return (
-    <section className={`mt-3 ${marcoGrupo()} px-3 py-2`} data-fudo-del-dia>
+    <section className={`mt-3 ${marcoGrupo('cafe')} px-3 py-2`} data-fudo-del-dia>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <button type="button" aria-expanded={abierto} className="tecla flex min-h-[44px] flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-left"
           onClick={() => { if (!abierto && estado === 'sin') cargar(); setAbierto(!abierto); }}>

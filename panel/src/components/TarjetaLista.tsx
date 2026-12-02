@@ -73,7 +73,7 @@ export function marcoTarjeta(abierta: boolean, tono: TonoTarjeta = 'normal', ten
  * ahora son el mismo marco de grupo, en su color: 3px, el tono fuerte y el
  * fondo apenas teñido. `true` sigue siendo el ámbar de *falta gente*.
  */
-export type TonoGrupo = 'neutro' | 'verde' | 'cielo' | 'rosa' | 'ambar' | 'morado' | 'oro' | 'anil';
+export type TonoGrupo = 'neutro' | 'verde' | 'cielo' | 'rosa' | 'ambar' | 'morado' | 'oro' | 'anil' | 'cafe';
 const COLOR_GRUPO: Record<TonoGrupo, string> = {
   neutro: 'border-hueso/60 bg-hueso/[0.03]',
   verde: 'border-verde-fuerte/80 bg-verde/[0.06]',
@@ -82,7 +82,8 @@ const COLOR_GRUPO: Record<TonoGrupo, string> = {
   ambar: 'border-ambar-fuerte bg-ambar/5',
   morado: 'border-morado-fuerte/80 bg-morado/[0.08]',
   oro: 'border-oro/80 bg-oro/[0.05]',
-  anil: 'border-anil-fuerte/80 bg-anil/[0.07]'
+  anil: 'border-anil-fuerte/80 bg-anil/[0.07]',
+  cafe: 'border-cafe-fuerte/80 bg-cafe/[0.08]'
 };
 export function marcoGrupo(tono: boolean | TonoGrupo = false): string {
   const t: TonoGrupo = tono === true ? 'ambar' : tono === false ? 'neutro' : tono;
@@ -100,14 +101,16 @@ export function marcoGrupo(tono: boolean | TonoGrupo = false): string {
  */
 const COLOR_BANDA: Record<TonoGrupo, string> = {
   neutro: 'bg-hueso/75', verde: 'bg-verde', cielo: 'bg-cielo', rosa: 'bg-rosa', ambar: 'bg-ambar',
-  morado: 'bg-morado', oro: 'bg-oro', anil: 'bg-anil'
+  morado: 'bg-morado', oro: 'bg-oro', anil: 'bg-anil', cafe: 'bg-cafe'
 };
-export function BandaGrupo({ tono, icono, titulo, cuantos, como: Como = 'h2', className = '' }: {
-  tono: TonoGrupo; icono: string; titulo: string; cuantos?: number; como?: 'h2' | 'div'; className?: string;
+export function BandaGrupo({ tono, icono, titulo, cuantos, como: Como = 'h2', lado = false, className = '' }: {
+  tono: TonoGrupo; icono: string; titulo: string; cuantos?: number; como?: 'h2' | 'div';
+  /** **Al costado en el computador**: para un bloque de una o dos filas, la banda va de pestaña a la izquierda y no suma alto. El grupo lleva `lg:flex`. */
+  lado?: boolean; className?: string;
 }) {
   return (
     <Como data-banda-grupo={tono}
-      className={`flex min-h-[40px] items-center gap-2 px-3 py-1.5 text-[16px] font-extrabold uppercase leading-tight tracking-wide text-tinta ${COLOR_BANDA[tono]} ${className}`}>
+      className={`flex min-h-[40px] items-center gap-2 px-3 py-1.5 text-[16px] font-extrabold uppercase leading-tight tracking-wide text-tinta ${COLOR_BANDA[tono]} ${lado ? 'lg:w-[10.5rem] lg:shrink-0 lg:items-start lg:py-2.5 lg:text-[15px]' : ''} ${className}`}>
       <span aria-hidden className="text-[18px]">{icono}</span>
       <span className="min-w-0 flex-1">{titulo}</span>
       {cuantos !== undefined && (

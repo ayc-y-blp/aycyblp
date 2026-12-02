@@ -1,4 +1,5 @@
 'use client';
+import { BandaGrupo } from './TarjetaLista';
 /**
  * Los próximos fines de semana con su ocupación y el semáforo.
  *
@@ -726,17 +727,10 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
         return (
         <div key={semana}>
           {estrena && (
-            /* Separador sutil: una línea y el mes en chico. No un título
-               grande, que competiría con el dato de cada día. */
-            <div className={`mb-3 flex items-center gap-3 lg:mb-2 ${i > 0 ? 'mt-8 lg:mt-5' : ''}`}>
-              <h2 className="text-[13px] font-semibold uppercase tracking-widest text-hueso/60">
-                {mesEnPalabras(mes)}
-              </h2>
-              <span className="h-px flex-1 bg-hueso/10" />
-              <span className="text-[13px] text-hueso/55">
-                {((n) => `${n} ${n === 1 ? 'día' : 'días'}`)(diasVisibles.filter((d) => mesDe(d.fecha) === mes).length)}
-              </span>
-            </div>
+            /* **El mes, en su banda** (2026-12-02, regla *cada sección, su
+               color*): antes era una línea fina con el mes en gris chico. */
+            <BandaGrupo tono="oro" icono="📅" className={`mb-3 rounded-xl lg:mb-2 ${i > 0 ? 'mt-8 lg:mt-5' : ''}`}
+              titulo={`${mesEnPalabras(mes)} · ${((n) => `${n} ${n === 1 ? 'día' : 'días'}`)(diasVisibles.filter((d) => mesDe(d.fecha) === mes).length)}`} />
           )}
 
           {/* **La semana es la caja y el mes la línea de arriba**, y no al

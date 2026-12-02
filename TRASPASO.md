@@ -1034,6 +1034,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   y día · Cotizaciones y Clientes · Equipo, Turnos, Extras e Informe ·
   Productos, Configuración, Cuentas y Caja. La prueba solo ve secciones hechas
   con `marcoGrupo()`: al pasar cada pantalla, sus bloques se llevan a esa pieza.
+- **Colores, tanda 1: Reservas y la página del día** (02-12-2026, el cliente:
+  *"dale con la tanda 1"*): cada bloque del día con su color y su banda al
+  costado, y el mes del calendario en una banda dorada. En el mismo PR #428
+  (la sesión solo puede subir a su rama). **Quedan** las tandas 2 a 4 y rehacer
+  las fotos de la ayuda del día y del calendario. Ver `panel/CLAUDE.md`, "Cada
+  sección, su color: tanda 1".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
