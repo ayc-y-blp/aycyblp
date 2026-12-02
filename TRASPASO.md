@@ -1023,7 +1023,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *Deshacer* en vez de doble confirmación. **Decidido para las etapas que
   siguen**: (2) avisos con *👍 Visto*, notas para mí y los comentarios de 💬 en
   la misma lista; (3) refresco solo y el link personal de trabajadores y
-  colaboradores (leen, marcan y responden; no mandan). PR #NUMPR. Ver
+  colaboradores (leen, marcan y responden; no mandan). PR #428. Ver
   `panel/CLAUDE.md`, "La libreta del equipo, etapa 1".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
