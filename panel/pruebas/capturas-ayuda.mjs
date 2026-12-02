@@ -107,7 +107,7 @@ const ESCENAS = {
   // El foco va en el bloque del equipo (2026-11-13): desde que muestra a la
   // gente y la propina, centrar *Cómo viene el pago* dejaba *Agregar reserva*
   // y la primera reserva bajo el borde.
-  'enc-dia': { rol: 'encargado', ruta: '/dia/2026-11-12', alto: 1000, foco: focoDia,
+  'enc-dia': { rol: 'encargado', ruta: '/dia/2026-11-12', alto: 1250, foco: focoDia,
     puntos: [texto(/Qué preparar/i), texto(/Cómo viene el pago/i), boton(/Agregar reserva/), texto('Familia Soto')] },
   'enc-turnos': { rol: 'encargado', ruta: '/turnos', alto: 900, foco: texto(/días por cerrar/),
     puntos: [texto(/días por cerrar/), boton(/11 de noviembre · /), boton(/Mes siguiente/)] },
@@ -116,7 +116,7 @@ const ESCENAS = {
   'enc-recepcion': { rol: 'encargado', ruta: '/recepcion', pasos: [clic(filaRecepcion(0))], foco: texto(/Por pagar · cobra/),
     puntos: [texto(/Por pagar · cobra/), boton(/Llegó/), boton(/Avisar al jefe/)] },
 
-  'ope-dia': { rol: 'gerente', ruta: '/dia/2026-11-12', alto: 1000, foco: focoDia,
+  'ope-dia': { rol: 'gerente', ruta: '/dia/2026-11-12', alto: 1250, foco: focoDia,
     puntos: [texto(/Qué preparar/i), texto(/Cómo viene el pago/i), boton(/Agregar reserva/), texto('Familia Soto')] },
   'ope-turnos': { rol: 'gerente', ruta: '/turnos', alto: 900, foco: texto(/días por cerrar/),
     puntos: [texto(/días por cerrar/), boton(/11 de noviembre · /), boton(/Mes siguiente/)] },
