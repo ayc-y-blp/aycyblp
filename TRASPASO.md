@@ -1102,7 +1102,8 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   columna** (lo marcó el cliente con una foto), en las filas de Cotizaciones y
   en la Agenda; y en el paso Envío de una cotización mandada, *👁 Ver la
   cotización* a la vista y *📤 Mandar de nuevo* (las dos, pedidas con fotos).
-  Ninguna columna, permiso ni lectura. PR #433. Ver
+  Ninguna columna, permiso ni lectura. **PR #433, mergeado el 02-12-2026**
+  con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después. Ver
   `panel/CLAUDE.md`, "La gente la definen los menús…" y "El estado de una
   cotización, en su columna".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
