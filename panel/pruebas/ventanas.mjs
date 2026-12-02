@@ -586,7 +586,7 @@ const fallas = [], bajaron = [], sinAbrir = [];
 const medidas = {};
 for (const [nombre, abrir] of Object.entries(ESCENAS)) {
   // `VENTANAS_SOLO_FINAL=1`: solo el tramo final (otros anchos, la ficha de un cliente y Cotizaciones como vendedora).
-  if (process.env.VENTANAS_SOLO_COLORES || process.env.VENTANAS_SOLO_FINAL) break;
+  if (process.env.VENTANAS_SOLO_COLORES || process.env.VENTANAS_SOLO_FINAL || process.env.VENTANAS_SOLO_PANTALLAS) break;
   if (pedidas.length && !pedidas.some((x) => nombre.startsWith(x))) continue;
   // Lo que una escena intercepta no sigue en la de después.
   await p.unroute('**/api/equipo/trabajador').catch(() => {});
@@ -708,7 +708,8 @@ if (process.env.VENTANAS_SOLO_COLORES) {
 // en una. Solo en el computador y en una pasada completa.
 if (!SOLO_MEDIR && !process.argv.slice(2).length && ANCHO >= 1024 && !process.env.VENTANAS_SOLO_FINAL) {
   await p.unroute('**/api/clima'); await p.unroute('**/api/ocupacion*');
-  for (const [nombre, ruta, preparar] of PANTALLAS) {
+  // `VENTANAS_SOLO_PANTALLAS=tareas`: solo las pantallas que parten con eso (con `VENTANAS_SOLO_FINAL=0` no hace falta).
+  for (const [nombre, ruta, preparar] of PANTALLAS.filter(([n]) => n.startsWith(process.env.VENTANAS_SOLO_PANTALLAS ?? ''))) {
     await ir(ruta);
     if (preparar) { await preparar(p); await p.waitForTimeout(700); }
     const h = (await revisarEspacio(p)).filter((x) => !(ESPACIO_ACEPTADO[nombre] ?? []).some((a) => x.includes(a)));

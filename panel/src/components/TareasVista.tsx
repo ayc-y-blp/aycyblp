@@ -233,8 +233,7 @@ export default function TareasVista() {
 
       {/* Escribir, arriba y sin ventana (2026-12-02). */}
       <section className={`${marcoGrupo('oro')} overflow-hidden`} data-escribir>
-        <BandaGrupo tono="oro" icono="✍" titulo="Escribir" />
-        <div className="p-3"><NuevaTarea d={d} enLinea onCerrar={() => {}} onListo={() => void cargar()} /></div>
+        <NuevaTarea d={d} enLinea onCerrar={() => {}} onListo={() => void cargar()} />
       </section>
       {error && <p className="text-[15px] text-rojo-texto">{error}</p>}
 
@@ -600,19 +599,6 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
 
   const cuerpo = (
       <div className="space-y-3" data-ficha>
-        {enLinea && (
-          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2" role="group" aria-label="Qué es">
-            <span className={ROTULO}>Qué es</span>
-            <div className="flex flex-wrap gap-2">
-              {([['tarea', '☐ Tarea', 'se hace'], ['aviso', '📣 Aviso', 'se lee'], ['nota', '📝 Nota para mí', 'tu bloc']] as const).map(([id, texto, que2]) => (
-                <button key={id} type="button" aria-pressed={tipo === id} onClick={() => { setTipo(id); if (id !== 'aviso') setPara((ya) => ya.filter((x) => x !== PARA_TODOS)); }}
-                  className={`${BOTON_PARA} ${tipo === id ? 'border-oro bg-oro/15 font-bold' : 'border-hueso/25 bg-panel hover:border-oro/60'}`}>
-                  {texto} <span className="text-[13px] font-normal text-hueso/65">{que2}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
         {enLinea && campoQue}
         {!esNota && <div data-fila-para className={`flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-2 ${corta}`}>
           <span className={`${ROTULO} sm:pt-2.5`}>Para</span>
@@ -708,7 +694,24 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
         {error && <p className="text-[15px] text-rojo-texto">{error}</p>}
       </div>
   );
-  if (enLinea) return cuerpo;
+  // **Qué es, dentro de la banda** (2026-12-02): la banda *Escribir* y la fila
+  // de los tres tipos cabían en una sola (lo marcó `revisarEspacio()`).
+  if (enLinea) return (
+    <>
+      <BandaGrupo tono="oro" icono="✍" titulo="Escribir" className="flex-wrap">
+        <span className="flex flex-wrap gap-2 normal-case tracking-normal" role="group" aria-label="Qué es">
+          {([['tarea', '☐ Tarea', 'se hace'], ['aviso', '📣 Aviso', 'se lee'], ['nota', '📝 Nota para mí', 'tu bloc']] as const).map(([id, texto, que2]) => (
+            <button key={id} type="button" aria-pressed={tipo === id} onClick={() => { setTipo(id); if (id !== 'aviso') setPara((ya) => ya.filter((x) => x !== PARA_TODOS)); }}
+              className={`tecla flex min-h-[36px] items-center gap-2 rounded-xl border-2 px-3 text-[15px] text-hueso ${tipo === id
+                ? 'border-tinta bg-panel font-extrabold shadow' : 'border-transparent bg-panel/60 font-semibold hover:bg-panel'}`}>
+              {texto} <span className="hidden text-[13px] font-normal text-hueso/65 sm:inline">{que2}</span>
+            </button>
+          ))}
+        </span>
+      </BandaGrupo>
+      <div className="p-3">{cuerpo}</div>
+    </>
+  );
   return (
     <Dialogo titulo={!tarea ? '📋 Nueva tarea' : esNota ? '✎ Editar la nota' : esAviso ? '✎ Editar el aviso' : '✎ Editar la tarea'} onCerrar={onCerrar} ancho="max-w-3xl">
       {cuerpo}
