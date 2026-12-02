@@ -422,22 +422,32 @@ export default function CotizacionesVista() {
         <button type="button" onClick={(e) => setAbierta({ p, paso: pasoDelClic(e, e.currentTarget.closest('li')) })} aria-label={`Abrir la cotización de ${p.cliente || 'sin cliente'}`}
           className="abrir absolute inset-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-oro" />
         {/* **En columnas, en el computador** (2026-11-26, `LISTA_FILAS`): esta
-            es la primera; en el celular sus piezas son de la fila, como antes. */}
+            es la primera, el cliente y su empresa; en el celular sus piezas son
+            de la fila, como antes. */}
         <span className="contents lg:flex lg:min-w-0 lg:flex-wrap lg:items-center lg:gap-x-3 lg:gap-y-1">
           <span className="text-[16px] font-semibold">{p.cliente || 'Sin cliente'}</span>
           {/* La empresa del cliente, al lado (2026-11-25): la misma pieza de
               Clientes, Agenda, *Tus pendientes* y la página del día. */}
           <EmpresaCliente nombre={p.cliente} empresa={p.empresaCliente} />
-          <span data-paso={pasoDelEstado(estadoDe(p))}><PastillaEstado estado={estadoDe(p)} /></span>
-          {conFecha && (
-            <span data-paso={PASO.evento} className="text-[14px] text-hueso/70">
-              {/* *DOM 22 nov 2026* (2026-11-22, lo pidió el cliente): la misma
-                  pieza de la fecha que los calendarios, con el año, porque la
-                  lista mezcla años. */}
-              {p.fecha ? <FechaDia fecha={p.fecha} tamano="aviso" conAno /> : p.periodo}
-            </span>
-          )}
         </span>
+        {/* **El estado, en su columna** (2026-12-02, lo marcó el cliente con una
+            foto: *"¿regla de columnas? en los avisos de estado de
+            cotización"*): pegado a la empresa quedaba donde terminara cada
+            nombre. Ahora va a la misma altura en todas las filas. */}
+        <span data-columna="estado" data-paso={pasoDelEstado(estadoDe(p))} className="inline-flex">
+          <PastillaEstado estado={estadoDe(p)} />
+        </span>
+        {/* La fecha, en la columna siguiente. Sin fecha (el día del calendario),
+            su lugar queda vacío en el computador: si no, lo de la derecha se
+            correría de columna. */}
+        {conFecha ? (
+          <span data-columna="fecha" data-paso={PASO.evento} className="text-[14px] text-hueso/70 lg:whitespace-nowrap">
+            {/* *DOM 22 nov 2026* (2026-11-22, lo pidió el cliente): la misma
+                pieza de la fecha que los calendarios, con el año, porque la
+                lista mezcla años. */}
+            {p.fecha ? <FechaDia fecha={p.fecha} tamano="aviso" conAno /> : p.periodo}
+          </span>
+        ) : <span aria-hidden className="hidden lg:block" />}
         {/* **📞 y ✉, en su columna y al centro** (2026-11-25 y 2026-11-26, lo
             pidió el cliente: *"deja el contactar el 26 en primera fila,
             centrado"*, y después *"alineados en una columna pero
@@ -483,7 +493,7 @@ export default function CotizacionesVista() {
           // `basis-full`: en el celular es la segunda línea de la fila.
           <span className="flex basis-full items-center gap-x-3 gap-y-0.5 text-[13px] text-hueso/70
                            lg:col-span-full lg:grid lg:grid-cols-subgrid">
-            <span className={`flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-0.5 ${alternativas > 1 ? '' : 'lg:col-span-full'}`}>{detalle}</span>
+            <span className={`flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-0.5 ${alternativas > 1 ? 'lg:col-span-3' : 'lg:col-span-full'}`}>{detalle}</span>
             {/* **Las alternativas, en la segunda línea** (2026-11-26, lo pidió
                 el cliente: *"2 alternativas abajo del botón sin confirmar
                 envío, así más espacio en primera fila"*): en el computador,

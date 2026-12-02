@@ -73,8 +73,8 @@ export const NO_CABEN = {
   'v-cotizar-3-productos': 700,
   'v-cotizar-4-envio': 665,
   'v-cotizar-4-envio-vendedor': 665,
-  'v-cotizar-5-contrato': 681,
-  'v-cotizar-5-contrato-vendedor': 681
+  'v-cotizar-5-contrato': 678,
+  'v-cotizar-5-contrato-vendedor': 678
 };
 
 /** Hallazgos de alineación que se aceptan, con el porqué. Hoy, ninguno. */

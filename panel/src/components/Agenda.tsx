@@ -63,6 +63,16 @@ export interface PropsAgenda {
   marcaEnvio?: (p: Presupuesto) => ReactNode;
 }
 
+/**
+ * **Las filas de la Agenda, en columnas** (2026-12-02, lo marcó el cliente con
+ * una foto de los estados de las cotizaciones: *"¿regla de columnas?"*). En el
+ * computador cada lista es una grilla y sus filas usan las mismas columnas
+ * (`subgrid`): el cliente y su empresa (se doblan), el N°, el estado y lo
+ * demás (🗒 y 👤). Así el estado queda a la misma altura en todas las filas.
+ * Lo mide `revisarColumnas()`. En el celular, la fila se dobla como antes.
+ */
+const FILAS_AGENDA = 'space-y-2 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] lg:gap-x-3';
+
 export default function Agenda(props: PropsAgenda) {
   const { agenda, soloHoy = false, anotadasHoy = 0 } = props;
   const [cayendo, setCayendo] = useState<Presupuesto | null>(null);
@@ -80,7 +90,7 @@ export default function Agenda(props: PropsAgenda) {
 
   if (soloHoy) {
     const hoy = [...agenda.contactar.filter(paraHoy), ...agenda.redactar.filter(paraHoy)];
-    return <><ul className="space-y-2">{hoy.map(fila)}</ul>{caer}</>;
+    return <><ul className={FILAS_AGENDA} data-columnas="agenda de hoy">{hoy.map(fila)}</ul>{caer}</>;
   }
 
   const contactarHoy = agenda.contactar.filter(paraHoy);
@@ -113,8 +123,8 @@ export default function Agenda(props: PropsAgenda) {
           <BandaGrupo tono="ambar" icono="📞" titulo="Contactar" cuantos={agenda.contactar.length} />
           <div className="p-3">
           {agenda.contactar.length === 0 && <p className="text-[14px] text-hueso/60">Nadie a quien contactar esta semana.</p>}
-          {contactarHoy.length > 0 && <>{sub('Hoy')}<ul className="space-y-2">{contactarHoy.map(fila)}</ul></>}
-          {contactarDespues.length > 0 && <>{sub('Próximos días')}<ul className="space-y-2">{contactarDespues.map(fila)}</ul></>}
+          {contactarHoy.length > 0 && <>{sub('Hoy')}<ul className={FILAS_AGENDA} data-columnas="contactar hoy">{contactarHoy.map(fila)}</ul></>}
+          {contactarDespues.length > 0 && <>{sub('Próximos días')}<ul className={FILAS_AGENDA} data-columnas="contactar después">{contactarDespues.map(fila)}</ul></>}
           </div>
         </section>
         {/* **✉ Por mandar** (2026-11-26, lo pidió el cliente: la misma
@@ -125,15 +135,15 @@ export default function Agenda(props: PropsAgenda) {
           <BandaGrupo tono="cielo" icono="✉" titulo="Por mandar" cuantos={agenda.redactar.length} />
           <div className="p-3">
           {agenda.redactar.length === 0 && <p className="text-[14px] text-hueso/60">Ninguna cotización por mandar.</p>}
-          {redactarHoy.length > 0 && <>{sub('Hoy')}<ul className="space-y-2">{redactarHoy.map(fila)}</ul></>}
-          {redactarDespues.length > 0 && <>{sub('Próximos días')}<ul className="space-y-2">{redactarDespues.map(fila)}</ul></>}
+          {redactarHoy.length > 0 && <>{sub('Hoy')}<ul className={FILAS_AGENDA} data-columnas="por mandar hoy">{redactarHoy.map(fila)}</ul></>}
+          {redactarDespues.length > 0 && <>{sub('Próximos días')}<ul className={FILAS_AGENDA} data-columnas="por mandar después">{redactarDespues.map(fila)}</ul></>}
           {redactarSinPlazo.length > 0 && (
             <>
               <button type="button" aria-expanded={sinPlazo} onClick={() => setSinPlazo(!sinPlazo)}
                 className="boton mt-3 min-h-[40px]">
                 Sin plazo · {redactarSinPlazo.length} <span aria-hidden className="ml-1">{sinPlazo ? '▴' : '▾'}</span>
               </button>
-              {sinPlazo && <ul className="mt-2 space-y-2">{redactarSinPlazo.map(fila)}</ul>}
+              {sinPlazo && <ul className={`mt-2 ${FILAS_AGENDA}`} data-columnas="por mandar sin plazo">{redactarSinPlazo.map(fila)}</ul>}
             </>
           )}
           </div>
@@ -172,28 +182,38 @@ function FilaAgenda({ x, hoy, notasPorGrupo, ultimaPorGrupo, puedeTocar, puedeAn
 
   const BOTON = 'boton min-h-[44px] lg:min-h-[40px]';
   return (
-    <li className={`rounded-lg border-2 bg-panel p-2.5 ${frase.tono === 'rojo' ? 'border-rojo-fuerte/50' : 'border-hueso/15'}`}>
-      <button type="button" onClick={() => onAbrir(p, x.lista ? 4 : x.tipo === 'redactar' ? 3 : undefined)} className="w-full text-left">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {soloHoy && <span aria-hidden>{x.tipo === 'redactar' ? (x.lista ? '✉' : '✍') : '📞'}</span>}
-          <span className="text-[16px] font-semibold">{p.cliente || 'Sin cliente'}</span>
-          <EmpresaCliente nombre={p.cliente} empresa={p.empresaCliente} />
-          <span className="text-[13px] text-hueso/65">N° {folioDe(p)}</span>
-          <PastillaEstado estado={estadoVisible(p, hoy)} />
-          {notas > 0 && <span className="text-[13px] text-hueso/65">🗒 {notas}</span>}
-          {/* Quién la gestiona (2026-12-01): se ve en todas partes. */}
-          <Gestiona nombre={p.creadoPor} />
+    <li className={`rounded-lg border-2 bg-panel p-2.5 lg:col-span-full lg:grid lg:grid-cols-subgrid
+                    ${frase.tono === 'rojo' ? 'border-rojo-fuerte/50' : 'border-hueso/15'}`}>
+      <button type="button" onClick={() => onAbrir(p, x.lista ? 4 : x.tipo === 'redactar' ? 3 : undefined)}
+        className="w-full text-left lg:col-span-full lg:grid lg:grid-cols-subgrid lg:items-center lg:gap-y-0.5">
+        {/* **En columnas, en el computador** (2026-12-02, lo marcó el cliente con
+            una foto de los estados: *"¿regla de columnas?"*): el cliente y su
+            empresa, el N°, el estado y lo demás, cada uno en su columna
+            (`FILAS_AGENDA`). En el celular, la fila se dobla como antes. */}
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 lg:contents">
+          <span className="contents lg:flex lg:min-w-0 lg:flex-wrap lg:items-center lg:gap-x-2 lg:gap-y-1">
+            {soloHoy && <span aria-hidden>{x.tipo === 'redactar' ? (x.lista ? '✉' : '✍') : '📞'}</span>}
+            <span className="text-[16px] font-semibold">{p.cliente || 'Sin cliente'}</span>
+            <EmpresaCliente nombre={p.cliente} empresa={p.empresaCliente} />
+          </span>
+          <span data-columna="numero" className="text-[13px] text-hueso/65 lg:whitespace-nowrap">N° {folioDe(p)}</span>
+          <span data-columna="estado" className="inline-flex"><PastillaEstado estado={estadoVisible(p, hoy)} /></span>
+          <span className="contents lg:flex lg:items-center lg:gap-x-2">
+            {notas > 0 && <span className="text-[13px] text-hueso/65">🗒 {notas}</span>}
+            {/* Quién la gestiona (2026-12-01): se ve en todas partes. */}
+            <Gestiona nombre={p.creadoPor} />
+          </span>
         </span>
-        <span className={`mt-0.5 block text-[15px] ${TONO[frase.tono]}`}>
+        <span className={`mt-0.5 block text-[15px] lg:col-span-full ${TONO[frase.tono]}`}>
           {frase.texto}
           {esFecha(p.fecha) && x.motivo !== 'eventoCerca' && (
             <span className="font-normal text-hueso/60"> · evento {enCorto(p.fecha)}</span>
           )}
         </span>
       </button>
-      {anota && ultima && <UltimaNota nota={ultima} compacta className="mt-1.5" />}
+      {anota && ultima && <UltimaNota nota={ultima} compacta className="mt-1.5 lg:col-span-full" />}
       {(toca || anota) && (
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-2 lg:col-span-full">
           {toca && x.tipo === 'redactar' && marcaEnvio?.(p)}
           {anota && (
             <button type="button" onClick={() => onNotas(p)}

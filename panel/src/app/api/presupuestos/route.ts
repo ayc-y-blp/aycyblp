@@ -499,6 +499,9 @@ export const POST = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_MENUS, HOJ
     };
     const nuevas = await lineasListas(cuerpo.lineas, id, invitados, p.fecha, p.uf, quien.rol as Rol,
       { exclusivo: '', idReserva: '', showAutorizado: false, arriendoAutorizado: false });
+    // **La gente la definen los menús** (2026-12-02, lo pidió el cliente): con
+    // menús, los invitados son su suma; sin menús, lo que vino (o nada).
+    p.invitados = nuevas.personas;
     p.showBajoMinimo = showBajoMinimoDe('', puede(quien.rol as Rol, 'showBajoMinimo'), nuevas.bajoMinimo,
       quien.usuario, ahoraEnChile());
     p.arriendoBajoMinimo = showBajoMinimoDe('', puede(quien.rol as Rol, 'showBajoMinimo'), nuevas.arriendoBajo,
@@ -758,9 +761,9 @@ export const PATCH = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_MENUS, HO
       }
     }
     const beneficio = beneficioDePromocion(promocionDe(promos, p.promocion), invitados, p.fecha);
-    // Las líneas se vuelven a preparar también cuando solo cambian los
-    // invitados o la fecha: las que siguen a los invitados toman el número
-    // nuevo, y la regla del show depende del día. Se preparan antes de
+    // Las líneas se vuelven a preparar también cuando cambian los invitados
+    // (los de una cotización sin menús) o la fecha: la regla del show depende
+    // del día. Se preparan antes de
     // guardar la cotización, porque de ellas sale la marca del show bajo el
     // mínimo (2026-11-20).
     // **Los días en que no se arrienda en exclusiva** (2026-11-23): Día de la
@@ -788,6 +791,9 @@ export const PATCH = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_MENUS, HO
         aprobados: minimosAprobados(previo),
         sinArriendo: beneficio.sinArriendo
       });
+      // **La gente la definen los menús** (2026-12-02): el paso 2 ya no la
+      // pregunta, y una llamada directa tampoco puede dejar otro número.
+      p.invitados = nuevas.personas;
       p.showBajoMinimo = showBajoMinimoDe(previo.showBajoMinimo ?? '', puede(quien.rol as Rol, 'showBajoMinimo'),
         nuevas.bajoMinimo, quien.usuario, ahoraEnChile());
       p.arriendoBajoMinimo = showBajoMinimoDe(previo.arriendoBajoMinimo ?? '', puede(quien.rol as Rol, 'showBajoMinimo'),

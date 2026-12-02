@@ -399,7 +399,8 @@ export const promocionDe = (promos: Promocion[], id: string | undefined) =>
 /**
  * **Las líneas de una promoción, para la cotización de un vendedor**: el menú
  * elegido con los invitados que todavía no están en un menú, el de niños en 0
- * —como un segundo menú: se le escribe cuántos y baja al primero—, y lo que
+ * —como un segundo menú: se le escribe cuántos, y desde el 2026-12-02 eso suma
+ * gente—, y lo que
  * incluye siempre. **Lo que ya está en la cotización se queda** y no se
  * repite. Lo que *se suma* no entra: el vendedor lo agrega si el cliente lo
  * quiere. Los precios son los de cotización del catálogo; después se editan

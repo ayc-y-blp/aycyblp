@@ -18,6 +18,9 @@
  *   se alcanzan a organizar. El botón de esa promoción se apaga y dice por
  *   qué; quien aprueba la puede aplicar igual, con el aviso. El servidor lo
  *   vuelve a mirar.
+ * - **Sin menús, pregunta para cuántos** (2026-12-02): desde que la gente la
+ *   definen los menús, una cotización sin menús no tiene cantidad. Parte en
+ *   el mínimo de la promoción y se mueve con − y +; con menús, es su suma.
  * - Después todo se edita como siempre: cantidades, precios, quitar o sumar
  *   productos. **Su descuento vale aunque pase el tope del vendedor**
  *   (lo decidió el cliente: *"que valga el descuento de la promoción"*); lo
@@ -46,7 +49,8 @@ export default function AplicarPromocion({ promociones, catalogo, invitados, fec
   /** Las líneas que ya tiene la cotización: lo que ya está no se repite. */
   yaEstan: { concepto: string; personas: number }[];
   onCerrar: () => void;
-  onAplicar: (promo: Promocion, menu: string) => void;
+  /** Con la gente con que se aplica: la de los menús, o la que se eligió acá si no hay. */
+  onAplicar: (promo: Promocion, menu: string, personas: number) => void;
 }) {
   const activas = promociones.filter((p) => p.activa);
   const hoyChile = hoy();
@@ -55,13 +59,17 @@ export default function AplicarPromocion({ promociones, catalogo, invitados, fec
   const [elegida, setElegida] = useState<Promocion | null>(
     activas.length === 1 && (pasaPorEncima || !falta(activas[0])) ? activas[0] : null);
   const [menu, setMenu] = useState('');
+  /** Sin menús en la cotización: para cuántas personas (2026-12-02). Parte en el mínimo de la promoción. */
+  const [paraCuantos, setParaCuantos] = useState(0);
+  const sinGente = invitados <= 0;
+  const gente = sinGente ? (paraCuantos || Math.max(1, elegida?.minimo ?? 1)) : invitados;
   const faltaMenu = !!elegida && elegida.menus.length > 1 && !menu;
   const resultado = elegida && !faltaMenu
-    ? aplicarALineas(elegida, menu, invitados, '', catalogo, yaEstan) : null;
+    ? aplicarALineas(elegida, menu, gente, '', catalogo, yaEstan) : null;
   const menuElegido = elegida ? (elegida.menus.length === 1 ? elegida.menus[0] : menu) : '';
   // Si un menú pasa al de la promoción, eso ya se dice arriba: no se repite en *Se agrega*.
   const nuevas = (resultado?.agregadas ?? []).filter((l) => !(resultado?.reemplazadas.length && l.concepto === menuElegido));
-  const beneficio = elegida ? beneficioDePromocion(elegida, invitados, fecha) : null;
+  const beneficio = elegida ? beneficioDePromocion(elegida, gente, fecha) : null;
 
   return (
     <Dialogo titulo="🎁 Aplicar una promoción" onCerrar={onCerrar} ancho="max-w-2xl">
@@ -79,7 +87,7 @@ export default function AplicarPromocion({ promociones, catalogo, invitados, fec
               const apagada = fuera && !pasaPorEncima;
               return (
                 <button key={p.id} type="button" role="radio" aria-checked={es} disabled={apagada}
-                  onClick={() => { setElegida(p); setMenu(''); }}
+                  onClick={() => { setElegida(p); setMenu(''); setParaCuantos(0); }}
                   className={`${marcoTarjeta(es, 'normal', false, true)} block min-h-[44px] w-full px-3 py-2 text-left disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-60`}>
                   <span className="block text-[15px] font-semibold">{p.nombre}</span>
                   <span className="block text-[13px] text-hueso/75">
@@ -113,6 +121,22 @@ export default function AplicarPromocion({ promociones, catalogo, invitados, fec
         </div>
       )}
 
+      {elegida && sinGente && (
+        <div className={`${marcoGrupo(false)} mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 p-3`}>
+          <p className={TITULO_GRUPO}>¿Para cuántas personas?</p>
+          <div className="flex items-center gap-2">
+            <button type="button" className="boton h-11 w-11 text-xl" aria-label="Una persona menos"
+              onClick={() => setParaCuantos(Math.max(1, gente - 1))}>−</button>
+            <input type="number" min={1} value={gente} aria-label="Para cuántas personas"
+              onChange={(e) => setParaCuantos(Math.max(1, Math.round(Number(e.target.value) || 1)))}
+              className="h-11 w-20 rounded border border-hueso/20 bg-tinta text-center text-[17px] font-bold focus:border-oro focus:outline-none" />
+            <button type="button" className="boton h-11 w-11 text-xl" aria-label="Una persona más"
+              onClick={() => setParaCuantos(gente + 1)}>+</button>
+          </div>
+          <p className="text-[13px] text-hueso/70">La cotización todavía no tiene menús.</p>
+        </div>
+      )}
+
       {elegida && beneficio && !faltaMenu && (
         <div className="mt-3 space-y-1 text-[15px]">
           {falta(elegida) > 0 && (
@@ -130,14 +154,14 @@ export default function AplicarPromocion({ promociones, catalogo, invitados, fec
               : resultado?.reemplazadas.length ? null : <>Sus productos ya están en la cotización. </>}
             Lo demás se queda.
           </p>
-          {rigePromocion(elegida, invitados) ? (
+          {rigePromocion(elegida, gente) ? (
             <p>
-              Con {invitados} personas, <b>−{beneficio.descuento}% sobre el total</b>
+              Con {gente} personas, <b>−{beneficio.descuento}% sobre el total</b>
               {beneficio.sinArriendo ? <>, y <b>sin arriendo</b> ese día</> : null}.
             </p>
           ) : (
             <p className="text-ambar-texto">
-              ⚠ Pide desde {Math.max(1, elegida.minimo)} personas: con {invitados} no rige su descuento
+              ⚠ Pide desde {Math.max(1, elegida.minimo)} personas: con {gente} no rige su descuento
               {elegida.arriendo !== ARRIENDO_PROMO.siempre ? ' ni su arriendo' : ''}, hasta que lleguen.
             </p>
           )}
@@ -147,7 +171,7 @@ export default function AplicarPromocion({ promociones, catalogo, invitados, fec
       <div className="mt-3 flex flex-wrap justify-end gap-2">
         <button type="button" className="boton min-h-[44px] !border-2" onClick={onCerrar}>Volver</button>
         <button type="button" disabled={!elegida || faltaMenu}
-          onClick={() => elegida && onAplicar(elegida, menu)}
+          onClick={() => elegida && onAplicar(elegida, menu, gente)}
           className="boton boton-relleno min-h-[44px] disabled:opacity-50">
           Aplicar la promoción
         </button>
