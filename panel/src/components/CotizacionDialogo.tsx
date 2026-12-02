@@ -2425,7 +2425,7 @@ export default function CotizacionDialogo({
                   // y no cabía; la fila de los extras tenía espacio a la derecha.
                   // En ese grupo el título va arriba y la empresa bajo el nombre:
                   // así ocupa poco ancho y los extras siguen en una fila.
-                  <div key={g.titulo} className={`mb-3 last:mb-0 ${marcoGrupo()} p-3 lg:mb-0 lg:items-start
+                  <div key={g.titulo} className={`mb-3 last:mb-0 ${marcoGrupo(TONO_CATALOGO[g.titulo] ?? 'neutro')} p-3 lg:mb-0 lg:items-start
                                                   lg:gap-2 lg:px-3 lg:py-1.5 ${g.titulo === 'Fuera del local' ? 'lg:block'
                                                     : 'lg:flex'} ${g.titulo === 'Fuera del local' ? ''
                                                     : g.titulo === 'Extras y arriendo' && grupos.some((x) => x.titulo === 'Fuera del local') ? ''
@@ -2433,9 +2433,10 @@ export default function CotizacionDialogo({
                     {/* Los botones de agregar van a 40px en el computador (2026-11-23): con
                         el karting y las actividades de otras empresas, el catálogo crece
                         y las dos filas se doblan; así el paso 3 sigue cabiendo. */}
-                    <p className={`mb-2 ${TITULO_GRUPO} ${g.titulo === 'Fuera del local' ? 'lg:mb-1'
-                      : 'lg:mb-0 lg:flex lg:min-h-[40px] lg:w-[9.5rem] lg:shrink-0 lg:items-center'}`}>
-                      {g.titulo}
+                    <p className={`mb-2 flex items-center gap-1.5 ${TITULO_GRUPO} ${g.titulo === 'Fuera del local' ? 'lg:mb-1'
+                      : 'lg:mb-0 lg:min-h-[40px] lg:w-[12.25rem] lg:shrink-0'}`}>
+                      {/* El título, en una ficha rellena de su color (2026-12-02, *cada sección, su color*). */}
+                      <span data-banda-grupo={TONO_CATALOGO[g.titulo] ?? 'neutro'} className={`${fichaTitulo(TONO_CATALOGO[g.titulo] ?? 'neutro')} ${FICHA_PASO_3}`}>{g.titulo}</span>
                       {n === 0 && <span className="hidden lg:inline"><AyudaCorta tema="agregarProducto" /></span>}
                     </p>
                     <div className="flex flex-wrap gap-2 lg:gap-1.5">
@@ -2487,8 +2488,8 @@ export default function CotizacionDialogo({
                 la UF y las cuentas son una sola tarjeta, con las líneas como
                 tarjetas de adentro (2px) y el total al pie, bajo una raya. El
                 título va en la cabecera de la tabla, donde decía *Producto*. */}
-            <div className={`${marcoGrupo()} p-3 lg:px-3 lg:py-2`}>
-            <p className={`mb-2 ${TITULO_GRUPO} lg:hidden`}>En la cotización</p>
+            <div className={`${marcoGrupo('rosa')} p-3 lg:px-3 lg:py-2`}>
+            <p className="mb-2 lg:hidden"><span data-banda-grupo="rosa" className={`${fichaTitulo('rosa')} ${FICHA_PASO_3}`}>En la cotización</span></p>
             {vistas.length === 0 ? (
               <p className="flex flex-wrap items-center gap-3 rounded border border-dashed border-hueso/20 p-4 text-[14px] text-hueso/60">
                 Todavía no hay nada cotizado.
@@ -2513,7 +2514,8 @@ export default function CotizacionDialogo({
                   {/* En el computador, *+ Otra línea* va acá, junto a lo cotizado, y no
                       en la fila de los extras: con más extras esa fila se doblaba. */}
                   <span className={`${TITULO_GRUPO} flex items-center gap-3 normal-case tracking-normal text-hueso`}>
-                    En la cotización
+                    {/* Corrida 14px a la izquierda: la cabecera de la tabla tiene su propio margen, y así la ficha calza con las de arriba. */}
+                    <span data-banda-grupo="rosa" className={`${fichaTitulo('rosa')} ${FICHA_PASO_3} lg:-ml-[14px]`}>En la cotización</span>
                     <button type="button" className="boton min-h-[36px] !px-2 text-[13px] font-normal"
                       onClick={() => setLineas([...vistas, {
                         presupuesto: p?.id ?? '', concepto: 'Otro', cantidad: 1, precio: 0,
@@ -4041,6 +4043,25 @@ function PieDePaso({ paso, guardando, puede, porQueNo, aviso, medio, antesDeSegu
  * 2px claros y el título chico en mayúsculas: el marco de la sección pesaba
  * lo mismo que un botón. La usan los pasos 2, 4 y 5.
  */
+/**
+ * **El color de cada grupo del paso Productos** (2026-12-02, lo marcó el
+ * cliente con una foto: los cuatro iban en gris). *Menús* en dorado, como en el
+ * formulario de una reserva; *Extras y arriendo* en añil, el color de los
+ * extras; *Fuera del local* en celeste; y *En la cotización*, en el rosado de
+ * las cotizaciones.
+ */
+const TONO_CATALOGO: Record<string, 'oro' | 'anil' | 'cielo'> = {
+  'Menús': 'oro', 'Extras y arriendo': 'anil', 'Fuera del local': 'cielo'
+};
+/**
+ * **Los títulos del paso Productos, iguales** (2026-12-02, lo marcó el cliente
+ * con una foto: *"se deberían ver los 3 puntos de forma equitativa e iguales
+ * de importantes"*): la misma ficha —mismo ancho, un renglón, centrada— en
+ * *Menús*, *Extras y arriendo*, *Fuera del local* y *En la cotización*, y las
+ * tres de la izquierda con el mismo borde. Antes cada una medía lo que su
+ * texto, y *Extras y arriendo* se doblaba.
+ */
+const FICHA_PASO_3 = 'w-[10.5rem] shrink-0 justify-center whitespace-nowrap !px-1.5 !text-[13px] !tracking-normal';
 const TEXTO_TONO = {
   verde: 'text-verde-texto', cielo: 'text-cielo-texto', rosa: 'text-rosa-texto',
   ambar: 'text-ambar-texto', neutro: 'text-hueso'

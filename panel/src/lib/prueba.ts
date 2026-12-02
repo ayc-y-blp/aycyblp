@@ -8600,6 +8600,29 @@ console.log('\nLa agenda: cada cotización en una sola sección (2026-11-26)');
        'una nota no la ve ni el administrador');
     ok(T.cuantasMeTocan([aviso, nota], isma, hoyT).total === 1, 'el contador de la portada cuenta el aviso sin ver, no la nota');
   }
+  // La libreta, etapa 3 (2026-12-02): quien no tiene cuenta, por su link personal.
+  {
+    const ctx = { cuentas, hoy: hoyT, yo: 'juanma', equipo: ['Luis Contreras', 'Rosa Espinoza'], extras: ['Paz Ortiz'] };
+    const t = T.limpiarTareaNueva({ para: 'equipo:luis contreras|isma', que: 'Traer el delantal' }, ctx);
+    ok(!('error' in t) && t.para === 'Isma|equipo:Luis Contreras', 'una tarea a un trabajador sin cuenta, con su nombre de la ficha');
+    ok('error' in T.limpiarTareaNueva({ para: 'equipo:Nadie', que: 'x' }, ctx), 'a alguien que no está en el equipo no');
+    ok('error' in T.limpiarTareaNueva({ para: 'grupo:equipo', que: 'x' }, ctx), 'una tarea a todo el equipo no: la cerraría el primero');
+    const g = T.limpiarTareaNueva({ tipo: 'aviso', para: 'grupo:equipo|grupo:extras', que: 'Cambio de hora' }, ctx);
+    ok(!('error' in g) && g.para === 'grupo:equipo|grupo:extras', 'un aviso a todo el equipo y a los colaboradores');
+    const luis: T.Cuenta = { usuario: 'Luis Contreras', rol: 'link', clase: 'equipo' };
+    const paz: T.Cuenta = { usuario: 'Paz Ortiz', rol: 'link', clase: 'extra' };
+    const tarea: Omit<T.Tarea, 'fila'> = { ...base, id: 'T-L', para: 'equipo:Luis Contreras', plazo: '' };
+    ok(T.esParaMi(tarea, luis) && !T.esParaMi(tarea, paz) && !T.esParaMi(tarea, { usuario: 'Luis Contreras', rol: 'encargado' }),
+       'lo de un trabajador es suyo: ni de un colaborador ni de una cuenta que se llame igual');
+    ok(T.leToca(tarea, luis) && T.puedeHacer(tarea, luis, 'hecha') && T.puedeHacer(tarea, luis, 'comentar') && !T.puedeHacer(tarea, luis, 'anular'),
+       'por su link la marca hecha y responde; no la anula');
+    const hecha = T.aplicarAccion(tarea, 'hecha', '', luis, 'x');
+    ok(!('error' in hecha) && hecha.cerradaPor === 'Luis Contreras', 'hecha desde el link, a su nombre');
+    const av: Omit<T.Tarea, 'fila'> = { ...base, id: 'T-G', tipo: 'aviso', para: 'grupo:equipo', plazo: '' };
+    ok(T.esParaMi(av, luis) && !T.esParaMi(av, paz) && !T.esParaMi(av, isma), 'un aviso a todo el equipo: los trabajadores, no los colaboradores ni las cuentas');
+    ok(!T.laMande({ de: 'Luis Contreras' }, luis), 'quien entra por su link nunca es quien la mandó');
+    ok(!T.esParaMi({ para: 'todos' }, luis), 'todos son las cuentas; al equipo se le avisa con su grupo');
+  }
   // La libreta (2026-12-02): responder en el hilo y deshacer.
   {
     const m1 = T.aplicarAccion(base, 'comentar', '¿Qué número?', isma, '2026-12-02 10:00');
