@@ -1051,6 +1051,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *mergea***: rehacer las fotos de la ayuda. **Sin pasar** (no se pidieron):
   las ventanas, la Recepción, Estadísticas, la Bitácora y los links
   personales. Ver `panel/CLAUDE.md`, "Cada sección, su color: tandas 3 y 4".
+- **Colores en las ventanas, la Recepción, Estadísticas y los links
+  personales** (02-12-2026, lo pidió el cliente; la Bitácora no): en una
+  ventana el título va en una ficha rellena (`fichaTitulo`), para no sumar
+  alto. PR #NUMPR2. Ver `panel/CLAUDE.md`.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

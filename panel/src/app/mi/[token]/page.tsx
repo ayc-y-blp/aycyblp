@@ -501,7 +501,6 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
   const personasDe = (fecha: string) =>
     delDia(fecha).reduce((s, r) => s + (Number(r.personas) || 0), 0);
 
-  const rotulo = 'text-[13px] font-semibold uppercase tracking-widest text-hueso/60';
   const enlace = (q: string) => `/mi/${encodeURIComponent(params.token)}${q}`;
   const vista = searchParams?.v === 'viene' ? 'viene' : 'gane';
   const estaSemana = semanaDe(ahora);
@@ -635,7 +634,7 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
               curso y en las que vienen, es lo primero que hay que ver. */}
           {porVenirDelPeriodo.length > 0 && (
             <>
-              <h3 className={`${rotulo} mt-5`}>Por trabajar</h3>
+              <h3 className="mt-5 mb-2 flex min-h-[36px] items-center rounded-xl px-3 text-[14px] font-extrabold uppercase tracking-wide text-tinta bg-cielo">Por trabajar</h3>
               <ul className="mt-2 space-y-3">
                 {porVenirDelPeriodo.map((t) => (
                   <TarjetaTurno key={t.fecha + t.puesto} d={datosDe(t)} />
@@ -790,7 +789,7 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
 
           {/* ---------- Qué te pagaron ---------- */}
 
-          <h3 className={`${rotulo} mt-7`}>Lo que te pagaron</h3>
+          <h3 className="mt-7 mb-2 flex min-h-[36px] items-center rounded-xl px-3 text-[14px] font-extrabold uppercase tracking-wide text-tinta bg-verde">Lo que te pagaron</h3>
           {recibidos.length === 0 ? (
             <p className="mt-1.5 text-[13px] text-hueso/70">
               {aTransferir > 0
@@ -822,7 +821,7 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
 
           {delPeriodo.length > 0 && (
             <>
-              <h3 className={`${rotulo} mt-7`}>Día por día</h3>
+              <h3 className="mt-7 mb-2 flex min-h-[36px] items-center rounded-xl px-3 text-[14px] font-extrabold uppercase tracking-wide text-tinta bg-morado">Día por día</h3>
               {/* **Un día es una tarjeta con su desglose, no una línea con
                   un monto** (2026-11-01, lo pidió el cliente: que la persona
                   vea *"cuánto por turno, cuánto propina, cuánto se le restó
@@ -929,7 +928,7 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
               marcada con borde dorado. Antes eran pastillas sueltas con
               fechas, y había que leerlas para saber cuál era la que pagan. */}
           {!esMes && (<>
-          <h3 className={`${rotulo} mt-9`}>Tus semanas</h3>
+          <h3 className="mt-9 mb-2 flex min-h-[36px] items-center rounded-xl px-3 text-[14px] font-extrabold uppercase tracking-wide text-tinta bg-anil">Tus semanas</h3>
           <nav className="mt-2 space-y-2">
             {escalera.map((lunes) => {
               const elegida = !esMes && lunes === desde;

@@ -211,7 +211,7 @@ export default function VistaSocio({ socio, ventas, pagos, boletas, token, p, v 
             </div>
           )}
 
-          <h3 className="mt-7 text-[13px] font-semibold uppercase tracking-widest text-hueso/60">Evento por evento</h3>
+          <h3 className="mt-7 mb-2 flex min-h-[36px] items-center rounded-xl px-3 text-[14px] font-extrabold uppercase tracking-wide text-tinta bg-rosa">Evento por evento</h3>
           <p className="text-[13px] text-hueso/65">Cuentan en el {esMes ? 'mes' : 'periodo'} en que el cliente terminó de pagar y se revisó.</p>
           {r.cuentan.length === 0 ? (
             <p className="mt-2 text-[15px] text-hueso/70">Ninguno en {esMes ? 'este mes' : 'esta semana'}.</p>
@@ -228,7 +228,7 @@ export default function VistaSocio({ socio, ventas, pagos, boletas, token, p, v 
             </ul>
           )}
 
-          <h3 className="mt-7 text-[13px] font-semibold uppercase tracking-widest text-hueso/60">Lo que te pagamos</h3>
+          <h3 className="mt-7 mb-2 flex min-h-[36px] items-center rounded-xl px-3 text-[14px] font-extrabold uppercase tracking-wide text-tinta bg-verde">Lo que te pagamos</h3>
           {recibidos.length === 0 ? (
             <p className="mt-2 text-[15px] text-hueso/70">Nada registrado en {esMes ? 'este mes' : 'esta semana'}.</p>
           ) : (

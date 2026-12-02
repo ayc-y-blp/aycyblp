@@ -1612,6 +1612,40 @@ banda de esa pantalla ya decía *Reservas · Fechas abiertas*.
 - **Ayuda**: las fotos de la ayuda que muestran el menú. Ninguna lectura,
   permiso ni columna.
 
+## Cada sección, su color: las ventanas, la Recepción, Estadísticas y los links personales (2026-12-02)
+
+El cliente: *"revisa las ventanas también, equipo día, cotizar, ficha,
+recepción, estadísticas y links personales; la bitácora no importa el
+diseño"*.
+
+- **En una ventana el título va en una ficha rellena, no en una banda**
+  (`fichaTitulo(tono)` en `TarjetaLista`): el mismo relleno, del ancho del
+  texto. Una banda entera suma alto, y las ventanas tienen que caber en
+  1280×650.
+- **El equipo del día** (`EquipoDialogo`): cada puesto con marco y ficha
+  morados; **uno al que le falta gente sigue en ámbar**. 618px (eran 614).
+- **Las actividades del día** (`ExtrasDialogo`): añil.
+- **El formulario de una reserva** (`ReservaForm`): *👤 Quién reserva*
+  celeste, *🍽 Menús* dorado y *💵 El pago* verde. 533px.
+- **Cotizar** (`Seccion`, pasos 2, 4 y 5): las secciones ya tenían su tono en
+  el marco y el título de color; ahora el título va en su ficha rellena. Los
+  pasos 2 y 4 suben 2px (582 y 667; el 4 ya estaba anotado en `NO_CABEN`).
+- **Recepción**: los tres marcadores de arriba con su color —llegaron verde,
+  por llegar dorado, no vinieron rojo—, con marco de 2px y fondo teñido. Las
+  tarjetas no cambian: ya van en verde las que llegaron.
+- **Estadísticas** (reservas y equipo): cada bloque con su banda —*Cuánto se
+  movió* celeste, *Si vinieron* ámbar, *La plata* verde, *De dónde y cómo*
+  morado; *Lo que costó el equipo* morado, *Por puesto* añil, *Ventas, costo y
+  propinas* verde—.
+- **Los links personales** (`mi/[token]`, sin JavaScript): los títulos son
+  bandas —*Por trabajar* celeste, *Lo que te pagaron* verde, *Día por día*
+  morado (añil en un colaborador), *Tus semanas* añil, *Evento por evento*
+  rosado—.
+- **La Bitácora no se toca** (lo dijo el cliente).
+- **`VENTANAS_SOLO_FINAL=1`** corre solo el tramo final de `ventanas.mjs` (los
+  otros anchos, la ficha de un cliente y Cotizaciones como vendedora).
+- **Lecturas, permisos y columnas**: nada.
+
 ## Cada sección, su color: tandas 3 y 4 (2026-12-02)
 
 El cliente dijo *"hazlo por todas las tandas"*.

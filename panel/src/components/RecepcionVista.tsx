@@ -252,10 +252,10 @@ export default function RecepcionVista() {
       <div className="sticky top-0 z-10 -mx-5 mt-2 bg-tinta px-5 pb-2 pt-2 shadow-sm lg:flex lg:items-stretch lg:gap-2">
       <div className="grid grid-cols-3 gap-2 lg:flex-1">
         {([
-          [`${llegaron}/${esperadas}`, 'personas llegaron', 'text-verde-texto'],
-          [String(porLlegar), porLlegar === 1 ? 'reserva por llegar' : 'reservas por llegar', 'text-oro'],
-          [String(noVinieron), noVinieron === 1 ? 'no vino' : 'no vinieron', 'text-rojo-texto']
-        ] as const).map(([n, que, color]) => (
+          [`${llegaron}/${esperadas}`, 'personas llegaron', 'text-verde-texto', 'border-verde-fuerte/70 bg-verde/[0.10]'],
+          [String(porLlegar), porLlegar === 1 ? 'reserva por llegar' : 'reservas por llegar', 'text-oro', 'border-oro/70 bg-oro/[0.10]'],
+          [String(noVinieron), noVinieron === 1 ? 'no vino' : 'no vinieron', 'text-rojo-texto', 'border-rojo-fuerte/60 bg-rojo/[0.07]']
+        ] as const).map(([n, que, color, marco]) => (
           // **Más bajos** (2026-11-13): el número y su palabra en la misma
           // línea. Antes cada uno ocupaba dos y la franja fija de arriba se
           // comía un cuarto de la pantalla del celular.
@@ -264,8 +264,8 @@ export default function RecepcionVista() {
           // salía de su marco): a 393px *9/28 personas llegaron* no cabía
           // lado a lado en un tercio de la pantalla y se salía 2px de su
           // casilla (8px a 360). Desde 640px, como antes.
-          <div key={que} className="flex flex-col items-center justify-center gap-0.5 rounded-xl border border-hueso/15
-                                    bg-panel px-1.5 py-1.5 sm:flex-row sm:gap-2 sm:py-2">
+          <div key={que} className={`flex flex-col items-center justify-center gap-0.5 rounded-xl border-2 ${marco}
+                                    px-1.5 py-1.5 sm:flex-row sm:gap-2 sm:py-2`}>
             <p className={`whitespace-nowrap text-[clamp(18px,5.6vw,22px)] font-extrabold leading-none tabular-nums sm:text-[26px] ${color}`}>{n}</p>
             <p className="text-center text-[13px] leading-tight text-hueso/75 sm:text-left sm:text-[14px]">{que}</p>
           </div>

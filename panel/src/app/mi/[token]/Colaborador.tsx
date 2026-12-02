@@ -173,7 +173,7 @@ export default function VistaColaborador({ quien, extras, pagos, boletas, token,
             </div>
           )}
 
-          <h3 className="mt-7 text-[13px] font-semibold uppercase tracking-widest text-hueso/60">Día por día</h3>
+          <h3 className="mt-7 mb-2 flex min-h-[36px] items-center rounded-xl px-3 text-[14px] font-extrabold uppercase tracking-wide text-tinta bg-anil">Día por día</h3>
           {delPeriodo.length === 0 ? (
             <p className="mt-2 text-[15px] text-hueso/70">Sin días en este periodo.</p>
           ) : (
@@ -197,7 +197,7 @@ export default function VistaColaborador({ quien, extras, pagos, boletas, token,
             </ul>
           )}
 
-          <h3 className="mt-7 text-[13px] font-semibold uppercase tracking-widest text-hueso/60">Lo que te pagaron</h3>
+          <h3 className="mt-7 mb-2 flex min-h-[36px] items-center rounded-xl px-3 text-[14px] font-extrabold uppercase tracking-wide text-tinta bg-verde">Lo que te pagaron</h3>
           {recibidos.length === 0 ? (
             <p className="mt-2 text-[15px] text-hueso/70">Nada registrado en este periodo.</p>
           ) : (
