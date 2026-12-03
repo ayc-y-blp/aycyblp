@@ -755,9 +755,10 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
           {estrena && (
             /* **El mes, en su banda** (2026-12-02, regla *cada sección, su
                color*): antes era una línea fina con el mes en gris chico. En
-               café desde el 2026-12-03: la semana pasó a llevar su banda dorada
-               y las dos no pueden ser del mismo color. */
-            <BandaGrupo tono="cafe" icono="📅" className={`mb-3 rounded-xl lg:mb-2 ${i > 0 ? 'mt-8 lg:mt-5' : ''}`}
+               morado y la semana en celeste desde el 2026-12-03 (regla del
+               cliente: las secciones no usan el dorado ni el café, que son de
+               los botones), como el mes y su caja en Turnos. */
+            <BandaGrupo tono="morado" icono="📅" className={`mb-3 rounded-xl lg:mb-2 ${i > 0 ? 'mt-8 lg:mt-5' : ''}`}
               titulo={`${mesEnPalabras(mes)} · ${((n) => `${n} ${n === 1 ? 'día' : 'días'}`)(diasVisibles.filter((d) => mesDe(d.fecha) === mes).length)}`} />
           )}
 
@@ -768,8 +769,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
               lo que agrupa: una grilla corrida bajo un título de mes no dice
               dónde termina un fin de semana y empieza el otro. */}
           <div
-            className={`mb-4 rounded-lg p-3 lg:mb-3 lg:p-2 ${TONO_SECCION.oro.caja}`}>
-            <div className={`${CABEZA_SEMANA} ${TONO_SECCION.oro.cabeza}`}>
+            className={`mb-4 rounded-lg p-3 lg:mb-3 lg:p-2 ${TONO_SECCION.cielo.caja}`}>
+            <div className={`${CABEZA_SEMANA} ${TONO_SECCION.cielo.cabeza}`}>
               <strong className={FECHA_SEMANA}>
                 {rangoEnPalabras(deLaSemana.map((x) => x.fecha))}
               </strong>
@@ -781,7 +782,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
                   abajo, y la línea sirve más para avisar. Ver
                   `lineaDeSemana()`. */}
               {resumen.avisos.map((a) => (
-                /* Sobre la banda dorada, con su fondo propio para que se lea. */
+                /* Sobre la banda de color, con su fondo propio para que se lea. */
                 <span key={a.texto} className="rounded-full bg-panel">
                   <span className={`inline-flex items-center rounded-full border px-2 py-0.5
                                 text-[13px] font-semibold ${TONO[a.tono]}`}>
@@ -818,7 +819,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
                       onCotizado={cotizado[d.fecha]?.length ? () => setVerCotizado((v) => (v === d.fecha ? '' : d.fecha)) : undefined}
                       onEditar={() => setEditando(d)}
                       onPlanificar={() => setPlanificando({ fecha: d.fecha, personas: d.tomadas,
-                        preparacion: esPreparacion({ conEquipo: true, abierto: !d.bloqueada, personas: d.tomadas }) })} />
+                        preparacion: esPreparacion({ conEquipo: true, abierto: !d.bloqueada, personas: d.tomadas }) })}
+                      onPlegar={() => alternarDia(d.fecha)} />
                     <button type="button" onClick={() => alternarDia(d.fecha)} aria-expanded
                       className="flex min-h-[40px] w-full items-center justify-center rounded-lg border-2 border-oro/60 text-[14px] font-semibold text-oro">
                       ▴ Plegar el día

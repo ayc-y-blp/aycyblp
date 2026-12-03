@@ -635,7 +635,8 @@ export default function CotizacionesVista() {
       </button>
     );
   };
-  const tarjeta = (f: string, reservarCupo = false) => {
+  /** `onPlegar`: en el celular, con el día abierto, tocar arriba lo pliega (2026-12-03). */
+  const tarjeta = (f: string, reservarCupo = false, onPlegar?: () => void) => {
     const delDia = agrupar(porDia.get(f) ?? []);
     const vivas = delDia.filter((p) => cuentaComoPosible(p, hoy));
     /**
@@ -670,7 +671,11 @@ export default function CotizacionesVista() {
           className="tecla flex flex-1 flex-col items-stretch gap-3 rounded text-left lg:gap-1.5">
           {/* En una línea también con *HOY* y *EXCLUSIVO* (2026-11-22), como
               en Reservas: ver `TarjetaDia`. */}
-          <span data-linea-fecha className="flex w-full items-center justify-between gap-2 lg:gap-1">
+          {/* Con `onPlegar`, tocar la línea de la fecha pliega el día; lo demás
+              de la tarjeta sigue abriendo sus cotizaciones. */}
+          <span data-linea-fecha title={onPlegar ? 'Plegar el día' : undefined}
+            onClick={onPlegar ? (e) => { e.stopPropagation(); onPlegar(); } : undefined}
+            className={`flex w-full items-center justify-between gap-2 lg:gap-1 ${onPlegar ? '-m-1 w-[calc(100%+0.5rem)] rounded-lg p-1 active:bg-hueso/10' : ''}`}>
             <FechaDia fecha={f} />
             {/* El punto y su palabra debajo, como en los demás calendarios. */}
             {occ ? <PuntoDia d={occ} enLinea /> : <PuntoYPalabra {...palabra} enLinea />}
@@ -1071,7 +1076,7 @@ export default function CotizacionesVista() {
                 {celular
                   ? c.dias.map((f) => (diasAbiertos.has(f) ? (
                     <div key={f} className="flex flex-col gap-1">
-                      {tarjeta(f)}
+                      {tarjeta(f, false, () => { alternarDia(f); if (diaAbierto === f) setDiaAbierto(null); })}
                       <button type="button" onClick={() => { alternarDia(f); if (diaAbierto === f) setDiaAbierto(null); }} aria-expanded
                         className="flex min-h-[40px] w-full items-center justify-center rounded-lg border-2 border-oro/60 text-[14px] font-semibold text-oro">
                         ▴ Plegar el día

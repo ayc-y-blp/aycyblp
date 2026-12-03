@@ -117,3 +117,11 @@ responde, se revierte primero y se investiga después.
    `panel-playstation`; si es un sitio público, `sitio-elegante`.
 5. Anotar qué es público y qué no, antes del primer commit: un repo público
    lo lee cualquiera.
+
+## Lo pedido llega a todas las vistas del mismo patrón (2026-12-03)
+
+Cuando el cliente pide un cambio de cómo se ve, se busca cada pantalla que usa
+el mismo patrón y se cambia ahí también, en el mismo PR, **sin preguntar de
+nuevo**. Se pregunta solo si el patrón no es de verdad el mismo. El cliente:
+*"¿cuántas veces tengo que repetir las cosas?"*.
+

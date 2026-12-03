@@ -196,3 +196,14 @@ es lo que queda en la bitácora.
 - [ ] ¿Se parece a otra pantalla? ¿Se llevó el cambio a sus parecidos?
 - [ ] ¿Hay plata? ¿Quién la confirma?
 - [ ] Capturas y link de la preview al cliente; **preguntar antes de mergear**.
+
+## Reglas del 2026-12-03
+
+- **El dorado y el café son de los botones**: una sección, una caja de semana o
+  una banda de mes lleva un color propio de la paleta (celeste, añil, morado,
+  rosado, verde), nunca el dorado ni el café ni un tono parecido.
+- **Una tarjeta que se despliega se pliega tocando su cabeza** (la línea de la
+  fecha o del nombre); el botón *▴ Plegar* sigue al pie.
+- **Lo que el cliente pide de cómo se ve se lleva sin preguntar a todas las
+  vistas con el mismo patrón**, en el mismo PR.
+
