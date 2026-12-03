@@ -1236,15 +1236,19 @@ vez de foto.
   ecuestre, cabalgatas, castillo inflable y pintacaritas*. Sus llaves se
   sacaron de los diccionarios y la frase nueva lleva su traducción. Se
   rehicieron los PDF del dossier y de socios.
-- **Quedan cinco actividades**: en el computador van las cinco en una fila
-  (`repeat(5,1fr)` en `.tiles` y `.fam-grid`). **Entre 761 y 999px van de a
-  tres**, y la quinta ocupa dos columnas con la foto en 8:3, para que la
-  segunda fila no deje un hueco y la foto mida lo mismo de alto que sus
-  vecinas. En el celular, el carrusel no cambia.
+- **Quedan cinco actividades, en una sola fila desde 761px**
+  (`repeat(5,1fr)` en `.tiles` y `.fam-grid`), cada una de su ancho. Lo
+  pidió el cliente al ver la primera versión, que entre 761 y 999px las
+  ponía de a tres con la quinta estirada: *"en el compu déjalos mejor en una
+  línea y solo con 5… no agrandar"*. En ese tramo las tarjetas usan las
+  medidas compactas de 1000px (el margen de adentro y el alto de la foto);
+  esas reglas van **después** de las de base en la hoja, o las pisan. En el
+  celular, el carrusel no cambia.
 - **"Por ahora"**: para devolverla, se repone la tarjeta (mejor con foto) y
   se vuelve a seis columnas, en `site.css` y en el `<style>` de cada landing.
-- **Comprobado** a 1262×573, 900×700 y 393×740, en español e inglés: nada se
-  sale de lado y la sección sigue cabiendo en el notebook del cliente.
+- **Comprobado** a 1262×573, 1222×451, 900×700, 770×600 y 393×740, en
+  español, inglés y portugués: nada se sale de lado y la sección sigue
+  cabiendo en el notebook del cliente.
 
 ### El título de los bloques foto + texto, más grande en el computador (2026-11-23)
 
