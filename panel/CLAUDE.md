@@ -333,6 +333,13 @@ mensaje/tarea"*.
 - **Lo pagado es solo lo de comisión**, en la pestaña y desde ahora también en
   el link personal (antes el link contaba cualquier pago a ese nombre): lo mismo
   que cuenta *Vendedores*.
+- **El acceso, en la fila de los pendientes** (el mismo día, lo pidió el
+  cliente con una foto: *"tiene que estar en un lugar más destacado"*; eligió
+  con alternativas *"en la misma fila de pendientes"*): ***💰 Mis ventas →***,
+  un botón rosado del mismo tamaño que *🔔 Pendientes de Reservas · de
+  Cotizaciones* (`BOTON_PENDIENTES`), al lado de ellos. Abre la pestaña y baja
+  hasta ella; apretado queda relleno. **Ya no va entre las pestañas**, para no
+  estar dos veces.
 - **Los pendientes van arriba**: *🔔 Pendientes de Reservas · de Cotizaciones*
   (y, para pagos, los casilleros de por pagar) quedan bajo la banda de *Mi
   panel*, y la caja *Escribir* debajo, antes de las pestañas.

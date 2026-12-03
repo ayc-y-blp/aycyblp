@@ -1187,6 +1187,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   (03-12-2026, lo marcó el cliente con una captura; eligió el encuadre C): en
   Actividades y en los tres landings. Ver `CLAUDE.md`, "La foto del show en la
   tarjeta de actividades".
+- ***💰 Mis ventas*, en la fila de los pendientes** (03-12-2026, lo pidió el
+  cliente: *"tiene que estar en un lugar más destacado"*): un botón rosado al
+  lado de *🔔 Pendientes de Reservas · de Cotizaciones*, y ya no entre las
+  pestañas. PR #446. Ver `panel/CLAUDE.md`, "*💰 Mis ventas* en *Mi panel*".
 - **Con liquidación, sin caja del documento** (03-12-2026, lo pidió el
   cliente: *"esa sección solo sirve ahora en boleta y factura"*): la caja
   *📄 Liquidación · Comisión imponible* ya no sale en el link personal, en

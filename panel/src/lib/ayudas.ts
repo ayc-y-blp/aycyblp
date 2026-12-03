@@ -411,7 +411,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Cada una lleva debajo su hilo: lo que se fueron diciendo. La libreta se pone al día sola: al volver a la pestaña y cada dos minutos.',
       'Las pestañas dicen qué mirar. Para mí: lo que te toca ahora, también un aviso que no has visto y una tarea tuya en la que te '
       + 'escribieron. Lo que mandé: lo tuyo que espera a otro. Avisos: los que siguen vigentes. Mis notas. Hecho: lo cerrado.',
-      'Si vendes, 💰 Mis ventas trae lo mismo de tu link personal: tu trato, lo que ganaste en el mes o la semana, tu comisión '
+      'Si vendes, 💰 Mis ventas —arriba, al lado de los pendientes— trae lo mismo de tu link personal: tu trato, lo que ganaste en el mes o la semana, tu comisión '
       + 'posible y garantizada, tu boleta o tu factura, evento por evento, lo que te pagamos y, en Lo que viene, los eventos que '
       + 'faltan por pagar. Sale de tu ficha de Vendedores, la misma con que te pagan.',
       'Una tarea a un rol entero (todos los encargados de turno, por ejemplo) la cierra el primero que la hace, y '

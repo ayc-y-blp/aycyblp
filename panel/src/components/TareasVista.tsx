@@ -278,6 +278,22 @@ export default function TareasVista() {
         {puede(d.yo.rol as Rol, 'presupuestos') && (
           <AccesoPendientes href="/presupuestos?pendientes=1" donde="Cotizaciones" cuenta={cuentas?.cotizaciones} />
         )}
+        {/* **💰 Mis ventas, en la fila de los pendientes** (2026-12-03, lo
+            pidió el cliente: *"tiene que estar en un lugar más destacado"*,
+            *"en la misma fila de pendientes"*): el mismo tamaño, en rosado.
+            Abre la pestaña de abajo y baja hasta ella; ya no está entre las
+            pestañas, así no va dos veces. */}
+        {ventas?.vende && !elegida && (
+          <button type="button" data-acceso-ventas aria-pressed={pestana === 'ventas'}
+            onClick={() => {
+              elegir('ventas');
+              requestAnimationFrame(() => document.querySelector('[role="tabpanel"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+            }}
+            className={`${BOTON_PENDIENTES} border-rosa-fuerte ${pestana === 'ventas' ? 'bg-rosa text-tinta ring-2 ring-oro/60' : 'bg-rosa/[0.12] text-rosa-texto'}`}>
+            <span aria-hidden>💰</span> Mis ventas
+            <span aria-hidden className="text-[13px] opacity-70">{pestana === 'ventas' ? '▾' : '→'}</span>
+          </button>
+        )}
       </div>
 
       {/* Escribir, sin ventana (2026-12-02), **debajo de los pendientes**
@@ -292,7 +308,7 @@ export default function TareasVista() {
           rellena de su color —el mismo de la banda de abajo—; el número de
           *Para mí*, en rojo si hay algo. */}
       <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Qué mirar" data-pestanas>
-        {PESTANAS.map((x) => (
+        {PESTANAS.filter((x) => x.id !== 'ventas').map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={x.id === actual.id} onClick={() => elegir(x.id)}
             className={`tecla flex min-h-[44px] items-center gap-2 rounded-xl border-[3px] px-3 text-[15px] font-bold ${x.id === actual.id
               ? `${TONO_PESTANA[x.tono]} text-tinta` : 'border-hueso/30 bg-panel hover:border-oro/60'}`}>
