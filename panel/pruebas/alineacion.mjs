@@ -284,6 +284,10 @@ export async function revisarEspacio(page) {
         // **Salvo `display: contents`** (2026-12-03): no tiene caja, aunque su
         // borde siga escrito (`MarcoVer` en el computador): se mira lo de adentro.
         if (s.display !== 'contents' && (parseFloat(s.borderTopWidth) > 0 || parseFloat(s.borderBottomWidth) > 0)) return suma(n.getBoundingClientRect());
+        // **Una banda rellena también** (2026-12-03, la cabeza de la semana):
+        // un fondo pleno, sin borde, es una franja de lado a lado.
+        const fondo = s.backgroundColor.match(/[\d.]+/g);
+        if (s.display !== 'contents' && fondo && (fondo.length < 4 || +fondo[3] >= 0.5) && n.getBoundingClientRect().height <= 64) return suma(n.getBoundingClientRect());
         for (const h of n.childNodes) camina(h);
       };
       camina(el);
