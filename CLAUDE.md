@@ -160,6 +160,15 @@ más abajo; esto es la lista para revisar.
   - **Lo que se usa en terreno no esconde nada**: un toque abre lo que hay que
     ver, sin pasos ni menús de más. En la duda, gana lo que se entiende sin
     capacitación.
+  - **Cada nivel en su lugar, no un bloque** (2026-12-03, lo pidió el cliente
+    con una foto del calendario: *"botones que funcionan para distintas
+    funciones y distintos niveles de filtración, pero están todos juntos como
+    en un bloque… no puede ser así un bloque de datos que solo te complica la
+    vista"*). Arriba de una pantalla del celular, **la acción, la vista y los
+    filtros, y la información son tres cosas distintas y se ven distintas**: la
+    acción principal grande; las vistas y los filtros juntos en su propio marco,
+    con su nombre y más chicos que una acción; y lo informativo (*al día*, el
+    rango, un link) en una línea chica o en su `?`. Lo que se usa poco se pliega.
   - Antes de cerrar un cambio, **una captura del celular** de cada pantalla
     que toca, mirada con esta vara.
 - **Se juega como un videojuego, y cada sección tiene su color** (regla del

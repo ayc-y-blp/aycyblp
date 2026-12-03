@@ -30,6 +30,15 @@ revisan antes de cada cambio en esta carpeta.
   - **Lo que se usa en terreno no esconde nada**: un toque abre lo que hay que
     ver, sin pasos ni menús de más. En la duda, gana lo que se entiende sin
     capacitación.
+  - **Cada nivel en su lugar, no un bloque** (2026-12-03, lo pidió el cliente
+    con una foto del calendario: *"botones que funcionan para distintas
+    funciones y distintos niveles de filtración, pero están todos juntos como
+    en un bloque… no puede ser así un bloque de datos que solo te complica la
+    vista"*). Arriba de una pantalla del celular, **la acción, la vista y los
+    filtros, y la información son tres cosas distintas y se ven distintas**: la
+    acción principal grande; las vistas y los filtros juntos en su propio marco,
+    con su nombre y más chicos que una acción; y lo informativo (*al día*, el
+    rango, un link) en una línea chica o en su `?`. Lo que se usa poco se pliega.
   - Antes de cerrar un cambio, **una captura del celular** de cada pantalla
     que toca, mirada con esta vara.
 - **Se juega como un videojuego, y cada sección tiene su color** (regla del
@@ -347,6 +356,18 @@ que valga en **las tres vistas**.
   *Mi panel* (de a dos), los accesos a los pendientes y *💰 Mis ventas* (cada
   uno a todo el ancho) y *Catálogo · Promociones · Otras empresas* en
   *Productos*.
+- **Cada nivel en su lugar, arriba de cada pantalla** (el mismo día, con otra
+  foto del calendario; eligió *tres zonas* y llevarlo a las demás pantallas en
+  el mismo PR). En el celular: **arriba la acción** (*🔔 Pendientes* y el botón
+  relleno a todo el ancho), **en el medio un marco con nombre**
+  (`MarcoVer`: *Ver*, *Filtrar*, *Buscar y filtrar*) con el periodo y los
+  filtros, cada fila repartiendo el ancho, y **abajo lo informativo y lo que se
+  usa poco**, chico (*Al día ↻*, el rango, *+ Agregar fecha*, *📊
+  Estadísticas*, *Exportar CSV*). En el calendario de Reservas, la página del
+  día, Cotizaciones y Clientes. `MarcoVer` usa `lg:contents`: en el computador
+  no existe y todo queda en su fila, como estaba. En Cotizaciones la fila del
+  computador es otra (`hidden lg:contents`) y el celular tiene la suya, con los
+  mismos botones. *Mi panel* ya iba así.
 - **Lecturas, permisos y columnas**: nada. **Ayuda**: el `?` del calendario.
 
 ## A dónde se entra y a dónde se vuelve (2026-12-03)

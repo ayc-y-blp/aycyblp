@@ -48,6 +48,7 @@ import { personasEnLaMesa, cuantosAgregados, opcionesParaAgregar, mesasDelDia, p
 import { partesMarca, firmaPago } from '@/lib/plata';
 import { leerCobroLocal, fraseCobro } from '@/lib/cobroLocal';
 import FiltroOrigen from './FiltroOrigen';
+import MarcoVer from './MarcoVer';
 import { QUE_RESERVAS, origenDeReserva, type Tipo } from '@/lib/estadisticas';
 
 /** La palabra del filtro de origen: *🛒 Shopify*, *✍ A mano*, *🤝 Cotización*. */
@@ -1788,38 +1789,53 @@ export default function DayView(
           *Agregar reserva*, y dos rellenos es no tener ninguno. */}
       {/* **Reservas, con su banda** (2026-12-02, regla *cada sección, su color*). */}
       <BandaGrupo tono="oro" icono="📋" titulo="Reservas del día" cuantos={delDia.length} className="mt-4 rounded-xl" />
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        {(['todas','pagadas','abonadas','sinPagar'] as Filtro[]).map((f) => (
-          <button key={f} onClick={() => setFiltro(f)}
-            aria-pressed={filtro === f}
-            className={`boton rounded-full ${filtro === f
-              ? 'border-oro bg-oro/15 font-semibold text-oro' : ''}`}>
-            {{ todas: 'Todas', pagadas: 'Pagadas', abonadas: 'Abonadas', sinPagar: 'Sin pagar' }[f]}
-          </button>
-        ))}
-        {/* **Mías** (2026-11-12, lo pidió el cliente): de un toque, solo las
-            que anotó o vendió esta cuenta. Se suma al filtro del pago. */}
-        <BotonMias cuantas={cuantasMias} elegido={soloMias} onClick={() => setSoloMias((v) => !v)} />
-        {/* **De dónde viene** (2026-11-23): los mismos nombres de Estadísticas
-            (`QUE_RESERVAS`). Como *Mías*, se aprieta para filtrar y otra vez
-            para soltar, con cuántas hay; el que no tiene ninguna, apagado. */}
-        <FiltroOrigen className="lg:border-l-2 lg:border-hueso/15 lg:pl-2"
-          cuentas={Object.fromEntries((['shopify', 'mano', 'cotizacion'] as const).map((k) => [k, delDia.filter((r) => dondeViene(r) === k).length]))}
-          elegido={deDonde} onElegir={setDeDonde} />
-        <span className="flex-1" />
+      {/* **En el celular, cada nivel en su lugar** (2026-12-03, regla del
+          cliente: *"no puede ser así un bloque de datos que solo te complica
+          la vista"*): *Agregar reserva* arriba, a todo el ancho; los filtros
+          juntos en su marco (`MarcoVer`), cada fila con su nombre y
+          repartiendo el ancho; *Exportar CSV*, que casi no se usa, chico al
+          final. En el computador, la misma fila de siempre. */}
+      <div className="mt-2 flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
+        <MarcoVer titulo="Filtrar" className="order-2 lg:order-none">
+          <span className="px-1 text-[13px] text-hueso/70 lg:hidden">Pago</span>
+          <div className="grid grid-cols-4 gap-1.5 lg:contents">
+            {(['todas','pagadas','abonadas','sinPagar'] as Filtro[]).map((f) => (
+              <button key={f} onClick={() => setFiltro(f)}
+                aria-pressed={filtro === f}
+                className={`boton !px-1 rounded-full lg:!px-3 ${filtro === f
+                  ? '!border-oro !bg-oro/25 font-semibold !text-oro' : ''}`}>
+                {{ todas: 'Todas', pagadas: 'Pagadas', abonadas: 'Abonadas', sinPagar: 'Sin pagar' }[f]}
+              </button>
+            ))}
+          </div>
+          {/* **Mías** (2026-11-12, lo pidió el cliente): de un toque, solo las
+              que anotó o vendió esta cuenta. Se suma al filtro del pago. */}
+          <div className="flex flex-col [&>button]:w-full lg:contents lg:[&>button]:w-auto">
+            <BotonMias cuantas={cuantasMias} elegido={soloMias} onClick={() => setSoloMias((v) => !v)} />
+          </div>
+          <span className="px-1 text-[13px] text-hueso/70 lg:hidden">De dónde viene</span>
+          {/* **De dónde viene** (2026-11-23): los mismos nombres de Estadísticas
+              (`QUE_RESERVAS`). Como *Mías*, se aprieta para filtrar y otra vez
+              para soltar, con cuántas hay; el que no tiene ninguna, apagado. */}
+          <FiltroOrigen className="lg:border-l-2 lg:border-hueso/15 lg:pl-2"
+            cuentas={Object.fromEntries((['shopify', 'mano', 'cotizacion'] as const).map((k) => [k, delDia.filter((r) => dondeViene(r) === k).length]))}
+            elegido={deDonde} onElegir={setDeDonde} />
+        </MarcoVer>
+        <span className="hidden flex-1 lg:order-none lg:block" />
         {/* **Del tamaño de los demás botones de la página, por lo menos**
             (2026-12-01, lo pidió el cliente con una foto: *Agregar reserva* se
-            veía más chico que *Planificar equipo*): 44px y letra de 15px. */}
-        <button onClick={exportar} className="boton !min-h-[44px] !px-4 !text-[15px]">Exportar CSV</button>
+            veía más chico que *Planificar equipo*): 44px y letra de 15px. En el
+            celular, chico y al final. */}
+        <button onClick={exportar} className="boton order-3 self-start lg:order-none lg:!min-h-[44px] lg:!px-4 lg:!text-[15px]">Exportar CSV</button>
         {conAnotar ? (
           <button onClick={() => { setEditando(null); setCreando(true); }}
             disabled={diaCerrado && !puedeCorregir}
-            className="boton boton-relleno !min-h-[44px] !px-5 !text-[16px] !font-bold">
+            className="boton boton-relleno order-1 !min-h-[48px] !px-5 !text-[16px] !font-bold lg:order-none lg:!min-h-[44px]">
             Agregar reserva
           </button>
         ) : conReservas && conPresupuestos && (
           // El vendedor cotiza este día; la reserva nace al ganarla.
-          <a href={`/presupuestos?cotizar=${fecha}`} className="tecla boton boton-relleno">
+          <a href={`/presupuestos?cotizar=${fecha}`} className="tecla boton boton-relleno order-1 lg:order-none">
             + Cotizar este día
           </a>
         )}

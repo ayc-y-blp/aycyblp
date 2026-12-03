@@ -32,6 +32,9 @@ Lo que se puede medir, se mide con una prueba y no con la memoria.
   note y letra a `/80` o más; el elegido va relleno de su color. Una fila de
   botones hermanos no deja uno solo en el renglón de abajo: cede el número o una
   palabra, o se reparten el ancho. Se mira con una captura a 393px.
+- **En el celular, cada nivel en su lugar** (2026-12-03): la acción principal,
+  las vistas y filtros (juntos, en su marco con nombre, más chicos) y lo
+  informativo (una línea chica o su `?`) no van apilados como un solo bloque.
 
 - **Se juega como un videojuego, y cada sección tiene su color.** *Videojuego*
   es **cómo se usa**, no cómo se ve: agregar, editar y cambiar algo se hace ahí

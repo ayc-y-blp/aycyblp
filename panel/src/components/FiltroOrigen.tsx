@@ -11,7 +11,7 @@ type Origen = Exclude<Tipo, 'todo'>;
  *
  * **En el celular, los tres en una fila** (2026-12-03, lo marcó el cliente con
  * una foto: *"los filtros Shopify, mano, etc. se ordenan en 2 filas en el
- * celular"*): se reparten el ancho y el número baja bajo el nombre, en vez de
+ * celular"*): se reparten el ancho, con el número al lado del nombre, en vez de
  * dejar *Cotización* sola en el renglón de abajo. El elegido va relleno.
  */
 export default function FiltroOrigen({ cuentas, elegido, onElegir, className = '' }: {
@@ -29,7 +29,7 @@ export default function FiltroOrigen({ cuentas, elegido, onElegir, className = '
         return (
           <button key={k} type="button" aria-pressed={es} disabled={!n && !es}
             onClick={() => onElegir(es ? '' : k as Origen)}
-            className={`boton min-w-0 !flex-col !gap-0 rounded-2xl !px-1 sm:!flex-row sm:!gap-1.5 sm:rounded-full sm:!px-3
+            className={`boton min-w-0 !gap-1 rounded-full !px-1 sm:!gap-1.5 sm:!px-3
                         disabled:opacity-50 ${es ? '!border-oro !bg-oro/25 font-semibold !text-oro' : ''}`}>
             <span>{t}</span> <span className={`tabular-nums ${es ? '' : 'text-hueso/70'}`}>{n}</span>
           </button>

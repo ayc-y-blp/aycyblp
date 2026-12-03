@@ -20,6 +20,7 @@ import ReservaForm from './ReservaForm';
 import DiaEditor from './DiaEditor';
 import TarjetaDia from './TarjetaDia';
 import FiltroOrigen from './FiltroOrigen';
+import MarcoVer from './MarcoVer';
 import DiaCompacto from './DiaCompacto';
 import CotizadoDelDia from './CotizadoDelDia';
 import type { FilaCotizada } from '@/lib/cotizadoDelDia';
@@ -499,8 +500,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
       {/* **En el computador, *Al día* va en la fila de los botones**
           (2026-11-21, el computador más compacto: eran tres filas —esta, la
           frase y los botones— antes de la primera semana). En el celular
-          sigue acá, en su fila. */}
-      <div className="lg:hidden"><BarraAlDia {...alDia} /></div>
+          sigue acá, en su fila. **Desde el 2026-12-03 baja a la línea de
+          información, abajo** (regla *cada nivel en su lugar*). */}
       {/* Quien sube el cupo lo ve en la bandeja, con *Ampliar* de un toque;
           los demás roles, el aviso de siempre. */}
       {!conCupo && <AvisoSobrecupo dias={sobrecupo} />}
@@ -545,19 +546,6 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
       </BotonPendientes>
       </div>
       {conAvisos && <AvisosRecepcion reservas={reservas} />}
-      {/* En el computador la frase no va: *toca un día* lo dice el `?`, y el
-          rango con su enlace pasa a la fila de los botones. */}
-      <p className="text-hueso/60 text-sm mb-6 lg:hidden">
-        Toca un día para abrirlo.{' '}
-        {periodo.modo === 'viene' && <>
-          {dias.length > 0 && (
-            <span className="text-hueso/40">
-              {dias.length} días, hasta {enPalabras(dias[dias.length - 1].fecha)}.{' '}
-            </span>
-          )}
-          <a href="/config" className="text-oro hover:underline">Cambiar el rango</a>.
-        </>}
-      </p>
 
       {/* También está en la vista de cada día, pero ahí hay que entrar
           primero. Una reserva que llega por teléfono se anota sin saber
@@ -567,16 +555,16 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
           el ancho y los otros dos lado a lado, en vez de *Estadísticas* solo
           en el renglón de abajo. */}
       <div className="mb-6 lg:mb-3">
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3 [&>*:last-child:nth-child(even)]:col-span-2">
+      <div className="flex flex-wrap gap-3 [&>*:first-child]:w-full lg:[&>*:first-child]:w-auto">
         {puede(rol as Rol, 'anotar') ? (
           <button onClick={() => setCreando(true)}
-            className="boton boton-relleno col-span-2 min-h-[48px] text-[15px] lg:min-h-[44px]">
+            className="boton boton-relleno min-h-[48px] text-[15px] lg:min-h-[44px]">
             Agregar reserva
           </button>
         ) : puede(rol as Rol, 'presupuestos') && (
           // **El vendedor no anota directo** (2026-11-12, lo pidió el
           // cliente): su reserva pasa por Cotizaciones y nace al ganarla.
-          <span className="col-span-2 flex flex-wrap items-center gap-3">
+          <span className="flex flex-wrap items-center gap-3">
             <a href="/presupuestos" className="tecla boton boton-relleno min-h-[48px] text-[15px] lg:min-h-[44px]">
               + Cotizar una reserva
             </a>
@@ -585,15 +573,17 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             </span>
           </span>
         )}
+        {/* En el celular, *Agregar fecha* y *Estadísticas* van abajo, en la
+            línea de información (regla *cada nivel en su lugar*). */}
         {conDias && (
           <button onClick={() => setAgregandoFecha(true)}
-            className="boton">
+            className="boton hidden lg:inline-flex">
             Agregar fecha
           </button>
         )}
         {/* **Las estadísticas** (2026-11-19): operaciones hacia arriba, solo mirar. */}
         {puedeVer(rol as Rol, 'estadisticas', gerencia) && (
-          <a href="/estadisticas" className="tecla boton inline-flex items-center">📊 Estadísticas</a>
+          <a href="/estadisticas" className="tecla boton hidden items-center lg:inline-flex">📊 Estadísticas</a>
         )}
         {/* **En el computador, *Al día* a la derecha de los botones**
             (2026-11-24): con el marco del periodo, en la fila de los filtros
@@ -608,10 +598,13 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             los botones no cabían todos. */}
         <div className="mt-3 flex flex-wrap items-center gap-2 lg:mt-2">
           {/* **El periodo** (2026-11-24): *Lo que viene* como siempre, o una
-              semana o un mes, pasados o por venir, con ◀ ▶. */}
-          <ElegirPeriodo modos={MODOS_CALENDARIO} modo={periodo.modo} onModo={elegirModo}
-            titulo={tituloPeriodo} onMover={moverPeriodo} />
-          <FiltroOrigen cuentas={porOrigen} elegido={deDonde} onElegir={setDeDonde} />
+              semana o un mes, pasados o por venir, con ◀ ▶. En el celular, con
+              los filtros en el marco *Ver* (`MarcoVer`). */}
+          <MarcoVer className="w-full">
+            <ElegirPeriodo modos={MODOS_CALENDARIO} modo={periodo.modo} onModo={elegirModo}
+              titulo={tituloPeriodo} onMover={moverPeriodo} />
+            <FiltroOrigen cuentas={porOrigen} elegido={deDonde} onElegir={setDeDonde} />
+          </MarcoVer>
           <span className="hidden flex-1 lg:block" />
           {/* Solo en el computador: el rango y *Al día*, a la derecha de los filtros. */}
           {periodo.modo === 'viene' && (
@@ -621,6 +614,25 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             </p>
           )}
         </div>
+      </div>
+
+      {/* **La línea de información, en el celular** (2026-12-03, regla *cada
+          nivel en su lugar*): *Al día* con su ↻, el rango y los botones que se
+          usan poco, chicos y juntos, debajo del marco *Ver*. */}
+      <div className="mb-4 flex flex-col gap-2 border-t border-hueso/15 pt-2 text-[14px] text-hueso/70 lg:hidden">
+        <BarraAlDia {...alDia} className="" />
+        {periodo.modo === 'viene' && dias.length > 0 && (
+          <p>{dias.length} días, hasta {enPalabras(dias[dias.length - 1].fecha)}.{' '}
+            <a href="/config" className="text-oro underline">Cambiar el rango</a></p>
+        )}
+        {(conDias || puedeVer(rol as Rol, 'estadisticas', gerencia)) && (
+          <div className="flex flex-wrap gap-2">
+            {conDias && <button onClick={() => setAgregandoFecha(true)} className="boton">+ Agregar fecha</button>}
+            {puedeVer(rol as Rol, 'estadisticas', gerencia) && (
+              <a href="/estadisticas" className="tecla boton inline-flex items-center">📊 Estadísticas</a>
+            )}
+          </div>
+        )}
       </div>
 
       {avisoPlanilla && (
