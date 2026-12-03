@@ -277,6 +277,20 @@ export default function CotizacionesVista() {
     return m;
   }, [datos, de, vendedor]);
 
+  // Los días plegados del celular: ver `lineaDia`, más abajo.
+  const [celular, setCelular] = useState(false);
+  const [diasAbiertos, setDiasAbiertos] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    const m = window.matchMedia('(max-width: 1023px)');
+    const ver = () => setCelular(m.matches);
+    ver(); m.addEventListener('change', ver);
+    return () => m.removeEventListener('change', ver);
+  }, []);
+  const alternarDia = (f: string) => setDiasAbiertos((antes) => {
+    const otro = new Set(antes);
+    if (otro.has(f)) otro.delete(f); else otro.add(f);
+    return otro;
+  });
   if (error) return <Aviso error={error} permiso={sinPermiso} />;
   if (!datos) return <p className="text-hueso/50">Cargando…</p>;
 
@@ -578,6 +592,49 @@ export default function CotizacionesVista() {
    * ningún cupo no se reserva nada. Solo con tarjetas lado a lado (desde
    * `sm`): en el celular van una debajo de la otra.
    */
+  /**
+   * **En el celular, cada día parte plegado, igual que en Reservas**
+   * (2026-12-03, lo pidió el cliente con una foto: *"¿por qué no está
+   * colapsando en cotizaciones los días? Como ya era parte de un prompt"*;
+   * eligió *igual que Reservas*). Bajo 1024px cada día es una línea —la
+   * fecha, el estado, lo reservado y lo cotizado (`lineaDia`)— y un toque
+   * abre su tarjeta con *+ Cotizar este día*; *▴ Plegar el día* la cierra. En
+   * *Lo que viene*, *Semana* y *Mes*. El computador no cambia.
+   */
+  /** La línea de un día plegado en el celular. */
+  const lineaDia = (f: string) => {
+    const vivas = agrupar(porDia.get(f) ?? []).filter((p) => cuentaComoPosible(p, hoy));
+    const mandadas = vivas.filter((p) => cuentaEnElCalendario(p, hoy));
+    const posibles = mandadas.reduce((n, p) => n + gente(p), 0);
+    const sinConfirmar = vivas.filter((p) => gruposSinConfirmarDeOtros.has(grupoDe(p))).length;
+    const occ = ocupacion.get(f);
+    const palabra = palabraDelDia(estadoDelDia.get(f));
+    return (
+      <button key={f} type="button" onClick={() => alternarDia(f)} aria-expanded={false} title="Abrir el día" data-dia-plegado
+        className={`tecla flex w-full min-w-0 flex-col gap-2 rounded-xl border-2 px-3 py-2.5 text-left
+          ${occ ? COLOR_TARJETA(occ) : 'border-hueso/40 bg-panel'} ${f === hoy ? MARCO_HOY : ''}`}>
+        <span className="flex w-full items-center justify-between gap-2">
+          <FechaDia fecha={f} chica />
+          <span className="flex items-center gap-3">
+            {occ ? <PuntoDia d={occ} enLinea="siempre" /> : <PuntoYPalabra {...palabra} enLinea="siempre" />}
+            {occ && occ.capacidad > 0 && (
+              <span className="shrink-0 text-[15px] font-bold tabular-nums">
+                <span className={occ.quedan <= 0 ? 'text-rojo-texto' : ''}>{occ.tomadas}</span>
+                <span className="text-hueso/50">/{occ.capacidad}</span>
+                <span className="ml-1 text-[13px] font-normal text-hueso/65">pers.</span>
+              </span>
+            )}
+          </span>
+        </span>
+        {(mandadas.length > 0 || sinConfirmar > 0) && (
+          <span className="flex flex-wrap gap-1.5">
+            <PastillaCotizado cotizaciones={mandadas.length} posibles={posibles} />
+            {sinConfirmar > 0 && <Pastilla tipo="alerta">✉ {sinConfirmar} sin confirmar</Pastilla>}
+          </span>
+        )}
+      </button>
+    );
+  };
   const tarjeta = (f: string, reservarCupo = false) => {
     const delDia = agrupar(porDia.get(f) ?? []);
     const vivas = delDia.filter((p) => cuentaComoPosible(p, hoy));
@@ -1010,8 +1067,18 @@ export default function CotizacionesVista() {
                 </strong>
                 {c.lunes === inicio && <MarcaAhora>esta semana</MarcaAhora>}
               </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-2 xl:grid-cols-5">
-                {c.dias.map((f) => tarjeta(f, c.dias.some((d) => (ocupacion.get(d)?.capacidad ?? 0) > 0)))}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-2 min-[1200px]:grid-cols-5">
+                {celular
+                  ? c.dias.map((f) => (diasAbiertos.has(f) ? (
+                    <div key={f} className="flex flex-col gap-1">
+                      {tarjeta(f)}
+                      <button type="button" onClick={() => { alternarDia(f); if (diaAbierto === f) setDiaAbierto(null); }} aria-expanded
+                        className="flex min-h-[40px] w-full items-center justify-center rounded-lg border-2 border-oro/60 text-[14px] font-semibold text-oro">
+                        ▴ Plegar el día
+                      </button>
+                    </div>
+                  ) : lineaDia(f)))
+                  : c.dias.map((f) => tarjeta(f, c.dias.some((d) => (ocupacion.get(d)?.capacidad ?? 0) > 0)))}
               </div>
               {franjaDelDia(c.dias)}
             </div>

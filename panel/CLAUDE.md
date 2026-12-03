@@ -372,7 +372,7 @@ que valga en **las tres vistas**.
 - **Filas que dejaban un botón suelto abajo**, repartidas: los botones de
   arriba del calendario (*Agregar reserva* a todo el ancho; *Agregar fecha* y
   *Estadísticas* lado a lado), *Tarea · Aviso · Nota para mí* y las pestañas de
-  *Mi panel* (de a dos), los accesos a los pendientes y *💰 Mis ventas* (cada
+  *Mi panel* (las tres en una fila, desde el mismo día), los accesos a los pendientes y *💰 Mis ventas* (cada
   uno a todo el ancho) y *Catálogo · Promociones · Otras empresas* en
   *Productos*.
 - **Cada nivel en su lugar, arriba de cada pantalla** (el mismo día, con otra
@@ -436,9 +436,14 @@ la vista.
   identificable, bien marcado"*), y ***🏠 Mi panel*** a su lado, **delineado**
   (borde y letra dorados; estando ahí, un anillo y ✓), para que no se confunda
   con *☰ Menú* (lo marcó el cliente con una foto: *"estos dos botones no pueden
-  ir en el mismo diseño"*). En el
-  computador sigue *Reservas* (la marca); en el celular la marca no va, para
-  que quepan los dos y el tema.
+  ir en el mismo diseño"*). **La palabra *Reservas*, que era la marca, se
+  fue** (el mismo día, lo marcó el cliente con una foto de Extras: *"aún
+  aparece la palabra reservas en una sección nada que ver"*; eligió sacarla):
+  a la portada se va con *🏠 Mi panel*.
+- **Los calendarios de Reservas y Cotizaciones, 5 días por fila desde
+  1200px** (el mismo día, lo pidió el cliente: en su notebook, de 1262px, iban
+  4 y el quinto bajaba solo; eligió *desde 1200* con capturas). Antes era desde
+  1280 (`xl:`); ahora `min-[1200px]:grid-cols-5`.
 - **Cuándo va el ☰ y cuándo las pastillas** (regla del cliente, el mismo día):
   en el celular, con **5 páginas o más** (*"celular desde 5 botón menú"*); en
   el computador, con **12 o más** (primero dijo 7, y al saber que a 1280 y
@@ -461,6 +466,35 @@ la vista.
   botón, con Escape o tocando fuera.
 - **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: ninguna
   describe la barra.
+
+## Mi panel en tres pestañas, y los días plegados de Cotizaciones (2026-12-03)
+
+Lo pidió el cliente con dos fotos del celular: *"hay que simplificar los
+filtros de tareas y mensajes. Son muchos botones y confunden"*, y *"¿por qué no
+está colapsando en cotizaciones los días? Como ya era parte de un prompt"*.
+Eligió, con alternativas, *3 pestañas* e *igual que Reservas*.
+
+- **Mi panel, tres pestañas** (`TareasVista`): ***👉 Para mí*** (lo que le toca
+  y los avisos vigentes que le llegaron, juntos, cada uno con su ícono; el
+  número rojo cuenta solo lo que falta), ***📤 Lo que mandé*** y ***📝 Mis
+  notas***. En el celular van las tres en una fila, con el nombre corto (*Para
+  mí · Mandé · Notas*). Se fueron *Avisos*, *Hecho* y *Del equipo* como
+  pestañas:
+  - **Lo hecho, al pie de cada lista**: ***✓ Ver lo hecho (N)***, plegado (lo
+    cerrado de esa pestaña: lo que era para él, lo que mandó, sus notas).
+  - ***Del equipo* y *👤 Por persona…*, en un solo botón**: ***👥 De otra
+    persona…***, con buscador; la primera opción es *Todo el equipo* (lo
+    abierto entre otros) y las demás, cada cuenta. Solo para quien ve a todos
+    (`venTodas`).
+- **El calendario de Cotizaciones en el celular** (`lineaDia` en
+  `CotizacionesVista`): bajo 1024px cada día es una línea —la fecha, el estado,
+  lo reservado (*N/M pers.*) y, si hay, la pastilla de lo cotizado y *✉ N sin
+  confirmar*— y un toque abre su tarjeta con *+ Cotizar este día*; ***▴ Plegar
+  el día*** la cierra. En *Lo que viene*, *Semana* y *Mes*. El computador no
+  cambia.
+- **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: el `?` de *Mi
+  panel*. **Ventanas**: las escenas de *Mi panel* (`tareas-hecho`,
+  `tareas-del-equipo`).
 
 ## A dónde se entra y a dónde se vuelve (2026-12-03)
 

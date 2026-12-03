@@ -98,10 +98,15 @@ export default function TareasVista() {
   const relojDeshacer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [deshaciendo, setDeshaciendo] = useState(false);
   const [persona, setPersona] = useState('');
+  const [verHecho, setVerHecho] = useState(false);
   // **Las pestañas de la libreta** (2026-12-02, etapa 2): una sola lista, y se
   // elige qué mirar. Los comentarios de 💬 ya no van en una vista aparte: son
   // hilos de estas mismas pestañas (`?ver=comentarios`, de antes, abre *Para mí*).
-  type Pestana = 'mi' | 'mande' | 'avisos' | 'notas' | 'equipo' | 'hecho' | 'ventas';
+  // **Tres pestañas** (2026-12-03, lo pidió el cliente con una foto: *"hay que
+  // simplificar los filtros de tareas y mensajes. Son muchos botones y
+  // confunden"*; eligió *3 pestañas*): *Para mí* junta tareas y avisos, lo hecho
+  // va al pie de cada lista, y *Del equipo* con *Por persona* son un solo botón.
+  type Pestana = 'mi' | 'mande' | 'notas' | 'equipo' | 'ventas';
   const [pestana, setPestana] = useState<Pestana>('mi');
   // `/tareas?ver=ventas` abre *💰 Mis ventas* (lo usan sus propios enlaces del periodo).
   useEffect(() => {
@@ -207,6 +212,7 @@ export default function TareasVista() {
     return partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}` : partes[0] ?? '';
   };
 
+  const verEquipo = persona === DEL_EQUIPO;
   const elegida = d.personas.find((p) => p.usuario === persona);
   const base = elegida ? tareasDePersona(d.tareas, elegida) : d.tareas;
   // Con una persona elegida, las pestañas se leen desde ella: lo que le toca y lo que mandó.
@@ -217,10 +223,17 @@ export default function TareasVista() {
   const paraMi = sinNotas.filter((t) => leToca(t, quien));
   // Lo que mandó y espera a otro; y lo que llegó a su rol y espera a quien lo mandó.
   const mande = sinNotas.filter((t) => !leToca(t, quien) && (laMande(t, quien) || (t.tipo === 'tarea' && esParaMi(t, quien))));
-  const avisos = sinNotas.filter((t) => t.tipo === 'aviso' && (esParaMi(t, quien) || laMande(t, quien)));
+  // *Para mí* junta lo que le toca y los avisos vigentes que le llegaron.
+  const paraMiTodo = [...paraMi, ...sinNotas.filter((t) => t.tipo === 'aviso' && esParaMi(t, quien)
+    && !laMande(t, quien) && !paraMi.includes(t))];
   const delEquipo = d.venTodas && !elegida
     ? sinNotas.filter((t) => !leToca(t, quien) && !laMande(t, quien) && !esParaMi(t, quien)) : [];
   const cerradas = base.filter((t) => !estaAbierta(t));
+  // Lo hecho, al pie de cada pestaña: lo que era para él, lo que mandó, sus notas.
+  const hechoMi = cerradas.filter((t) => t.tipo !== 'nota' && esParaMi(t, quien) && !laMande(t, quien));
+  const hechoMande = cerradas.filter((t) => t.tipo !== 'nota' && laMande(t, quien));
+  const hechoNotas = cerradas.filter((t) => t.tipo === 'nota' && laMande(t, quien));
+  const hechoEquipo = cerradas.filter((t) => t.tipo !== 'nota' && !laMande(t, quien) && !esParaMi(t, quien));
 
   // **Los comentarios de 💬, en las mismas pestañas**: al administrador le
   // tocan los nuevos y los que siguen en curso; a quien lo escribió, la
@@ -241,24 +254,23 @@ export default function TareasVista() {
     </ul>
   );
 
-  const PESTANAS: { id: Pestana; icono: string; nombre: string; tono: TonoGrupo; n?: number; rojo?: boolean; vacia: string;
-    lista: TareaVista[]; comentarios?: Comentario[] }[] = [
-    { id: 'mi', icono: '👉', nombre: elegida ? `Le toca a ${elegida.nombre}` : 'Para mí', tono: 'cielo', rojo: true,
-      n: paraMi.length + comParaMi.length, lista: paraMi, comentarios: comParaMi, vacia: 'No tienes nada pendiente.' },
-    { id: 'mande', icono: '📤', nombre: elegida ? 'Lo que mandó' : 'Lo que mandé', tono: 'morado',
-      n: mande.length + comMande.length, lista: mande, comentarios: comMande, vacia: 'Nada tuyo esperando a otro.' },
-    { id: 'avisos', icono: '📣', nombre: 'Avisos', tono: 'ambar', n: avisos.length, lista: avisos,
-      vacia: 'No hay avisos vigentes.' },
-    ...(elegida ? [] : [{ id: 'notas' as const, icono: '📝', nombre: 'Mis notas', tono: 'oro' as const, n: notas.length, lista: notas,
-      vacia: 'Tu bloc está vacío. Escribe arriba con 📝 Nota para mí.' }]),
-    ...(d.venTodas && !elegida ? [{ id: 'equipo' as const, icono: '👥', nombre: 'Del equipo', tono: 'anil' as const, n: delEquipo.length,
-      lista: delEquipo, vacia: 'Nadie tiene nada abierto entre otros.' }] : []),
-    { id: 'hecho', icono: '✓', nombre: 'Hecho', tono: 'verde', n: cerradas.length + comHechos.length, lista: cerradas,
-      comentarios: comHechos, vacia: 'Todavía no hay nada cerrado.' },
+  const PESTANAS: { id: Pestana; icono: string; nombre: string; corto: string; tono: TonoGrupo; n?: number; rojo?: boolean; vacia: string;
+    lista: TareaVista[]; comentarios?: Comentario[]; hecho: TareaVista[]; comHecho?: Comentario[] }[] = verEquipo ? [
+    { id: 'equipo', icono: '👥', nombre: 'Del equipo', corto: 'Del equipo', tono: 'anil', n: delEquipo.length, lista: delEquipo,
+      hecho: hechoEquipo, vacia: 'Nadie tiene nada abierto entre otros.' }
+  ] : [
+    { id: 'mi', icono: '👉', nombre: elegida ? `Le toca a ${elegida.nombre}` : 'Para mí', corto: elegida ? 'Le toca' : 'Para mí',
+      tono: 'cielo', rojo: true, n: paraMi.length + comParaMi.length, lista: paraMiTodo, comentarios: comParaMi,
+      hecho: hechoMi, comHecho: comHechos, vacia: 'No tienes nada pendiente.' },
+    { id: 'mande', icono: '📤', nombre: elegida ? 'Lo que mandó' : 'Lo que mandé', corto: elegida ? 'Mandó' : 'Mandé', tono: 'morado',
+      n: mande.length + comMande.length, lista: mande, comentarios: comMande, hecho: hechoMande,
+      vacia: 'Nada tuyo esperando a otro.' },
+    ...(elegida ? [] : [{ id: 'notas' as const, icono: '📝', nombre: 'Mis notas', corto: 'Notas', tono: 'oro' as const, n: notas.length,
+      lista: notas, hecho: hechoNotas, vacia: 'Tu bloc está vacío. Escribe arriba con 📝 Nota para mí.' }]),
     // **💰 Mis ventas** (2026-12-03): lo de su link personal, en rosado (el de
     // las cotizaciones). Sin número: no es una lista de pendientes.
-    ...(ventas?.vende && !elegida ? [{ id: 'ventas' as const, icono: '💰', nombre: 'Mis ventas', tono: 'rosa' as const,
-      lista: [], vacia: '' }] : [])
+    ...(ventas?.vende && !elegida ? [{ id: 'ventas' as const, icono: '💰', nombre: 'Mis ventas', corto: 'Ventas', tono: 'rosa' as const,
+      lista: [], hecho: [], vacia: '' }] : [])
   ];
   const actual = PESTANAS.find((x) => x.id === pestana) ?? PESTANAS[0];
 
@@ -307,25 +319,36 @@ export default function TareasVista() {
       {/* **Las pestañas** (2026-12-02, etapa 2): qué mirar. La elegida va
           rellena de su color —el mismo de la banda de abajo—; el número de
           *Para mí*, en rojo si hay algo. */}
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center [&>*:last-child:nth-child(odd)]:col-span-2" role="tablist" aria-label="Qué mirar" data-pestanas>
-        {PESTANAS.filter((x) => x.id !== 'ventas').map((x) => (
-          <button key={x.id} type="button" role="tab" aria-selected={x.id === actual.id} onClick={() => elegir(x.id)}
-            className={`tecla flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-[3px] px-2 text-[15px] font-bold sm:justify-start sm:px-3 ${x.id === actual.id
-              ? `${TONO_PESTANA[x.tono]} text-tinta` : 'border-hueso/30 bg-panel hover:border-oro/60'}`}>
-            <span aria-hidden>{x.icono}</span>{x.nombre}
-            {x.n !== undefined && (
-              <span className={`rounded-full px-2 text-[14px] tabular-nums ${x.rojo && x.n > 0
-                ? 'bg-rojo-fuerte text-white' : x.id === actual.id ? 'bg-tinta text-hueso' : 'bg-hueso/15'}`}>{x.n}</span>
-            )}
-          </button>
-        ))}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className={`grid gap-2 sm:flex sm:flex-wrap ${PESTANAS.filter((x) => x.id !== 'ventas').length === 3 ? 'grid-cols-3'
+          : PESTANAS.filter((x) => x.id !== 'ventas').length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}
+          role="tablist" aria-label="Qué mirar" data-pestanas>
+          {PESTANAS.filter((x) => x.id !== 'ventas').map((x) => (
+            <button key={x.id} type="button" role="tab" aria-selected={x.id === actual.id}
+              onClick={() => { elegir(x.id); setVerHecho(false); }}
+              className={`tecla flex min-h-[44px] items-center justify-center gap-1 whitespace-nowrap rounded-xl border-[3px] px-1 text-[15px] font-bold sm:justify-start sm:gap-2 sm:px-3 ${x.id === actual.id
+                ? `${TONO_PESTANA[x.tono]} text-tinta` : 'border-hueso/50 bg-panel hover:border-oro/60'}`}>
+              <span aria-hidden className="max-[400px]:hidden">{x.icono}</span>
+              <span className="sm:hidden">{x.corto}</span><span className="hidden sm:inline">{x.nombre}</span>
+              {x.n !== undefined && (
+                <span className={`rounded-full px-1.5 text-[14px] tabular-nums sm:px-2 ${x.rojo && x.n > 0
+                  ? 'bg-rojo-fuerte text-white' : x.id === actual.id ? 'bg-tinta text-hueso' : 'bg-hueso/15'}`}>{x.n}</span>
+              )}
+            </button>
+          ))}
+        </div>
+        {/* **Del equipo y Por persona, en un solo botón** (2026-12-03): lo
+            abierto entre otros, o lo de una persona. Solo para quien ve a todos. */}
         {d.venTodas && (
-          <div className="lg:ml-auto">
-            <FiltroConBuscador texto="👤 Por persona…" icono="👤" elegido={persona} nombre={elegida?.nombre}
-              cuantos={elegida ? base.length : undefined}
-              opciones={d.personas.map((p) => ({ id: p.usuario, nombre: p.nombre,
-                detalle: d.roles.find((r) => r.rol === p.rol)?.nombre }))}
-              onElegir={setPersona} onSoltar={() => setPersona('')}
+          <div className="sm:ml-auto">
+            <FiltroConBuscador texto="👥 De otra persona…" icono="👥" elegido={persona}
+              nombre={verEquipo ? 'Todo el equipo' : elegida?.nombre}
+              cuantos={elegida ? base.length : verEquipo ? delEquipo.length : undefined}
+              opciones={[{ id: DEL_EQUIPO, nombre: 'Todo el equipo', detalle: 'Lo abierto entre otros' },
+                ...d.personas.map((p) => ({ id: p.usuario, nombre: p.nombre,
+                  detalle: d.roles.find((r) => r.rol === p.rol)?.nombre }))]}
+              onElegir={(id) => { setPersona(id); setVerHecho(false); if (id === DEL_EQUIPO) elegir('equipo'); else if (pestana === 'equipo') elegir('mi'); }}
+              onSoltar={() => { setPersona(''); setVerHecho(false); if (pestana === 'equipo') elegir('mi'); }}
               etiqueta="Buscar persona" vacia="No hay cuentas activas." />
           </div>
         )}
@@ -333,9 +356,19 @@ export default function TareasVista() {
 
       <section className={`${marcoGrupo(actual.tono)} overflow-hidden`} role="tabpanel" data-pestana={actual.id}>
         <BandaGrupo tono={actual.tono} icono={actual.icono} titulo={actual.nombre} cuantos={actual.n} />
-        <div className="p-3">
+        <div className="space-y-3 p-3">
           {actual.id === 'ventas' && ventas ? <MisVentas datos={ventas} />
-            : actual.n ? tarjetas(actual.lista, actual.comentarios) : <p className="text-[15px] text-hueso/75">{actual.vacia}</p>}
+            : actual.lista.length + (actual.comentarios?.length ?? 0) ? tarjetas(actual.lista, actual.comentarios) : <p className="text-[15px] text-hueso/75">{actual.vacia}</p>}
+          {/* **Lo hecho, al pie de cada lista** (2026-12-03): plegado. */}
+          {actual.id !== 'ventas' && actual.hecho.length + (actual.comHecho?.length ?? 0) > 0 && (
+            <div className="space-y-3 border-t-2 border-hueso/20 pt-3" data-hecho>
+              <button type="button" aria-expanded={verHecho} onClick={() => setVerHecho((v) => !v)}
+                className="boton min-h-[40px] border-verde-fuerte px-3 font-semibold text-verde-texto">
+                {verHecho ? '▴ Ocultar lo hecho' : `✓ Ver lo hecho (${actual.hecho.length + (actual.comHecho?.length ?? 0)})`}
+              </button>
+              {verHecho && tarjetas(actual.hecho, actual.comHecho)}
+            </div>
+          )}
         </div>
       </section>
 
@@ -351,6 +384,9 @@ export default function TareasVista() {
     </div>
   );
 }
+
+/** El id de *Todo el equipo* en *👥 De otra persona…*: no es una cuenta. */
+const DEL_EQUIPO = '__equipo';
 
 /** El relleno de la pestaña elegida: el color de su sección. */
 const TONO_PESTANA: Record<TonoGrupo, string> = {
