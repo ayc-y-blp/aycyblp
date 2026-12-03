@@ -1163,7 +1163,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   lo pagado, solo lo de comisión (también en el link). Y *🔔 Pendientes* va
   arriba de la caja *Escribir*. Sobre la vendedora con *Liquidación* que veía
   *Tu boleta* en su link: el código lee bien (comprobado en el panel de
-  ejemplo); queda por mirar si tiene dos filas en `Vendedores`. PR #NUM. Ver
+  ejemplo); queda por mirar si tiene dos filas en `Vendedores`. PR #441. Ver
   `panel/CLAUDE.md`, "*💰 Mis ventas* en *Mi panel*".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
