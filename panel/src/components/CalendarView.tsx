@@ -770,7 +770,14 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
               dónde termina un fin de semana y empieza el otro. */}
           <div
             className={`mb-4 rounded-lg p-3 lg:mb-3 lg:p-2 ${TONO_SECCION.cielo.caja}`}>
-            <div className={`${CABEZA_SEMANA} ${TONO_SECCION.cielo.cabeza}`}>
+            {/* **La banda abre y cierra la semana** (2026-12-03, lo pidió el
+                cliente: *"las tarjetas se deben desplegar con la barra azul, no
+                solo con el botón ampliar"*; regla: una tarjeta que se despliega
+                se pliega tocando su cabeza). En una semana lejana, tocar la banda
+                —fuera de sus botones— hace lo mismo que *+ Ampliar / − Achicar*. */}
+            <div className={`${CABEZA_SEMANA} ${TONO_SECCION.cielo.cabeza} ${lejana ? 'cursor-pointer select-none' : ''}`}
+              title={lejana ? (chica ? 'Ampliar la semana' : 'Achicar la semana') : undefined}
+              onClick={lejana ? (e) => { if (!(e.target as HTMLElement).closest('button, a')) alternar(); } : undefined}>
               <strong className={FECHA_SEMANA}>
                 {rangoEnPalabras(deLaSemana.map((x) => x.fecha))}
               </strong>
