@@ -1165,6 +1165,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *Tu boleta* en su link: el código lee bien (comprobado en el panel de
   ejemplo); queda por mirar si tiene dos filas en `Vendedores`. PR #441. Ver
   `panel/CLAUDE.md`, "*💰 Mis ventas* en *Mi panel*".
+- **El paso ④ del cotizador de promociones, con los campos uno debajo del
+  otro en el computador** (03-12-2026, lo marcó el cliente con una foto: los
+  campos medían 118px y el nombre se cortaba; ahora 244px en su notebook, y el
+  cotizador mide lo mismo). PR #441. Ver `CLAUDE.md`, "El cotizador de
+  promociones".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

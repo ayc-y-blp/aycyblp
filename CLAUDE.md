@@ -1658,6 +1658,14 @@ solo en `promociones.html`). La mitad del panel —las promociones en
   un café oscuro— y una sombra suave; de día los pasos van en blanco encima. De
   paso se arregló que el precio de un extra se partía en tres renglones: la regla
   que lo deja bajo el nombre la pisaba otra que va más abajo en la hoja.
+- **Los datos del paso ④, uno debajo del otro en el computador** (2026-12-03, lo
+  marcó el cliente con una foto: *"son muy cortos los campos de texto, se corta la
+  info ingresada a pocas letras"*; eligió la recomendación). Desde 1200px el paso
+  ④ es la cuarta columna (276px en 1262×573) y los campos iban de a dos: medían
+  118px. Ahora van uno debajo del otro, de 244px (288 a 1440). **El cotizador
+  mide lo mismo** (757px con los datos abiertos): lo manda el paso ③, que es más
+  alto. Entre 560 y 1199px siguen de a dos (ahí el paso tiene ancho), y en el
+  celular no cambia.
 - **El precio por grupo, del panel** (2026-12-02, el Combate de Parrillas): una promoción que va *por precio* manda `precios` —desde cuántas personas y el precio por persona de lunes a viernes y de fin de semana— en vez de `tramos`. `cotizador.js` dibuja ***Precio por grupo*** en una tabla (`tablaPrecios()`, con la frase *Por persona + IVA. Mientras más son, menos paga cada uno.*) donde estaba la condición especial o la tabla escrita (`data-cot="grupo"`), y en el paso ③ el precio del menú es el del tramo de cuántos son y qué día (`precioDelTramo()`; sin día, el de fin de semana, como el panel), y se reescribe al cambiar el grupo o el día. El total lo sigue calculando el panel. Un panel de antes no manda `precios`: el bloque queda como lo escribe la página.
 - **El descuento por grupo y lo que se puede sumar, del panel** (2026-11-25,
   lo pidió el cliente: *"de forma simple y promocional mostramos los
