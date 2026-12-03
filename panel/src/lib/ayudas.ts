@@ -637,6 +637,10 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'y los pedidos del sitio viejo, como reservas pagadas o por pagar. Antes de escribir nada muestra '
       + 'cuánto entra, a nombre de qué cuenta queda, qué filas no entran y cómo queda el cupo de cada día. '
       + 'Se puede apretar dos veces: lo que ya entró no se duplica.',
+      'Al lado, «Importar colaboradores» trae a Actividades extras a quienes vienen en un Excel, con su '
+      + 'actividad y la cuenta para transferirles. Antes de escribir muestra quién entra nuevo, a quién se le '
+      + 'completa la cuenta y a quién no se le toca porque ya tiene otra. Entran activos, sin monto habitual '
+      + 'ni link personal: eso se pone en la ficha de cada uno.',
       'En producción, «Traer los comentarios de Gran Testeo» copia una vez los comentarios que quedaron '
       + 'en esa planilla, donde iban antes de pasar al panel. Allá solo se lee, y apretarlo de nuevo no duplica.',
       'En una versión de prueba, «Traer los datos de producción a la prueba» deja la planilla de esa '

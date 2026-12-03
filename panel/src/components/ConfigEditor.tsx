@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import Ayuda from './Ayuda';
 import PasoAProduccion from './PasoAProduccion';
 import ImportarCRM from './ImportarCRM';
+import ImportarColaboradores from './ImportarColaboradores';
 import TraerProduccion from './TraerProduccion';
 import TraerComentarios from './TraerComentarios';
 import { SignoAbrir, marcoGrupo, COLOR_BANDA, type TonoGrupo } from './TarjetaLista';
@@ -522,6 +523,7 @@ export default function ConfigEditor() {
             {resumen && <span className="text-[14px] text-hueso/70">{resumen}</span>}
           </div>
           <ImportarCRM />
+          <ImportarColaboradores />
           <TraerProduccion />
           <TraerComentarios />
           <PasoAProduccion />

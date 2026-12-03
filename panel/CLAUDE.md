@@ -335,6 +335,58 @@ lleva a donde se venía, con su nombre**.
   panel* y el del día. **Pruebas**: las rutas del calendario en
   `ventanas.mjs` y `capturas-ayuda.mjs` pasaron a `/reservas`.
 
+## Importar colaboradores desde un Excel (2026-12-03)
+
+Lo pidió el cliente con el Excel de los jinetes del show ecuestre (12 personas,
+con su cuenta para transferirles): *"analiza lo corto y luego preparar para
+importación a actividades extra"*. Eligió, en preguntas con alternativas: **un
+importador en el panel** (con vista previa y bitácora) en vez de pegar filas a
+mano en la planilla; **el tipo de cuenta y el número tal como vienen** (*vista*
+con el RUT como número queda *Cuenta vista*, no *Cuenta RUT*); y **una fila sin
+departamento entra sin actividad**.
+
+- ***🎪 Importar colaboradores…***, en Configuración → Mantención, debajo de
+  *Importar del CRM*. Solo el administrador (`mantencion`), como el otro
+  importador. La ventana (`ImportarColaboradores`): *⬆ Elegir el Excel…*, la
+  vista previa, *Revisé lo que entra* y *📥 Importar N nuevos · N cuentas*.
+- **El Excel se lee en el navegador** (`lib/xlsx.ts`) y **no pasa por una
+  pestaña de paso**, al revés que el del CRM: son datos bancarios, y así no
+  queda una copia suelta en la planilla. Se lee la primera hoja con una columna
+  *Nombre*; las demás se reconocen por su título, con los nombres con que
+  suelen venir (`ALIAS`: *departamento* o *rol* es la actividad, *N| de
+  cuenta* el número). Una columna que no se reconoce se ignora. **El Excel del
+  cliente se sube tal cual.**
+- **Qué se escribe** (`lib/importarColaboradores.ts`, con pruebas):
+  - el banco como en la lista del panel (`bancoNormal()`: *estado* →
+    *BancoEstado*, *Tenpo Prepago* → *Tenpo*; uno desconocido, como vino);
+  - el tipo de la lista cerrada (`tipoNormal()`: *vista* → *Cuenta vista*; uno
+    desconocido, en blanco y con aviso);
+  - el número tal como viene; el RUT sin puntos, y *el RUT no calza* si su
+    dígito no calza;
+  - la actividad como ya la tiene otro colaborador (*Show ecuestre*).
+  - **Entran activos, sin monto habitual ni link personal**: el monto es una
+    tarifa y no se inventa; el link se crea en su ficha.
+- **Los que ya están** (mismo nombre o mismo RUT), en secciones de color:
+  ***🆕 Entran nuevos*** (verde); ***✎ Se completa su cuenta*** (celeste: ya
+  estaba sin número de cuenta y se le completa lo que estaba en blanco, sin
+  cambiarle el nombre); ***⚠ Tienen otra cuenta: no se tocan*** (ámbar: se
+  cambia en su ficha, mirándola); ***✓ Ya estaban*** (morado: la misma cuenta,
+  o una fila que repite otra). **Se puede importar dos veces**: lo que ya entró
+  no se duplica.
+- **La vista previa no muestra el RUT ni el número de cuenta**: nombre,
+  actividad, banco, tipo y lo que conviene mirar. **La bitácora**, solo nombres
+  (*Importó colaboradores · nuevos (4): … · no se tocó, ya tiene otra cuenta:
+  …*).
+- **Ruta `/api/mantencion/importar-colaboradores`**: `PUT` es la vista previa
+  (una lectura, `Colaboradores`) y `POST`, con `confirmado`, vuelve a armar el
+  plan con la pestaña leída en ese momento y escribe la lista entera de una vez.
+- **Permisos y columnas**: nada nuevo. **Ayuda**: el `?` de Configuración.
+  **Ventanas**: `v-importar-colaboradores`, con un Excel de ejemplo de gente
+  inventada (`pruebas/ejemplo/colaboradores-ejemplo.xlsx`): 531px a 1280×650.
+- **De paso**: las pruebas de *Borrar una alternativa* habían quedado después
+  del `process.exit` de `lib/prueba.ts` y no corrían; se movieron antes, y
+  pasan.
+
 ## *💰 Mis ventas* en *Mi panel*, y los pendientes arriba (2026-12-03)
 
 Lo pidió el cliente: *"a los vendedores se debería mostrar todo lo del link

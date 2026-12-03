@@ -9148,8 +9148,76 @@ console.log('\nA quién falta pagarle (2026-12-01)');
      'y se reconoce lo guardado en su tecla');
 }
 
-console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
-process.exit(fallos ? 1 : 0);
+
+console.log('\nImportar colaboradores');
+{
+  const IC = await import('./importarColaboradores.ts');
+  ok(IC.bancoNormal('estado') === 'BancoEstado' && IC.bancoNormal('Banco Estado') === 'BancoEstado'
+     && IC.bancoNormal('Tenpo Prepago') === 'Tenpo' && IC.bancoNormal('banco falabella') === 'Banco Falabella'
+     && IC.bancoNormal('Chile') === 'Banco de Chile' && IC.bancoNormal('Caja Rural') === 'Caja Rural',
+     'el banco se escribe como en la lista del panel; uno que no está queda como viene');
+  ok(IC.tipoNormal('vista') === 'Cuenta vista' && IC.tipoNormal('Cuenta Corriente') === 'Cuenta corriente'
+     && IC.tipoNormal('Cta. RUT') === 'Cuenta RUT' && IC.tipoNormal('ahorro') === 'Cuenta de ahorro' && IC.tipoNormal('prepago') === '',
+     'el tipo de cuenta sale de la lista cerrada, o en blanco si no se reconoce');
+  const banco = (b: Record<string, string> = {}) => ({ titular: '', rut: '', banco: '', tipo: '', numero: '', correo: '', nota: '', ...b });
+  const yaEstan = [
+    { nombre: 'Rosa Pinto', actividad: 'Show ecuestre', telefono: '', activo: true, monto: 0, banco: banco(), token: '', porConfirmar: '' },
+    { nombre: 'Tomás Vera', actividad: 'Show ecuestre', telefono: '', activo: true, monto: 50000,
+      banco: banco({ rut: '11111111-1', banco: 'BancoEstado', tipo: 'Cuenta vista', numero: '11111111' }), token: 'x', porConfirmar: '' },
+    { nombre: 'Luis Rey', actividad: 'Pintacaritas', telefono: '', activo: false, monto: 0,
+      banco: banco({ numero: '999' }), token: '', porConfirmar: '' }
+  ];
+  const filas = [
+    ['nombre', 'departamento', 'N| de cuenta', 'rut', 'banco', 'tipo de cuenta'],
+    ['Ana  Soto', 'Show Ecuestre', '12.345.678-5', '12.345.678-5', 'estado', 'vista'],
+    ['rosa pinto', 'Show Ecuestre', '777', '', 'Tenpo Prepago', 'vista'],
+    ['Tomás Vera', 'Show Ecuestre', '11.111.111', '', 'estado', 'vista'],
+    ['Luis Rey', '', '123', '', 'Banco Falabella', 'Cuenta Corriente'],
+    ['T. Vera', 'Show Ecuestre', '555', '11.111.111-1', 'estado', 'vista'],
+    ['Ana Soto', 'Show Ecuestre', '1', '', 'estado', 'vista'],
+    ['Pía Mar', '', '42', '12.345.678-9', 'Coopeuch', 'prepago'],
+    ['', '', '', '', '', '']
+  ];
+  const p = IC.planDeColaboradores({ filas, colaboradores: yaEstan });
+  const de = (n: string) => p.filas.find((f) => f.nombre === n)!;
+  ok(!p.error && p.filas.length === 7, 'lee cada fila con nombre, también con columnas que se llaman distinto');
+  ok(de('Ana Soto').estado === 'nuevo' && de('Ana Soto').actividad === 'Show ecuestre' && de('Ana Soto').banco === 'BancoEstado'
+     && de('Ana Soto').tipo === 'Cuenta vista' && de('Ana Soto').avisos.length === 0,
+     'una nueva: la actividad como ya la tiene otro, el banco y el tipo de la lista');
+  const ana = p.lista.find((c) => c.nombre === 'Ana Soto')!;
+  ok(ana.activo && ana.monto === 0 && ana.token === '' && ana.banco.numero === '12.345.678-5' && ana.banco.rut === '12345678-5',
+     'entra activa, sin monto ni link; el número tal como viene y el RUT sin puntos');
+  ok(de('rosa pinto').estado === 'completa' && de('rosa pinto').yaComo === '',
+     'la que ya estaba sin cuenta se completa; con el mismo nombre en otras mayúsculas no es otro nombre');
+  const rosa = p.lista.find((c) => c.nombre === 'Rosa Pinto')!;
+  ok(rosa.banco.numero === '777' && rosa.banco.banco === 'Tenpo' && p.lista.filter((c) => c.nombre === 'Rosa Pinto').length === 1,
+     'se completa en su ficha, sin cambiarle el nombre ni duplicarla');
+  ok(de('Tomás Vera').estado === 'igual', 'con la misma cuenta (comparando solo los dígitos), nada');
+  ok(de('Luis Rey').estado === 'distinta' && de('Luis Rey').inactivo
+     && p.lista.find((c) => c.nombre === 'Luis Rey')!.banco.numero === '999',
+     'con otra cuenta no se toca, y se dice si está desactivado');
+  ok(de('T. Vera').estado === 'distinta' && de('T. Vera').yaComo === 'Tomás Vera',
+     'el mismo RUT es el mismo colaborador aunque venga con otro nombre');
+  ok(p.filas.filter((f) => f.nombre === 'Ana Soto').map((f) => f.estado).join() === 'nuevo,repetida',
+     'una fila que repite el nombre de otra no entra');
+  ok(de('Pía Mar').actividad === '' && de('Pía Mar').avisos.join(' | ') === 'el RUT no calza | tipo de cuenta «prepago» no reconocido | falta tipo de cuenta',
+     'avisa lo que conviene mirar, sin datos');
+  ok(p.nuevos.join() === 'Ana Soto,Pía Mar' && p.completados.join() === 'Rosa Pinto' && p.lista.length === 5,
+     'la lista queda con los de antes, la completada y los nuevos al final');
+  ok(IC.detalleDeColaboradores(p) === 'nuevos (2): Ana Soto, Pía Mar · se completó la cuenta de: Rosa Pinto · no se tocó, ya tiene otra cuenta: Luis Rey, Tomás Vera',
+     'la bitácora dice nombres, nunca la cuenta');
+  ok(!JSON.stringify(p.filas).includes('12.345.678') && !JSON.stringify(p.filas).includes('777'),
+     'la vista previa no lleva el RUT ni el número de cuenta');
+  const otra = IC.planDeColaboradores({ filas: p.filas.length ? filas : [], colaboradores: p.lista });
+  ok(otra.nuevos.length === 0 && otra.completados.length === 0, 'importar dos veces no duplica nada');
+  ok(IC.planDeColaboradores({ filas: [['rut', 'banco'], ['1-9', 'estado']], colaboradores: [] }).error.includes('Nombre'),
+     'sin columna Nombre, lo dice');
+  ok(IC.esHojaDeColaboradores([['N°', 'Nombre completo']]) && !IC.esHojaDeColaboradores([['Ref', 'Cliente']]),
+     'reconoce la hoja que trae los nombres');
+  const r = IC.filasParaImportar([['Nombre'], [null, 3]]);
+  ok('filas' in r && r.filas[1].join('|') === '|3', 'las filas llegan como texto');
+  ok('error' in IC.filasParaImportar([]) && 'error' in IC.filasParaImportar([['x'.repeat(400)]]), 'y dentro de los topes');
+}
 
 /* ---------- borrar una alternativa (2026-12-02) ---------- */
 {
@@ -9200,3 +9268,6 @@ process.exit(fallos ? 1 : 0);
      'un link de afuera o sin página anterior no decide a dónde se vuelve');
   ok(vueltaDesde(`${o}/tareasx`, o, '/dia/') === null, 'solo la pantalla entera, no un prefijo suelto');
 }
+
+console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
+process.exit(fallos ? 1 : 0);
