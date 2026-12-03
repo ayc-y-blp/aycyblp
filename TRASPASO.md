@@ -1181,7 +1181,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   experiencias muestra solo los menús de la promoción elegida, con su precio y
   su descuento del panel (Fin de año −11%, Gran Premio *hasta −15% por grupo*,
   Combate la tarjeta del curso con su menú), y *Actividades adicionales* solo
-  lo que incluye o deja sumar. Sin el panel, lo escrito en la página. PR #442.
+  lo que incluye o deja sumar. Sin el panel, lo escrito en la página. Y se
+  fue *show ecuestre incluido* de las promociones (lo decidió el cliente: el
+  show va incluido solo en los días abiertos al público; los demás, la regla de
+  Configuración), y la tabla del Combate parte el segundo tramo en 20, como el
+  panel. PR #442.
   Ver `CLAUDE.md`, "Las experiencias y las actividades de cada promoción".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
