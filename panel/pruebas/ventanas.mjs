@@ -817,10 +817,18 @@ if (!SOLO_MEDIR && !process.argv.slice(2).length && ANCHO >= 1024) {
       // tiene una de cada una, así que su Cotizaciones y su Clientes traen el
       // bloque *🆕 Nuevas del sitio*, la sección *🆕 Nuevos* y la marca ✉.
       if (ancho !== ANCHO) return;
-      for (const [nombre, ruta] of [['cotizaciones-vendedora', '/presupuestos'], ['clientes-vendedora', '/clientes']]) {
+      // **💰 Mis ventas** (2026-12-03): la pestaña de *Mi panel* de quien vende.
+      for (const [nombre, ruta] of [['cotizaciones-vendedora', '/presupuestos'], ['clientes-vendedora', '/clientes'],
+        ['tareas-mis-ventas-vendedora', '/tareas?ver=ventas']]) {
         await ir(ruta);
         const cerrar = p.getByRole('button', { name: 'Después' });
         if (await cerrar.count()) await clic(cerrar);
+        if (nombre.startsWith('tareas')) {
+          await p.locator('[data-mis-ventas]').waitFor();
+          const col = await revisarColores(p);
+          console.log(`  ${col.length ? 'FALLA ' : 'ok     '} colores · ${nombre}${col.length ? '\n           · ' + col.join('\n           · ') : ''}`);
+          if (col.length) fallas.push(`colores · ${nombre}`);
+        }
         const e = (await revisarEspacio(p)).filter((x) => !(ESPACIO_ACEPTADO[nombre] ?? []).some((a) => x.includes(a)));
         console.log(`  ${e.length ? 'FALLA ' : 'ok     '} espacio · ${nombre}${e.length ? '\n           · ' + e.join('\n           · ') : ''}`);
         if (e.length) fallas.push(`espacio · ${nombre}`);

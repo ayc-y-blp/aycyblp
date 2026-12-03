@@ -621,7 +621,10 @@
   .cot-por-persona{ margin:0; text-align:right; font-size:0.88rem; color: var(--ink-dim); }
   .cot-aparte, .cot-nota{ margin:6px 0 0; font-size:0.88rem; line-height:1.4; color: var(--ink-dim); border-left:2px solid var(--gold); padding-left:10px; }
   .cot-form{ display:grid; gap:8px; }
-  @media (min-width: 560px){ .cot-form{ grid-template-columns: 1fr 1fr; } .cot-form .cot-enviar, .cot-form .cot-mensaje{ grid-column: 1 / -1; } }
+  /* De a dos solo donde el paso tiene ancho. Desde 1200px el paso ④ es la cuarta
+     columna (unos 276px) y de a dos cada campo medía 118: el nombre se cortaba a
+     las pocas letras. Ahí van uno debajo del otro (2026-12-03, lo pidió el cliente). */
+  @media (min-width: 560px) and (max-width: 1199px){ .cot-form{ grid-template-columns: 1fr 1fr; } .cot-form .cot-enviar, .cot-form .cot-mensaje{ grid-column: 1 / -1; } }
   .cot-quiero{ justify-content:center; min-height:44px; padding-top:10px; padding-bottom:10px; cursor:pointer; font: inherit; font-weight:600; margin-top:auto; }
   .cot-quiero:disabled{ opacity:0.45; cursor:not-allowed; }
   .cot-resumen-fila{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 12px; }

@@ -301,6 +301,53 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## *💰 Mis ventas* en *Mi panel*, y los pendientes arriba (2026-12-03)
+
+Lo pidió el cliente: *"a los vendedores se debería mostrar todo lo del link
+personal también en su botón mi panel"*; eligió, con alternativas, **una pestaña
+nueva**. Y el mismo día, con una foto de *Mi panel*: *"intercambiar pendientes y
+mensaje/tarea"*.
+
+- **La pestaña *💰 Mis ventas***, la última de *Mi panel*, en rosado (el color
+  de las cotizaciones) y sin número: no es una lista de pendientes. Trae **lo
+  mismo que el link personal del vendedor**: el trato, *Lo que gané* con *Mes ·
+  Semana* y ◀ ▶, lo que ganó, lo pagado y lo que falta, la comisión posible y
+  garantizada, la boleta (o la factura, o la liquidación), evento por evento, lo
+  que le pagaron y *Lo que viene*.
+- **Es la misma pieza** (`VistaSocio` de `mi/[token]/Socio.tsx`), con
+  `enPanel`: sin el nombre arriba (lo dice la banda) y, en el computador, en dos
+  columnas —el trato, el periodo y los números a la izquierda; el documento,
+  evento por evento y lo pagado a la derecha—. En el celular, una debajo de la
+  otra, como el link. La pieza ya no recibe el token sino `enlace(q)`, la
+  dirección con la consulta.
+- **Se mueve con los mismos enlaces del link** (`?p=…`, `?v=viene`), que en el
+  panel apuntan a `/tareas?ver=ventas&p=…` (`enlaceMisVentas`) y `MisVentas` los
+  atrapa al apretarlos: cambia el periodo sin recargar ni leer la planilla otra
+  vez, y la dirección queda al día. `/tareas?ver=ventas` abre la pestaña.
+- **La ficha es la de *Vendedores*** (`GET /api/vendedores/mio`): se busca por
+  el usuario de la cuenta (`fichaDe()`), no por el token del link. Lo ve **quien
+  vende** (`cuentasQueVenden()`); a quien no, la ruta responde `{ vende: false }`
+  y la pestaña no se dibuja. Con *👤 Por persona…* elegido, tampoco. Viajan solo
+  sus ventas, sus pagos de comisión y sus boletas; de la ficha, sin la cuenta
+  bancaria, la factura ni el token.
+- **Lo pagado es solo lo de comisión**, en la pestaña y desde ahora también en
+  el link personal (antes el link contaba cualquier pago a ese nombre): lo mismo
+  que cuenta *Vendedores*.
+- **Los pendientes van arriba**: *🔔 Pendientes de Reservas · de Cotizaciones*
+  (y, para pagos, los casilleros de por pagar) quedan bajo la banda de *Mi
+  panel*, y la caja *Escribir* debajo, antes de las pestañas.
+- **Lo que se encontró en el camino**: la vendedora con *Liquidación* en
+  *Vendedores* que veía *Tu boleta* en su link. En el panel de ejemplo, la misma
+  ficha muestra *Tu liquidación* en el link: el código lee bien. Lo más probable
+  es que la página se abrió antes del cambio, o que en `Vendedores` haya dos filas
+  suyas (una con el token y la boleta). *💰 Mis ventas* lee la fila de
+  *Vendedores*, así que ahí no puede pasar.
+- **Lecturas de Google**: una tanda al abrir *Mi panel*, solo para las cuentas
+  que cotizan (`presupuestos`). Cambiar el periodo, ninguna. **Permisos y
+  columnas**: nada nuevo. **Ayuda**: el `?` de *Mi panel*. **Ventanas**: la
+  pestaña como vendedora (`tareas-mis-ventas-vendedora`: colores, espacio y
+  columnas).
+
 ## Borrar una alternativa de una cotización (2026-12-02)
 
 Lo pidió el cliente: *"falta poder eliminar alternativas dentro de la
