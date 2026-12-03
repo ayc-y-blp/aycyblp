@@ -585,6 +585,13 @@ export const ESCENAS = {
     // Lee las pestañas de la planilla antes de mostrar la vista previa: se espera a que llegue.
     await ventana().getByText('Días que toman cupo').waitFor({ timeout: 15000 });
   },
+  // Importar colaboradores (2026-12-03): sube un Excel de ejemplo, con gente
+  // inventada, y mide la vista previa.
+  'v-importar-colaboradores': async () => {
+    await ir('/config#mantencion'); await clic(boton(/Importar colaboradores…/));
+    await ventana().locator('input[type=file]').setInputFiles(new URL('./ejemplo/colaboradores-ejemplo.xlsx', import.meta.url).pathname);
+    await ventana().getByText('Entran nuevos').waitFor({ timeout: 15000 });
+  },
   'v-comentar': async () => { await ir('/'); await clic(boton(/Coméntame/)); }
 };
 
