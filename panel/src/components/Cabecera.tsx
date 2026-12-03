@@ -102,13 +102,12 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
   }
 
   const delMenu = paginasDelMenu(rol, gerencia);
-  const conMenu = delMenu.length > 4;
+  // **Cuándo va el ☰ Menú** (2026-12-03, regla del cliente: *"celular desde
+  // 5 botón menú… computador desde 7 botones"*; el mismo día, al medir que en una fila caben 14, *"desde 12"*). Con menos, las pastillas.
+  const conMenu = delMenu.length >= 5;
+  const conMenuPc = delMenu.length >= 12;
   const miPanel = delMenu.find((p) => p.href === '/tareas');
   const enMiPanel = !!miPanel && esAqui(ruta, miPanel.href);
-  // La página que dice el botón: la del menú, o la que se está mirando aunque
-  // no esté en él (Estadísticas, un día).
-  const paginaActual = enMiPanel ? '' : (delMenu.find((p) => esAqui(ruta, p.href))?.texto
-    ?? (ruta.startsWith('/dia/') ? 'Reservas' : pagina?.texto ?? ''));
   // Cerrar con Escape o tocando fuera del panel y del botón.
   const zonaMenu = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -166,28 +165,25 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
             {rolReal && <FranjaVerComo rol={rol} hasta={verComoHasta} />}
             {/* Fila 1: quién eres y dónde estás. */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <a href="/" className="text-base font-bold uppercase tracking-widest text-oro">
+              {conMenu && (
+                <button type="button" onClick={() => setMenuAbierto((v) => !v)} aria-expanded={menuAbierto}
+                  aria-controls="menu-secciones" data-menu-boton
+                  className={`tecla flex min-h-[48px] shrink-0 items-center gap-2.5 rounded-xl border-[3px] border-oro bg-oro px-3.5 text-[17px] font-extrabold uppercase tracking-wide text-tinta shadow-md lg:min-h-[44px] ${conMenuPc ? '' : 'lg:hidden'}`}>
+                  <span aria-hidden className="flex w-6 flex-col gap-[5px]">
+                    {menuAbierto ? <span className="text-center text-[22px] leading-none">✕</span> : <><span className="h-[3px] rounded bg-tinta" /><span className="h-[3px] rounded bg-tinta" /><span className="h-[3px] rounded bg-tinta" /></>}
+                  </span>
+                  Menú
+                </button>
+              )}
+              {conMenu && miPanel && (
+                <a href={miPanel.href} aria-current={enMiPanel ? 'page' : undefined}
+                  className={`tecla boton min-h-[48px] shrink-0 rounded-xl !px-3 text-[16px] font-bold lg:min-h-[40px] ${enMiPanel ? 'boton-relleno' : ''} ${conMenuPc ? '' : 'lg:hidden'}`}>
+                  <span aria-hidden>🏠</span> {miPanel.texto}
+                </a>
+              )}
+              <a href="/" className={`text-base font-bold uppercase tracking-widest text-oro ${conMenu ? 'max-lg:hidden' : ''}`}>
                 Reservas
               </a>
-              {/* **Mi panel y ☰ Menú**: en el computador, en esta misma fila;
-                  en el celular, en una fila propia debajo (`order-last`). */}
-              {conMenu && (
-                <div className="order-last flex basis-full gap-2 lg:order-none lg:basis-auto">
-                  {miPanel && (
-                    <a href={miPanel.href} aria-current={enMiPanel ? 'page' : undefined}
-                      className={`tecla boton min-h-[48px] shrink-0 rounded-xl !px-3 text-[16px] font-bold lg:min-h-[40px] ${enMiPanel ? 'boton-relleno' : ''}`}>
-                      <span aria-hidden>🏠</span> {miPanel.texto}
-                    </a>
-                  )}
-                  <button type="button" onClick={() => setMenuAbierto((v) => !v)} aria-expanded={menuAbierto}
-                    aria-controls="menu-secciones" data-menu-boton
-                    className="tecla flex min-h-[48px] min-w-0 flex-1 items-center gap-3 rounded-xl border-[3px] border-oro bg-oro/15 px-4 text-[16px] font-bold lg:min-h-[40px] lg:min-w-[15rem] lg:flex-none">
-                    <span aria-hidden className="text-[22px] leading-none">{menuAbierto ? '✕' : '☰'}</span>
-                    <span>Menú</span>
-                    {paginaActual && <span className="min-w-0 flex-1 truncate text-right font-semibold text-oro">{paginaActual}</span>}
-                  </button>
-                </div>
-              )}
               {/* **En qué empresa estás** (2026-11-23, Fase 5): con dos
                   empresas el panel se ve igual en las dos direcciones, y
                   esto es lo que dice cuál es. Con una sola no se dibuja. */}
@@ -232,17 +228,24 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
               )}
             </div>
             {/* Fila 2: a dónde puedes ir, con cuatro páginas o menos. */}
-            {!conMenu && (
-              <div className="mt-3 lg:mt-2">
+            {!conMenuPc && (
+              <div className={`mt-3 lg:mt-2 ${conMenu ? 'hidden lg:block' : ''}`}>
                 <Nav rol={rol} gerencia={gerencia} />
               </div>
             )}
             {conMenu && menuAbierto && (
+              // Sin ☰ en el computador, el panel tampoco se ve ahí.
               <>
-                {/* Oscurece lo de atrás: se ve que es un panel encima, y tocar ahí lo cierra. */}
-                <div aria-hidden className="fixed inset-0 z-40 bg-black/40" />
+                {/* En el computador, un panel encima con lo de atrás oscurecido
+                    (tocar ahí lo cierra). **En el celular no es una ventana:
+                    baja desde el botón** (2026-12-03, lo pidió el cliente: *"que
+                    salga íntegramente, que no sea otro pop-up, sino… como un
+                    slide… se abre el menú como desde este punto del botón"*): va
+                    en la barra misma, entero y sin barra de desplazamiento
+                    propia, y empuja la página hacia abajo (`menu-baja`). */}
+                <div aria-hidden className={`fixed inset-0 z-40 hidden bg-black/40 ${conMenuPc ? 'lg:block' : ''}`} />
                 <div id="menu-secciones" ref={zonaMenu} data-menu-panel
-                  className="absolute inset-x-2 top-full z-50 -mt-1 max-h-[calc(100svh-8rem)] overflow-y-auto rounded-2xl border-[3px] border-oro bg-tinta p-3 shadow-2xl sm:inset-x-4">
+                  className={`menu-baja mt-3 rounded-2xl border-[3px] border-oro bg-tinta p-3 shadow-xl ${conMenuPc ? '' : 'lg:hidden'} lg:absolute lg:inset-x-4 lg:top-full lg:z-50 lg:-mt-1 lg:max-h-[calc(100svh-8rem)] lg:overflow-y-auto lg:shadow-2xl`}>
                   <div className="mb-2 flex items-center gap-2">
                     <span className="text-[16px] font-extrabold uppercase tracking-wide text-oro">☰ Menú</span>
                     <span className="flex-1" />

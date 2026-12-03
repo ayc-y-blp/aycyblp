@@ -39,6 +39,11 @@ Lo que se puede medir, se mide con una prueba y no con la memoria.
   puntos más grande que en el computador (13→15, 14→16; botones a 16 en semi
   negrita), margen de página de 12px, y una línea de datos se compacta en una
   línea. Grande con jerarquía y aire, no palabras grandes sin orden.
+- **El ☰ Menú, por secciones** (2026-12-03): en el celular desde 5 páginas y
+  en el computador desde 12; con menos, botones sueltos. El ☰, siempre en el
+  extremo izquierdo, con las tres líneas y bien marcado. Abre un panel con las
+  secciones a la vista, cada una con su color, y las páginas como botones
+  grandes: un toque y se llega. La página de inicio va aparte, al lado.
 
 - **Se juega como un videojuego, y cada sección tiene su color.** *Videojuego*
   es **cómo se usa**, no cómo se ve: agregar, editar y cambiar algo se hace ahí

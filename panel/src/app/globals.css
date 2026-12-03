@@ -621,3 +621,29 @@ fieldset:disabled :is(button, .tecla):active { transform: none; }
   .boton { font-size: 16px; font-weight: 600; min-height: 2.75rem; }
   body { font-size: 17px; }
 }
+
+/*
+ * **En un teléfono angosto, los filtros de a cuatro ceden un punto**
+ * (2026-12-03): a 360px *Abonadas*, *Sin pagar*, *Sin marcar* y
+ * *🤝 Cotización* se salían 2 a 5px de su botón. Bajo 380px van a 14px, que
+ * sigue sobre los 13 de la regla. Va después de la regla del celular, que si
+ * no le gana.
+ */
+@media (max-width: 380px) {
+  .letra-angosta, .letra-angosta .text-\[13px\] { font-size: 14px !important; letter-spacing: -0.01em; }
+}
+
+/*
+ * **El ☰ Menú del celular baja desde su botón** (2026-12-03, lo pidió el
+ * cliente: *"que no sea otro pop-up, sino… como un slide"*): se despliega de
+ * arriba hacia abajo, anclado a la esquina del botón. En el computador sigue
+ * siendo un panel encima, sin animación.
+ */
+@media (max-width: 1023px) {
+  .menu-baja { transform-origin: top left; animation: menu-baja 220ms ease-out both; }
+}
+@keyframes menu-baja {
+  from { opacity: 0; transform: scale(0.92, 0.4); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .menu-baja { animation: none; } }

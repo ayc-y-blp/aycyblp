@@ -21,6 +21,11 @@ Es el orden que se repite en cada cambio. Las reglas de fondo están en el
   qué otras pantallas toca) y se espera su sí explícito antes de editar. Lo
   de *"claro y chico, se hace"* vale solo cuando pidió el cambio con
   palabras.
+- **Nada se sale de lado, y lo que reacomoda el ancho se pregunta**
+  (2026-12-03). Ninguna página se desliza de lado, en ningún tamaño ni con el
+  zoom del navegador (medir `scrollWidth` de 700 a 1440px, y con zoom 110 y
+  125%). Un cambio que mueve columnas o filas se muestra con capturas y se
+  pregunta antes de aplicarlo, aunque se haya pedido con palabras.
 - Si hay una pregunta que decide el cliente, una sola y con nombre y
   apellido.
 - **Las dudas van con alternativas** (regla del 2026-12-01): selección

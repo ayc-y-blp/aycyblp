@@ -66,6 +66,18 @@ más abajo; esto es la lista para revisar.
   importa, como una pregunta antes de confirmar— en la misma pasada en que
   se termina, sin esperar a que lo pida y sin preguntar si quiere verlo.
   Pocas preguntas: se pregunta solo lo que de verdad decide el cliente.
+- **Nada se sale de lado, y lo que reacomoda el ancho se pregunta** (regla
+  del cliente, 2026-12-03, con una foto de Actividades en su MacBook: *"ya
+  sobrepasa el ancho de la página… tengo que moverme hacia la derecha hasta
+  para ver el botón de WhatsApp. Estos cambios no los puedes aplicar sin previa
+  pregunta. Eso tiene que ser regla. Sobre todo en el ancho, que quede todo en
+  una pantalla siempre"*). En el sitio, los landings y el panel, **ninguna
+  página se desliza de lado**, en ningún tamaño ni con el zoom del navegador.
+  Un cambio que mueve columnas o filas —cuántas tarjetas van por fila, de a
+  cuántos, un botón que pasa a otra fila— **se le muestra al cliente con
+  capturas y se pregunta antes de aplicarlo**, aunque él lo haya pedido con
+  palabras, y se prueba a lo ancho de 700 a 1440px (y con zoom 110 y 125%)
+  midiendo que `scrollWidth` no pase del ancho de la ventana.
 - **Las dudas se preguntan con alternativas** (regla del cliente, 2026-12-01:
   *"¿y por qué no me preguntas las dudas siempre en el formato de multiple
   choice?… esto debería ser regla también"*). Cada pregunta que decide el
@@ -171,8 +183,10 @@ más abajo; esto es la lista para revisar.
     rango, un link) en una línea chica o en su `?`. Lo que se usa poco se pliega.
   - **Marcos presentes y fondos con color** (2026-12-03): en el celular el
     borde de una sección va pleno y su fondo con su color de verdad, no un
-    tinte que casi no se ve; y con más de cuatro páginas, el menú va en *☰
-    Menú*.
+    tinte que casi no se ve; y el menú va en *☰
+    Menú*, por secciones, siempre en el extremo izquierdo (regla del cliente,
+    2026-12-03): en el celular desde 5 páginas y en el computador desde 12;
+    con menos, las pastillas.
   - **Letra de juego en línea, no de 1985** (2026-12-03, lo pidió el cliente:
     *"el cambio es muy tímido… mucha superficie beige blanca e informaciones en
     tipografías muy chicas… se tiene que ver como se ven hoy los juegos en

@@ -1802,7 +1802,7 @@ export default function DayView(
             {(['todas','pagadas','abonadas','sinPagar'] as Filtro[]).map((f) => (
               <button key={f} onClick={() => setFiltro(f)}
                 aria-pressed={filtro === f}
-                className={`boton !px-1 rounded-full lg:!px-3 ${filtro === f
+                className={`boton letra-angosta !px-1 rounded-full lg:!px-3 ${filtro === f
                   ? '!border-oro !bg-oro/25 font-semibold !text-oro' : ''}`}>
                 {{ todas: 'Todas', pagadas: 'Pagadas', abonadas: 'Abonadas', sinPagar: 'Sin pagar' }[f]}
               </button>

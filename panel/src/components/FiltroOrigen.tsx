@@ -29,7 +29,7 @@ export default function FiltroOrigen({ cuentas, elegido, onElegir, className = '
         return (
           <button key={k} type="button" aria-pressed={es} disabled={!n && !es}
             onClick={() => onElegir(es ? '' : k as Origen)}
-            className={`boton min-w-0 !gap-0 rounded-xl !px-1 !py-1 leading-tight max-sm:flex-col sm:!gap-1.5 sm:rounded-full sm:!px-3
+            className={`boton letra-angosta min-w-0 !gap-0 rounded-xl !px-1 !py-1 leading-tight max-sm:flex-col sm:!gap-1.5 sm:rounded-full sm:!px-3
                         disabled:opacity-50 ${es ? '!border-oro !bg-oro/25 font-semibold !text-oro' : ''}`}>
             <span>{t}</span> <span className={`tabular-nums max-sm:text-[13px] ${es ? '' : 'text-hueso/70'}`}>{n}</span>
           </button>

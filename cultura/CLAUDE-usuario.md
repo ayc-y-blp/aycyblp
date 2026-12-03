@@ -28,6 +28,9 @@
    **Una captura no es un sí**: si el cliente manda una foto o pregunta qué
    pasó, se diagnostica y se propone —qué cambiaría y qué otras pantallas
    toca— y no se edita nada hasta su sí explícito.
+   **Nada se sale de lado**: ninguna página se desliza de lado, en ningún
+   tamaño ni con zoom; y un cambio que reacomoda columnas o filas se muestra
+   con capturas y se pregunta antes de aplicarlo.
 2. **No inventar datos del negocio** (precios, horarios, direcciones,
    capacidades, nombres). Si falta, se pide; mejor un hueco visible que algo
    plausible y falso.

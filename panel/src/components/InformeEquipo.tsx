@@ -2015,7 +2015,7 @@ export default function InformeEquipo() {
                 .map(([valor, rotulo, n]) => (
                   <button key={valor} type="button" aria-pressed={filtro === valor}
                     onClick={() => setFiltro(valor)}
-                    className={`tecla flex min-h-[48px] flex-col items-center justify-center gap-0.5 whitespace-nowrap
+                    className={`tecla letra-angosta flex min-h-[48px] flex-col items-center justify-center gap-0.5 whitespace-nowrap
                                 rounded-xl border-2 px-0.5 text-[13px] font-bold leading-tight sm:min-h-[44px] sm:flex-row sm:text-[15px]
                                 sm:gap-2 sm:px-4 ${filtro === valor
                       ? 'border-oro bg-oro/15 text-hueso'

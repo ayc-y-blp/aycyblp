@@ -275,7 +275,7 @@ export default function Estadisticas() {
       {QUE_RESERVAS.map(([k, t]) => (
         <button key={k} type="button" aria-pressed={tipo === k} onClick={() => setTipo(k)}
           className={`boton min-h-[40px] min-w-0 flex-1 max-sm:!whitespace-normal max-sm:!px-1 max-sm:text-center
-                      max-sm:text-[12px] max-sm:leading-tight lg:flex-none ${tipo === k ? ELEGIDO : ''}`}>{t}</button>
+                      max-sm:text-[13px] max-sm:leading-tight lg:flex-none ${tipo === k ? ELEGIDO : ''}`}>{t}</button>
       ))}
     </div>
   );

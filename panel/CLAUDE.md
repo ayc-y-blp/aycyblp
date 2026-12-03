@@ -41,8 +41,10 @@ revisan antes de cada cambio en esta carpeta.
     rango, un link) en una línea chica o en su `?`. Lo que se usa poco se pliega.
   - **Marcos presentes y fondos con color** (2026-12-03): en el celular el
     borde de una sección va pleno y su fondo con su color de verdad, no un
-    tinte que casi no se ve; y con más de cuatro páginas, el menú va en *☰
-    Menú*.
+    tinte que casi no se ve; y el menú va en *☰
+    Menú*, por secciones, siempre en el extremo izquierdo (regla del cliente,
+    2026-12-03): en el celular desde 5 páginas y en el computador desde 12;
+    con menos, las pastillas.
   - **Letra de juego en línea, no de 1985** (2026-12-03, lo pidió el cliente:
     *"el cambio es muy tímido… mucha superficie beige blanca e informaciones en
     tipografías muy chicas… se tiene que ver como se ven hoy los juegos en
@@ -428,16 +430,30 @@ la vista.
   informe** (verde: Informe) · **⚙ Configuración** (añil: Configuración,
   Cuentas, Bitácora). Cada cuenta ve solo sus páginas; una sección vacía no
   se dibuja. Una página nueva lleva su `seccion`.
-- **La barra**, con más de cuatro páginas: ***🏠 Mi panel*** aparte y ***☰
-  Menú*** con la página en que se está (en un día, *Reservas*; en
-  Estadísticas, *Estadísticas*). En el computador van en la fila de arriba, al
-  lado de *Reservas*, y la fila de pastillas se fue; en el celular, en su
-  propia fila. Con cuatro páginas o menos, como estaba.
+- **La barra**: ***☰ MENÚ*** **siempre en el extremo izquierdo**, relleno
+  dorado con las tres líneas (lo pidió el cliente: *"el menú debe quedar
+  siempre al lado más izquierda y simplemente con las 3 líneas típicas, bien
+  identificable, bien marcado"*), y ***🏠 Mi panel*** a su lado. En el
+  computador sigue *Reservas* (la marca); en el celular la marca no va, para
+  que quepan los dos y el tema.
+- **Cuándo va el ☰ y cuándo las pastillas** (regla del cliente, el mismo día):
+  en el celular, con **5 páginas o más** (*"celular desde 5 botón menú"*); en
+  el computador, con **12 o más** (primero dijo 7, y al saber que a 1280 y
+  1262px caben 14 pastillas en una fila eligió *"desde 12"*). Con menos, las
+  pastillas sueltas de siempre. Hoy: la anfitriona (2) con pastillas en los
+  dos; el vendedor (5), el encargado de turno (7) y operaciones (11) con ☰ en
+  el celular y pastillas en el computador; pagos, gerencia (14) y el
+  administrador (15) con ☰ en los dos.
 - **El panel** (`SeccionesMenu` de `Nav.tsx`): se abre encima de la página,
   con lo de atrás oscurecido. En el computador, las secciones lado a lado
   (392px de alto para el administrador); en el celular, una debajo de la otra
   con los botones de a dos, y al pie *Ver como*, *Ayuda*, *Coméntame* y
-  *Salir* (en el computador siguen en la barra). Un toque en una página lleva;
+  *Salir* (en el computador siguen en la barra). **En el celular no es una
+  ventana encima: baja desde el botón ☰**, entero y sin barra de
+  desplazamiento propia, y empuja la página hacia abajo (`menu-baja` en
+  `globals.css`; lo pidió el cliente el mismo día: *"que salga íntegramente,
+  que no sea otro pop-up, sino… como un slide… desde este punto del botón"*).
+  Un toque en una página lleva;
   la actual va rellena con ✓. **Se cierra** con ✕ *Cerrar*, con el mismo
   botón, con Escape o tocando fuera.
 - **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: ninguna
