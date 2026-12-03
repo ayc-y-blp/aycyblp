@@ -32,7 +32,7 @@ export default function BotonPendientes({ n, rojo = false, children, clase = '',
     <>
       {n > 0 && (
         <button type="button" aria-expanded={abierto} onClick={() => setAbierto(!abierto)} data-fila="fija" data-pendientes
-          className={`${BOTON_PENDIENTES} ${rojo ? 'border-rojo-fuerte/80 bg-rojo/[0.08] text-rojo-texto' : 'border-ambar-fuerte/80 bg-ambar/[0.10] text-ambar-texto'}
+          className={`${BOTON_PENDIENTES} max-lg:w-full max-lg:justify-center ${rojo ? 'border-rojo-fuerte/80 bg-rojo/[0.08] text-rojo-texto' : 'border-ambar-fuerte/80 bg-ambar/[0.10] text-ambar-texto'}
             ${abierto ? 'ring-2 ring-oro/60' : ''} ${clase}`}>
           <span aria-hidden>🔔</span> Pendientes
           <span className={`rounded-full px-2 text-[15px] tabular-nums text-white ${rojo ? 'bg-rojo-fuerte' : 'bg-ambar-fuerte'}`}>{n}</span>

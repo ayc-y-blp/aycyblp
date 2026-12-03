@@ -583,7 +583,7 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
                     title="Todavía no tiene ningún día contratado">Quitar</button>
                 ) : c.activo ? (
                   <button onClick={() => void cambiarActivo(i, false)}
-                    className="boton shrink-0 hover:border-rojo-fuerte hover:text-rojo-texto"
+                    className="max-lg:w-full boton shrink-0 hover:border-rojo-fuerte hover:text-rojo-texto"
                     title="Tiene días guardados, así que su ficha no se quita: se desactiva">
                     Desactivar
                   </button>
@@ -712,7 +712,7 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
       {!soloMira && (
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {nuevoNombre === null ? (
-          <button type="button" onClick={() => setNuevoNombre('')} className="boton">
+          <button type="button" onClick={() => setNuevoNombre('')} className="max-lg:w-full boton">
             + Agregar colaborador
           </button>
         ) : (

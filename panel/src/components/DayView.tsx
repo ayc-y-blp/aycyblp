@@ -108,7 +108,10 @@ function Rotulo({ children, className = '' }: { children: React.ReactNode; class
 // (2026-12-02) Cada bloque lleva ahora su color y su banda: `marcoGrupo(tono)` con `BandaGrupo lado`.
 
 /** La acción de un bloque —planificar el equipo, agendar, la propina—: un botón de adentro, con su borde. */
-const ACCION_BLOQUE = 'boton !border-2';
+// **En el celular, al pie y a todo el ancho** (2026-12-03, lo pidió el cliente:
+// *"botones una vez están en la izquierda, una vez en la derecha, no hay un orden
+// generalizado"*): la acción de cada bloque va siempre abajo, del ancho del bloque.
+const ACCION_BLOQUE = 'boton !border-2 max-lg:w-full';
 
 /** Un azulejo de la reserva abierta: el dato grande arriba y qué es debajo. */
 const AZULEJO = 'flex min-w-0 flex-col justify-between gap-1 rounded-xl border-2 border-hueso/15 bg-tinta/40 p-3';
@@ -946,9 +949,9 @@ export default function DayView(
             {/* La mesa, en su columna: cada fila deja su lugar aunque no
                 se pueda elegir (una que no vino muestra la suya, si tiene). */}
             {mesaEnLinea && (
-              <span data-columna="mesa" className={`shrink-0 lg:flex lg:w-[10rem] lg:justify-end ${mesaFila ? 'flex' : 'hidden'}`}>
+              <span data-columna="mesa" className={`shrink-0 max-lg:basis-full lg:flex lg:w-[10rem] lg:justify-end ${mesaFila ? 'flex' : 'hidden'}`}>
                 {mesaFila ? (
-                  <BotonMesa mesa={r.numeroMesa} nombre={r.nombre} abierto={mesaAbiertaEsta}
+                  <BotonMesa mesa={r.numeroMesa} nombre={r.nombre} abierto={mesaAbiertaEsta} className="max-lg:w-full"
                     onClick={() => setMesaAbierta(mesaAbiertaEsta ? '' : r.id)} />
                 ) : r.numeroMesa ? <PastillaMesa mesa={r.numeroMesa} alNombre /> : null}
               </span>
@@ -1706,8 +1709,12 @@ export default function DayView(
               </span>
               {clientes > 1 && <span className="text-hueso/70">· {clientes} clientes</span>}
               <span className="text-hueso/70">· hasta {posibles} personas, sin confirmar</span>
-              <span className="flex-1" />
-              <span className="text-hueso/70">{verCotizado ? 'Cerrar ▴' : 'Ver ▾'}</span>
+              <span className="flex-1 max-lg:hidden" />
+              {/* En el celular se ve como botón, al pie y a todo el ancho (2026-12-03). */}
+              <span className="text-hueso/70 max-lg:mt-1 max-lg:flex max-lg:min-h-[40px] max-lg:w-full max-lg:items-center max-lg:justify-center
+                               max-lg:rounded-lg max-lg:border-2 max-lg:border-rosa-fuerte/70 max-lg:bg-panel max-lg:font-semibold max-lg:text-rosa-texto">
+                {verCotizado ? 'Cerrar ▴' : 'Ver ▾'}
+              </span>
             </button>
             {/* La lista, con quién gestiona cada una y lo cotizado (2026-12-01):
                 la misma pieza del calendario de Reservas. */}
@@ -1826,7 +1833,7 @@ export default function DayView(
             (2026-12-01, lo pidió el cliente con una foto: *Agregar reserva* se
             veía más chico que *Planificar equipo*): 44px y letra de 15px. En el
             celular, chico y al final. */}
-        <button onClick={exportar} className="boton order-3 self-start lg:order-none lg:!min-h-[44px] lg:!px-4 lg:!text-[15px]">Exportar CSV</button>
+        <button onClick={exportar} className="max-lg:w-full boton order-3 self-start lg:order-none lg:!min-h-[44px] lg:!px-4 lg:!text-[15px]">Exportar CSV</button>
         {conAnotar ? (
           <button onClick={() => { setEditando(null); setCreando(true); }}
             disabled={diaCerrado && !puedeCorregir}

@@ -467,6 +467,41 @@ la vista.
 - **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: ninguna
   describe la barra.
 
+## En el celular, la acción de cada bloque va al pie y a todo el ancho (2026-12-03)
+
+Lo marcó el cliente con una foto de la página del día: *"botones una vez están en
+la izquierda, una vez en la derecha, no hay un orden generalizado por columnas.
+Revisar esta vista y todas las vistas que usan el mismo patrón"*. Eligió, con
+alternativas: **al pie, a todo el ancho**, **en todo el panel en el celular**, y
+el **estado del día abierto en una línea**.
+
+- **La regla, bajo 1024px**: primero la información y, abajo, la acción del
+  bloque a todo su ancho. Si son dos o más hermanas, se reparten de a dos por
+  fila (`max-lg:grid max-lg:grid-cols-2`, y la última sola, si es impar, a todo
+  el ancho). **El computador no cambia.** Una acción nueva de un bloque nace con
+  `max-lg:w-full`.
+- **Dónde se aplicó**: la página del día (*Equipo y cuentas del día* /
+  *Planificar equipo*, *Agregar propina*, *Agendar actividad*, *Exportar CSV*,
+  *🍽 Elegir mesa* en la línea de cada reserva, y *Ver ▾* de las cotizaciones en
+  curso, que se ve como botón); la bandeja (*✓ Revisado · Más*);
+  *🔔 Pendientes* de Reservas y Cotizaciones; *Mi panel* (*👥 De otra
+  persona…*, *✓ Ver lo hecho*, los botones de una tarea y de un comentario);
+  *Enviar planilla semanal*; la Recepción (*+ Agregar reserva*, *Cambiar*, *🧾
+  Valor final*); Cotizaciones (*Ver 8 semanas más*); Equipo (*Ver el mes
+  completo*, *+ Agregar trabajador*, *Administrar puestos*); Extras (*+ Agregar
+  colaborador*, *Desactivar*); el Informe (*📊 Estadísticas del equipo*);
+  Productos (*Desactivar*, *Quitar*, *🔗 Copiar link*, *+ Nueva promoción*) y
+  Otras empresas (*Quitar*).
+- **Lo que se dejó como está, a propósito**: *← Calendario* y *← Volver* (la
+  vuelta va siempre arriba a la izquierda), *↻ Actualizar* (es parte de la línea
+  de información), *Enviar* al lado de *Responder…* (va con su campo), las
+  celdas de Turnos y Extras, y las pastillas de filtro.
+- **El estado del día abierto, en una línea** (`PuntoYPalabra` con `enLinea`):
+  *MAR 8 · 🟢 PÚBLICO*, también en el celular, en las tarjetas de Reservas y de
+  Cotizaciones; antes iba en dos renglones a la derecha.
+- Se revisó con un recorrido a 393px que lista los botones solos que no ocupan
+  el ancho (no está en el repo). **Lecturas, permisos y columnas**: nada.
+
 ## La semana, encasillada: marco de 3px y su fecha en una banda (2026-12-03)
 
 Lo pidió el cliente con fotos del celular y del computador: *"marca más extremo

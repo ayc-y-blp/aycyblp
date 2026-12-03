@@ -1892,7 +1892,7 @@ export default function InformeEquipo() {
             propinas y su relación con las ventas, en la página de
             Estadísticas que ya existía, vista *👥 Equipo*. */}
         <a href="/estadisticas?vista=equipo"
-          className="tecla boton min-h-[40px] !border-2 !border-oro/60 !font-semibold sm:min-h-[44px]">
+          className="max-lg:w-full tecla boton min-h-[40px] !border-2 !border-oro/60 !font-semibold sm:min-h-[44px]">
           📊 Estadísticas del equipo
         </a>
       </div>

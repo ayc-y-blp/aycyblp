@@ -798,7 +798,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
               )}
               {conPlanilla && (
                 <button onClick={() => mandarPlanilla(semana)}
-                  className="boton boton-angosto bg-panel">
+                  className="max-lg:w-full boton boton-angosto bg-panel">
                   Enviar planilla semanal
                 </button>
               )}

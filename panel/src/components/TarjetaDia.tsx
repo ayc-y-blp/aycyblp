@@ -249,7 +249,7 @@ export default function TarjetaDia({
               *EXCLUSIVO* el estado bajaba un renglón. Cede el aire —8px de
               relleno a los lados en el computador, menos espacio entre las
               piezas—, no la letra. Lo mide `revisarLineaDeLaFecha()`. */}
-          <div data-linea-fecha className="flex items-start justify-between gap-2 lg:items-center lg:gap-1">
+          <div data-linea-fecha className="flex items-center justify-between gap-2 lg:gap-1">
             {/* **El pronóstico ya no va acá.** Estaba bajo la fecha a 10px,
                 donde no lo veía nadie; ahora es una pastilla al lado del
                 número, que es lo que se mira. Ver el bloque de abajo. */}

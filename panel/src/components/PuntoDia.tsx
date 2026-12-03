@@ -102,7 +102,10 @@ export default function PuntoDia({ d, preparacion = false, enLinea = false }: {
  * **`enLinea`** (2026-11-21, el computador más compacto): desde 1024px el
  * punto va **al lado** de su palabra y no encima, en las tarjetas de los
  * calendarios de Reservas y de Cotizaciones. Son el mismo punto y la misma
- * palabra; lo que cambia es que ocupan una línea en vez de dos.
+ * palabra; lo que cambia es que ocupan una línea en vez de dos. **También
+ * en el celular desde el 2026-12-03** (lo pidió el cliente con una foto de un
+ * día abierto: el estado iba en dos renglones, y en los días plegados de al
+ * lado, en uno).
  */
 export function PuntoYPalabra({ punto, texto, clase, enLinea = false }: {
   punto: string; texto: string; clase: string; enLinea?: boolean | 'siempre';
@@ -116,9 +119,9 @@ export function PuntoYPalabra({ punto, texto, clase, enLinea = false }: {
     );
   }
   return (
-    <span className={`flex shrink-0 flex-col items-end leading-none ${enLinea ? 'lg:ml-auto lg:flex-row lg:items-center lg:gap-0.5' : ''}`}>
-      <span aria-hidden className={`text-[15px] ${enLinea ? 'lg:text-[13px]' : ''}`}>{punto}</span>
-      <span className={`mt-1 text-[13px] font-semibold uppercase tracking-wide ${enLinea ? 'lg:mt-0 lg:tracking-normal' : ''} ${clase}`}>
+    <span className={`flex shrink-0 leading-none ${enLinea ? 'ml-auto flex-row items-center gap-1 lg:gap-0.5' : 'flex-col items-end'}`}>
+      <span aria-hidden className={enLinea ? 'text-[13px]' : 'text-[15px]'}>{punto}</span>
+      <span className={`text-[13px] font-semibold uppercase ${enLinea ? 'lg:tracking-normal' : 'mt-1 tracking-wide'} ${clase}`}>
         {texto}
       </span>
     </span>
