@@ -542,6 +542,10 @@ mejor una semana. Todo más videojuego"*, y que valga en todo el panel.
   caja en Turnos (el mismo día, el cliente: *"otro color que no sea el estándar
   de nuestro marrón café… azul o algo coherente"*). Primero fueron dorado y
   café, y no: esos son los colores de los botones.
+- **La banda de una semana lejana la abre y la cierra** (lo pidió el cliente:
+  *"las tarjetas se deben desplegar con la barra azul, no solo con el botón
+  ampliar"*): en *Lo que viene*, desde la tercera semana, tocar la banda —fuera
+  de sus botones— hace lo mismo que *+ Ampliar / − Achicar*.
 - **Tocar la línea de la fecha de un día abierto lo pliega** en el celular, en
   Reservas y Cotizaciones (en Cotizaciones, lo demás de la tarjeta sigue
   abriendo sus cotizaciones).
