@@ -577,7 +577,7 @@ export default function EquipoEditor() {
         {verLinks && <> Dentro de cada trabajador puedes copiar su <strong>link personal</strong>.</>}
       </AvisoFijo>
       <p className="mb-6 lg:order-2 lg:mb-1 lg:ml-auto">
-        <a href="/turnos" className="tecla boton">Ver el mes completo</a>
+        <a href="/turnos" className="max-lg:w-full tecla boton">Ver el mes completo</a>
       </p>
       </div>
 
@@ -1042,7 +1042,7 @@ export default function EquipoEditor() {
         {/* **Agregar pide el nombre y crea la ficha en el acto** (2026-11-12):
             lo demás se completa adentro y se guarda solo. */}
         {nuevoNombre === null ? (
-          <button type="button" onClick={() => setNuevoNombre('')} className="boton">
+          <button type="button" onClick={() => setNuevoNombre('')} className="max-lg:w-full boton">
             + Agregar trabajador
           </button>
         ) : (
@@ -1090,7 +1090,7 @@ export default function EquipoEditor() {
       <div className="mt-10 rounded-2xl border-[3px] border-anil-fuerte/80 bg-anil/[0.07] p-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button onClick={() => setVerPuestos(true)}
-            className="boton font-semibold hover:text-oro">
+            className="max-lg:w-full boton font-semibold hover:text-oro">
             {editarPuestos ? 'Administrar puestos' : 'Ver los puestos'}
           </button>
           <span className="text-sm text-hueso/50">

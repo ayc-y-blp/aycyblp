@@ -142,6 +142,14 @@ más abajo; esto es la lista para revisar.
   Lo que mejor cumple esta regla es una pieza compartida: el cambio llega
   solo a todas partes. Si dos pantallas tienen el mismo dibujo copiado, se
   pasa a una pieza la primera vez que hay que cambiarlo.
+  **Y cuando el cliente pide un cambio de cómo se ve, se lleva sin preguntar a
+  todas las vistas que usan el mismo patrón** (regla del cliente, 2026-12-03:
+  *"no entiendo por qué no aplicas todo cuando yo te pido que lo aplicas a todo
+  el panel… ¿cuántas veces tengo que repetir las cosas?"*, y *"el resultado
+  claramente aplicarlo a todas las vistas que usan el mismo patrón"*). Las cajas
+  de semana de Reservas y Cotizaciones, las cajas de mes de Turnos y Extras, los
+  días plegados de los dos calendarios: lo que se pide en uno llega a todos en
+  el mismo PR. Se pregunta solo si el patrón de verdad no es el mismo.
 - **La ayuda siempre al día** (regla del cliente, 2026-11-13: *"siempre
   mantener las ayudas al día de cualquier cambio, cueste lo que cueste…
   gráficas hay que adaptar, lógicas"*). Un cambio que altera algo que una
@@ -232,6 +240,24 @@ más abajo; esto es la lista para revisar.
     bandas de las secciones que se ven juntas (los grupos de un paso, las
     secciones de una ventana) llevan **un solo ancho fijo**, el que necesita la
     más larga, con `whitespace-nowrap`, y parten en la misma vertical.
+  - **El dorado y el café son de los botones, no de las secciones** (regla del
+    cliente, 2026-12-03: *"usa para las semanas otro color que no sea el
+    estándar de nuestro marrón café que está en todo el sitio para botones y
+    otras separaciones… tampoco un marrón un mini otro tono… azul o algo
+    coherente"*). Una caja de semana, una banda de mes o una sección nueva usa
+    un color propio de la paleta —celeste, añil, morado, rosado, verde—, nunca
+    el dorado (`oro`) ni el café (`cafe`), ni un tono parecido. La semana va en
+    una caja con borde de 3px en su color pleno y su fecha en una banda rellena,
+    en negrita (`CABEZA_SEMANA`, `FECHA_SEMANA`).
+- **Una tarjeta que se despliega se pliega tocando su cabeza** (regla del
+  cliente, 2026-12-03: *"la carta desplegable se debería cerrar nuevamente al
+  apretar a la parte más arriba donde sale la fecha… que esté el botón, pero si
+  no se aprieta otro botón dentro de esta carta plegable, simplemente se
+  plega"*). Abierta, la línea de arriba (la fecha, el nombre) es el botón que la
+  vuelve a plegar —*kick in, kick out*— y el botón *▴ Plegar* sigue al pie. Lo
+  demás de adentro hace lo suyo. Vale para toda tarjeta que se abre en el
+  panel: los días del calendario (`onPlegar` de `TarjetaDia` y de `tarjeta()` de
+  Cotizaciones) y las tarjetas de una lista (`TarjetaLista`).
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla** (regla del cliente,

@@ -340,7 +340,7 @@ export default function TareasVista() {
         {/* **Del equipo y Por persona, en un solo botón** (2026-12-03): lo
             abierto entre otros, o lo de una persona. Solo para quien ve a todos. */}
         {d.venTodas && (
-          <div className="sm:ml-auto">
+          <div className="sm:ml-auto max-sm:[&>button]:w-full max-sm:[&>div>button]:w-full">
             <FiltroConBuscador texto="👥 De otra persona…" icono="👥" elegido={persona}
               nombre={verEquipo ? 'Todo el equipo' : elegida?.nombre}
               cuantos={elegida ? base.length : verEquipo ? delEquipo.length : undefined}
@@ -363,7 +363,7 @@ export default function TareasVista() {
           {actual.id !== 'ventas' && actual.hecho.length + (actual.comHecho?.length ?? 0) > 0 && (
             <div className="space-y-3 border-t-2 border-hueso/20 pt-3" data-hecho>
               <button type="button" aria-expanded={verHecho} onClick={() => setVerHecho((v) => !v)}
-                className="boton min-h-[40px] border-verde-fuerte px-3 font-semibold text-verde-texto">
+                className="max-lg:w-full boton min-h-[40px] border-verde-fuerte px-3 font-semibold text-verde-texto">
                 {verHecho ? '▴ Ocultar lo hecho' : `✓ Ver lo hecho (${actual.hecho.length + (actual.comHecho?.length ?? 0)})`}
               </button>
               {verHecho && tarjetas(actual.hecho, actual.comHecho)}
@@ -537,7 +537,7 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
         </div>
         </div>
         {(acciones.length > 0 || puedeEditar(t, d.yo)) && !accion && (
-          <div className="flex flex-wrap gap-2 lg:justify-end">
+          <div className="flex flex-wrap gap-2 max-lg:grid max-lg:grid-cols-2 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 lg:justify-end">
             {puedeEditar(t, d.yo) && (
               <button type="button" onClick={() => setEditando(true)} className="boton min-h-[40px] px-3">✎ Editar</button>
             )}

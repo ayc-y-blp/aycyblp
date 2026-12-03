@@ -14,7 +14,7 @@ import { CRM_APAGADO } from '@/lib/crm';
 import type { EventosDelDia } from '@/lib/crm';
 import Ayuda from './Ayuda';
 import { verRecorrido } from './Recorrido';
-import BandaSeccion, { TONO as TONO_SECCION } from './BandaSeccion';
+import BandaSeccion, { TONO as TONO_SECCION, CABEZA_SEMANA, FECHA_SEMANA } from './BandaSeccion';
 import type { FechaHabil, Ocupacion, Reserva } from '@/lib/tipos';
 import ReservaForm from './ReservaForm';
 import DiaEditor from './DiaEditor';
@@ -754,8 +754,11 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
         <div key={semana}>
           {estrena && (
             /* **El mes, en su banda** (2026-12-02, regla *cada sección, su
-               color*): antes era una línea fina con el mes en gris chico. */
-            <BandaGrupo tono="oro" icono="📅" className={`mb-3 rounded-xl lg:mb-2 ${i > 0 ? 'mt-8 lg:mt-5' : ''}`}
+               color*): antes era una línea fina con el mes en gris chico. En
+               morado y la semana en celeste desde el 2026-12-03 (regla del
+               cliente: las secciones no usan el dorado ni el café, que son de
+               los botones), como el mes y su caja en Turnos. */
+            <BandaGrupo tono="morado" icono="📅" className={`mb-3 rounded-xl lg:mb-2 ${i > 0 ? 'mt-8 lg:mt-5' : ''}`}
               titulo={`${mesEnPalabras(mes)} · ${((n) => `${n} ${n === 1 ? 'día' : 'días'}`)(diasVisibles.filter((d) => mesDe(d.fecha) === mes).length)}`} />
           )}
 
@@ -766,36 +769,37 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
               lo que agrupa: una grilla corrida bajo un título de mes no dice
               dónde termina un fin de semana y empieza el otro. */}
           <div
-            className={`mb-4 rounded-lg border p-3 lg:mb-3 lg:p-2 ${TONO_SECCION.oro.caja}`}>
-            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1
-                            border-b border-hueso/10 pb-2 lg:mb-2 lg:pb-1.5">
-              <strong className="text-sm">
+            className={`mb-4 rounded-lg p-3 lg:mb-3 lg:p-2 ${TONO_SECCION.cielo.caja}`}>
+            <div className={`${CABEZA_SEMANA} ${TONO_SECCION.cielo.cabeza}`}>
+              <strong className={FECHA_SEMANA}>
                 {rangoEnPalabras(deLaSemana.map((x) => x.fecha))}
               </strong>
               {/* La semana en curso: la misma caja que las otras y una
                   palabra, igual en todos los calendarios (`MarcaAhora`). */}
-              {esta && <MarcaAhora>esta semana</MarcaAhora>}
+              {esta && <MarcaAhora relleno>esta semana</MarcaAhora>}
               {/* **Solo lo que se sale de lo normal** (2026-11-05). El conteo
                   de personas y reservas se sacó: ya se ve en las tarjetas de
                   abajo, y la línea sirve más para avisar. Ver
                   `lineaDeSemana()`. */}
               {resumen.avisos.map((a) => (
-                <span key={a.texto}
-                  className={`inline-flex items-center rounded-full border px-2 py-0.5
-                              text-[13px] font-semibold ${TONO[a.tono]}`}>
-                  {a.texto}
+                /* Sobre la banda de color, con su fondo propio para que se lea. */
+                <span key={a.texto} className="rounded-full bg-panel">
+                  <span className={`inline-flex items-center rounded-full border px-2 py-0.5
+                                text-[13px] font-semibold ${TONO[a.tono]}`}>
+                    {a.texto}
+                  </span>
                 </span>
               ))}
               <span className="flex-1" />
               {lejana && (
                 <button type="button" onClick={alternar} aria-expanded={!chica}
-                  className="boton boton-angosto">
+                  className="boton boton-angosto bg-panel">
                   {chica ? '+ Ampliar' : '− Achicar'}
                 </button>
               )}
               {conPlanilla && (
                 <button onClick={() => mandarPlanilla(semana)}
-                  className="boton boton-angosto text-hueso/70">
+                  className="max-lg:w-full boton boton-angosto bg-panel">
                   Enviar planilla semanal
                 </button>
               )}
@@ -815,7 +819,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
                       onCotizado={cotizado[d.fecha]?.length ? () => setVerCotizado((v) => (v === d.fecha ? '' : d.fecha)) : undefined}
                       onEditar={() => setEditando(d)}
                       onPlanificar={() => setPlanificando({ fecha: d.fecha, personas: d.tomadas,
-                        preparacion: esPreparacion({ conEquipo: true, abierto: !d.bloqueada, personas: d.tomadas }) })} />
+                        preparacion: esPreparacion({ conEquipo: true, abierto: !d.bloqueada, personas: d.tomadas }) })}
+                      onPlegar={() => alternarDia(d.fecha)} />
                     <button type="button" onClick={() => alternarDia(d.fecha)} aria-expanded
                       className="flex min-h-[40px] w-full items-center justify-center rounded-lg border-2 border-oro/60 text-[14px] font-semibold text-oro">
                       ▴ Plegar el día

@@ -149,7 +149,7 @@ export default function OtrasEmpresasEditor({ soloMira, onGuardar }: {
                       <button type="button" className={BOTON} onClick={() => cambiar(i, { activa: !e.activa })}>
                         {e.activa ? 'Apagar' : 'Encender'}
                       </button>
-                      <button type="button" className={`${BOTON} hover:border-rojo-fuerte hover:text-rojo-texto`}
+                      <button type="button" className={`max-lg:w-full ${BOTON} hover:border-rojo-fuerte hover:text-rojo-texto`}
                         onClick={() => { setLista(lista.filter((_, k) => k !== i)); setAbierta(null); setSucio(true); }}>
                         Quitar
                       </button>

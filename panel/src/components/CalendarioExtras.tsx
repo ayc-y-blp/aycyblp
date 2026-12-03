@@ -343,7 +343,7 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
       </AvisoFijo>
 
       {/* La caja del mes, con el tono de Extras, como la de Turnos. */}
-      <div className={`rounded-lg border p-3 ${TONO.anil.caja}`}>
+      <div className={`rounded-lg p-3 ${TONO.anil.caja}`}>
       {/* **El mes, en una banda añil** (2026-12-02): el color de las actividades,
           con los botones de mes adentro. Antes, una línea gris. */}
       <BandaMes tono="anil" icono="🎪" mes={mesEnPalabras(mes)}
@@ -583,7 +583,7 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
                     title="Todavía no tiene ningún día contratado">Quitar</button>
                 ) : c.activo ? (
                   <button onClick={() => void cambiarActivo(i, false)}
-                    className="boton shrink-0 hover:border-rojo-fuerte hover:text-rojo-texto"
+                    className="max-lg:w-full boton shrink-0 hover:border-rojo-fuerte hover:text-rojo-texto"
                     title="Tiene días guardados, así que su ficha no se quita: se desactiva">
                     Desactivar
                   </button>
@@ -712,7 +712,7 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
       {!soloMira && (
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {nuevoNombre === null ? (
-          <button type="button" onClick={() => setNuevoNombre('')} className="boton">
+          <button type="button" onClick={() => setNuevoNombre('')} className="max-lg:w-full boton">
             + Agregar colaborador
           </button>
         ) : (

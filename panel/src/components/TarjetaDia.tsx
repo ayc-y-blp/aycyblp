@@ -30,7 +30,7 @@
  */
 import { PastillaCotizado } from './Pastilla';
 import { MarcaCambio } from './AlDia';
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type MouseEvent, type KeyboardEvent } from 'react';
 import { LineaCRM } from './EventosCRM';
 import type { EventosDelDia } from '@/lib/crm';
 import type { Ocupacion } from '@/lib/tipos';
@@ -175,7 +175,7 @@ const BOTON = 'tecla boton boton-angosto';
 
 export default function TarjetaDia({
   d, resumen, clima, delSocio, conEquipo = true, conDias = true,
-  onEditar, onPlanificar, cambio, de = '', cotizadoAbierto, onCotizado
+  onEditar, onPlanificar, cambio, de = '', cotizadoAbierto, onCotizado, onPlegar
 }: {
   d: Ocupacion;
   /**
@@ -207,6 +207,13 @@ export default function TarjetaDia({
   onPlanificar: () => void;
   /** Abrir las cotizaciones de este día bajo la semana (2026-12-01): la pastilla pasa a ser un botón. */
   cotizadoAbierto?: boolean; onCotizado?: () => void;
+  /**
+   * **Plegar con un toque arriba** (2026-12-03, regla del cliente: *"la carta
+   * desplegable se debería cerrar nuevamente al apretar a la parte más arriba
+   * donde sale la fecha"*). En el celular, con el día abierto, la línea de la
+   * fecha entera es el botón que lo pliega; *▴ Plegar el día* sigue abajo.
+   */
+  onPlegar?: () => void;
 }) {
   const [volteada, setVolteada] = useState(false);
   const alto = conEquipo ? ALTO_COMPUTADOR.conEquipo : ALTO_COMPUTADOR.sinEquipo;
@@ -249,15 +256,20 @@ export default function TarjetaDia({
               *EXCLUSIVO* el estado bajaba un renglón. Cede el aire —8px de
               relleno a los lados en el computador, menos espacio entre las
               piezas—, no la letra. Lo mide `revisarLineaDeLaFecha()`. */}
-          <div data-linea-fecha className="flex items-start justify-between gap-2 lg:items-center lg:gap-1">
+          <div data-linea-fecha className={`flex items-center justify-between gap-2 lg:gap-1 ${onPlegar ? 'tecla -m-1 cursor-pointer rounded-lg p-1' : ''}`}
+            {...(onPlegar ? { role: 'button', tabIndex: 0, 'aria-expanded': true, title: 'Plegar el día',
+              onClick: (e: MouseEvent) => { e.preventDefault(); onPlegar(); },
+              onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPlegar(); } } } : {})}>
             {/* **El pronóstico ya no va acá.** Estaba bajo la fecha a 10px,
                 donde no lo veía nadie; ahora es una pastilla al lado del
                 número, que es lo que se mira. Ver el bloque de abajo. */}
             {/* **La fecha como en Cotizaciones** (2026-11-13): *MIÉ 11*, el
                 número grande. El mes lo dice la caja de la semana. */}
-            <a href={`/dia/${d.fecha}${de ? `?de=${de}` : ''}`} {...alFrente} className="text-hueso hover:text-oro">
-              <FechaDia fecha={d.fecha} />
-            </a>
+            {onPlegar ? <FechaDia fecha={d.fecha} /> : (
+              <a href={`/dia/${d.fecha}${de ? `?de=${de}` : ''}`} {...alFrente} className="text-hueso hover:text-oro">
+                <FechaDia fecha={d.fecha} />
+              </a>
+            )}
             {/* El punto y, debajo, la palabra: público, privado, cerrado.
                 Antes eso era una línea más abajo del contenido, y una línea
                 de más cambia el alto de la tarjeta — o sea que los días de

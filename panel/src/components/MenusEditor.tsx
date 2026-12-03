@@ -428,7 +428,7 @@ export default function MenusEditor() {
                     + 'Nunca se vendió ni se cotizó, así que se borra.')) return;
                   if (m.nuevo) return descartar(i);
                   setMenus(menus.filter((_, k) => k !== i)); setSucio(true); setAbierta(null);
-                }} className="boton shrink-0 hover:border-rojo-fuerte hover:text-rojo-texto">
+                }} className="max-lg:w-full boton shrink-0 hover:border-rojo-fuerte hover:text-rojo-texto">
                   Quitar
                 </button>
               ) : m.activo ? (
@@ -439,7 +439,7 @@ export default function MenusEditor() {
                     return;
                   setAbierta(null);
                   guardar(menus.map((x, k) => (k === i ? { ...x, activo: false } : x)));
-                }} className="boton shrink-0">
+                }} className="max-lg:w-full boton shrink-0">
                   Desactivar
                 </button>
               ) : (

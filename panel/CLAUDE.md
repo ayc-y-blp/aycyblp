@@ -90,6 +90,24 @@ revisan antes de cada cambio en esta carpeta.
     bandas de las secciones que se ven juntas (los grupos de un paso, las
     secciones de una ventana) llevan **un solo ancho fijo**, el que necesita la
     más larga, con `whitespace-nowrap`, y parten en la misma vertical.
+  - **El dorado y el café son de los botones, no de las secciones** (regla del
+    cliente, 2026-12-03: *"usa para las semanas otro color que no sea el
+    estándar de nuestro marrón café que está en todo el sitio para botones y
+    otras separaciones… tampoco un marrón un mini otro tono… azul o algo
+    coherente"*). Una caja de semana, una banda de mes o una sección nueva usa
+    un color propio de la paleta —celeste, añil, morado, rosado, verde—, nunca
+    el dorado (`oro`) ni el café (`cafe`), ni un tono parecido. La semana va en
+    una caja con borde de 3px en su color pleno y su fecha en una banda rellena,
+    en negrita (`CABEZA_SEMANA`, `FECHA_SEMANA`).
+- **Una tarjeta que se despliega se pliega tocando su cabeza** (regla del
+  cliente, 2026-12-03: *"la carta desplegable se debería cerrar nuevamente al
+  apretar a la parte más arriba donde sale la fecha… que esté el botón, pero si
+  no se aprieta otro botón dentro de esta carta plegable, simplemente se
+  plega"*). Abierta, la línea de arriba (la fecha, el nombre) es el botón que la
+  vuelve a plegar —*kick in, kick out*— y el botón *▴ Plegar* sigue al pie. Lo
+  demás de adentro hace lo suyo. Vale para toda tarjeta que se abre en el
+  panel: los días del calendario (`onPlegar` de `TarjetaDia` y de `tarjeta()` de
+  Cotizaciones) y las tarjetas de una lista (`TarjetaLista`).
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla** (regla del cliente,
@@ -235,7 +253,8 @@ revisan antes de cada cambio en esta carpeta.
   mismos datos que otra los ordena en las mismas columnas.
   cliente, 2026-11-21, está en la raíz): se cambia en todas las pantallas
   que usan esa pieza en el mismo PR, o, si hay duda, se le pregunta al
-  cliente nombrando cuáles. **Las piezas compartidas, hoy**:
+  cliente nombrando cuáles. **Lo que el cliente pide se lleva sin preguntar a todas las vistas
+  con el mismo patrón** (regla del 2026-12-03, en la raíz). **Las piezas compartidas, hoy**:
 
   | Dato | Pieza |
   |---|---|
@@ -466,6 +485,68 @@ la vista.
   botón, con Escape o tocando fuera.
 - **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: ninguna
   describe la barra.
+
+## En el celular, la acción de cada bloque va al pie y a todo el ancho (2026-12-03)
+
+Lo marcó el cliente con una foto de la página del día: *"botones una vez están en
+la izquierda, una vez en la derecha, no hay un orden generalizado por columnas.
+Revisar esta vista y todas las vistas que usan el mismo patrón"*. Eligió, con
+alternativas: **al pie, a todo el ancho**, **en todo el panel en el celular**, y
+el **estado del día abierto en una línea**.
+
+- **La regla, bajo 1024px**: primero la información y, abajo, la acción del
+  bloque a todo su ancho. Si son dos o más hermanas, se reparten de a dos por
+  fila (`max-lg:grid max-lg:grid-cols-2`, y la última sola, si es impar, a todo
+  el ancho). **El computador no cambia.** Una acción nueva de un bloque nace con
+  `max-lg:w-full`.
+- **Dónde se aplicó**: la página del día (*Equipo y cuentas del día* /
+  *Planificar equipo*, *Agregar propina*, *Agendar actividad*, *Exportar CSV*,
+  *🍽 Elegir mesa* en la línea de cada reserva, y *Ver ▾* de las cotizaciones en
+  curso, que se ve como botón); la bandeja (*✓ Revisado · Más*);
+  *🔔 Pendientes* de Reservas y Cotizaciones; *Mi panel* (*👥 De otra
+  persona…*, *✓ Ver lo hecho*, los botones de una tarea y de un comentario);
+  *Enviar planilla semanal*; la Recepción (*+ Agregar reserva*, *Cambiar*, *🧾
+  Valor final*); Cotizaciones (*Ver 8 semanas más*); Equipo (*Ver el mes
+  completo*, *+ Agregar trabajador*, *Administrar puestos*); Extras (*+ Agregar
+  colaborador*, *Desactivar*); el Informe (*📊 Estadísticas del equipo*);
+  Productos (*Desactivar*, *Quitar*, *🔗 Copiar link*, *+ Nueva promoción*) y
+  Otras empresas (*Quitar*).
+- **Lo que se dejó como está, a propósito**: *← Calendario* y *← Volver* (la
+  vuelta va siempre arriba a la izquierda), *↻ Actualizar* (es parte de la línea
+  de información), *Enviar* al lado de *Responder…* (va con su campo), las
+  celdas de Turnos y Extras, y las pastillas de filtro.
+- **El estado del día abierto, en una línea** (`PuntoYPalabra` con `enLinea`):
+  *MAR 8 · 🟢 PÚBLICO*, también en el celular, en las tarjetas de Reservas y de
+  Cotizaciones; antes iba en dos renglones a la derecha.
+- Se revisó con un recorrido a 393px que lista los botones solos que no ocupan
+  el ancho (no está en el repo). **Lecturas, permisos y columnas**: nada.
+
+## La semana, encasillada: marco de 3px y su fecha en una banda (2026-12-03)
+
+Lo pidió el cliente con fotos del celular y del computador: *"marca más extremo
+las semanas… la fecha de los días de una semana un poco más grueso, los
+contrastes y los marcos un poco más marcados"*, *"el marco me debería encasillar
+mejor una semana. Todo más videojuego"*, y que valga en todo el panel.
+
+- **La caja de la semana** (`TONO[…].caja` de `BandaSeccion`): borde de 3px en
+  su color pleno y un fondo de su color al 7%, **también en el computador**
+  (antes, un borde fino al 30%). Vale para la semana de Reservas (celeste) y de
+  Cotizaciones (rosado), y para la caja del mes de Turnos (celeste) y Extras
+  (añil).
+- **La fecha de la semana va en una banda rellena** arriba de la caja
+  (`CABEZA_SEMANA`, `TONO[…].cabeza`), en blanco y negrita de 17px (16 en el
+  computador), con *ESTA SEMANA* relleno. Lo que va al lado —los avisos de la
+  semana, *Enviar planilla semanal*, *+ Ampliar*— lleva fondo propio para
+  leerse sobre la banda.
+- **El mes de Reservas va en morado y la semana en celeste**, como el mes y su
+  caja en Turnos (el mismo día, el cliente: *"otro color que no sea el estándar
+  de nuestro marrón café… azul o algo coherente"*). Primero fueron dorado y
+  café, y no: esos son los colores de los botones.
+- **Tocar la línea de la fecha de un día abierto lo pliega** en el celular, en
+  Reservas y Cotizaciones (en Cotizaciones, lo demás de la tarjeta sigue
+  abriendo sus cotizaciones).
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: ninguna describe el
+  marco.
 
 ## Mi panel en tres pestañas, y los días plegados de Cotizaciones (2026-12-03)
 

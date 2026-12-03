@@ -26,24 +26,42 @@ export const TONO: Record<Tono, {
    * en todos.
    */
   caja: string;
+  /**
+   * **La cabeza de la semana: una banda rellena** (2026-12-03, lo pidió el
+   * cliente con fotos del celular y del computador: *"el marco me debería
+   * encasillar mejor una semana… la fecha de la semana más visible… todo más
+   * videojuego"*, y en todo el panel). La caja lleva el borde de 3px en su
+   * color pleno, también en el computador, y la fecha va en negrita sobre
+   * esta banda (`CABEZA_SEMANA`).
+   */
+  cabeza: string;
 }> = {
   oro: {
     banda: 'border-oro/70', icono: 'bg-oro text-white', titulo: 'text-oro',
-    caja: 'border-oro/30 max-lg:border-2 max-lg:border-oro/70 max-lg:bg-oro/[0.05]'
+    caja: 'border-[3px] border-oro bg-oro/[0.07]', cabeza: 'bg-oro text-white'
   },
   rosa: {
     banda: 'border-rosa-fuerte/70', icono: 'bg-rosa-fuerte text-white', titulo: 'text-rosa-texto',
-    caja: 'border-rosa-fuerte/30 max-lg:border-2 max-lg:border-rosa-fuerte/70 max-lg:bg-rosa-fuerte/[0.05]'
+    caja: 'border-[3px] border-rosa-fuerte bg-rosa-fuerte/[0.07]', cabeza: 'bg-rosa-fuerte text-white'
   },
   cielo: {
     banda: 'border-cielo-fuerte/70', icono: 'bg-cielo-fuerte text-white', titulo: 'text-cielo-texto',
-    caja: 'border-cielo-fuerte/30 max-lg:border-2 max-lg:border-cielo-fuerte/70 max-lg:bg-cielo-fuerte/[0.05]'
+    caja: 'border-[3px] border-cielo-fuerte bg-cielo-fuerte/[0.07]', cabeza: 'bg-cielo-fuerte text-white'
   },
   anil: {
     banda: 'border-anil-fuerte/70', icono: 'bg-anil-fuerte text-white', titulo: 'text-anil-texto',
-    caja: 'border-anil-fuerte/30 max-lg:border-2 max-lg:border-anil-fuerte/70 max-lg:bg-anil-fuerte/[0.05]'
+    caja: 'border-[3px] border-anil-fuerte bg-anil-fuerte/[0.07]', cabeza: 'bg-anil-fuerte text-white'
   }
 };
+
+/**
+ * La banda de arriba de una caja de semana, pegada a sus bordes. Va dentro de
+ * una caja con `p-3 lg:p-2` y el borde de `TONO[…].caja`.
+ */
+export const CABEZA_SEMANA = '-mx-3 -mt-3 mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-t-[5px] px-3 py-2 '
+  + 'lg:-mx-2 lg:-mt-2 lg:mb-2 lg:px-3 lg:py-1.5';
+/** La fecha de la semana, en su banda. */
+export const FECHA_SEMANA = 'text-[17px] font-extrabold tracking-wide lg:text-[16px]';
 
 /**
  * La banda del título de un calendario: ícono, sección, nombre y su `?`.

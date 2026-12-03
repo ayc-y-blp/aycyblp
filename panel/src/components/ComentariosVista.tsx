@@ -95,7 +95,7 @@ export function TarjetaComentario({ c, d, onCambio }: { c: Comentario; d: DatosC
           </p>
         </div>
         {d.todos && !abierto && (
-          <div className="flex flex-wrap gap-2 lg:justify-end">
+          <div className="flex flex-wrap gap-2 max-lg:grid max-lg:grid-cols-2 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 lg:justify-end">
             <button type="button" onClick={() => { setAbierto('contestar'); setTexto(c.respuesta); }}
               className="boton min-h-[40px] border-verde-fuerte/80 px-3">↩ {c.respuesta ? 'Cambiar respuesta' : 'Contestar'}</button>
             {!c.tarea && (
@@ -103,7 +103,7 @@ export function TarjetaComentario({ c, d, onCambio }: { c: Comentario; d: DatosC
                 className="boton min-h-[40px] px-3">📋 Pasar a tarea</button>
             )}
             <button type="button" aria-expanded={ajustes} onClick={() => setAjustes(!ajustes)}
-              className={`boton min-h-[40px] px-3 ${ajustes ? '!border-oro' : ''}`}>⚙ Estado y prioridad</button>
+              className={`boton min-h-[40px] px-3 max-lg:px-1.5 max-lg:whitespace-normal ${ajustes ? '!border-oro' : ''}`}>⚙ Estado y prioridad</button>
           </div>
         )}
       </div>
@@ -150,10 +150,10 @@ export function TarjetaComentario({ c, d, onCambio }: { c: Comentario; d: DatosC
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" disabled={enviando || !texto.trim()}
               onClick={() => void mandar({ accion: 'responder', texto, estado: 'Resuelto' })}
-              className="boton min-h-[44px] border-oro px-4 font-semibold">✓ Contestar y resolver</button>
+              className="max-lg:w-full boton min-h-[44px] border-oro px-4 font-semibold">✓ Contestar y resolver</button>
             <button type="button" disabled={enviando || !texto.trim()}
               onClick={() => void mandar({ accion: 'responder', texto, estado: 'En curso' })}
-              className="boton min-h-[44px] px-3">Contestar, sigue en curso</button>
+              className="max-lg:w-full boton min-h-[44px] px-3">Contestar, sigue en curso</button>
             <button type="button" onClick={() => setAbierto('')} className="boton min-h-[44px] px-3">Cancelar</button>
           </div>
         </div>

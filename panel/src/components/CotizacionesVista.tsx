@@ -62,7 +62,7 @@ import { puedeVerNotas, ordenarNotas, type Nota } from '@/lib/notas';
 import type { Ocupacion } from '@/lib/tipos';
 import PuntoDia, { PuntoYPalabra } from './PuntoDia';
 import FechaDia, { MarcaAhora, MARCO_HOY } from './FechaDia';
-import BandaSeccion, { TONO } from './BandaSeccion';
+import BandaSeccion, { TONO, CABEZA_SEMANA, FECHA_SEMANA } from './BandaSeccion';
 import { BarraDia, COLOR_TARJETA } from './TarjetaDia';
 
 import AvisoSobrecupo, { type SobrecupoCorto } from './AvisoSobrecupo';
@@ -635,7 +635,8 @@ export default function CotizacionesVista() {
       </button>
     );
   };
-  const tarjeta = (f: string, reservarCupo = false) => {
+  /** `onPlegar`: en el celular, con el día abierto, tocar arriba lo pliega (2026-12-03). */
+  const tarjeta = (f: string, reservarCupo = false, onPlegar?: () => void) => {
     const delDia = agrupar(porDia.get(f) ?? []);
     const vivas = delDia.filter((p) => cuentaComoPosible(p, hoy));
     /**
@@ -670,7 +671,11 @@ export default function CotizacionesVista() {
           className="tecla flex flex-1 flex-col items-stretch gap-3 rounded text-left lg:gap-1.5">
           {/* En una línea también con *HOY* y *EXCLUSIVO* (2026-11-22), como
               en Reservas: ver `TarjetaDia`. */}
-          <span data-linea-fecha className="flex w-full items-start justify-between gap-2 lg:items-center lg:gap-1">
+          {/* Con `onPlegar`, tocar la línea de la fecha pliega el día; lo demás
+              de la tarjeta sigue abriendo sus cotizaciones. */}
+          <span data-linea-fecha title={onPlegar ? 'Plegar el día' : undefined}
+            onClick={onPlegar ? (e) => { e.stopPropagation(); onPlegar(); } : undefined}
+            className={`flex w-full items-center justify-between gap-2 lg:gap-1 ${onPlegar ? '-m-1 w-[calc(100%+0.5rem)] rounded-lg p-1 active:bg-hueso/10' : ''}`}>
             <FechaDia fecha={f} />
             {/* El punto y su palabra debajo, como en los demás calendarios. */}
             {occ ? <PuntoDia d={occ} enLinea /> : <PuntoYPalabra {...palabra} enLinea />}
@@ -1060,18 +1065,18 @@ export default function CotizacionesVista() {
           )}
           {cajas.map((c) => (
             /* La caja de la semana, igual que en Reservas. */
-            <div key={c.lunes} className={`rounded-lg border p-3 lg:p-2 ${TONO.rosa.caja}`}>
-              <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-hueso/10 pb-2 lg:mb-2 lg:pb-1.5">
-                <strong className="text-sm">
+            <div key={c.lunes} className={`rounded-lg p-3 lg:p-2 ${TONO.rosa.caja}`}>
+              <div className={`${CABEZA_SEMANA} ${TONO.rosa.cabeza}`}>
+                <strong className={FECHA_SEMANA}>
                   {rangoEnPalabras(Array.from({ length: 7 }, (_, d) => sumarDias(c.lunes, d)))}
                 </strong>
-                {c.lunes === inicio && <MarcaAhora>esta semana</MarcaAhora>}
+                {c.lunes === inicio && <MarcaAhora relleno>esta semana</MarcaAhora>}
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-2 min-[1200px]:grid-cols-5">
                 {celular
                   ? c.dias.map((f) => (diasAbiertos.has(f) ? (
                     <div key={f} className="flex flex-col gap-1">
-                      {tarjeta(f)}
+                      {tarjeta(f, false, () => { alternarDia(f); if (diaAbierto === f) setDiaAbierto(null); })}
                       <button type="button" onClick={() => { alternarDia(f); if (diaAbierto === f) setDiaAbierto(null); }} aria-expanded
                         className="flex min-h-[40px] w-full items-center justify-center rounded-lg border-2 border-oro/60 text-[14px] font-semibold text-oro">
                         ▴ Plegar el día
@@ -1084,7 +1089,7 @@ export default function CotizacionesVista() {
             </div>
           ))}
           {periodo.modo === 'viene' && (
-            <button type="button" className="boton min-h-[44px]" onClick={() => setSemanas(semanas + 8)}>
+            <button type="button" className="max-lg:w-full boton min-h-[44px]" onClick={() => setSemanas(semanas + 8)}>
               Ver 8 semanas más
             </button>
           )}

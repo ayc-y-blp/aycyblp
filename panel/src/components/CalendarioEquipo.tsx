@@ -203,7 +203,7 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
 
       {/* La caja del mes, con el tono de Turnos, como las cajas de semana de
           Reservas y Cotizaciones. */}
-      <div className={`rounded-lg border p-3 ${TONO.cielo.caja}`}>
+      <div className={`rounded-lg p-3 ${TONO.cielo.caja}`}>
       {/* **El mes, en una banda morada** (2026-12-02): el color del equipo, con
           los botones de mes adentro. Antes, una línea gris. */}
       <BandaMes tono="morado" icono="👥" mes={mesEnPalabras(mes)}

@@ -288,7 +288,8 @@ export default function BandejaAprobaciones({ pendientes, onCambio, verReserva, 
                     </p>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                {/* En el celular, al pie y repartidos por mitades (2026-12-03). */}
+                <div className="flex flex-wrap items-center gap-2 max-lg:grid max-lg:grid-cols-2 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2">
                   {principal}
                   {p.tipo === 'sobrecupo' && (
                     <a href={`/dia/${p.fecha}#sobrecupo`} className="tecla boton !min-h-[44px] !text-[15px]">Soltar una →</a>

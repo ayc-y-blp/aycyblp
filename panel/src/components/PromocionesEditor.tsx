@@ -383,7 +383,7 @@ export default function PromocionesEditor({ catalogo, soloMira }: { catalogo: Me
                 )}
               </button>
               {p.sitio && p.activa && (
-                <button type="button" className={`${BOTON} mr-3 shrink-0`}
+                <button type="button" className={`max-lg:w-full ${BOTON} shrink-0 lg:mr-3`}
                   aria-label={`Copiar el link de ${p.nombre || nombreEnElSitio(p.sitio)} en el sitio`}
                   title={linkDeCampana(p.sitio)}
                   onClick={() => copiarConAviso(linkDeCampana(p.sitio), 'Link copiado', 'Copia el link:')}>
@@ -587,7 +587,7 @@ export default function PromocionesEditor({ catalogo, soloMira }: { catalogo: Me
       </ul>
       {!soloMira && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="button" className="boton min-h-[44px] border-oro font-semibold"
+          <button type="button" className="max-lg:w-full boton min-h-[44px] border-oro font-semibold"
             onClick={() => {
               const nueva = nuevaPromocion({ id: nuevoIdPromocion(promos) });
               setPromos([...promos, nueva]); setAbierta(promos.length); setSucio(true);

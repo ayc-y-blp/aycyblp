@@ -227,7 +227,7 @@ export default function RecepcionVista() {
       {/* **Quien llega sin reserva** (2026-11-28, lo pidió el cliente): se
           anota acá mismo, para hoy, con el formulario de siempre. */}
       {d.anotar && !d.cerrado && !soloMira && (
-        <button type="button" className="boton ml-auto min-h-[44px] !border-oro !text-[15px] font-semibold text-oro"
+        <button type="button" className="max-lg:w-full boton ml-auto min-h-[44px] !border-oro !text-[15px] font-semibold text-oro"
           onClick={() => setAnotando(true)}>+ Agregar reserva</button>
       )}
       </div>
@@ -496,12 +496,12 @@ export default function RecepcionVista() {
                   {/* **Cerrar la mesa a un toque** (2026-11-17): abre la
                       reserva en su bloque de la mesa. */}
                   {vino && r.valorFinal == null && !bloqueada && !abiertaEsta && (
-                    <button type="button" className="boton min-h-[44px] shrink-0 !border-oro/70 !font-semibold text-oro"
+                    <button type="button" className="boton min-h-[44px] shrink-0 !border-oro/70 !font-semibold text-oro max-lg:flex-1"
                       onClick={() => alternar(r.fila)}>🧾 Valor final</button>
                   )}
                   {botonMesa}
                   {!bloqueada && (
-                    <button type="button" className="boton min-h-[44px] shrink-0"
+                    <button type="button" className="boton min-h-[44px] shrink-0 max-lg:flex-1"
                       onClick={() => setAbierta(r.fila)}>Cambiar</button>
                   )}
                 </div>
