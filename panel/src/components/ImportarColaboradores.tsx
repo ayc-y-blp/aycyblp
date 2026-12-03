@@ -42,8 +42,11 @@ const SECCIONES: { estados: EstadoFila[]; tono: TonoGrupo; icono: string; titulo
   { estados: ['distinta'], tono: 'ambar', icono: '⚠', titulo: 'Tienen otra cuenta: no se tocan' },
   { estados: ['igual', 'repetida'], tono: 'morado', icono: '✓', titulo: 'Ya estaban' }
 ];
-/** Todas las fichas del mismo ancho: el de la más larga. */
-const ANCHO_FICHA = 'w-[19rem]';
+/**
+ * Todas las fichas del mismo ancho: el de la más larga. En el teléfono, el
+ * ancho de la sección, y se dobla si no cabe: con 19rem se salía del marco.
+ */
+const ANCHO_FICHA = 'w-full sm:w-[19rem] max-sm:!whitespace-normal';
 
 export default function ImportarColaboradores() {
   const puede = usarPuede('mantencion');
