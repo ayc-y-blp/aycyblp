@@ -1187,6 +1187,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   (03-12-2026, lo marcó el cliente con una captura; eligió el encuadre C): en
   Actividades y en los tres landings. Ver `CLAUDE.md`, "La foto del show en la
   tarjeta de actividades".
+- **A dónde se entra y a dónde se vuelve** (03-12-2026, lo pidió el cliente):
+  `/` manda a *Mi panel* (la anfitriona, a la Recepción), también con la sesión
+  ya abierta, el logo y *Ver como*; el calendario pasó a `/reservas` (los links
+  viejos redirigen); y la página del día vuelve a donde se venía, con su nombre
+  (*← Mi panel*, *← Turnos*…). PR #446. Ver `panel/CLAUDE.md`.
 - ***💰 Mis ventas*, en la fila de los pendientes** (03-12-2026, lo pidió el
   cliente: *"tiene que estar en un lugar más destacado"*): un botón rosado al
   lado de *🔔 Pendientes de Reservas · de Cotizaciones*, y ya no entre las

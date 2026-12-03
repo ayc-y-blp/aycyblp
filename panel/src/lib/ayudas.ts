@@ -90,6 +90,9 @@ export const AYUDAS: Record<string, Ayuda> = {
     cuerpo: [
       'Todo lo de una fecha en una pantalla: quiénes reservaron, quién '
       + 'trabaja y qué actividades extras hay contratadas.',
+      'El botón de arriba a la izquierda vuelve a donde venías: ← Mi panel, '
+      + '← Turnos, ← Recepción… Si llegaste desde el calendario, ← Calendario, '
+      + 'a la misma semana o al mismo mes.',
       'En la lista de reservas, el círculo de cada una dice cómo va el pago; '
       + 'ábrela con “+” para ver qué compró, cómo ingresarla en Fudo y su '
       + 'contacto. 💬 WhatsApp abre el chat directo, con el saludo ya escrito y '
@@ -403,7 +406,7 @@ export const AYUDAS: Record<string, Ayuda> = {
   tareas: {
     titulo: 'Mi panel: la libreta del equipo',
     cuerpo: [
-      'Es la primera pantalla al entrar. Arriba, 🔔 Pendientes de Reservas y de Cotizaciones te llevan a lo que '
+      'Es la primera pantalla al entrar, y el logo de arriba te trae de vuelta. Arriba, 🔔 Pendientes de Reservas y de Cotizaciones te llevan a lo que '
       + 'tienes que trabajar en cada una, con cuántos son —en rojo si algo está atrasado—; si no hay ninguno, '
       + 'ese botón no sale. Al encargado de pagos le muestra además a quién falta pagarle.',
       'La libreta guarda tres cosas. ☐ Tarea: algo que se hace, con su plazo si lo tiene. 📣 Aviso: algo que se lee; '

@@ -95,7 +95,7 @@ const VENDEDOR: Mision[] = [
       'La gente reservada sobre el cupo del día. La barra dice cuánto queda.',
       'Quiénes vienen ese día.'
     ],
-    probar: { texto: 'Abrir el calendario', url: '/' }
+    probar: { texto: 'Abrir el calendario', url: '/reservas' }
   },
   {
     id: 'cotizar', emoji: '🧾', titulo: 'Cotizar en 5 pasos', escena: 'ven-cotizar',
@@ -139,7 +139,7 @@ const DIA: Mision = {
     'Anota a alguien que llamó o escribió por WhatsApp.',
     'Cada reserva con su pago; el + la abre.'
   ],
-  probar: { texto: 'Abrir el calendario', url: '/' }
+  probar: { texto: 'Abrir el calendario', url: '/reservas' }
 };
 
 const TURNOS: Mision = {

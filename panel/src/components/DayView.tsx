@@ -28,6 +28,10 @@ import { lineasDe, personasDe, folioDe, type Presupuesto, type LineaPresupuesto 
 import { aCSV } from '@/lib/csv';
 import { ocupaLugar, faltaCobrar, estaAbonada, enPesos } from '@/lib/ocupacion';
 import { Aviso, VOLVER_CALENDARIO } from './CalendarView';
+import { AL_CALENDARIO, vueltaDesde, type Vuelta } from '@/lib/volver';
+
+/** La vuelta de la página del día cuando se pasa de un día a otro (`vueltaDesde()`). */
+const VOLVER_DIA = 'blp-volver-dia';
 import ReservaForm from './ReservaForm';
 import Dialogo from './Dialogo';
 import { PieCorreccion } from './Correccion';
@@ -234,12 +238,31 @@ export default function DayView(
   const [asisError, setAsisError] = useState('');
   // *← Calendario* vuelve a la semana o al mes que se estaba mirando
   // (2026-11-24): lo anota el calendario al cambiar de periodo.
-  const [volverA, setVolverA] = useState('/');
+  //
+  // **Y a donde se venía, con su nombre** (2026-12-03, lo pidió el cliente:
+  // *"repensar cuándo vuelvo a turnos, cuándo vuelvo a reservas, o cuándo debo
+  // terminar de nuevo en mi panel"*): llegando desde Mi panel, Turnos, la
+  // Recepción… el botón dice *← Mi panel*, *← Turnos*, *← Recepción* y vuelve
+  // ahí (`vueltaDesde()`). De un día a otro se conserva la de antes; desde el
+  // calendario o escribiendo la dirección, *← Calendario*.
+  const [volver, setVolver] = useState<Vuelta>(AL_CALENDARIO);
   useEffect(() => {
+    let cal = AL_CALENDARIO;
     try {
       const a = sessionStorage.getItem(VOLVER_CALENDARIO);
-      if (a && a.startsWith('/?ver=')) setVolverA(a);
+      if (a && a.startsWith('/reservas?ver=')) cal = { ...AL_CALENDARIO, href: a };
     } catch { /* sin sessionStorage, vuelve a lo que viene */ }
+    let v: Vuelta = cal;
+    try {
+      const desde = vueltaDesde(document.referrer, window.location.origin, '/dia/');
+      if (desde === 'misma') {
+        const guardada = JSON.parse(sessionStorage.getItem(VOLVER_DIA) ?? 'null') as Vuelta | null;
+        if (guardada?.href?.startsWith('/') && !guardada.href.startsWith('//') && guardada.texto) v = guardada;
+      } else if (desde) v = desde;
+      if (v === cal) sessionStorage.removeItem(VOLVER_DIA);
+      else sessionStorage.setItem(VOLVER_DIA, JSON.stringify(v));
+    } catch { /* sin sessionStorage, al calendario */ }
+    setVolver(v);
   }, []);
   /** El cupo de este día, para el bloque de sobrecupo (2026-11-12). */
   const [cupoDia, setCupoDia] = useState<CupoDelDia | null>(null);
@@ -1252,8 +1275,8 @@ export default function DayView(
                 foto: *"lo mismo aún con los botones orientadores como
                 calendario"*): `BOTON_VISTA`, el de *← Volver* de Cotizaciones y
                 Estadísticas. Es por donde se sale de esta página. */}
-            <a href={volverA} className={`tecla ${BOTON_VISTA} !px-4`}>
-              ← Calendario
+            <a href={volver.href} className={`tecla ${BOTON_VISTA} !px-4`} data-volver>
+              {volver.texto}
             </a>
             <h1 className="mt-3 text-xl font-bold uppercase tracking-wide lg:mt-0 lg:text-lg">
               {enPalabras(fecha)}<Ayuda tema="dia" />

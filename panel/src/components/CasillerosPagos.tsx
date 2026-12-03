@@ -67,7 +67,7 @@ export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPaga
     let vivo = true;
     fetch('/api/informe').then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (vivo && d && !d.error) setDatos(d); }).catch(() => {});
-    // `/?casillero=datos` (desde *Mi panel*) abre esa lista al llegar.
+    // `/reservas?casillero=datos` (desde *Mi panel*) abre esa lista al llegar.
     const c = new URLSearchParams(window.location.search).get('casillero');
     if (c === 'datos' || c === 'revisar' || c === 'aprobar') setAbierta(c);
     return () => { vivo = false; };

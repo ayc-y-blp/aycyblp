@@ -273,7 +273,7 @@ export default function TareasVista() {
       {d.yo.rol === 'pagos' && <CasillerosPagos soloPorPagar />}
       <div className="flex flex-wrap gap-2 empty:hidden" data-fila-propia>
         {puede(d.yo.rol as Rol, 'ver') && (
-          <AccesoPendientes href="/?pendientes=1" donde="Reservas" cuenta={cuentas?.reservas} />
+          <AccesoPendientes href="/reservas?pendientes=1" donde="Reservas" cuenta={cuentas?.reservas} />
         )}
         {puede(d.yo.rol as Rol, 'presupuestos') && (
           <AccesoPendientes href="/presupuestos?pendientes=1" donde="Cotizaciones" cuenta={cuentas?.cotizaciones} />

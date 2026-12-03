@@ -38,8 +38,9 @@ export default function Entrada({ empresa = 'Brasas de Lo Pirque' }: { empresa?:
       const volver = new URLSearchParams(window.location.search).get('volver');
       // **La anfitriona entra a la Recepción** (2026-11-29): desde ese día
       // también ve el calendario, pero su pantalla de trabajo es la entrada.
-      window.location.href = volver && volver.startsWith('/') ? volver
-        : d.rol === 'anfitrion' ? '/recepcion' : '/tareas'; // Mi panel primero (2026-12-01, lo pidió el cliente)
+      // Sin destino, a la portada, que manda a la pantalla de entrada de cada
+      // cuenta (`pantallaDeEntrada()`: Mi panel, o la Recepción).
+      window.location.href = volver && volver.startsWith('/') && !volver.startsWith('//') ? volver : '/';
     } catch (err) {
       setError(String(err));
     } finally {

@@ -301,6 +301,40 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## A dónde se entra y a dónde se vuelve (2026-12-03)
+
+Lo pidió el cliente: *"mi panel… debería ser… la página principal… cuando uno
+entra, deberías ver tu panel. Pero después, para flujos que vienen de otros
+momentos, repensar cuándo vuelvo a turnos, cuándo vuelvo a reservas, o cuándo
+debo terminar de nuevo en mi panel"*. Se revisó cada entrada y cada vuelta, y
+eligió, con alternativas: **Mi panel es la dirección principal** y ***← Volver*
+lleva a donde se venía, con su nombre**.
+
+- **`/` ya no es el calendario: manda a la pantalla de entrada de cada cuenta**
+  (`app/page.tsx`, `pantallaDeEntrada()` en `lib/volver.ts`): *Mi panel* para
+  quien lo tiene; la anfitriona, la Recepción. Así caen en el mismo lugar
+  escribir la clave, **abrir el panel con la sesión ya abierta** (que caía en
+  Reservas), el logo, *Ver como*, pasar a la otra empresa y *No, ir a mi panel*
+  de la ayuda (que decía *mi panel* y llevaba a Reservas).
+- **El calendario de Reservas vive en `/reservas`** (el botón del menú, la vuelta
+  del día, Estadísticas, los accesos de Mi panel, las misiones). **Un link viejo
+  con consulta** (`/?ver=mes&en=…`, `/?pendientes=1`, `/?casillero=…`) va a
+  `/reservas` con la misma. Se fueron del middleware los dos casos de quien no
+  veía el calendario: lo decide la portada.
+- **La página de un día vuelve a donde se venía** (`vueltaDesde()`): por la
+  página anterior (`document.referrer`), solo si es del mismo panel, el botón
+  dice ***← Mi panel***, ***← Turnos***, ***← Extras***, ***← Equipo***, ***←
+  Recepción***, ***← Cotizaciones***, ***← Clientes***, ***← Informe***, ***←
+  Caja*** o ***← Estadísticas***. De un día a otro se conserva la de antes
+  (`blp-volver-dia`, en `sessionStorage`); desde el calendario o escribiendo la
+  dirección, ***← Calendario***, a la semana o al mes que se miraba, como antes.
+  Nunca se navega a la dirección anterior tal cual: solo a la pantalla que nombra.
+- **Lo demás no cambia**: las ventanas se cierran donde se abrieron, y
+  *← Volver* de Cotizaciones y Estadísticas sigue igual.
+- **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: el `?` de *Mi
+  panel* y el del día. **Pruebas**: las rutas del calendario en
+  `ventanas.mjs` y `capturas-ayuda.mjs` pasaron a `/reservas`.
+
 ## *💰 Mis ventas* en *Mi panel*, y los pendientes arriba (2026-12-03)
 
 Lo pidió el cliente: *"a los vendedores se debería mostrar todo lo del link

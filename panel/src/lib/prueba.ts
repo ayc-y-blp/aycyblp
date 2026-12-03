@@ -5889,13 +5889,13 @@ console.log('\nLa ayuda de cada rol');
      }),
      'la ayuda de cada rol trae exactamente las pantallas que su menú abre, ni una más');
   const anf = pantallasDe(ROL.anfitrion).map((p) => p.href);
-  ok(anf.length === 2 && anf.includes('/') && anf.includes('/recepcion'),
+  ok(anf.length === 2 && anf.includes('/reservas') && anf.includes('/recepcion'),
      'la anfitriona ve la ayuda de Reservas (desde el 2026-11-29) y de Recepción, y nada más');
   const ven = pantallasDe(ROL.vendedor);
   ok(!ven.some((p) => p.href === '/turnos' || p.href === '/equipo')
      && ven.some((p) => p.texto === 'Mi resumen'),
      'el vendedor no recibe Turnos ni Equipo, y su pestaña de ventas se llama Mi resumen, como en su menú');
-  ok(pantallaDeRuta('/presupuestos') === 'Cotizaciones' && pantallaDeRuta('/') === 'Reservas'
+  ok(pantallaDeRuta('/presupuestos') === 'Cotizaciones' && pantallaDeRuta('/reservas') === 'Reservas'
      && pantallaDeRuta('/dia/2026-11-14') === 'Día 2026-11-14' && pantallaDeRuta('/ayuda') === 'Ayuda',
      'el comentario sabe en qué pantalla se escribió');
 }
@@ -9179,4 +9179,24 @@ process.exit(fallos ? 1 : 0);
      'un link vacío o que nadie guarda no abre nada');
   const vuelta = leerPresupuestosDe([enc, filaPresupuesto(enc, quedo)])[0];
   ok(vuelta.otrosLinks === 'tokA', 'los otros links van y vuelven de la planilla');
+}
+
+// **A dónde se entra y a dónde se vuelve** (2026-12-03, `lib/volver.ts`).
+{
+  const { pantallaDeEntrada, vueltaDesde } = await import('./volver.ts');
+  ok(pantallaDeEntrada(ROL.vendedor) === '/tareas' && pantallaDeEntrada(ROL.encargado) === '/tareas'
+     && pantallaDeEntrada(ROL.admin) === '/tareas' && pantallaDeEntrada(ROL.pagos) === '/tareas',
+     'al entrar, quien tiene Mi panel cae en Mi panel');
+  ok(pantallaDeEntrada(ROL.anfitrion) === '/recepcion', 'la anfitriona, que no tiene Mi panel, cae en la Recepción');
+  ok(pantallaDeEntrada('' as Rol) === '/login', 'sin sesión, a entrar');
+  const o = 'https://panel.ejemplo.cl';
+  const comoTexto = (v: ReturnType<typeof vueltaDesde>) => (v && v !== 'misma' ? `${v.href} ${v.texto}` : String(v));
+  ok(comoTexto(vueltaDesde(`${o}/tareas`, o, '/dia/')) === '/tareas ← Mi panel', 'desde Mi panel, vuelve a Mi panel');
+  ok(comoTexto(vueltaDesde(`${o}/turnos?en=2026-12`, o, '/dia/')) === '/turnos ← Turnos', 'desde Turnos, vuelve a Turnos');
+  ok(vueltaDesde(`${o}/reservas?ver=mes&en=2026-12`, o, '/dia/') === null && vueltaDesde(`${o}/`, o, '/dia/') === null,
+     'desde el calendario, la vuelta de siempre');
+  ok(vueltaDesde(`${o}/dia/2026-12-05`, o, '/dia/') === 'misma', 'de un día a otro se conserva la de antes');
+  ok(vueltaDesde('https://otro.cl/tareas', o, '/dia/') === null && vueltaDesde('', o, '/dia/') === null,
+     'un link de afuera o sin página anterior no decide a dónde se vuelve');
+  ok(vueltaDesde(`${o}/tareasx`, o, '/dia/') === null, 'solo la pantalla entera, no un prefijo suelto');
 }

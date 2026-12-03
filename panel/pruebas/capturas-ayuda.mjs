@@ -93,7 +93,7 @@ const ESCENAS = {
 
   // Más alta desde el 2026-11-28: los avisos de *Mi panel* y el marco del
   // periodo dejaban el botón *Reservas* de la tarjeta bajo el borde de 1000.
-  'ven-calendario': { rol: 'vendedor', ruta: '/', alto: 1300,
+  'ven-calendario': { rol: 'vendedor', ruta: '/reservas', alto: 1300,
     puntos: [toque(/Cotizar una reserva/), texto('personas', 0), (p) => p.locator('main a, main button').filter({ hasText: /^\W*Reservas$/ }).first()] },
   // Más alto desde el 2026-11-22: la lista de clientes va en su marco de grupo,
   // con su título, y el botón *Ir al paso 2* quedaba fuera de la foto.

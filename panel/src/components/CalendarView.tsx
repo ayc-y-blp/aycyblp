@@ -69,7 +69,7 @@ const TONO: Record<Tono, string> = {
  * *Lo que viene* —desde hoy, los días de Configuración, como siempre—, una
  * *Semana* o un *Mes*, con ◀ ▶ hacia atrás y hacia adelante. Es la pieza del
  * periodo de las otras pantallas (`ElegirPeriodo`). Va en la dirección
- * (`/?ver=mes&en=2026-10`), así que *← Calendario* de la página del día
+ * (`/reservas?ver=mes&en=2026-10`), así que *← Calendario* de la página del día
  * vuelve al mismo periodo.
  */
 /** La clave de la página del día para volver al mismo periodo (`DayView`). */
@@ -83,7 +83,7 @@ function periodoDeLaDireccion(): Periodo {
   if (q.get('ver') === 'mes' && /^\d{4}-\d{2}$/.test(en)) return { modo: 'mes', en };
   return LO_QUE_VIENE;
 }
-const direccionDe = (p: Periodo) => (p.modo === 'viene' ? '/' : `/?ver=${p.modo}&en=${p.en}`);
+const direccionDe = (p: Periodo) => (p.modo === 'viene' ? '/reservas' : `/reservas?ver=${p.modo}&en=${p.en}`);
 
 export default function CalendarView({ rol, usuario = '', gerencia = false }: {
   rol: string; usuario?: string; gerencia?: boolean;
@@ -236,7 +236,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
   const [tareasMias, setTareasMias] = useState({ total: 0, atrasadas: 0 });
   /** Lo que cuentan los casilleros de pagos, para el número de *🔔 Pendientes*. */
   const [cuentaPagos, setCuentaPagos] = useState({ n: 0, rojo: false });
-  /** `/?pendientes=1` (desde *Mi panel*) o `?casillero=…` llegan con *Pendientes* abierto. */
+  /** `/reservas?pendientes=1` (desde *Mi panel*) o `?casillero=…` llegan con *Pendientes* abierto. */
   const [abrirPendientes] = useState(() => typeof window !== 'undefined'
     && /[?&](pendientes|casillero)=/.test(window.location.search));
   const [comentariosMios, setComentariosMios] = useState({ nuevos: 0, respuestas: 0 });

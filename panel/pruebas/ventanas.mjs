@@ -137,9 +137,9 @@ export const SIN_COLOR = {
  * agrega acá en el mismo PR que la crea.**
  */
 export const PANTALLAS = [
-  ['calendario', '/'],
+  ['calendario', '/reservas'],
   // Un mes pasado en el calendario de Reservas (2026-11-24): el marco del periodo con sus flechas.
-  ['calendario-mes', '/?ver=mes&en=2026-10'],
+  ['calendario-mes', '/reservas?ver=mes&en=2026-10'],
   ['cotizaciones', '/presupuestos'],
   // El calendario de Cotizaciones en un mes (2026-11-24): el marco del periodo con sus flechas.
   ['cotizaciones-mes', '/presupuestos', async (p) => {
@@ -354,7 +354,7 @@ export const ESCENAS = {
     await ir('/menus?ver=empresas'); await clic(boton(/Karting Pirque/));
   },
   // La ventana que le avisa a la vendedora de las cotizaciones del sitio: sale sola al entrar.
-  'v-aviso-sitio': async () => { await comoVendedora(async () => { await ir('/'); await p.getByRole('dialog').waitFor(); }); },
+  'v-aviso-sitio': async () => { await comoVendedora(async () => { await ir('/reservas'); await p.getByRole('dialog').waitFor(); }); },
   'ficha-caja-entregar': async () => { await ir('/caja'); await clic(boton(/Entregar…/)); },
   // Cambiar el vendedor de un cliente (2026-11-22): con uno ya elegido, que es cuando más mide.
   'v-cambiar-vendedor': async () => {
@@ -363,7 +363,7 @@ export const ESCENAS = {
     await clic(p.locator('[role=dialog]').getByRole('button', { name: /Daniela/ }));
   },
   // Reservas y días.
-  'v-reserva-nueva': async () => { await ir('/'); await clic(boton('Agregar reserva')); },
+  'v-reserva-nueva': async () => { await ir('/reservas'); await clic(boton('Agregar reserva')); },
   // Desde la Recepción, para hoy (2026-11-28): el mismo formulario, con la fecha fija.
   'v-reserva-recepcion': async () => { await ir('/recepcion'); await clic(boton('+ Agregar reserva')); },
   // *✎ Editar* es el de la reserva: con /^Editar/ la escena abría *Editar
@@ -394,8 +394,8 @@ export const ESCENAS = {
   },
   // *✕ Se cayó…* de una reserva (2026-11-25, `lib/caida.ts`): la de Shopify, con su aviso.
   'v-reserva-se-cayo': async () => { await ir('/dia/2026-11-14'); await abrirPrimera(); await clic(boton(/^✕ Se cayó…$/)); },
-  'v-fecha-nueva': async () => { await ir('/'); await clic(boton('Agregar fecha')); },
-  'v-fecha-editar': async () => { await ir('/'); await clic(boton(/Editar/)); },
+  'v-fecha-nueva': async () => { await ir('/reservas'); await clic(boton('Agregar fecha')); },
+  'v-fecha-editar': async () => { await ir('/reservas'); await clic(boton(/Editar/)); },
   // El equipo y los extras de un día.
   'v-equipo-del-dia': async () => { await diaDe('/turnos', /11 de noviembre/); await lineaDelDia(); },
   'v-equipo-del-dia-con-ajuste': async () => {
@@ -585,7 +585,7 @@ export const ESCENAS = {
     // Lee las pestañas de la planilla antes de mostrar la vista previa: se espera a que llegue.
     await ventana().getByText('Días que toman cupo').waitFor({ timeout: 15000 });
   },
-  'v-comentar': async () => { await ir('/'); await clic(boton(/Coméntame/)); }
+  'v-comentar': async () => { await ir('/reservas'); await clic(boton(/Coméntame/)); }
 };
 
 /** Cuánto mide lo que quedó abierto, y si entra en la pantalla. */
@@ -692,7 +692,7 @@ if (!SOLO_MEDIR && !process.argv.slice(2).length) {
     if (deHoy) Object.assign(deHoy, { privada: true, exclusiva: true, bloqueada: false });
     await r.fulfill({ json: d });
   });
-  await ir('/');
+  await ir('/reservas');
   const desparejas = await revisarTarjetasParejas(p);
   console.log(`  ${desparejas.length ? 'FALLA ' : 'ok     '} calendario: las tarjetas de cada fila${desparejas.length ? '\n           · ' + desparejas.join('\n           · ') : ', parejas por dentro'}`);
   if (desparejas.length) fallas.push('calendario');
