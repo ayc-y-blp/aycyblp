@@ -112,7 +112,7 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
     // contrato— y la entrada no lo llevan, y quedan como estaban.
     <header data-marco={esDeTrabajador || esEntrada ? undefined : 'panel'}
       className="peer border-b border-hueso/10">
-      <div className={`mx-auto max-w-7xl px-5 py-3 ${esDeTrabajador || esEntrada ? '' : 'lg:py-2'}`}>
+      <div className={`mx-auto max-w-7xl px-3 py-3 sm:px-5 ${esDeTrabajador || esEntrada ? '' : 'lg:py-2'}`}>
         {esDeTrabajador || esEntrada ? (
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm font-bold uppercase tracking-widest text-oro">

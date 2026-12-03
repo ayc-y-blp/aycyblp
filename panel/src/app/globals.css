@@ -597,3 +597,27 @@ fieldset:disabled :is(button, .tecla):active { transform: none; }
   z-index: -1;
   background: rgb(var(--hoy-luz) / var(--hoy-luz-a));
 }
+
+/*
+ * **En el celular, letra de juego en línea** (2026-12-03, lo pidió el cliente:
+ * *"el cambio es muy tímido… veo mucha superficie beige blanca e informaciones
+ * escritas en tipografías muy chicas… en el celular se tiene que ver como se
+ * ven hoy los juegos en línea: lees cualquier botón súper cómodo, se ordenan
+ * correctamente, se usan los espacios"*). Bajo 1024px cada tamaño de letra
+ * sube dos puntos —13 a 15, 14 a 16, 15 a 17— y los botones van a 16px en
+ * semi negrita y 44px de alto. Va acá, en una sola regla, para que llegue a
+ * todas las pantallas a la vez; el computador no cambia.
+ */
+@media (max-width: 1023px) {
+  .text-\[11px\] { font-size: 13px !important; }
+  .text-\[12px\] { font-size: 14px !important; }
+  .text-xs { font-size: 14px !important; line-height: 1.35 !important; }
+  .text-\[13px\] { font-size: 15px !important; }
+  .text-sm { font-size: 16px !important; line-height: 1.4 !important; }
+  .text-\[14px\] { font-size: 16px !important; }
+  .text-\[15px\] { font-size: 17px !important; }
+  .text-base { font-size: 18px !important; }
+  .text-\[16px\] { font-size: 18px !important; }
+  .boton { font-size: 16px; font-weight: 600; min-height: 2.75rem; }
+  body { font-size: 17px; }
+}

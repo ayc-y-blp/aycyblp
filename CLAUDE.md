@@ -173,6 +173,19 @@ más abajo; esto es la lista para revisar.
     borde de una sección va pleno y su fondo con su color de verdad, no un
     tinte que casi no se ve; y con más de cuatro páginas, el menú va en *☰
     Menú*.
+  - **Letra de juego en línea, no de 1985** (2026-12-03, lo pidió el cliente:
+    *"el cambio es muy tímido… mucha superficie beige blanca e informaciones en
+    tipografías muy chicas… se tiene que ver como se ven hoy los juegos en
+    línea: lees cualquier botón súper cómodo, se ordenan correctamente, se usan
+    los espacios para información, se dejan los espacios entre informaciones,
+    entre secciones"*, y *"que no se vea como uno de estos videojuegos
+    antiquísimos del 1985, donde solo viste palabras grandes y tampoco
+    entendiste nada"*). En el celular la letra va **dos puntos más grande que
+    en el computador** (13→15, 14→16, 15→17, botones a 16 en semi negrita), el
+    margen de la página es de 12px y **lo que es una línea de datos se
+    compacta en una línea** (un día plegado: fecha, estado y gente juntos). Más
+    grande no es más grande sin pensar: la jerarquía, el aire entre secciones
+    y la información siguen mandando.
   - Antes de cerrar un cambio, **una captura del celular** de cada pantalla
     que toca, mirada con esta vara.
 - **Se juega como un videojuego, y cada sección tiene su color** (regla del

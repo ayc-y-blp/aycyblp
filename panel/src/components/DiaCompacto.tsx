@@ -34,28 +34,41 @@ export default function DiaCompacto({ d, onAbrir, cambio, titulo = 'Ampliar la s
   return (
     <button type="button" onClick={onAbrir}
       title={titulo} aria-expanded={false}
-      className={`tecla relative flex w-full min-w-0 flex-col gap-1.5 rounded-xl border-2 px-3 py-2
+      className={`tecla relative flex w-full min-w-0 flex-col gap-1.5 rounded-xl border-2 px-3 py-2 max-lg:gap-2 max-lg:py-2.5
                   text-left hover:border-oro/70 ${COLOR_TARJETA(d)} ${d.fecha === hoy() ? MARCO_HOY : ''}`}>
       {cambio && <MarcaCambio {...cambio} />}
       {/* Arriba la fecha y el estado; abajo la barra y cuánta gente. En
-          dos líneas para que la fecha no se corte en una columna angosta. */}
-      <span className="flex w-full items-start justify-between gap-2 lg:items-center">
+          dos líneas para que la fecha no se corte en una columna angosta.
+          **En el celular, una línea apretada** (2026-12-03, el cliente: *"se
+          usan los espacios para información"*): la fecha, el estado y la gente
+          en el mismo renglón, y la barra a todo el ancho debajo. */}
+      <span className="flex w-full items-center justify-between gap-2">
         <FechaDia fecha={d.fecha} chica />
-        <PuntoDia d={d} enLinea />
+        <span className="hidden lg:contents"><PuntoDia d={d} enLinea /></span>
+        <span className="flex items-center gap-3 lg:hidden">
+          <PuntoDia d={d} enLinea="siempre" />
+          <Gente d={d} conCupo={conCupo} />
+        </span>
       </span>
       <span className="flex w-full items-center gap-3">
-        <span className="h-2 flex-1 overflow-hidden rounded-full bg-hueso/15">
+        <span className="h-2 flex-1 overflow-hidden rounded-full bg-hueso/15 max-lg:h-2.5">
           {conCupo && (
             <span className="block h-full bg-verde-fuerte"
               style={{ width: `${Math.min(100, Math.round((d.tomadas / d.capacidad) * 100))}%` }} />
           )}
         </span>
-        <span className="shrink-0 text-[15px] font-bold tabular-nums">
-          {d.tomadas}
-          {conCupo && <span className="text-hueso/50">/{d.capacidad}</span>}
-          <span className="ml-1 text-[13px] font-normal text-hueso/65">pers.</span>
-        </span>
+        <span className="hidden lg:contents"><Gente d={d} conCupo={conCupo} /></span>
       </span>
     </button>
+  );
+}
+
+function Gente({ d, conCupo }: { d: Ocupacion; conCupo: boolean }) {
+  return (
+    <span className="shrink-0 text-[15px] font-bold tabular-nums">
+      {d.tomadas}
+      {conCupo && <span className="text-hueso/50">/{d.capacidad}</span>}
+      <span className="ml-1 text-[13px] font-normal text-hueso/65">pers.</span>
+    </span>
   );
 }

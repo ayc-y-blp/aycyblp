@@ -35,6 +35,10 @@ Lo que se puede medir, se mide con una prueba y no con la memoria.
 - **En el celular, cada nivel en su lugar** (2026-12-03): la acción principal,
   las vistas y filtros (juntos, en su marco con nombre, más chicos) y lo
   informativo (una línea chica o su `?`) no van apilados como un solo bloque.
+- **En el celular, letra de juego en línea, no de 1985** (2026-12-03): dos
+  puntos más grande que en el computador (13→15, 14→16; botones a 16 en semi
+  negrita), margen de página de 12px, y una línea de datos se compacta en una
+  línea. Grande con jerarquía y aire, no palabras grandes sin orden.
 
 - **Se juega como un videojuego, y cada sección tiene su color.** *Videojuego*
   es **cómo se usa**, no cómo se ve: agregar, editar y cambiar algo se hace ahí

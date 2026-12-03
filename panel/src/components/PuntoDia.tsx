@@ -81,8 +81,9 @@ export default function PuntoDia({ d, preparacion = false, enLinea = false }: {
   d?: Ocupacion;
   /** Si ese día tiene equipo y no abre: entonces es de preparación. */
   preparacion?: boolean;
-  /** En el computador, el punto al lado de la palabra: ver `PuntoYPalabra`. */
-  enLinea?: boolean;
+  /** En el computador, el punto al lado de la palabra: ver `PuntoYPalabra`.
+   *  `'siempre'`: también en el celular (la línea de un día plegado). */
+  enLinea?: boolean | 'siempre';
 }) {
   const estado = estadoDia(d, preparacion);
   // Un día sin ocupación y sin equipo no es ningún estado: no hay nada que
@@ -104,8 +105,16 @@ export default function PuntoDia({ d, preparacion = false, enLinea = false }: {
  * palabra; lo que cambia es que ocupan una línea en vez de dos.
  */
 export function PuntoYPalabra({ punto, texto, clase, enLinea = false }: {
-  punto: string; texto: string; clase: string; enLinea?: boolean;
+  punto: string; texto: string; clase: string; enLinea?: boolean | 'siempre';
 }) {
+  if (enLinea === 'siempre') {
+    return (
+      <span className="flex shrink-0 items-center gap-1 leading-none">
+        <span aria-hidden className="text-[13px]">{punto}</span>
+        <span className={`text-[13px] font-semibold uppercase ${clase}`}>{texto}</span>
+      </span>
+    );
+  }
   return (
     <span className={`flex shrink-0 flex-col items-end leading-none ${enLinea ? 'lg:ml-auto lg:flex-row lg:items-center lg:gap-0.5' : ''}`}>
       <span aria-hidden className={`text-[15px] ${enLinea ? 'lg:text-[13px]' : ''}`}>{punto}</span>

@@ -72,7 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               pantallas del panel —las que llevan la barra entera, que se
               marca con `data-marco="panel"` en `Cabecera`—. El `<main>` es
               hermano de esa barra, y por eso alcanza con `peer`. */}
-          <main className="mx-auto max-w-7xl px-5 py-8 lg:peer-data-[marco=panel]:pt-4">{children}</main>
+          <main className="mx-auto max-w-7xl px-3 py-5 sm:px-5 lg:py-8 lg:peer-data-[marco=panel]:pt-4">{children}</main>
         </SesionCliente>
         <AvisoFlotante />
       </body>
