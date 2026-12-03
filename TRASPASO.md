@@ -1237,6 +1237,19 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   se pregunta antes.** Lo de *Actividades* más ancho que la pantalla del
   MacBook no se reprodujo: se le pidió al cliente probar con Cmd+0 (zoom). Ver
   `panel/CLAUDE.md`, "El ☰ Menú por secciones".
+- **PR #452 y #453, mergeados el 03-12-2026** con el *"mergea"* del cliente
+  (`verificar.sh` dio 15 de 15 después): sin la palabra *Reservas* en la barra;
+  los calendarios de Reservas y Cotizaciones con 5 días por fila desde 1200px;
+  *Mi panel* en tres pestañas (*Para mí · Lo que mandé · Mis notas*, lo hecho al
+  pie y *👥 De otra persona…*); los días plegados también en Cotizaciones en el
+  celular; **las semanas encasilladas** (borde de 3px y la fecha en una banda
+  rellena: Reservas en celeste con el mes en morado, Cotizaciones en rosado);
+  **en el celular, la acción de cada bloque al pie y a todo el ancho**, en todo
+  el panel; el estado del día abierto en una línea, y que el día abierto se
+  pliegue tocando su línea de arriba. **Tres reglas nuevas**: lo pedido de cómo
+  se ve llega sin preguntar a todas las vistas del mismo patrón; las secciones
+  no usan el dorado ni el café de los botones; una tarjeta que se despliega se
+  pliega tocando su cabeza. Ver `panel/CLAUDE.md`.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
