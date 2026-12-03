@@ -433,7 +433,10 @@ la vista.
 - **La barra**: ***☰ MENÚ*** **siempre en el extremo izquierdo**, relleno
   dorado con las tres líneas (lo pidió el cliente: *"el menú debe quedar
   siempre al lado más izquierda y simplemente con las 3 líneas típicas, bien
-  identificable, bien marcado"*), y ***🏠 Mi panel*** a su lado. En el
+  identificable, bien marcado"*), y ***🏠 Mi panel*** a su lado, **delineado**
+  (borde y letra dorados; estando ahí, un anillo y ✓), para que no se confunda
+  con *☰ Menú* (lo marcó el cliente con una foto: *"estos dos botones no pueden
+  ir en el mismo diseño"*). En el
   computador sigue *Reservas* (la marca); en el celular la marca no va, para
   que quepan los dos y el tema.
 - **Cuándo va el ☰ y cuándo las pastillas** (regla del cliente, el mismo día):
