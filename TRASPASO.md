@@ -1206,8 +1206,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   ve quién entra nuevo, a quién se le completa la cuenta y a quién no se le toca,
   y se confirma. El tipo de cuenta y el número, tal como vienen; sin
   departamento, sin actividad (lo eligió el cliente). Entran sin monto habitual
-  ni link personal. El Excel no pasa por el repo ni por la planilla. PR #447.
-  **Después del merge, el cliente lo sube en producción.** Ver
+  ni link personal. El Excel no pasa por el repo ni por la planilla. **PR #447,
+  mergeado el 03-12-2026** con el *"mergea"* del cliente, después de probarlo en
+  la versión de prueba; `verificar.sh` dio 15 de 15 después. **Falta que el
+  cliente suba el Excel en producción** y complete el monto y el teléfono de
+  cada uno en Extras. Ver
   `panel/CLAUDE.md`, "Importar colaboradores desde un Excel".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
