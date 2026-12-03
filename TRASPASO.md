@@ -1200,6 +1200,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   Configuración), y la tabla del Combate parte el segundo tramo en 20, como el
   panel. PR #442.
   Ver `CLAUDE.md`, "Las experiencias y las actividades de cada promoción".
+- **Importar colaboradores desde un Excel** (03-12-2026, lo pidió el cliente
+  con el Excel de los 12 jinetes del show ecuestre y sus cuentas): *🎪 Importar
+  colaboradores…* en Configuración → Mantención. Se sube el Excel tal cual, se
+  ve quién entra nuevo, a quién se le completa la cuenta y a quién no se le toca,
+  y se confirma. El tipo de cuenta y el número, tal como vienen; sin
+  departamento, sin actividad (lo eligió el cliente). Entran sin monto habitual
+  ni link personal. El Excel no pasa por el repo ni por la planilla. PR #447.
+  **Después del merge, el cliente lo sube en producción.** Ver
+  `panel/CLAUDE.md`, "Importar colaboradores desde un Excel".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
