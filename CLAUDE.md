@@ -1202,6 +1202,29 @@ landings, porque el cliente nombró Actividades. Las demás fotos que mandó
 ese día (karting, el aniversario con el logo de un cliente, la parrilla, el
 niño a caballo) esperan sus instrucciones.
 
+### La foto de las cabalgatas (2026-12-03)
+
+Lo pidió el cliente con una foto (una niña a caballo en el picadero techado,
+con un adulto al lado y las dos banderas): *"para cabalgatas, cortarlo
+inteligente"*. Era una de las dos actividades que seguían con ícono.
+
+- **`assets/imgs3/cabalgata.jpg`**, 1000×900: recortada de 3072×4080 desde la
+  cabeza de la niña hasta las rodillas del caballo, con la cabeza del caballo
+  y las banderas adentro; sin los datos de la cámara. Casi cuadrada a
+  propósito: las tarjetas son apaisadas y en el computador muy bajas
+  (185×113 a 1262×573).
+- **Encuadrada arriba** (`foco-cabalgata`, `object-position` 50% 4%): con el
+  recorte al centro, en el computador se cortaba la cara de la niña.
+- **Es la misma tarjeta en cuatro lugares**: *Actividades* (regla en
+  `site.css`) y los tres landings, socios, promociones y dossier (regla en el
+  `<style>` de cada uno). El cliente no nombró una página, así que va en las
+  cuatro (con el castillo inflable nombró *Actividades*). Se rehicieron los
+  PDF del dossier y de socios.
+- El texto alternativo, *Niña a caballo en el picadero techado*, con sus
+  traducciones.
+- **Comprobado** a 1262×573 y 393×740: la niña y la cabeza del caballo se ven
+  en las dos.
+
 ### El título de los bloques foto + texto, más grande en el computador (2026-11-23)
 
 Lo pidió el cliente sobre *El show ecuestre*: *"agranda un poco el título
@@ -2997,8 +3020,8 @@ que sí rige, hay que devolverlo a cinco lugares del sitio público.
   sitio. Son decisiones del negocio (y conviene que las vea un abogado): no
   se redactan acá. Anotado como recordatorio en la guía *Traspaso a
   producción* el 2026-11-21.
-- **Fotos de cabalgatas y de la cancha de beach tenis** — son las dos
-  únicas actividades que siguen con icono en vez de foto. Castillo
+- **Foto de la cancha de beach tenis** — es la única actividad que sigue con
+  icono en vez de foto (la de cabalgatas llegó el 2026-12-03). Castillo
   inflable, pintacaritas y ping-pong/tacataca **ya tienen la suya**: este
   pendiente las seguía listando por inercia desde que se levantó la
   restricción de imagen.

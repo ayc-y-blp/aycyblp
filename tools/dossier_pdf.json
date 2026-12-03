@@ -1,10 +1,10 @@
 {
   "_que_es": "Huella de las páginas con que se generaron los PDF (dossier y socios comerciales). La escribe tools/dossier_pdf.mjs y la revisa traducir.py --revisar.",
-  "dossier.html": "331f57c096c3132a",
-  "en/dossier.html": "c94576aa0428d494",
-  "pt/dossier.html": "5eccee9f3ca32155",
-  "landing-afiliados.html": "bf23eecb6c7b07dc",
-  "en/landing-afiliados.html": "a863cb2ff19d721d",
-  "pt/landing-afiliados.html": "0f79294bc849e43c",
+  "dossier.html": "6c0aea0c7c9a85c4",
+  "en/dossier.html": "d9c098c66aa1cc43",
+  "pt/dossier.html": "654acf98117c70ba",
+  "landing-afiliados.html": "13b80c6e56fba3bc",
+  "en/landing-afiliados.html": "c1a9d00137c4e151",
+  "pt/landing-afiliados.html": "7585ceb350ebf98f",
   "script": "270c45f29ef8dc00"
 }
