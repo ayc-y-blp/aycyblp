@@ -38,6 +38,7 @@ import { TarjetaComentario, type DatosComentarios, type Comentario } from './Com
 import { respuestaSinVer } from '@/lib/comentarios';
 import { marcoGrupo, marcoTarjeta, BandaGrupo, LISTA_TARJETAS, type TonoGrupo } from './TarjetaLista';
 import CasillerosPagos from './CasillerosPagos';
+import MisVentas, { type DatosVentas } from './MisVentas';
 import { BOTON_PENDIENTES } from './BotonPendientes';
 import { puede, type Rol } from '@/lib/auth';
 import {
@@ -100,8 +101,16 @@ export default function TareasVista() {
   // **Las pestañas de la libreta** (2026-12-02, etapa 2): una sola lista, y se
   // elige qué mirar. Los comentarios de 💬 ya no van en una vista aparte: son
   // hilos de estas mismas pestañas (`?ver=comentarios`, de antes, abre *Para mí*).
-  type Pestana = 'mi' | 'mande' | 'avisos' | 'notas' | 'equipo' | 'hecho';
+  type Pestana = 'mi' | 'mande' | 'avisos' | 'notas' | 'equipo' | 'hecho' | 'ventas';
   const [pestana, setPestana] = useState<Pestana>('mi');
+  // `/tareas?ver=ventas` abre *💰 Mis ventas* (lo usan sus propios enlaces del periodo).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('ver') === 'ventas') setPestana('ventas');
+  }, []);
+  const elegir = (x: Pestana) => {
+    setPestana(x);
+    try { window.history.replaceState(null, '', x === 'ventas' ? '/tareas?ver=ventas' : '/tareas'); } catch { /* sin historia */ }
+  };
   const [com, setCom] = useState<DatosComentarios | null>(null);
   const cargarComentarios = async () => {
     try {
@@ -139,6 +148,15 @@ export default function TareasVista() {
   useEffect(() => {
     fetch('/api/pendientes').then((r) => (r.ok ? r.json() : null)).then((j) => j && setCuentas(j)).catch(() => {});
   }, []);
+  // **💰 Mis ventas** (2026-12-03): a quien vende, lo de su link personal. Se
+  // pregunta una vez, solo si la cuenta cotiza (una lectura de Google); el
+  // servidor dice si vende, y si no, la pestaña no se dibuja.
+  const [ventas, setVentas] = useState<DatosVentas | null>(null);
+  const rolYo = d?.yo.rol;
+  useEffect(() => {
+    if (!rolYo || !puede(rolYo as Rol, 'presupuestos')) return;
+    fetch('/api/vendedores/mio').then((r) => (r.ok ? r.json() : null)).then((j) => j && setVentas(j)).catch(() => {});
+  }, [rolYo]);
 
   /** La tarea como quedó en el servidor, sin recargar toda la lista. */
   const poner = (t: TareaVista) => setD((ya) => (ya ? { ...ya, tareas: ya.tareas.map((x) => (x.id === t.id ? t : x)) } : ya));
@@ -223,7 +241,7 @@ export default function TareasVista() {
     </ul>
   );
 
-  const PESTANAS: { id: Pestana; icono: string; nombre: string; tono: TonoGrupo; n: number; rojo?: boolean; vacia: string;
+  const PESTANAS: { id: Pestana; icono: string; nombre: string; tono: TonoGrupo; n?: number; rojo?: boolean; vacia: string;
     lista: TareaVista[]; comentarios?: Comentario[] }[] = [
     { id: 'mi', icono: '👉', nombre: elegida ? `Le toca a ${elegida.nombre}` : 'Para mí', tono: 'cielo', rojo: true,
       n: paraMi.length + comParaMi.length, lista: paraMi, comentarios: comParaMi, vacia: 'No tienes nada pendiente.' },
@@ -236,19 +254,17 @@ export default function TareasVista() {
     ...(d.venTodas && !elegida ? [{ id: 'equipo' as const, icono: '👥', nombre: 'Del equipo', tono: 'anil' as const, n: delEquipo.length,
       lista: delEquipo, vacia: 'Nadie tiene nada abierto entre otros.' }] : []),
     { id: 'hecho', icono: '✓', nombre: 'Hecho', tono: 'verde', n: cerradas.length + comHechos.length, lista: cerradas,
-      comentarios: comHechos, vacia: 'Todavía no hay nada cerrado.' }
+      comentarios: comHechos, vacia: 'Todavía no hay nada cerrado.' },
+    // **💰 Mis ventas** (2026-12-03): lo de su link personal, en rosado (el de
+    // las cotizaciones). Sin número: no es una lista de pendientes.
+    ...(ventas?.vende && !elegida ? [{ id: 'ventas' as const, icono: '💰', nombre: 'Mis ventas', tono: 'rosa' as const,
+      lista: [], vacia: '' }] : [])
   ];
   const actual = PESTANAS.find((x) => x.id === pestana) ?? PESTANAS[0];
 
   return (
     <div className="space-y-3">
       <BandaSeccion tono="cielo" icono="📋" seccion="Mi panel" titulo="La libreta del equipo" ayuda={<Ayuda tema="tareas" />} />
-
-      {/* Escribir, arriba y sin ventana (2026-12-02). */}
-      <section className={`${marcoGrupo('oro')} overflow-hidden`} data-escribir>
-        <NuevaTarea d={d} enLinea onCerrar={() => {}} onListo={() => void cargar()} />
-      </section>
-      {error && <p className="text-[15px] text-rojo-texto">{error}</p>}
 
       {/* **Los pendientes de cada pantalla, desde acá** (2026-12-01, lo pidió
           el cliente: *Mi panel* los junta). Cada botón lleva a su pantalla con
@@ -264,17 +280,27 @@ export default function TareasVista() {
         )}
       </div>
 
+      {/* Escribir, sin ventana (2026-12-02), **debajo de los pendientes**
+          (2026-12-03, lo pidió el cliente: *"intercambiar pendientes y
+          mensaje/tarea"*). */}
+      <section className={`${marcoGrupo('oro')} overflow-hidden`} data-escribir>
+        <NuevaTarea d={d} enLinea onCerrar={() => {}} onListo={() => void cargar()} />
+      </section>
+      {error && <p className="text-[15px] text-rojo-texto">{error}</p>}
+
       {/* **Las pestañas** (2026-12-02, etapa 2): qué mirar. La elegida va
           rellena de su color —el mismo de la banda de abajo—; el número de
           *Para mí*, en rojo si hay algo. */}
       <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Qué mirar" data-pestanas>
         {PESTANAS.map((x) => (
-          <button key={x.id} type="button" role="tab" aria-selected={x.id === actual.id} onClick={() => setPestana(x.id)}
+          <button key={x.id} type="button" role="tab" aria-selected={x.id === actual.id} onClick={() => elegir(x.id)}
             className={`tecla flex min-h-[44px] items-center gap-2 rounded-xl border-[3px] px-3 text-[15px] font-bold ${x.id === actual.id
               ? `${TONO_PESTANA[x.tono]} text-tinta` : 'border-hueso/30 bg-panel hover:border-oro/60'}`}>
             <span aria-hidden>{x.icono}</span>{x.nombre}
-            <span className={`rounded-full px-2 text-[14px] tabular-nums ${x.rojo && x.n > 0
-              ? 'bg-rojo-fuerte text-white' : x.id === actual.id ? 'bg-tinta text-hueso' : 'bg-hueso/15'}`}>{x.n}</span>
+            {x.n !== undefined && (
+              <span className={`rounded-full px-2 text-[14px] tabular-nums ${x.rojo && x.n > 0
+                ? 'bg-rojo-fuerte text-white' : x.id === actual.id ? 'bg-tinta text-hueso' : 'bg-hueso/15'}`}>{x.n}</span>
+            )}
           </button>
         ))}
         {d.venTodas && (
@@ -292,7 +318,8 @@ export default function TareasVista() {
       <section className={`${marcoGrupo(actual.tono)} overflow-hidden`} role="tabpanel" data-pestana={actual.id}>
         <BandaGrupo tono={actual.tono} icono={actual.icono} titulo={actual.nombre} cuantos={actual.n} />
         <div className="p-3">
-          {actual.n ? tarjetas(actual.lista, actual.comentarios) : <p className="text-[15px] text-hueso/75">{actual.vacia}</p>}
+          {actual.id === 'ventas' && ventas ? <MisVentas datos={ventas} />
+            : actual.n ? tarjetas(actual.lista, actual.comentarios) : <p className="text-[15px] text-hueso/75">{actual.vacia}</p>}
         </div>
       </section>
 

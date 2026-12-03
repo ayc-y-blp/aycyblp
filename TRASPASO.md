@@ -1155,6 +1155,16 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   links`). El *Borrar* del pie queda solo para una cotización sin
   alternativas. PR #440. Ver `panel/CLAUDE.md`, "Borrar una alternativa de una
   cotización".
+- ***💰 Mis ventas* en *Mi panel*, y los pendientes arriba** (03-12-2026, lo
+  pidió el cliente: *"a los vendedores se debería mostrar todo lo del link
+  personal también en su botón mi panel"*, y *"intercambiar pendientes y
+  mensaje/tarea"*): una pestaña nueva con lo mismo del link personal del
+  vendedor —la misma pieza, `VistaSocio`—, leída de su ficha de *Vendedores*;
+  lo pagado, solo lo de comisión (también en el link). Y *🔔 Pendientes* va
+  arriba de la caja *Escribir*. Sobre la vendedora con *Liquidación* que veía
+  *Tu boleta* en su link: el código lee bien (comprobado en el panel de
+  ejemplo); queda por mirar si tiene dos filas en `Vendedores`. PR #NUM. Ver
+  `panel/CLAUDE.md`, "*💰 Mis ventas* en *Mi panel*".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

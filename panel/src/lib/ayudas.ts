@@ -411,6 +411,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Cada una lleva debajo su hilo: lo que se fueron diciendo. La libreta se pone al día sola: al volver a la pestaña y cada dos minutos.',
       'Las pestañas dicen qué mirar. Para mí: lo que te toca ahora, también un aviso que no has visto y una tarea tuya en la que te '
       + 'escribieron. Lo que mandé: lo tuyo que espera a otro. Avisos: los que siguen vigentes. Mis notas. Hecho: lo cerrado.',
+      'Si vendes, 💰 Mis ventas trae lo mismo de tu link personal: tu trato, lo que ganaste en el mes o la semana, tu comisión '
+      + 'posible y garantizada, tu boleta o tu liquidación, evento por evento, lo que te pagamos y, en Lo que viene, los eventos que '
+      + 'faltan por pagar. Sale de tu ficha de Vendedores, la misma con que te pagan.',
       'Una tarea a un rol entero (todos los encargados de turno, por ejemplo) la cierra el primero que la hace, y '
       + 'queda a su nombre. Un aviso no lo cierra nadie por otro: lo retira quien lo mandó.',
       'Los comentarios que se mandan con 💬 Coméntame están en las mismas pestañas. Quien lo escribió ve cómo va y la respuesta '
@@ -418,7 +421,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'encarga a alguien y, con ⚙ Estado y prioridad, les pone estado y prioridad.'
     ],
     pasos: [
-      'Para escribir, elige arriba qué es —☐ Tarea, 📣 Aviso o 📝 Nota para mí— y escribe en la caja.',
+      'Para escribir, elige en la caja Escribir qué es —☐ Tarea, 📣 Aviso o 📝 Nota para mí— y escribe.',
       'Una tarea: a quién —📌 A mí, una o varias personas con el buscador, o 👥 Un rol… para uno o varios roles enteros, todos juntos; la cierra el primero— y, si quieres, '
       + 'para cuándo: desde el día siguiente al plazo, si sigue abierta, se pone roja como atrasada. '
       + '📅 Unir a un día… es aparte y opcional: la tarea trae un botón a la página de ese día.',

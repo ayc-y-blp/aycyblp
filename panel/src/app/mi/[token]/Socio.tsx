@@ -83,22 +83,31 @@ function tratoEnLineas(f: FichaVendedor): [string, string][] {
   return lineas;
 }
 
-export default function VistaSocio({ socio, ventas, pagos, boletas, token, p, v }: {
+export default function VistaSocio({ socio, ventas, pagos, boletas, enlace, p, v, enPanel = false }: {
   socio: FichaVendedor;
   ventas: VentaConFolio[];
+  /** Lo que se le pagó como vendedor o socio: los pagos con concepto Comisión, como en *Vendedores*. */
   pagos: PagoEquipo[];
   /** Las facturas o boletas recibidas, para la caja del documento (2026-11-20). */
   boletas: Boleta[];
-  token: string;
+  /** La dirección con la consulta (`?p=…`, `?v=viene`): la del link, o la de *Mi panel*. */
+  enlace: (q: string) => string;
   p?: string;
   v?: string;
+  /**
+   * **En *💰 Mis ventas* de *Mi panel*** (2026-12-03): sin el nombre arriba
+   * —la banda de la pestaña ya lo dice— y, en el computador, en dos columnas:
+   * a la izquierda el trato, el periodo y los números; a la derecha el
+   * documento, evento por evento y lo pagado. Los mismos datos con las mismas
+   * palabras: cambia el ancho, no la pieza.
+   */
+  enPanel?: boolean;
 }) {
   const ahora = hoy();
   // El mes en curso, o el periodo de la URL: un mes o una semana (2026-11-24).
   const periodo = periodoDelLink(p, ahora);
   const esMes = periodo.length === 7;
   const { desde, hasta } = rangoDelPeriodo(periodo);
-  const enlace = (q: string) => `/mi/${encodeURIComponent(token)}${q}`;
   const vista = v === 'viene' ? 'viene' : 'gane';
   const esSocio = socio.tipo === 'socio';
   // El sueldo fijo entra a fin de mes, como en el informe; un socio no tiene.
@@ -117,10 +126,17 @@ export default function VistaSocio({ socio, ventas, pagos, boletas, token, p, v 
   const comision = comisionPosibleYGarantizada(vienen, r.cuentan);
   const cuenta = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
+  // En el computador de *Mi panel*, dos columnas; en el link y en el celular, una.
+  const col = enPanel ? 'min-w-0 lg:[&>*:first-child]:mt-0' : '';
   return (
-    <section className="mx-auto max-w-md">
-      <p className="text-[13px] font-semibold uppercase tracking-widest text-oro">Tu resumen · {esSocio ? 'socio comercial' : 'vendedor'}</p>
-      <h1 className="mt-1 text-xl font-bold uppercase tracking-wide">{socio.nombre}</h1>
+    <section className={enPanel ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6' : 'mx-auto max-w-md'}>
+      <div className={col}>
+      {!enPanel && (
+        <>
+          <p className="text-[13px] font-semibold uppercase tracking-widest text-oro">Tu resumen · {esSocio ? 'socio comercial' : 'vendedor'}</p>
+          <h1 className="mt-1 text-xl font-bold uppercase tracking-wide">{socio.nombre}</h1>
+        </>
+      )}
       {/* **Tu trato** (2026-11-24): lo que dice su ficha, renglón por renglón,
           para que la cuenta de abajo se entienda sin preguntar. */}
       {condiciones.length > 0 && (
@@ -148,28 +164,7 @@ export default function VistaSocio({ socio, ventas, pagos, boletas, token, p, v 
         </Pestana>
       </nav>
 
-      {vista === 'viene' ? (
-        vienen.length === 0 ? (
-          <p className="mt-6 rounded-2xl border-2 border-hueso/20 bg-panel p-4 text-[15px] text-hueso/80">
-            No hay eventos tuyos esperando pago. Cuando un cliente que trajiste confirme, aparece acá —este mismo link sigue sirviendo—.
-          </p>
-        ) : (
-          <>
-            <p className="mt-5 text-[15px] text-hueso/80">Eventos confirmados que el cliente todavía no termina de pagar, o que pagaron y falta revisar. Tu comisión llega cuando pague todo y se revise.</p>
-            <ul className="mt-3 space-y-3">
-              {vienen.map((x) => (
-                <li key={x.id} className="rounded-2xl border-2 border-ambar-fuerte/50 bg-panel p-4 text-[15px]">
-                  <p className="text-[17px] font-bold">{x.cliente}</p>
-                  <p className="text-hueso/80 first-letter:uppercase">{enPalabras(x.fechaEvento)} · {cuenta(x.personas, 'persona', 'personas')}</p>
-                  {x.porRevisar && <p className="mt-1 text-[14px] font-semibold text-ambar-texto">Pagó todo · esperando revisión</p>}
-                  <p className="mt-1">Comisión que viene: <b className="text-ambar-texto">{enPesos(x.comision)}</b></p>
-                  {x.detalle && <p className="text-[13px] text-hueso/70">{x.detalle}</p>}
-                </li>
-              ))}
-            </ul>
-          </>
-        )
-      ) : (
+      {vista === 'gane' && (
         <>
           {/* El periodo en su marco, la misma pieza de los tres links: el mes
               por defecto, y *Semana* para bajar (2026-11-24). */}
@@ -204,6 +199,34 @@ export default function VistaSocio({ socio, ventas, pagos, boletas, token, p, v 
             </div>
           </section>
 
+        </>
+      )}
+      </div>
+
+      <div className={col}>
+      {vista === 'viene' ? (
+        vienen.length === 0 ? (
+          <p className="mt-6 rounded-2xl border-2 border-hueso/20 bg-panel p-4 text-[15px] text-hueso/80">
+            No hay eventos tuyos esperando pago. Cuando un cliente que trajiste confirme, aparece acá{enPanel ? '' : ' —este mismo link sigue sirviendo—'}.
+          </p>
+        ) : (
+          <>
+            <p className="mt-5 text-[15px] text-hueso/80">Eventos confirmados que el cliente todavía no termina de pagar, o que pagaron y falta revisar. Tu comisión llega cuando pague todo y se revise.</p>
+            <ul className="mt-3 space-y-3">
+              {vienen.map((x) => (
+                <li key={x.id} className="rounded-2xl border-2 border-ambar-fuerte/50 bg-panel p-4 text-[15px]">
+                  <p className="text-[17px] font-bold">{x.cliente}</p>
+                  <p className="text-hueso/80 first-letter:uppercase">{enPalabras(x.fechaEvento)} · {cuenta(x.personas, 'persona', 'personas')}</p>
+                  {x.porRevisar && <p className="mt-1 text-[14px] font-semibold text-ambar-texto">Pagó todo · esperando revisión</p>}
+                  <p className="mt-1">Comisión que viene: <b className="text-ambar-texto">{enPesos(x.comision)}</b></p>
+                  {x.detalle && <p className="text-[13px] text-hueso/70">{x.detalle}</p>}
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      ) : (
+        <>
           {documento.total > 0 && (
             <div className="mt-5">
               <CajaBoleta tu cuenta={documento}
@@ -242,6 +265,7 @@ export default function VistaSocio({ socio, ventas, pagos, boletas, token, p, v 
           )}
         </>
       )}
+      </div>
     </section>
   );
 }

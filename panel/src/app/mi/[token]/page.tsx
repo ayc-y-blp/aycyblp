@@ -81,7 +81,7 @@ import { HOJA_TRABAJADORES, HOJA_TURNOS, HOJA_AJUSTES_SUELTOS, comoTurno } from 
 import { HOJA_FECHAS, HOJA_RESERVAS } from '@/lib/columnas';
 import { HOJA_CONFIG } from '@/lib/config';
 import { HOJA_MENUS } from '@/lib/menus';
-import { HOJA_PAGOS, HOJA_BOLETAS } from '@/lib/remuneraciones';
+import { HOJA_PAGOS, HOJA_BOLETAS, CONCEPTO } from '@/lib/remuneraciones';
 import { cuentaBoleta, montosDeTurnos } from '@/lib/boletas';
 import CajaBoleta from '@/components/CajaBoleta';
 import { HOJA_COLABORADORES, HOJA_ACTIVIDADES } from '@/lib/extras';
@@ -397,7 +397,11 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
     if (vale) {
       const ventas = ventasDe(socio.usuario, presupuestos.map((x) => conCliente(x, clientes)), lineas, cobros, socio, catalogo, socio.nombre)
         .map((x) => ({ ...x, folio: folioDe({ id: x.grupo }) }));
-      return <VistaSocio socio={socio} ventas={ventas} pagos={pagos} boletas={boletas} token={params.token}
+      // **Lo pagado, solo lo de comisión** (2026-12-03): lo mismo que cuenta
+      // *Vendedores* y *💰 Mis ventas*; un sueldo de trabajador no es lo que
+      // se le pagó como vendedor.
+      return <VistaSocio socio={socio} ventas={ventas} pagos={pagos.filter((x) => x.concepto === CONCEPTO.comision)}
+        boletas={boletas} enlace={(q) => `/mi/${encodeURIComponent(params.token)}${q}`}
         p={searchParams?.p} v={searchParams?.v} />;
     }
   }
