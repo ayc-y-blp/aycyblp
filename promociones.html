@@ -456,6 +456,14 @@
   .precio-tramos tbody th{ font-size:0.95rem; font-weight:600; color: var(--ink); white-space:nowrap; }
   .precio-tramos td{ font-family:'Fraunces',Georgia,serif; font-style:italic; font-size:1.15rem; color: var(--gold); white-space:nowrap; }
   .precio-tramos tr.mayor td{ font-weight:700; }
+  /* En un teléfono angosto, en inglés y portugués ("$100,000 CLP") la tabla no
+     cabía y corría la página de lado (2026-12-03): menos aire y algo menos de letra. */
+  @media (max-width: 440px){
+    .desc-grupo{ padding:12px 12px 14px; }
+    .precio-tramos th, .precio-tramos td{ padding:4px 5px; }
+    .precio-tramos td{ font-size:1rem; }
+    .precio-tramos thead th{ letter-spacing:0.03em; }
+  }
   .desc-hasta{
     display:inline-block; margin-top:8px; padding:2px 10px; border-radius:999px;
     background: var(--gold); color: var(--bg); font-style:normal; font-size:0.85rem; font-weight:600; white-space:nowrap;
@@ -686,6 +694,27 @@
     padding:5px 10px; border-radius:999px; box-shadow: 0 3px 10px rgba(0,0,0,0.45);
   }
   .flip-back .precio-antes{ color: var(--ink-faint); }
+  /* **Las experiencias de cada promoción** (2026-12-03, lo pidió el cliente:
+     "en las promociones deberías solo mostrar los productos que se ofrecen en
+     las promociones con su descripción"). Cuatro modos de decir el precio:
+     dcto (un descuento: tachado y −N%), grupo (varios tramos: el precio y
+     "hasta −N% por grupo"), normal (sin descuento) y precio (por grupo:
+     "desde"). Cada texto lleva no-<modo> en los modos donde no se ve.
+     Sin el panel (o sin JavaScript), el modo y las tarjetas los eligen los
+     botones de opción de la cabecera; con el panel, cotizador.js pone
+     data-modo y esconde con [hidden] lo que la promoción no tiene. */
+  .precio-normal{ display:block; }
+  #experiencias[hidden], #experiencias [hidden], #externas[hidden], #externas [hidden]{ display:none !important; }
+  #promo-0:checked ~ #experiencias:not([data-modo]) :is(.exp-de-curso, .no-dcto),
+  #promo-1:checked ~ #experiencias:not([data-modo]) :is(.exp-de-casa, .no-precio),
+  #promo-2:checked ~ #experiencias:not([data-modo]) :is(.exp-de-curso, .no-normal),
+  #promo-3:checked ~ #experiencias:not([data-modo]) :is(.exp-de-curso, .no-normal),
+  #promo-4:checked ~ #experiencias:not([data-modo]) :is(.exp-de-curso, .no-normal),
+  #promo-5:checked ~ #experiencias:not([data-modo]) :is(.exp-de-curso, .no-normal),
+  #experiencias[data-modo="dcto"] .no-dcto, #experiencias[data-modo="grupo"] .no-grupo,
+  #experiencias[data-modo="normal"] .no-normal, #experiencias[data-modo="precio"] .no-precio{ display:none; }
+  /* La foto del curso es apaisada: los dos parrilleros van a la derecha. */
+  .flip-front img.foco-curso{ object-position: 80% 50%; }
   /* La sección de experiencias va siempre abierta en esta página: es lo
      que la oferta vende, así que no se esconde detrás de un "+". */
   .panel-fijo .panel-cuerpo > section:first-child{ padding-top:56px; }
@@ -1090,7 +1119,7 @@
 <link rel="stylesheet" href="assets/css/tema.css?v=8bedec7b">
 <script src="assets/js/tema.js?v=9398876b"></script>
 <script src="assets/js/idioma.js?v=30e2a7c2" defer></script>
-<script src="assets/js/cotizador.js?v=4668e98a" defer></script>
+<script src="assets/js/cotizador.js?v=d763e09e" defer></script>
 </head>
 <body>
   <div class="topbar">
@@ -1286,8 +1315,8 @@
             <table class="precio-tramos">
               <thead><tr><th scope="col">Personas</th><th scope="col">Lun a vie</th><th scope="col">Sáb y dom</th></tr></thead>
               <tbody>
-                <tr><th scope="row">10 a 20</th><td data-lista="texto:paquetes.combate.desde_10.semana">$90.000</td><td data-lista="texto:paquetes.combate.desde_10.finde">$100.000</td></tr>
-                <tr><th scope="row">21 a 39</th><td data-lista="texto:paquetes.combate.desde_21.semana">$85.000</td><td data-lista="texto:paquetes.combate.desde_21.finde">$95.000</td></tr>
+                <tr><th scope="row">10 a 19</th><td data-lista="texto:paquetes.combate.desde_10.semana">$90.000</td><td data-lista="texto:paquetes.combate.desde_10.finde">$100.000</td></tr>
+                <tr><th scope="row">20 a 39</th><td data-lista="texto:paquetes.combate.desde_20.semana">$85.000</td><td data-lista="texto:paquetes.combate.desde_20.finde">$95.000</td></tr>
                 <tr class="mayor"><th scope="row">40 o más</th><td data-lista="texto:paquetes.combate.desde_40.semana">$80.000</td><td data-lista="texto:paquetes.combate.desde_40.finde">$90.000</td></tr>
               </tbody>
             </table>
@@ -1307,12 +1336,11 @@
         <div class="paquete-texto">
           <p class="kicker">Para quien organiza la celebración de fin de año de la empresa</p>
           <h2 class="paquete-nombre">Gran Premio de Fin de Año</h2>
-          <p class="lede">Carreras de karting en la mañana, almuerzo largo a las brasas y un show ecuestre con caballos chilenos para cerrar el día.</p>
+          <p class="lede">Carreras de karting en la mañana y un almuerzo largo a las brasas.</p>
           <p class="paquete-rotulo">Incluye</p>
           <ul class="paquete-incluye">
             <li>Carreras de karting en la mañana</li>
             <li>Almuerzo largo a las brasas</li>
-            <li>Show ecuestre con caballos chilenos</li>
           </ul>
           <p class="paquete-extras"><b>Se puede sumar:</b> Traslado desde Santiago · mesa sin límite · bar abierto</p>
         </div>
@@ -1320,7 +1348,7 @@
           <div class="oferta paquete-datos">
           <div class="oferta-dato" data-cot="precio"><b><i class="monto" data-lista="texto:paquetes.gran_premio">$95.000</i></b><span>+ IVA por persona</span><em class="de-ejemplo">Precio de ejemplo</em></div>
           <div class="oferta-dato" data-cot="minimo"><b>22</b><span>personas en adelante</span><em class="de-ejemplo">Mínimo de ejemplo</em></div>
-          <div class="oferta-dato"><b>Karting</b><span>y show ecuestre</span></div>
+          <div class="oferta-dato"><b>Karting</b><span>en la mañana</span></div>
           </div>
           <div class="condicion-especial"><b>Condición especial</b><span>Por definir</span></div>
           <div class="hero-cta">
@@ -1338,12 +1366,11 @@
         <div class="paquete-texto">
           <p class="kicker">Para recursos humanos y bienestar. También sirve como fiesta de Navidad de la empresa</p>
           <h2 class="paquete-nombre">Día de Campo en Familia</h2>
-          <p class="lede">Un día de campo para los trabajadores y sus familias, con actividades para los niños, almuerzo a la parrilla y show ecuestre.</p>
+          <p class="lede">Un día de campo para los trabajadores y sus familias, con actividades para los niños y almuerzo a la parrilla.</p>
           <p class="paquete-rotulo">Incluye</p>
           <ul class="paquete-incluye">
             <li>Juegos inflables, pintacaritas y monitores para los niños</li>
             <li>Almuerzo familiar a la parrilla</li>
-            <li>Show ecuestre</li>
             <li>Paseos en carreta</li>
           </ul>
           <p class="paquete-extras"><b>Se puede sumar:</b> Traslado desde Santiago · mesa sin límite · bar abierto</p>
@@ -1433,73 +1460,97 @@
   <section class="pad">
       <div class="wrap">
         <div class="section-head">
-          <h2>Tres niveles de experiencias culinarias</h2>
-          <p class="lede">Precio por persona más IVA, con el <span data-lista="texto:promociones.descuento:porcentaje">11%</span> ya aplicado. Toca la foto para ver más detalles. Abajo encontrarás el menú completo.</p>
+          <!-- **Las experiencias de cada promoción** (2026-12-03, lo pidió el cliente:
+               "en las promociones deberías solo mostrar los productos que se ofrecen
+               en las promociones con su descripción"). Sin el panel queda lo escrito
+               acá, elegido con los mismos botones de opción de la cabecera (CSS): el
+               curso en Combate, el −11% en Fin de año y el precio normal en las demás.
+               Con el panel, assets/js/cotizador.js deja solo las tarjetas de los menús
+               de la promoción (data-producto), con su precio y su descuento, y pone el
+               modo en data-modo. Las clases no-… dicen en qué modo NO se ve cada texto. -->
+          <h2><span class="exp-t3 exp-de-casa">Tres niveles de experiencias culinarias</span><span class="exp-t2" hidden>Dos niveles de experiencias culinarias</span><span class="exp-t1" hidden>La experiencia culinaria</span><span class="exp-tcurso exp-de-curso">El curso de parrilla</span></h2>
+          <p class="lede"><span class="no-grupo no-normal no-precio">Precio por persona más IVA, con el <span class="exp-pct" data-lista="texto:promociones.descuento:porcentaje">11%</span> ya aplicado.</span><span class="no-dcto no-normal no-precio">Precio por persona más IVA, antes del descuento por grupo: mientras más son, menos paga cada uno.</span><span class="no-dcto no-grupo no-precio">Precio por persona más IVA.</span><span class="no-dcto no-grupo no-normal">Precio por persona más IVA: mientras más son, menos paga cada uno, y el de tu grupo está arriba, en Precio por grupo.</span> Toca la foto para ver más detalles. Abajo encontrarás el menú completo.</p>
         </div>
 
         <div class="tier-selector">
           <div class="tier-cards">
 
-            <label class="flip-card">
+            <label class="flip-card exp-carta exp-de-casa" data-producto="lo pirque">
               <input type="checkbox" class="flip-input">
               <div class="flip-inner">
                 <div class="flip-front">
                   <img src="assets/imgs/img-005.jpg" alt="Experiencia Lo Pirque" width="1650" height="482" loading="lazy" decoding="async">
-                  <span class="tier-cap"><span class="name">Lo Pirque</span><span class="price"><s class="precio-antes" data-lista="texto:empresas.lo_pirque">$50.000</s><span class="precio-ahora" data-lista="texto:empresas.lo_pirque:descuento">$44.500</span><span class="mas-iva">+ IVA</span></span><span class="ver-bebestibles">Ver bebestibles</span></span>
-                  <span class="dcto" aria-hidden="true" data-lista="texto:promociones.descuento:porcentaje-negativo">−11%</span>
+                  <span class="tier-cap"><span class="name">Lo Pirque</span><span class="price"><s class="precio-antes no-grupo no-normal no-precio" data-lista="texto:empresas.lo_pirque">$50.000</s><span class="precio-ahora no-grupo no-normal no-precio" data-lista="texto:empresas.lo_pirque:descuento">$44.500</span><span class="precio-normal no-dcto"><span class="exp-desde no-dcto no-grupo no-normal">desde </span><span class="exp-monto" data-lista="texto:empresas.lo_pirque">$50.000</span></span><span class="mas-iva">+ IVA</span></span><span class="ver-bebestibles">Ver bebestibles</span></span>
+                  <span class="dcto no-normal no-precio" aria-hidden="true" data-lista="texto:promociones.descuento:porcentaje-negativo">−11%</span>
                   <span class="flip-hint">Ver detalle</span>
                 </div>
                 <div class="flip-back">
                   <span class="fb-name">Lo Pirque</span>
-                  <div class="fb-price"><s class="precio-antes" data-lista="texto:empresas.lo_pirque">$50.000</s><span class="precio-ahora" data-lista="texto:empresas.lo_pirque:descuento">$44.500</span></div>
-                  <div class="fb-meta">pp. + IVA, propina extra · sobre 25 personas</div>
-                  <span class="fb-note">Show ecuestre incluido</span>
+                  <div class="fb-price"><s class="precio-antes no-grupo no-normal no-precio" data-lista="texto:empresas.lo_pirque">$50.000</s><span class="precio-ahora no-grupo no-normal no-precio" data-lista="texto:empresas.lo_pirque:descuento">$44.500</span><span class="precio-normal no-dcto"><span class="exp-desde no-dcto no-grupo no-normal">desde </span><span class="exp-monto" data-lista="texto:empresas.lo_pirque">$50.000</span></span></div>
+                  <div class="fb-meta">pp. + IVA, propina extra</div>
                   <p class="fb-desc"><b style="color:var(--ink);">Bebestibles —</b> elección de 2 opciones: bebidas, jugos naturales, cervezas, pisco sour, sangría, copa de vino reserva, michelada, chelada, Aperol o Ramazzotti spritz.</p>
                 </div>
               </div>
             </label>
 
-            <label class="flip-card">
+            <label class="flip-card exp-carta exp-de-casa" data-producto="brasas|a brasas abiertas">
               <input type="checkbox" class="flip-input">
               <div class="flip-inner">
                 <div class="flip-front">
                   <img src="assets/imgs/img-006.jpg" alt="Experiencia Brasas" width="1650" height="482" loading="lazy" decoding="async">
-                  <span class="tier-cap"><span class="name">Brasas</span><span class="price"><s class="precio-antes" data-lista="texto:empresas.brasas">$70.000</s><span class="precio-ahora" data-lista="texto:empresas.brasas:descuento">$62.300</span><span class="mas-iva">+ IVA</span></span><span class="ver-bebestibles">Ver bebestibles</span></span>
-                  <span class="dcto" aria-hidden="true" data-lista="texto:promociones.descuento:porcentaje-negativo">−11%</span>
+                  <span class="tier-cap"><span class="name">Brasas</span><span class="price"><s class="precio-antes no-grupo no-normal no-precio" data-lista="texto:empresas.brasas">$70.000</s><span class="precio-ahora no-grupo no-normal no-precio" data-lista="texto:empresas.brasas:descuento">$62.300</span><span class="precio-normal no-dcto"><span class="exp-desde no-dcto no-grupo no-normal">desde </span><span class="exp-monto" data-lista="texto:empresas.brasas">$70.000</span></span><span class="mas-iva">+ IVA</span></span><span class="ver-bebestibles">Ver bebestibles</span></span>
+                  <span class="dcto no-normal no-precio" aria-hidden="true" data-lista="texto:promociones.descuento:porcentaje-negativo">−11%</span>
                   <span class="flip-hint">Ver detalle</span>
                 </div>
                 <div class="flip-back">
                   <span class="fb-name">Brasas</span>
-                  <div class="fb-price"><s class="precio-antes" data-lista="texto:empresas.brasas">$70.000</s><span class="precio-ahora" data-lista="texto:empresas.brasas:descuento">$62.300</span></div>
-                  <div class="fb-meta">pp. + IVA, propina extra · sobre 25 personas</div>
-                  <span class="fb-note">Show ecuestre incluido</span>
+                  <div class="fb-price"><s class="precio-antes no-grupo no-normal no-precio" data-lista="texto:empresas.brasas">$70.000</s><span class="precio-ahora no-grupo no-normal no-precio" data-lista="texto:empresas.brasas:descuento">$62.300</span><span class="precio-normal no-dcto"><span class="exp-desde no-dcto no-grupo no-normal">desde </span><span class="exp-monto" data-lista="texto:empresas.brasas">$70.000</span></span></div>
+                  <div class="fb-meta">pp. + IVA, propina extra</div>
                   <p class="fb-desc"><b style="color:var(--ink);">Bebestibles —</b> bar abierto: bebidas, jugos naturales, cervezas, pisco sour, sangría, copa de vino reserva, michelada, chelada, Aperol o Ramazzotti spritz, a libre elección.</p>
                 </div>
               </div>
             </label>
 
-            <label class="flip-card">
+            <label class="flip-card exp-carta exp-de-casa" data-producto="sommelier">
               <input type="checkbox" class="flip-input">
               <div class="flip-inner">
                 <div class="flip-front">
                   <img src="assets/imgs/img-007.jpg" alt="Experiencia Sommelier" width="1650" height="482" loading="lazy" decoding="async">
-                  <span class="tier-cap"><span class="name">Sommelier</span><span class="price"><s class="precio-antes" data-lista="texto:empresas.sommelier">$90.000</s><span class="precio-ahora" data-lista="texto:empresas.sommelier:descuento">$80.100</span><span class="mas-iva">+ IVA</span></span><span class="ver-bebestibles">Ver bebestibles</span></span>
-                  <span class="dcto" aria-hidden="true" data-lista="texto:promociones.descuento:porcentaje-negativo">−11%</span>
+                  <span class="tier-cap"><span class="name">Sommelier</span><span class="price"><s class="precio-antes no-grupo no-normal no-precio" data-lista="texto:empresas.sommelier">$90.000</s><span class="precio-ahora no-grupo no-normal no-precio" data-lista="texto:empresas.sommelier:descuento">$80.100</span><span class="precio-normal no-dcto"><span class="exp-desde no-dcto no-grupo no-normal">desde </span><span class="exp-monto" data-lista="texto:empresas.sommelier">$90.000</span></span><span class="mas-iva">+ IVA</span></span><span class="ver-bebestibles">Ver bebestibles</span></span>
+                  <span class="dcto no-normal no-precio" aria-hidden="true" data-lista="texto:promociones.descuento:porcentaje-negativo">−11%</span>
                   <span class="flip-hint">Ver detalle</span>
                 </div>
                 <div class="flip-back">
                   <span class="fb-name">Sommelier</span>
-                  <div class="fb-price"><s class="precio-antes" data-lista="texto:empresas.sommelier">$90.000</s><span class="precio-ahora" data-lista="texto:empresas.sommelier:descuento">$80.100</span></div>
-                  <div class="fb-meta">pp. + IVA, propina extra · sobre 25 personas</div>
-                  <span class="fb-note">Sommelier + show ecuestre incluidos</span>
+                  <div class="fb-price"><s class="precio-antes no-grupo no-normal no-precio" data-lista="texto:empresas.sommelier">$90.000</s><span class="precio-ahora no-grupo no-normal no-precio" data-lista="texto:empresas.sommelier:descuento">$80.100</span><span class="precio-normal no-dcto"><span class="exp-desde no-dcto no-grupo no-normal">desde </span><span class="exp-monto" data-lista="texto:empresas.sommelier">$90.000</span></span></div>
+                  <div class="fb-meta">pp. + IVA, propina extra</div>
+                  <span class="fb-note">Sommelier incluido</span>
                   <p class="fb-desc"><b style="color:var(--ink);">Bebestibles —</b> bar abierto, misma libertad que Brasas. Un sommelier guía el almuerzo, comparte maridajes y datos de cada vino.</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="flip-card exp-carta exp-de-curso" data-producto="combate de parrillas|combate de parrilla|curso de parrilla">
+              <input type="checkbox" class="flip-input">
+              <div class="flip-inner">
+                <div class="flip-front">
+                  <img class="foco-curso" src="assets/imgs3/asador-completo.jpg" alt="Dos parrilleros en el asador, con el cordero al palo sobre las brasas" width="1600" height="1066" loading="lazy" decoding="async">
+                  <span class="tier-cap"><span class="name">Combate de Parrillas</span><span class="price"><span class="precio-normal"><span class="exp-desde">desde </span><span class="exp-monto" data-lista="texto:paquetes.combate.desde_40.semana">$80.000</span></span><span class="mas-iva">+ IVA</span></span><span class="ver-bebestibles">Ver bebestibles</span></span>
+                  <span class="flip-hint">Ver detalle</span>
+                </div>
+                <div class="flip-back">
+                  <span class="fb-name">Combate de Parrillas</span>
+                  <div class="fb-price"><span class="precio-normal"><span class="exp-desde">desde </span><span class="exp-monto" data-lista="texto:paquetes.combate.desde_40.semana">$80.000</span></span></div>
+                  <div class="fb-meta">pp. + IVA, según cuántos son y el día</div>
+                  <span class="fb-note">Profesor de parrilla y ayudante</span>
+                  <p class="fb-desc"><b style="color:var(--ink);">Bebestibles —</b> aperitivos: agua mineral, jugo de fruta, bebidas, sangría, cerveza, Aperol y tinto reserva.</p>
                 </div>
               </div>
             </label>
           </div>
 
-          <details class="menu-details">
-            <summary><span class="menu-cta">Ver el menú completo</span><span class="menu-sub">Igual en las tres experiencias</span></summary>
+          <details class="menu-details exp-de-casa exp-menu-casa">
+            <summary><span class="menu-cta">Ver el menú completo</span><span class="menu-sub exp-igual">Igual en las tres experiencias</span></summary>
             <div class="menu-grid">
               <div>
                 <h4>Entrada</h4>
@@ -1516,6 +1567,30 @@
               <div>
                 <h4>Postre</h4>
                 <p>1 opción: mote con huesillo, frutas de estación, panqueques con manjar, leche asada, torta de milhojas o crumble de manzana.</p>
+              </div>
+            </div>
+          </details>
+
+          <!-- El menú del curso (2026-12-03): lo escrito por el cliente en Productos
+               para el Combate de Parrillas, el de la presentación del curso. -->
+          <details class="menu-details exp-de-curso exp-menu-curso">
+            <summary><span class="menu-cta">Ver el menú del curso</span><span class="menu-sub">Cada equipo cocina en su parrilla</span></summary>
+            <div class="menu-grid">
+              <div>
+                <h4>Cóctel</h4>
+                <p>Mini sopaipillas con pebre; mini sopaipillas con puré de prietas y cebolla caramelizada; brochetas caprese; tabla campestre de jamones, embutidos y quesos artesanales; crocante de mechada con salsa bbq; camembert apanado con salsa de frutos rojos.</p>
+              </div>
+              <div>
+                <h4>Entradas</h4>
+                <p>2 a elección: malaya crocante con toques de limón; malaya a la pizza; berenjenas rellenas con camembert y pesto; mollejas a la plancha con mantequilla, romero y pimienta; champiñones parís con queso azul; crocante de papas ralladas y queso parmesano; champiñones glaseados, mollejas con gastric y frutos secos.</p>
+              </div>
+              <div>
+                <h4>Plato principal</h4>
+                <p>2 a elección: entraña americana al rescoldo; punta de ganso en dos cocciones; salmón en papillote con limón y eneldo; salmón al jengibre estilo asiático; trucha entera rellena.</p>
+              </div>
+              <div>
+                <h4>Postre</h4>
+                <p>1 a elección: manzana rellena con chocolate, asada al papillote; frutas asadas con caramelo o manjar.</p>
               </div>
             </div>
           </details>
@@ -1668,7 +1743,7 @@
 
 
     <details class="panel" id="actividades">
-    <summary><span class="wrap panel-fila"><span class="panel-txt"><span class="panel-titulo">Las actividades</span><span class="panel-bajada">Show ecuestre, juegos del recinto y talleres</span></span><span class="panel-icono" aria-hidden="true"></span></span></summary>
+    <summary><span class="wrap panel-fila"><span class="panel-txt"><span class="panel-titulo">Las actividades</span><span class="panel-bajada">Show ecuestre, juegos del recinto y lo que se puede sumar</span></span><span class="panel-icono" aria-hidden="true"></span></span></summary>
     <div class="panel-cuerpo">
   <section class="fullbleed fullbleed-ecuestre">
       <div class="bg"><img src="assets/imgs/img-003.jpg" alt="Show ecuestre con huaso y caballo chileno" width="792" height="945" loading="lazy" decoding="async"></div>
@@ -1740,19 +1815,19 @@
           <p class="lede">Con costo adicional, previa coordinación con nuestro equipo de ventas.</p>
         </div>
         <div class="ext-grid">
-          <div class="ext-card">
+          <div class="ext-card" data-producto="coaching con caballos|coaching">
             <div class="ext-photo"><img src="assets/imgs/img-009.jpg" alt="Coaching organizacional con caballos" width="830" height="666" loading="lazy" decoding="async"></div>
             <div class="ext-body"><h3>Coaching con caballos</h3><p>Liderazgo, comunicación y trabajo en equipo junto a Fundación Caballos y Personas. Valor según programa.</p></div>
           </div>
-          <div class="ext-card">
+          <div class="ext-card" data-producto="taller de queso">
             <div class="ext-photo"><img src="assets/imgs/img-010.jpg" alt="Taller de queso" width="960" height="781" loading="lazy" decoding="async"></div>
             <div class="ext-body"><h3>Taller de queso</h3><p>Cada alumno elabora y se lleva sus propios quesos, con degustación final maridada.</p></div>
           </div>
-          <div class="ext-card">
+          <div class="ext-card" data-producto="karting">
             <div class="ext-photo"><img class="foco-karting" src="assets/imgs/img-011.jpg" alt="Karting" width="792" height="638" loading="lazy" decoding="async"></div>
             <div class="ext-body"><h3>Karting</h3><p>Velocidad y trabajo en equipo, ideal para team building corporativo.</p></div>
           </div>
-          <div class="ext-card">
+          <div class="ext-card" data-producto="taller de asado|clase de parrilla">
             <div class="ext-photo"><img src="assets/imgs/img-012.jpg" alt="Taller de asado" width="790" height="642" loading="lazy" decoding="async"></div>
             <div class="ext-body"><h3>Taller de asado</h3><p>Técnicas de parrilla junto a expertos asadores, para fortalecer vínculos de equipo.</p></div>
           </div>

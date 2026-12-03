@@ -703,11 +703,10 @@ function LineaPersona({
             // y desmarca la fila de este periodo exacto. Si los días ya los
             // cubre otra (la del mes, o las semanas), se ve en la caja y se
             // desmarca mirando ese periodo.
-            // Con liquidación (quien vende con contrato), solo cuánto suma:
-            // no hay documento que marcar (2026-11-28).
-            if (boleta.como.documento === 'liquidacion') {
-              return <CajaBoleta titulo={tituloBoleta} cuenta={boleta} estado={false} compacta />;
-            }
+            // Con liquidación (quien vende con contrato) no hay documento que
+            // marcar ni caja (2026-12-03, lo pidió el cliente): lo dice la línea
+            // *Imponible · va en su liquidación de sueldo* de la tarjeta.
+            if (boleta.como.documento === 'liquidacion') return null;
             const recibida = !!boleta.exacta;
             // Con factura, el mismo botón dice factura (2026-11-20).
             const doc = boleta.como.documento === 'factura' ? 'factura' : 'boleta';

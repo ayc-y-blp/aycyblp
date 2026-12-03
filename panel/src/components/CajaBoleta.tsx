@@ -15,6 +15,7 @@
  *   consultarlos.
  * - Siempre dice **cuánto se le transfiere**: con boleta, el neto; con
  *   factura, el total.
+ * - **Con liquidación no se dibuja**: no hay documento que mandar.
  *
  * Sin estado ni efectos: se dibuja igual en el servidor (el link) y en el
  * navegador (el informe).
@@ -46,27 +47,11 @@ export default function CajaBoleta({ titulo, cuenta, tu = false, estado = true, 
   /** Lo de cada pantalla: marcar el documento, ir al mes… */
   children?: ReactNode;
 }) {
-  // **Con liquidación** (2026-11-28, quien vende con contrato): no hay
-  // documento que recibir ni retención; la caja dice cuánto suma, imponible,
-  // y que va en su liquidación de sueldo. Los descuentos legales no los
-  // calcula el panel.
-  if (cuenta.delPeriodo.documento === 'liquidacion') {
-    return (
-      <section className="rounded-xl border-2 border-hueso/25 p-3" data-liquidacion>
-        <h3 className="text-[15px] font-bold first-letter:uppercase"><span aria-hidden>📄</span> {titulo.replace(/^(tu )?(boleta|factura)/i, (_m, t) => `${t ?? ''}liquidación`)}</h3>
-        <div className="mt-2 flex items-baseline justify-between gap-3">
-          <p className="min-w-0">
-            <span className="text-[15px] font-bold">Comisión imponible</span>
-            <span className="block text-[13px] text-hueso/70">va en {tu ? 'tu' : 'su'} liquidación de sueldo, sin boleta</span>
-          </p>
-          <span className={`shrink-0 text-[24px] font-bold tabular-nums text-oro ${compacta ? 'lg:text-[20px]' : ''}`}>{enPesos(cuenta.delPeriodo.enDocumento)}</span>
-        </div>
-        <p className={`mt-2 text-[13px] text-hueso/60 ${compacta ? 'hidden' : ''}`}>
-          Es el monto antes de los descuentos legales (AFP, salud e impuesto), que se calculan en la liquidación.
-        </p>
-      </section>
-    );
-  }
+  // **Con liquidación no hay caja** (2026-12-03, lo pidió el cliente: *"esa
+  // sección solo sirve ahora en boleta y factura"*). Quien vende con contrato
+  // no manda documento: que se le paga con su liquidación lo dicen su trato y
+  // *Vendedores*. Del 2026-11-28 a ese día la caja decía *Comisión imponible*.
+  if (cuenta.delPeriodo.documento === 'liquidacion') return null;
   const lista = cuenta.falta === 0;
   const d = lista ? cuenta.delPeriodo : cuenta.porBoletear;
   const factura = d.documento === 'factura';
