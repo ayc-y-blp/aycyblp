@@ -336,11 +336,22 @@ export const TIPOS_COMPROBANTE = ['image/jpeg', 'image/png', 'image/webp', 'imag
   'image/heif', 'application/pdf'];
 export const MAX_COMPROBANTE = 4 * 1024 * 1024;
 
+/**
+ * **El contrato firmado, hasta 12 MB** (2026-12-03, lo pidió el cliente: un
+ * PDF escaneado de varias hojas pasa de 4). Lo que pasa de 4 MB no cruza
+ * Vercel: el navegador lo sube directo a Drive (`abrirSubidaDirecta()`).
+ */
+export const MAX_CONTRATO = 12 * 1024 * 1024;
+
+/** Lo que sí cabe por Vercel; más grande, va directo a Drive. */
+export const CABE_POR_EL_PANEL = MAX_COMPROBANTE;
+
 /** Por qué no se acepta un archivo, o vacío si se acepta. */
-export function problemaConArchivo(tipo: string, tamano: number): string {
+export function problemaConArchivo(tipo: string, tamano: number, maximo = MAX_COMPROBANTE): string {
   if (!TIPOS_COMPROBANTE.includes(tipo)) return 'El comprobante tiene que ser una foto o un PDF.';
   if (tamano <= 0) return 'El archivo está vacío.';
-  if (tamano > MAX_COMPROBANTE) return 'El archivo pasa de 4 MB. Si es un PDF, prueba con una foto o una captura.';
+  const mb = Math.round(maximo / 1024 / 1024);
+  if (tamano > maximo) return `El archivo pasa de ${mb} MB. Si es un PDF, prueba con una foto o una captura.`;
   return '';
 }
 

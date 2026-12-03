@@ -73,6 +73,58 @@ export async function subirComprobante(o: {
   return r.data.id;
 }
 
+/**
+ * **Una subida directa del navegador a Drive** (2026-12-03), para un archivo
+ * que pasa de lo que Vercel recibe (4,5 MB): el contrato firmado, hasta 12.
+ *
+ * El panel abre una sesión de subida reanudable con su credencial, en la
+ * carpeta y con el nombre que corresponden, y le devuelve al navegador solo
+ * la dirección de esa sesión: con ella se sube **ese** archivo y nada más,
+ * sin la credencial. Se abre con el `Origin` de la página, que es lo que deja
+ * al navegador mandarle el archivo a Google (CORS). Después el navegador
+ * avisa el id del archivo y `comprobarSubida()` mira que sea el que se pidió.
+ */
+type SubidaDirecta = {
+  unidad: string; carpeta: string; nombre: string; tipo: string; tamano: number; origen: string;
+};
+export async function abrirSubidaDirecta(o: SubidaDirecta): Promise<string> {
+  const padre = await carpeta(o.unidad, o.carpeta);
+  const { token } = await autenticacion().getAccessToken();
+  if (!token) throw new Error('No se pudo pedir el permiso a Google.');
+  const r = await fetch('https://www.googleapis.com/upload/drive/v3/files'
+    + '?uploadType=resumable&supportsAllDrives=true&fields=id', {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${token}`,
+      'content-type': 'application/json; charset=UTF-8',
+      'x-upload-content-type': o.tipo,
+      'x-upload-content-length': String(o.tamano),
+      origin: o.origen
+    },
+    body: JSON.stringify({ name: o.nombre, parents: [padre] })
+  });
+  const url = r.headers.get('location');
+  if (!r.ok || !url) throw new Error(`Drive no abrió la subida (${r.status}): ${await r.text().catch(() => '')}`);
+  return url;
+}
+
+/**
+ * Comprueba que el archivo que avisa el navegador sea uno que subió el panel
+ * en esa carpeta, del tipo y del tamaño permitidos. Con `drive.file`, el
+ * panel solo ve lo que él mismo creó.
+ */
+type SubidaHecha = { id: string; unidad: string; carpeta: string; maximo: number; tipos: string[] };
+export async function comprobarSubida(o: SubidaHecha): Promise<string> {
+  const { id, maximo, tipos } = o;
+  const padre = await carpeta(o.unidad, o.carpeta);
+  const m = await drive().files.get({ fileId: id, supportsAllDrives: true, fields: 'id,parents,size,mimeType,trashed' });
+  const d = m.data;
+  if (!d.id || d.trashed || !(d.parents ?? []).includes(padre)) return 'Ese archivo no es el que se subió.';
+  if (!tipos.includes(d.mimeType ?? '')) return 'Tiene que ser una foto o un PDF.';
+  if (Number(d.size ?? 0) > maximo) return 'El archivo es más grande de lo permitido.';
+  return '';
+}
+
 /** Baja un comprobante para mostrarlo a través del panel. */
 export async function leerComprobante(id: string): Promise<{ tipo: string; nombre: string; datos: Buffer }> {
   const meta = await drive().files.get({ fileId: id, supportsAllDrives: true, fields: 'name,mimeType' });
