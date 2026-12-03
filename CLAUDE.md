@@ -1112,7 +1112,7 @@ seguros"*.
   landings) y 24px de margen seguro. **Cada pieza que tiene una foto resta
   del alto útil lo que ocupan su título y su texto** y se queda con el
   resto, con `clamp()` entre un mínimo que se ve bien y el máximo de antes:
-  las fotos de las tarjetas, las seis actividades, lo que incluye la
+  las fotos de las tarjetas, las actividades del recinto, lo que incluye la
   reserva, las tarjetas que giran, los bloques foto + texto, el mapa, la
   entrada de la portada (y el tamaño de su título), las casillas del
   calendario de reserva, y en los landings la galería, el arriendo, el
@@ -1224,6 +1224,27 @@ inteligente"*. Era una de las dos actividades que seguían con ícono.
   traducciones.
 - **Comprobado** a 1262×573 y 393×740: la niña y la cabeza del caballo se ven
   en las dos.
+
+### La cancha de beach tenis, fuera por ahora (2026-12-03)
+
+Lo pidió el cliente: *"saca la cancha de beach tennis por ahora en
+actividades (todo sitio)"*. Era la última actividad del recinto con ícono en
+vez de foto.
+
+- **Salió la tarjeta** de *Actividades* y de los tres landings (socios,
+  promociones y dossier), y de la frase de la portada, que ahora dice *Show
+  ecuestre, cabalgatas, castillo inflable y pintacaritas*. Sus llaves se
+  sacaron de los diccionarios y la frase nueva lleva su traducción. Se
+  rehicieron los PDF del dossier y de socios.
+- **Quedan cinco actividades**: en el computador van las cinco en una fila
+  (`repeat(5,1fr)` en `.tiles` y `.fam-grid`). **Entre 761 y 999px van de a
+  tres**, y la quinta ocupa dos columnas con la foto en 8:3, para que la
+  segunda fila no deje un hueco y la foto mida lo mismo de alto que sus
+  vecinas. En el celular, el carrusel no cambia.
+- **"Por ahora"**: para devolverla, se repone la tarjeta (mejor con foto) y
+  se vuelve a seis columnas, en `site.css` y en el `<style>` de cada landing.
+- **Comprobado** a 1262×573, 900×700 y 393×740, en español e inglés: nada se
+  sale de lado y la sección sigue cabiendo en el notebook del cliente.
 
 ### El título de los bloques foto + texto, más grande en el computador (2026-11-23)
 
@@ -3089,11 +3110,9 @@ que sí rige, hay que devolverlo a cinco lugares del sitio público.
   sitio. Son decisiones del negocio (y conviene que las vea un abogado): no
   se redactan acá. Anotado como recordatorio en la guía *Traspaso a
   producción* el 2026-11-21.
-- **Foto de la cancha de beach tenis** — es la única actividad que sigue con
-  icono en vez de foto (la de cabalgatas llegó el 2026-12-03). Castillo
-  inflable, pintacaritas y ping-pong/tacataca **ya tienen la suya**: este
-  pendiente las seguía listando por inercia desde que se levantó la
-  restricción de imagen.
+- ~~**Foto de la cancha de beach tenis**~~ — **la cancha salió del sitio el
+  2026-12-03** (ver "La cancha de beach tenis, fuera por ahora"). Si vuelve,
+  conviene que vuelva con su foto: ya no queda ninguna actividad con ícono.
 - **Copy nuevo sin revisar por el cliente** — los titulares y bajadas del
   sitio público los redactó Claude, no vienen del cliente. El contenido
   factual (precios, menú, actividades) sí es textual del landing.

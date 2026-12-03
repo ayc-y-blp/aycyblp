@@ -317,6 +317,11 @@
   /* family activities */
   .fam-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
   @media (max-width: 760px){ .fam-grid{ grid-template-columns: 1fr; } }
+  /* Son cinco desde que salió la cancha de beach tenis (2026-12-03): con tres columnas la última fila
+     queda de dos, y la segunda ocupa dos columnas para no dejar un hueco,
+     con la foto al doble de ancho y la misma altura que sus vecinas. */
+  @media (min-width: 761px) and (max-width: 999px){ .fam-grid > :last-child:nth-child(3n+2){ grid-column: span 2; }
+  .fam-grid > :last-child:nth-child(3n+2) img{ aspect-ratio: 8/3; } }
   .fam-card{ background: var(--bg); display:flex; flex-direction:column; }
   /* la razon va en la <img>, no en el contenedor: adentro de un contenedor con
      aspect-ratio la referencia se vuelve circular y gana el alto de la foto */
@@ -592,7 +597,7 @@
     .oferta-dato b{ font-size: 2rem; }
   }
   @media (min-width: 1000px){
-    .fam-grid{ grid-template-columns: repeat(6,1fr); }
+    .fam-grid{ grid-template-columns: repeat(5,1fr); }
     .fam-cuerpo{ padding: 12px 14px 16px; }
     .fam-media img, .fam-icono{ aspect-ratio:auto; height: clamp(90px, calc(var(--alto-util) - 340px), 200px); }
     .ext-card .ext-photo{ aspect-ratio:auto; height: clamp(110px, calc(var(--alto-util) - 300px), 260px); }
@@ -1011,13 +1016,6 @@
             <div class="fam-cuerpo">
               <h3>Table tennis and foosball</h3>
               <p>Games for every age, available all afternoon.</p>
-            </div>
-          </div>
-          <div class="fam-card">
-            <div class="fam-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg></div>
-            <div class="fam-cuerpo">
-              <h3>Beach tennis court</h3>
-              <p>An open-air sports space to liven up the day.</p>
             </div>
           </div>
         </div>
