@@ -456,6 +456,14 @@
   .precio-tramos tbody th{ font-size:0.95rem; font-weight:600; color: var(--ink); white-space:nowrap; }
   .precio-tramos td{ font-family:'Fraunces',Georgia,serif; font-style:italic; font-size:1.15rem; color: var(--gold); white-space:nowrap; }
   .precio-tramos tr.mayor td{ font-weight:700; }
+  /* En un teléfono angosto, en inglés y portugués ("$100,000 CLP") la tabla no
+     cabía y corría la página de lado (2026-12-03): menos aire y algo menos de letra. */
+  @media (max-width: 440px){
+    .desc-grupo{ padding:12px 12px 14px; }
+    .precio-tramos th, .precio-tramos td{ padding:4px 5px; }
+    .precio-tramos td{ font-size:1rem; }
+    .precio-tramos thead th{ letter-spacing:0.03em; }
+  }
   .desc-hasta{
     display:inline-block; margin-top:8px; padding:2px 10px; border-radius:999px;
     background: var(--gold); color: var(--bg); font-style:normal; font-size:0.85rem; font-weight:600; white-space:nowrap;
@@ -686,6 +694,27 @@
     padding:5px 10px; border-radius:999px; box-shadow: 0 3px 10px rgba(0,0,0,0.45);
   }
   .flip-back .precio-antes{ color: var(--ink-faint); }
+  /* **Las experiencias de cada promoción** (2026-12-03, lo pidió el cliente:
+     "en las promociones deberías solo mostrar los productos que se ofrecen en
+     las promociones con su descripción"). Cuatro modos de decir el precio:
+     dcto (un descuento: tachado y −N%), grupo (varios tramos: el precio y
+     "hasta −N% por grupo"), normal (sin descuento) y precio (por grupo:
+     "desde"). Cada texto lleva no-<modo> en los modos donde no se ve.
+     Sin el panel (o sin JavaScript), el modo y las tarjetas los eligen los
+     botones de opción de la cabecera; con el panel, cotizador.js pone
+     data-modo y esconde con [hidden] lo que la promoción no tiene. */
+  .precio-normal{ display:block; }
+  #experiencias[hidden], #experiencias [hidden], #externas[hidden], #externas [hidden]{ display:none !important; }
+  #promo-0:checked ~ #experiencias:not([data-modo]) :is(.exp-de-curso, .no-dcto),
+  #promo-1:checked ~ #experiencias:not([data-modo]) :is(.exp-de-casa, .no-precio),
+  #promo-2:checked ~ #experiencias:not([data-modo]) :is(.exp-de-curso, .no-normal),
+  #promo-3:checked ~ #experiencias:not([data-modo]) :is(.exp-de-curso, .no-normal),
+  #promo-4:checked ~ #experiencias:not([data-modo]) :is(.exp-de-curso, .no-normal),
+  #promo-5:checked ~ #experiencias:not([data-modo]) :is(.exp-de-curso, .no-normal),
+  #experiencias[data-modo="dcto"] .no-dcto, #experiencias[data-modo="grupo"] .no-grupo,
+  #experiencias[data-modo="normal"] .no-normal, #experiencias[data-modo="precio"] .no-precio{ display:none; }
+  /* La foto del curso es apaisada: los dos parrilleros van a la derecha. */
+  .flip-front img.foco-curso{ object-position: 80% 50%; }
   /* La sección de experiencias va siempre abierta en esta página: es lo
      que la oferta vende, así que no se esconde detrás de un "+". */
   .panel-fijo .panel-cuerpo > section:first-child{ padding-top:56px; }
@@ -1090,7 +1119,7 @@
 <link rel="stylesheet" href="../assets/css/tema.css?v=8bedec7b">
 <script src="../assets/js/tema.js?v=9398876b"></script>
 <script src="../assets/js/idioma.js?v=30e2a7c2" defer></script>
-<script src="../assets/js/cotizador.js?v=4668e98a" defer></script>
+<script src="../assets/js/cotizador.js?v=d763e09e" defer></script>
 </head>
 <body>
   <div class="topbar">
@@ -1433,73 +1462,99 @@
   <section class="pad">
       <div class="wrap">
         <div class="section-head">
-          <h2>Three levels of culinary experience</h2>
-          <p class="lede">Price per person plus VAT, with the <span data-lista="texto:promociones.descuento:porcentaje">11%</span> off already applied. Tap the photo for more detail. You'll find the full menu below.</p>
+          <!-- **Las experiencias de cada promoción** (2026-12-03, lo pidió el cliente:
+               "en las promociones deberías solo mostrar los productos que se ofrecen
+               en las promociones con su descripción"). Sin el panel queda lo escrito
+               acá, elegido con los mismos botones de opción de la cabecera (CSS): el
+               curso en Combate, el −11% en Fin de año y el precio normal en las demás.
+               Con el panel, assets/js/cotizador.js deja solo las tarjetas de los menús
+               de la promoción (data-producto), con su precio y su descuento, y pone el
+               modo en data-modo. Las clases no-… dicen en qué modo NO se ve cada texto. -->
+          <h2><span class="exp-t3 exp-de-casa">Three levels of culinary experience</span><span class="exp-t2" hidden>Two levels of culinary experience</span><span class="exp-t1" hidden>The culinary experience</span><span class="exp-tcurso exp-de-curso">The grilling course</span></h2>
+          <p class="lede"><span class="no-grupo no-normal no-precio">Price per person plus VAT, with the <span class="exp-pct" data-lista="texto:promociones.descuento:porcentaje">11%</span> off already applied.</span><span class="no-dcto no-normal no-precio">Price per person plus VAT, before the group discount: the bigger the group, the less each person pays.</span><span class="no-dcto no-grupo no-precio">Price per person plus VAT.</span><span class="no-dcto no-grupo no-normal">Price per person plus VAT: the bigger the group, the less each person pays. Your group's price is above, under Group pricing.</span> Tap the photo for more detail. You'll find the full menu below.</p>
         </div>
 
         <div class="tier-selector">
           <div class="tier-cards">
 
-            <label class="flip-card">
+            <label class="flip-card exp-carta exp-de-casa" data-producto="lo pirque">
               <input type="checkbox" class="flip-input">
               <div class="flip-inner">
                 <div class="flip-front">
                   <img src="../assets/imgs/img-005.jpg" alt="Lo Pirque experience" width="1650" height="482" loading="lazy" decoding="async">
-                  <span class="tier-cap"><span class="name">Lo Pirque</span><span class="price"><s class="precio-antes" data-lista="texto:empresas.lo_pirque">$50,000 CLP</s><span class="precio-ahora" data-lista="texto:empresas.lo_pirque:descuento">$44,500 CLP</span><span class="mas-iva">+ VAT</span></span><span class="ver-bebestibles">See drinks</span></span>
-                  <span class="dcto" aria-hidden="true" data-lista="texto:promociones.descuento:porcentaje-negativo">−11%</span>
+                  <span class="tier-cap"><span class="name">Lo Pirque</span><span class="price"><s class="precio-antes no-grupo no-normal no-precio" data-lista="texto:empresas.lo_pirque">$50,000 CLP</s><span class="precio-ahora no-grupo no-normal no-precio" data-lista="texto:empresas.lo_pirque:descuento">$44,500 CLP</span><span class="precio-normal no-dcto"><span class="exp-desde no-dcto no-grupo no-normal">from </span><span class="exp-monto" data-lista="texto:empresas.lo_pirque">$50,000 CLP</span></span><span class="mas-iva">+ VAT</span></span><span class="ver-bebestibles">See drinks</span></span>
+                  <span class="dcto no-normal no-precio" aria-hidden="true" data-lista="texto:promociones.descuento:porcentaje-negativo">−11%</span>
                   <span class="flip-hint">See details</span>
                 </div>
                 <div class="flip-back">
                   <span class="fb-name">Lo Pirque</span>
-                  <div class="fb-price"><s class="precio-antes" data-lista="texto:empresas.lo_pirque">$50,000 CLP</s><span class="precio-ahora" data-lista="texto:empresas.lo_pirque:descuento">$44,500 CLP</span></div>
-                  <div class="fb-meta">pp. + VAT, gratuity extra · groups over 25</div>
+                  <div class="fb-price"><s class="precio-antes no-grupo no-normal no-precio" data-lista="texto:empresas.lo_pirque">$50,000 CLP</s><span class="precio-ahora no-grupo no-normal no-precio" data-lista="texto:empresas.lo_pirque:descuento">$44,500 CLP</span><span class="precio-normal no-dcto"><span class="exp-desde no-dcto no-grupo no-normal">from </span><span class="exp-monto" data-lista="texto:empresas.lo_pirque">$50,000 CLP</span></span></div>
+                  <div class="fb-meta">pp. + VAT, gratuity extra</div>
                   <span class="fb-note">Equestrian show included</span>
                   <p class="fb-desc"><b style="color:var(--ink);">Drinks —</b> choice of 2 options: soft drinks, fresh juices, beers, pisco sour, sangria, a glass of reserva wine, michelada, chelada, Aperol or Ramazzotti spritz.</p>
                 </div>
               </div>
             </label>
 
-            <label class="flip-card">
+            <label class="flip-card exp-carta exp-de-casa" data-producto="brasas|a brasas abiertas">
               <input type="checkbox" class="flip-input">
               <div class="flip-inner">
                 <div class="flip-front">
                   <img src="../assets/imgs/img-006.jpg" alt="Brasas experience" width="1650" height="482" loading="lazy" decoding="async">
-                  <span class="tier-cap"><span class="name">Brasas</span><span class="price"><s class="precio-antes" data-lista="texto:empresas.brasas">$70,000 CLP</s><span class="precio-ahora" data-lista="texto:empresas.brasas:descuento">$62,300 CLP</span><span class="mas-iva">+ VAT</span></span><span class="ver-bebestibles">See drinks</span></span>
-                  <span class="dcto" aria-hidden="true" data-lista="texto:promociones.descuento:porcentaje-negativo">−11%</span>
+                  <span class="tier-cap"><span class="name">Brasas</span><span class="price"><s class="precio-antes no-grupo no-normal no-precio" data-lista="texto:empresas.brasas">$70,000 CLP</s><span class="precio-ahora no-grupo no-normal no-precio" data-lista="texto:empresas.brasas:descuento">$62,300 CLP</span><span class="precio-normal no-dcto"><span class="exp-desde no-dcto no-grupo no-normal">from </span><span class="exp-monto" data-lista="texto:empresas.brasas">$70,000 CLP</span></span><span class="mas-iva">+ VAT</span></span><span class="ver-bebestibles">See drinks</span></span>
+                  <span class="dcto no-normal no-precio" aria-hidden="true" data-lista="texto:promociones.descuento:porcentaje-negativo">−11%</span>
                   <span class="flip-hint">See details</span>
                 </div>
                 <div class="flip-back">
                   <span class="fb-name">Brasas</span>
-                  <div class="fb-price"><s class="precio-antes" data-lista="texto:empresas.brasas">$70,000 CLP</s><span class="precio-ahora" data-lista="texto:empresas.brasas:descuento">$62,300 CLP</span></div>
-                  <div class="fb-meta">pp. + VAT, gratuity extra · groups over 25</div>
+                  <div class="fb-price"><s class="precio-antes no-grupo no-normal no-precio" data-lista="texto:empresas.brasas">$70,000 CLP</s><span class="precio-ahora no-grupo no-normal no-precio" data-lista="texto:empresas.brasas:descuento">$62,300 CLP</span><span class="precio-normal no-dcto"><span class="exp-desde no-dcto no-grupo no-normal">from </span><span class="exp-monto" data-lista="texto:empresas.brasas">$70,000 CLP</span></span></div>
+                  <div class="fb-meta">pp. + VAT, gratuity extra</div>
                   <span class="fb-note">Equestrian show included</span>
                   <p class="fb-desc"><b style="color:var(--ink);">Drinks —</b> open bar: soft drinks, fresh juices, beers, pisco sour, sangria, a glass of reserva wine, michelada, chelada, Aperol or Ramazzotti spritz, all freely chosen.</p>
                 </div>
               </div>
             </label>
 
-            <label class="flip-card">
+            <label class="flip-card exp-carta exp-de-casa" data-producto="sommelier">
               <input type="checkbox" class="flip-input">
               <div class="flip-inner">
                 <div class="flip-front">
                   <img src="../assets/imgs/img-007.jpg" alt="Sommelier experience" width="1650" height="482" loading="lazy" decoding="async">
-                  <span class="tier-cap"><span class="name">Sommelier</span><span class="price"><s class="precio-antes" data-lista="texto:empresas.sommelier">$90,000 CLP</s><span class="precio-ahora" data-lista="texto:empresas.sommelier:descuento">$80,100 CLP</span><span class="mas-iva">+ VAT</span></span><span class="ver-bebestibles">See drinks</span></span>
-                  <span class="dcto" aria-hidden="true" data-lista="texto:promociones.descuento:porcentaje-negativo">−11%</span>
+                  <span class="tier-cap"><span class="name">Sommelier</span><span class="price"><s class="precio-antes no-grupo no-normal no-precio" data-lista="texto:empresas.sommelier">$90,000 CLP</s><span class="precio-ahora no-grupo no-normal no-precio" data-lista="texto:empresas.sommelier:descuento">$80,100 CLP</span><span class="precio-normal no-dcto"><span class="exp-desde no-dcto no-grupo no-normal">from </span><span class="exp-monto" data-lista="texto:empresas.sommelier">$90,000 CLP</span></span><span class="mas-iva">+ VAT</span></span><span class="ver-bebestibles">See drinks</span></span>
+                  <span class="dcto no-normal no-precio" aria-hidden="true" data-lista="texto:promociones.descuento:porcentaje-negativo">−11%</span>
                   <span class="flip-hint">See details</span>
                 </div>
                 <div class="flip-back">
                   <span class="fb-name">Sommelier</span>
-                  <div class="fb-price"><s class="precio-antes" data-lista="texto:empresas.sommelier">$90,000 CLP</s><span class="precio-ahora" data-lista="texto:empresas.sommelier:descuento">$80,100 CLP</span></div>
-                  <div class="fb-meta">pp. + VAT, gratuity extra · groups over 25</div>
+                  <div class="fb-price"><s class="precio-antes no-grupo no-normal no-precio" data-lista="texto:empresas.sommelier">$90,000 CLP</s><span class="precio-ahora no-grupo no-normal no-precio" data-lista="texto:empresas.sommelier:descuento">$80,100 CLP</span><span class="precio-normal no-dcto"><span class="exp-desde no-dcto no-grupo no-normal">from </span><span class="exp-monto" data-lista="texto:empresas.sommelier">$90,000 CLP</span></span></div>
+                  <div class="fb-meta">pp. + VAT, gratuity extra</div>
                   <span class="fb-note">Sommelier + equestrian show included</span>
                   <p class="fb-desc"><b style="color:var(--ink);">Drinks —</b> open bar, the same freedom as Brasas. A sommelier guides the lunch, suggesting pairings and telling the story of each wine.</p>
                 </div>
               </div>
             </label>
+
+            <label class="flip-card exp-carta exp-de-curso" data-producto="combate de parrillas|combate de parrilla|curso de parrilla">
+              <input type="checkbox" class="flip-input">
+              <div class="flip-inner">
+                <div class="flip-front">
+                  <img class="foco-curso" src="../assets/imgs3/asador-completo.jpg" alt="Two grill masters at the asador, with the lamb on the spit over the embers" width="1600" height="1066" loading="lazy" decoding="async">
+                  <span class="tier-cap"><span class="name">Grill Battle</span><span class="price"><span class="precio-normal"><span class="exp-desde">from </span><span class="exp-monto" data-lista="texto:paquetes.combate.desde_40.semana">$80,000 CLP</span></span><span class="mas-iva">+ VAT</span></span><span class="ver-bebestibles">See drinks</span></span>
+                  <span class="flip-hint">See details</span>
+                </div>
+                <div class="flip-back">
+                  <span class="fb-name">Grill Battle</span>
+                  <div class="fb-price"><span class="precio-normal"><span class="exp-desde">from </span><span class="exp-monto" data-lista="texto:paquetes.combate.desde_40.semana">$80,000 CLP</span></span></div>
+                  <div class="fb-meta">pp. + VAT, depending on group size and day</div>
+                  <span class="fb-note">Grill instructor and assistant</span>
+                  <p class="fb-desc"><b style="color:var(--ink);">Drinks —</b> water, fruit juice, soft drinks, sangria, beer, Aperol and reserva red wine.</p>
+                </div>
+              </div>
+            </label>
           </div>
 
-          <details class="menu-details">
-            <summary><span class="menu-cta">See the full menu</span><span class="menu-sub">The same in all three experiences</span></summary>
+          <details class="menu-details exp-de-casa exp-menu-casa">
+            <summary><span class="menu-cta">See the full menu</span><span class="menu-sub exp-igual">The same in all three experiences</span></summary>
             <div class="menu-grid">
               <div>
                 <h4>Starter</h4>
@@ -1516,6 +1571,30 @@
               <div>
                 <h4>Dessert</h4>
                 <p>1 option: mote con huesillo, seasonal fruit, pancakes with manjar, leche asada, milhojas cake or apple crumble.</p>
+              </div>
+            </div>
+          </details>
+
+          <!-- El menú del curso (2026-12-03): lo escrito por el cliente en Productos
+               para el Combate de Parrillas, el de la presentación del curso. -->
+          <details class="menu-details exp-de-curso exp-menu-curso">
+            <summary><span class="menu-cta">See the course menu</span><span class="menu-sub">Each team cooks on its own grill</span></summary>
+            <div class="menu-grid">
+              <div>
+                <h4>Cocktail</h4>
+                <p>Mini sopaipillas with pebre; mini sopaipillas with blood sausage purée and caramelized onion; caprese skewers; a country board of hams, cured meats and artisan cheeses; crispy shredded beef with BBQ sauce; breaded camembert with red berry sauce.</p>
+              </div>
+              <div>
+                <h4>Starters</h4>
+                <p>2 of your choice: crispy malaya (flank) with a touch of lemon; malaya pizza-style; eggplant stuffed with camembert and pesto; grilled sweetbreads with butter, rosemary and pepper; button mushrooms with blue cheese; crispy grated potato with parmesan; glazed mushrooms, sweetbreads with gastrique and nuts.</p>
+              </div>
+              <div>
+                <h4>Main course</h4>
+                <p>2 of your choice: American skirt steak cooked in the embers; eye of round cooked two ways; salmon en papillote with lemon and dill; Asian-style ginger salmon; whole stuffed trout.</p>
+              </div>
+              <div>
+                <h4>Dessert</h4>
+                <p>1 of your choice: apple stuffed with chocolate, baked en papillote; grilled fruit with caramel or manjar.</p>
               </div>
             </div>
           </details>
@@ -1668,7 +1747,7 @@
 
 
     <details class="panel" id="actividades">
-    <summary><span class="wrap panel-fila"><span class="panel-txt"><span class="panel-titulo">The activities</span><span class="panel-bajada">Riding show, on-site games and workshops</span></span><span class="panel-icono" aria-hidden="true"></span></span></summary>
+    <summary><span class="wrap panel-fila"><span class="panel-txt"><span class="panel-titulo">The activities</span><span class="panel-bajada">Riding show, on-site games and what you can add</span></span><span class="panel-icono" aria-hidden="true"></span></span></summary>
     <div class="panel-cuerpo">
   <section class="fullbleed fullbleed-ecuestre">
       <div class="bg"><img src="../assets/imgs/img-003.jpg" alt="Equestrian show with a huaso and a Chilean horse" width="792" height="945" loading="lazy" decoding="async"></div>
@@ -1740,19 +1819,19 @@
           <p class="lede">At extra cost, arranged in advance with our sales team.</p>
         </div>
         <div class="ext-grid">
-          <div class="ext-card">
+          <div class="ext-card" data-producto="coaching con caballos|coaching">
             <div class="ext-photo"><img src="../assets/imgs/img-009.jpg" alt="Organisational coaching with horses" width="830" height="666" loading="lazy" decoding="async"></div>
             <div class="ext-body"><h3>Coaching with horses</h3><p>Leadership, communication and teamwork with Fundación Caballos y Personas. Price depends on the programme.</p></div>
           </div>
-          <div class="ext-card">
+          <div class="ext-card" data-producto="taller de queso">
             <div class="ext-photo"><img src="../assets/imgs/img-010.jpg" alt="Cheese-making workshop" width="960" height="781" loading="lazy" decoding="async"></div>
             <div class="ext-body"><h3>Cheese-making workshop</h3><p>Each participant makes and takes home their own cheeses, with a paired tasting at the end.</p></div>
           </div>
-          <div class="ext-card">
+          <div class="ext-card" data-producto="karting">
             <div class="ext-photo"><img class="foco-karting" src="../assets/imgs/img-011.jpg" alt="Karting" width="792" height="638" loading="lazy" decoding="async"></div>
             <div class="ext-body"><h3>Karting</h3><p>Speed and teamwork, well suited to corporate team building.</p></div>
           </div>
-          <div class="ext-card">
+          <div class="ext-card" data-producto="taller de asado|clase de parrilla">
             <div class="ext-photo"><img src="../assets/imgs/img-012.jpg" alt="Grilling workshop" width="790" height="642" loading="lazy" decoding="async"></div>
             <div class="ext-body"><h3>Grilling workshop</h3><p>Grilling techniques alongside expert asadores, to strengthen team bonds.</p></div>
           </div>

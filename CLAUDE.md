@@ -1740,6 +1740,62 @@ solo en `promociones.html`). La mitad del panel —las promociones en
   no tiene JavaScript o mientras una promoción no esté conectada. Cuando las
   cinco estén en el panel, se pueden borrar de la lista y de la página.
 
+### Las experiencias y las actividades de cada promoción (2026-12-03)
+
+Lo pidió el cliente con una foto de `promociones.html#combate`: *"en las
+promociones deberías solo mostrar los productos que se ofrecen en las
+promociones con su descripción… revisa esto en las 3 promociones"*. La sección
+*Tres niveles de experiencias culinarias* era la misma para las seis: siempre
+Lo Pirque, Brasas y Sommelier con el −11% de Fin de año, también en el Combate
+de Parrillas (que es solo el curso) y en el Gran Premio (que descuenta por
+grupo). Y *Actividades adicionales* mostraba coaching con caballos y taller de
+queso, que ninguna ofrece. Eligió las dos recomendaciones: **que siga a la
+promoción y al panel**, y **filtrar solo las adicionales**.
+
+- **Las experiencias muestran solo los menús de la promoción**, con la
+  tarjeta de cada uno (`data-producto`, con los nombres con que llega del
+  panel). El precio dice lo de la promoción en el panel, en uno de cuatro
+  modos (`data-modo` en `#experiencias`):
+  - **dcto**, un solo descuento (Fin de año): el precio tachado, el de la
+    promoción y la pastilla *−11%*; la bajada dice *con el 11% ya aplicado*.
+  - **grupo**, varios tramos (Gran Premio): el precio normal y *hasta −15% por
+    grupo*; la bajada, *antes del descuento por grupo*.
+  - **precio**, por grupo (Combate): *desde $80.000*, el más bajo de la tabla;
+    la bajada manda a *Precio por grupo*, arriba.
+  - **normal**, sin descuento: el precio.
+- **El Combate tiene su tarjeta**: la foto de los parrilleros, *desde $80.000
+  + IVA*, y en el reverso el profesor y los aperitivos. Debajo, ***Ver el menú
+  del curso*** (cóctel, entradas, plato principal y postre), escrito desde lo
+  que el cliente puso en *Productos* para el curso. El título de la sección
+  pasa a *El curso de parrilla*; con dos o una experiencia, *Dos niveles…* o
+  *La experiencia culinaria*. *Igual en las tres experiencias* sale solo con
+  las tres.
+- **Si ningún menú de la promoción tiene tarjeta**, la sección no sale. Un
+  menú nuevo que se quiera mostrar ahí (otra experiencia) necesita su tarjeta
+  en la página, con su `data-producto`: es un PR del sitio.
+- **Actividades adicionales**: solo las que la promoción incluye o deja sumar
+  en el panel (hoy, el karting en las tres); sin ninguna, la sección no sale.
+  El show ecuestre y las actividades del recinto siguen, porque son del lugar.
+  La bajada del panel pasó a *Show ecuestre, juegos del recinto y lo que se
+  puede sumar*.
+- **Las tarjetas de la casa ya no dicen *sobre 25 personas*** en esta página:
+  cada promoción tiene su mínimo, y lo dice su bloque.
+- **Sin el panel, o sin JavaScript, queda lo escrito en la página**, elegido
+  con los mismos botones de opción de la cabecera (CSS): el curso en Combate,
+  el −11% en Fin de año y el precio normal en las demás. Las clases `no-dcto`,
+  `no-grupo`, `no-normal` y `no-precio` dicen en qué modo no se ve cada texto,
+  y `exp-de-casa` / `exp-de-curso` qué tarjetas van con el curso.
+- **Lo hace `experiencias()` en `cotizador.js`**, al llegar las promociones
+  del panel y al cambiar de promoción. No es una excepción nueva de
+  JavaScript: vive dentro del cotizador. Los textos son los de la página, así
+  que se traducen con el resto.
+- **De paso, la tabla *Precio por grupo* en un teléfono angosto**: en inglés y
+  portugués (*$100,000 CLP*) no cabía a 360 y 393px y corría la página de lado;
+  bajo 440px lleva menos aire y algo menos de letra.
+- **Comprobado** en las seis promociones, en español, inglés, portugués y sin
+  JavaScript, a 1262×573, 1024×600, 393×740 y 360×640: ningún reverso se
+  corta y nada se sale de lado.
+
 ## Landing dossier (`dossier.html`) y los precios de empresa (2026-11-18)
 
 Lo pidió el cliente: *"un tercer landing page, que lo llamamos dossier…
