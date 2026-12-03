@@ -183,8 +183,14 @@ export const PANTALLAS = [
   ['tareas', '/tareas'],
   // Los comentarios del equipo (2026-11-26), la segunda vista de Tareas.
   // La libreta, etapa 2 (2026-12-02): cada pestaña es una vista.
-  ...['Lo que mandé', 'Avisos', 'Mis notas', 'Del equipo', 'Hecho'].map((n) => [`tareas-${n.toLowerCase().replace(/ /g, '-')}`, '/tareas',
+  // Tres pestañas desde el 2026-12-03; lo hecho, al pie; *Del equipo*, en *👥 De otra persona…*.
+  ...['Lo que mandé', 'Mis notas'].map((n) => [`tareas-${n.toLowerCase().replace(/ /g, '-')}`, '/tareas',
     async (p) => { await p.locator('[data-pestanas] [role=tab]', { hasText: n }).click(); }]),
+  ['tareas-hecho', '/tareas', async (p) => { await p.locator('[data-hecho] button').first().click(); }],
+  ['tareas-del-equipo', '/tareas', async (p) => {
+    await p.getByRole('button', { name: /De otra persona/ }).first().click();
+    await p.getByText('Todo el equipo', { exact: true }).first().click();
+  }],
   // Las promociones del sitio (2026-11-23), en Productos.
   ['productos-promociones', '/menus?ver=promociones'],
   ['productos-empresas', '/menus?ver=empresas']

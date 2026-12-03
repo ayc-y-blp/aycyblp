@@ -291,6 +291,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       '🔔 Pendientes, al lado de + Cotizar, junta lo que te toca: las listas que no figuran como mandadas, '
       + 'saldos por cobrar, cobros por revisar, tu agenda de hoy y lo que venció. Parte cerrado, con su número. '
       + 'Al entrar solo salta una ventana si llegó una cotización nueva del sitio.',
+      'En el celular cada día del calendario parte plegado, en una línea con su estado, lo reservado y lo cotizado: '
+      + 'tócalo y se abre su tarjeta con + Cotizar este día; ▴ Plegar el día lo vuelve a cerrar.',
       'Acá se cotiza para un cliente —una agencia, un matrimonio, una '
       + 'empresa— y se le manda por un link. El calendario muestra cuántos '
       + 'candidatos y cotizaciones tiene cada día.',
@@ -415,8 +417,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       'La libreta guarda tres cosas. ☐ Tarea: algo que se hace, con su plazo si lo tiene. 📣 Aviso: algo que se lee; '
       + 'cada uno marca 👍 Visto y quien lo mandó ve quiénes lo vieron. 📝 Nota para mí: tu bloc, que solo ves tú.',
       'Cada una lleva debajo su hilo: lo que se fueron diciendo. La libreta se pone al día sola: al volver a la pestaña y cada dos minutos.',
-      'Las pestañas dicen qué mirar. Para mí: lo que te toca ahora, también un aviso que no has visto y una tarea tuya en la que te '
-      + 'escribieron. Lo que mandé: lo tuyo que espera a otro. Avisos: los que siguen vigentes. Mis notas. Hecho: lo cerrado.',
+      'Tres pestañas dicen qué mirar. 👉 Para mí: lo que te toca —tareas y avisos juntos, cada uno con su ícono— y una tarea tuya en la que te '
+      + 'escribieron; el número cuenta lo que falta. 📤 Lo que mandé: lo tuyo que espera a otro. 📝 Mis notas. Al pie de cada una, '
+      + '✓ Ver lo hecho muestra lo cerrado. Quien ve a todo el equipo tiene además 👥 De otra persona…: lo abierto entre otros, o lo de una persona.',
       'Si vendes, 💰 Mis ventas —arriba, al lado de los pendientes— trae lo mismo de tu link personal: tu trato, lo que ganaste en el mes o la semana, tu comisión '
       + 'posible y garantizada, tu boleta o tu factura, evento por evento, lo que te pagamos y, en Lo que viene, los eventos que '
       + 'faltan por pagar. Sale de tu ficha de Vendedores, la misma con que te pagan.',
@@ -431,7 +434,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Una tarea: a quién —📌 A mí, una o varias personas con el buscador, o 👥 Un rol… para uno o varios roles enteros, todos juntos; la cierra el primero— y, si quieres, '
       + 'para cuándo: desde el día siguiente al plazo, si sigue abierta, se pone roja como atrasada. '
       + '📅 Unir a un día… es aparte y opcional: la tarea trae un botón a la página de ese día.',
-      'Un aviso: a 📣 Todos, a una persona o a un rol. No tiene plazo. Quien lo recibe aprieta 👍 y deja de salirle en Para mí; sigue en Avisos hasta que lo retires.',
+      'Un aviso: a 📣 Todos, a una persona o a un rol. No tiene plazo. Quien lo recibe aprieta 👍 y deja de salirle en Para mí; sigue en Para mí hasta que lo retires.',
       'A quien no tiene cuenta —un trabajador o un colaborador— se le manda con 🧑‍🍳 Del equipo…: lo ve en su link personal, arriba de todo, '
       + 'y desde ahí marca ✓ Ya lo hice o 👍 Visto y responde. Un aviso puede ir a 🧑‍🍳 Todo el equipo o a 🎪 Los colaboradores. Ellos no mandan nada.',
       'Una nota para mí no pide nada más: Mandar la deja en Mis notas.',

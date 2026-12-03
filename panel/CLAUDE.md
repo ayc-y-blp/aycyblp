@@ -372,7 +372,7 @@ que valga en **las tres vistas**.
 - **Filas que dejaban un botón suelto abajo**, repartidas: los botones de
   arriba del calendario (*Agregar reserva* a todo el ancho; *Agregar fecha* y
   *Estadísticas* lado a lado), *Tarea · Aviso · Nota para mí* y las pestañas de
-  *Mi panel* (de a dos), los accesos a los pendientes y *💰 Mis ventas* (cada
+  *Mi panel* (las tres en una fila, desde el mismo día), los accesos a los pendientes y *💰 Mis ventas* (cada
   uno a todo el ancho) y *Catálogo · Promociones · Otras empresas* en
   *Productos*.
 - **Cada nivel en su lugar, arriba de cada pantalla** (el mismo día, con otra
@@ -466,6 +466,35 @@ la vista.
   botón, con Escape o tocando fuera.
 - **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: ninguna
   describe la barra.
+
+## Mi panel en tres pestañas, y los días plegados de Cotizaciones (2026-12-03)
+
+Lo pidió el cliente con dos fotos del celular: *"hay que simplificar los
+filtros de tareas y mensajes. Son muchos botones y confunden"*, y *"¿por qué no
+está colapsando en cotizaciones los días? Como ya era parte de un prompt"*.
+Eligió, con alternativas, *3 pestañas* e *igual que Reservas*.
+
+- **Mi panel, tres pestañas** (`TareasVista`): ***👉 Para mí*** (lo que le toca
+  y los avisos vigentes que le llegaron, juntos, cada uno con su ícono; el
+  número rojo cuenta solo lo que falta), ***📤 Lo que mandé*** y ***📝 Mis
+  notas***. En el celular van las tres en una fila, con el nombre corto (*Para
+  mí · Mandé · Notas*). Se fueron *Avisos*, *Hecho* y *Del equipo* como
+  pestañas:
+  - **Lo hecho, al pie de cada lista**: ***✓ Ver lo hecho (N)***, plegado (lo
+    cerrado de esa pestaña: lo que era para él, lo que mandó, sus notas).
+  - ***Del equipo* y *👤 Por persona…*, en un solo botón**: ***👥 De otra
+    persona…***, con buscador; la primera opción es *Todo el equipo* (lo
+    abierto entre otros) y las demás, cada cuenta. Solo para quien ve a todos
+    (`venTodas`).
+- **El calendario de Cotizaciones en el celular** (`lineaDia` en
+  `CotizacionesVista`): bajo 1024px cada día es una línea —la fecha, el estado,
+  lo reservado (*N/M pers.*) y, si hay, la pastilla de lo cotizado y *✉ N sin
+  confirmar*— y un toque abre su tarjeta con *+ Cotizar este día*; ***▴ Plegar
+  el día*** la cierra. En *Lo que viene*, *Semana* y *Mes*. El computador no
+  cambia.
+- **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: el `?` de *Mi
+  panel*. **Ventanas**: las escenas de *Mi panel* (`tareas-hecho`,
+  `tareas-del-equipo`).
 
 ## A dónde se entra y a dónde se vuelve (2026-12-03)
 
