@@ -199,6 +199,8 @@
 
   var nav = document.querySelector('.promo-nav');
   var ultimo = null, decidido = false;
+  // Las promociones del panel, por bloque (`sitio`): las usan las experiencias.
+  var PROMOS = null;
 
   function radioDe(clave) { return document.querySelector('.promo-radio[data-promo="' + clave + '"]'); }
   function claveDelLink() {
@@ -274,6 +276,7 @@
       mostrarSolo([], link || CLAVES[0]);
     }
     if (nav) nav.classList.add('promo-lista');
+    experiencias();
   }
 
   abrirDelLink();
@@ -282,6 +285,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('.promo-radio[data-promo]'), function (r) {
     r.addEventListener('change', function () {
       if (r.checked && history.replaceState) history.replaceState(null, '', '#' + r.getAttribute('data-promo'));
+      experiencias();
     });
   });
 
@@ -298,6 +302,11 @@
     .then(function (d) {
       clearTimeout(espera);
       aplicar(d && d.bloques && typeof d.bloques === 'object' ? d.bloques : (d && !d.error ? 'todo' : null));
+      if (d && Array.isArray(d.promociones)) {
+        PROMOS = {};
+        d.promociones.forEach(function (p) { if (p && p.sitio) PROMOS[p.sitio] = p; });
+        experiencias();
+      }
       if (!cajas.length) return;
       (d.promociones || []).forEach(function (p) {
         if (p.detalles && typeof p.detalles === 'object') Object.keys(p.detalles).forEach(function (k) { PROPIOS[k] = p.detalles[k]; });
@@ -306,6 +315,119 @@
       });
     })
     .catch(function () { clearTimeout(espera); if (esReal) aplicar(null); });
+
+  /* ---------- las experiencias y las actividades de cada promoción (2026-12-03) ----------
+     Lo pidió el cliente: "en las promociones deberías solo mostrar los
+     productos que se ofrecen en las promociones con su descripción". La
+     sección de experiencias y las actividades adicionales eran las mismas para
+     las seis: siempre las tres experiencias con el −11% de Fin de año, y
+     talleres que ninguna ofrece. Ahora siguen a la promoción elegida y a lo que
+     tiene en el panel:
+     - **Experiencias**: solo las tarjetas de sus menús (`data-producto`), con
+       el precio del panel. Un descuento: tachado y −N%. Varios tramos: el
+       precio y "hasta −N% por grupo". Por precio: "desde" el más bajo. El
+       título y la bajada dicen lo mismo (el modo va en `data-modo`). Si ningún
+       menú tiene tarjeta, la sección no sale.
+     - **Actividades adicionales**: solo las que incluye o deja sumar; sin
+       ninguna, no sale.
+     Sin el panel, o con una promoción que el panel no trae, queda lo escrito
+     en la página: el CSS lo elige con los botones de opción de la cabecera.
+     Los textos son los de la página, así que se traducen con el resto. */
+
+  /** ¿El producto del panel es el de esta tarjeta? Nombres sin tildes, exactos o uno dentro del otro. */
+  function calza(nombre, alias) {
+    var n = normalDetalle(nombre).replace(/^menu (de )?/, '');
+    if (!n) return false;
+    return String(alias || '').split('|').some(function (a) {
+      a = normalDetalle(a);
+      return a === n || (' ' + n + ' ').indexOf(' ' + a + ' ') >= 0 || (' ' + a + ' ').indexOf(' ' + n + ' ') >= 0;
+    });
+  }
+  /** Cómo se dice el precio de esta promoción: con un descuento, por grupo, por precio o normal. */
+  function modoDe(p) {
+    var precios = (Array.isArray(p.precios) ? p.precios : []).filter(function (t) { return t && t.semana > 0; });
+    if (precios.length) {
+      var montos = [];
+      precios.forEach(function (t) { montos.push(t.semana); if (t.finde > 0) montos.push(t.finde); });
+      return { nombre: 'precio', desde: Math.min.apply(null, montos) };
+    }
+    var tramos = (Array.isArray(p.tramos) ? p.tramos : []).filter(function (t) { return t && t.descuento > 0; });
+    if (!tramos.length && p.descuento > 0) tramos = [{ descuento: p.descuento }];
+    var d = tramos.length ? Math.max.apply(null, tramos.map(function (t) { return t.descuento; })) : 0;
+    if (tramos.length === 1) return { nombre: 'dcto', d: d };
+    if (tramos.length > 1) return { nombre: 'grupo', d: d };
+    return { nombre: 'normal' };
+  }
+  /** Escribe un texto guardando el de la página, para volver a él. */
+  function poner(raiz, sel, texto) {
+    Array.prototype.forEach.call(raiz.querySelectorAll(sel), function (x) {
+      if (!x.hasAttribute('data-original')) x.setAttribute('data-original', x.textContent);
+      x.textContent = texto;
+    });
+  }
+  function mostrar(raiz, sel, si) {
+    Array.prototype.forEach.call(raiz.querySelectorAll(sel), function (x) { x.hidden = !si; });
+  }
+  /** Vuelve a lo escrito en la página. */
+  function loEscrito(exp, ext) {
+    if (exp) {
+      exp.hidden = false;
+      exp.removeAttribute('data-modo');
+      Array.prototype.forEach.call(exp.querySelectorAll('[data-original]'), function (x) { x.textContent = x.getAttribute('data-original'); });
+      mostrar(exp, '.exp-carta, .exp-menu-casa, .exp-menu-curso, .exp-t3, .exp-tcurso, .exp-igual, .mas-iva', true);
+      mostrar(exp, '.exp-t2, .exp-t1', false);
+    }
+    if (ext) { ext.hidden = false; mostrar(ext, '.ext-card', true); }
+  }
+  function experiencias() {
+    var exp = document.getElementById('experiencias'), ext = document.getElementById('externas');
+    if (!exp && !ext) return;
+    var radio = document.querySelector('.promo-radio:checked');
+    var p = PROMOS && radio ? PROMOS[radio.getAttribute('data-promo')] : null;
+    if (!p) { loEscrito(exp, ext); return; }
+
+    if (exp) {
+      var menus = Array.isArray(p.menus) ? p.menus : [];
+      var modo = modoDe(p);
+      var casa = 0, curso = 0;
+      Array.prototype.forEach.call(exp.querySelectorAll('.exp-carta'), function (carta) {
+        var m = menus.filter(function (x) { return x && calza(x.nombre, carta.getAttribute('data-producto')); })[0];
+        carta.hidden = !m;
+        if (!m) return;
+        if (carta.classList.contains('exp-de-curso')) curso++; else casa++;
+        var precio = Number(m.precio) || 0;
+        var base = modo.nombre === 'precio' ? modo.desde : precio;
+        if (base > 0) poner(carta, '.exp-monto', pesos(base));
+        if (precio > 0 && modo.nombre === 'dcto') {
+          poner(carta, '.precio-antes', pesos(precio));
+          poner(carta, '.precio-ahora', pesos(Math.round(precio * (100 - modo.d) / 100)));
+        }
+        if (modo.d) poner(carta, '.dcto', modo.nombre === 'grupo' ? T.descHasta.replace('{d}', modo.d) : '−' + modo.d + '%');
+        mostrar(carta, '.mas-iva', m.masIva !== false);
+      });
+      var n = casa + curso;
+      exp.hidden = !n;
+      exp.setAttribute('data-modo', modo.nombre);
+      if (modo.nombre === 'dcto') poner(exp, '.exp-pct', modo.d + '%');
+      mostrar(exp, '.exp-tcurso', curso > 0 && !casa);
+      mostrar(exp, '.exp-t3', casa > 0 && n >= 3);
+      mostrar(exp, '.exp-t2', casa > 0 && n === 2);
+      mostrar(exp, '.exp-t1', casa > 0 && n === 1);
+      mostrar(exp, '.exp-menu-casa', casa > 0);
+      mostrar(exp, '.exp-menu-curso', curso > 0);
+      mostrar(exp, '.exp-igual', casa === 3);
+    }
+    if (ext) {
+      var nombres = [].concat(p.incluye || [], p.suma || []).map(function (x) { return x && x.nombre; });
+      var alguna = false;
+      Array.prototype.forEach.call(ext.querySelectorAll('.ext-card[data-producto]'), function (c) {
+        var si = nombres.some(function (nom) { return calza(nom, c.getAttribute('data-producto')); });
+        c.hidden = !si;
+        if (si) alguna = true;
+      });
+      ext.hidden = !alguna;
+    }
+  }
 
   /* ---------- utilidades ---------- */
 

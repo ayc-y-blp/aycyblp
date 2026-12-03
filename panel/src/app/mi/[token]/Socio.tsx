@@ -227,10 +227,12 @@ export default function VistaSocio({ socio, ventas, pagos, boletas, enlace, p, v
         )
       ) : (
         <>
-          {documento.total > 0 && (
+          {/* La caja del documento, solo con boleta o factura (2026-12-03): con
+              liquidación no hay documento que mandar. */}
+          {documento.total > 0 && socio.documento !== 'liquidacion' && (
             <div className="mt-5">
               <CajaBoleta tu cuenta={documento}
-                titulo={`${socio.documento === 'factura' ? 'Tu factura' : socio.documento === 'liquidacion' ? 'Tu liquidación' : 'Tu boleta'} ${esMes ? 'de' : 'del'} ${comoSeLlama}`} />
+                titulo={`${socio.documento === 'factura' ? 'Tu factura' : 'Tu boleta'} ${esMes ? 'de' : 'del'} ${comoSeLlama}`} />
             </div>
           )}
 

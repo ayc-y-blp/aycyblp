@@ -412,7 +412,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Las pestañas dicen qué mirar. Para mí: lo que te toca ahora, también un aviso que no has visto y una tarea tuya en la que te '
       + 'escribieron. Lo que mandé: lo tuyo que espera a otro. Avisos: los que siguen vigentes. Mis notas. Hecho: lo cerrado.',
       'Si vendes, 💰 Mis ventas trae lo mismo de tu link personal: tu trato, lo que ganaste en el mes o la semana, tu comisión '
-      + 'posible y garantizada, tu boleta o tu liquidación, evento por evento, lo que te pagamos y, en Lo que viene, los eventos que '
+      + 'posible y garantizada, tu boleta o tu factura, evento por evento, lo que te pagamos y, en Lo que viene, los eventos que '
       + 'faltan por pagar. Sale de tu ficha de Vendedores, la misma con que te pagan.',
       'Una tarea a un rol entero (todos los encargados de turno, por ejemplo) la cierra el primero que la hace, y '
       + 'queda a su nombre. Un aviso no lo cierra nadie por otro: lo retira quien lo mandó.',
@@ -487,7 +487,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'ganan es líquido, se les transfiere eso y la boleta va por más, con la '
       + 'retención (o por lo mismo, si la ficha dice sin retención); con '
       + 'factura más IVA, el total con IVA; con liquidación (quien vende con contrato), '
-      + 'lo que gana es imponible y va en su liquidación de sueldo, sin boleta. Su caja lo dice.',
+      + 'lo que gana es imponible y va en su liquidación de sueldo: no lleva boleta ni caja, y su tarjeta dice Imponible.',
       'La lista va en orden: arriba quien tiene plata en el periodo, después '
       + 'a quien le falta marcar si vino y al final quien no tiene nada que '
       + 'pagar. Sin marcar deja solo a los que les falta marcar.',

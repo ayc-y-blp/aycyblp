@@ -312,7 +312,7 @@ mensaje/tarea"*.
   de las cotizaciones) y sin número: no es una lista de pendientes. Trae **lo
   mismo que el link personal del vendedor**: el trato, *Lo que gané* con *Mes ·
   Semana* y ◀ ▶, lo que ganó, lo pagado y lo que falta, la comisión posible y
-  garantizada, la boleta (o la factura, o la liquidación), evento por evento, lo
+  garantizada, la boleta o la factura, evento por evento, lo
   que le pagaron y *Lo que viene*.
 - **Es la misma pieza** (`VistaSocio` de `mi/[token]/Socio.tsx`), con
   `enPanel`: sin el nombre arriba (lo dice la banda) y, en el computador, en dos
@@ -1809,12 +1809,14 @@ vende"*. El cliente aprobó la propuesta (*"hazlo así"*).
   `lib/boletas.ts`: se le transfiere lo mismo y nunca *falta*).
 - **El panel no calcula AFP, salud ni impuesto**: dice cuánto suma, como
   monto imponible; los descuentos legales se calculan en la liquidación.
-- **La caja de la boleta** (`CajaBoleta`) pasa a ***📄 Liquidación***:
-  *Comisión imponible · va en su liquidación de sueldo, sin boleta*, sin
-  botones que marcar. En el Informe, la tarjeta suma *Imponible · va en su
-  liquidación de sueldo*; en Vendedores, *📄 Liquidación de sueldo ·
-  imponible* y *Este periodo: $X imponible*; en el link personal, *Se paga con
-  tu liquidación de sueldo* y *Tu liquidación*.
+- **Sin caja del documento** (desde el 2026-12-03, lo pidió el cliente: *"saca
+  el aviso en caso de imponible, esa sección solo sirve ahora en boleta y
+  factura"*). Hasta ese día `CajaBoleta` pasaba a *📄 Liquidación · Comisión
+  imponible*; ahora no se dibuja con liquidación, en el link personal, en *💰
+  Mis ventas* ni en el Informe. Lo dicen: en el Informe, la tarjeta con
+  *Imponible · va en su liquidación de sueldo*; en Vendedores, *📄 Liquidación
+  de sueldo · imponible* y *Este periodo: $X imponible*; en el link personal y
+  en *Mis ventas*, el trato (*Se paga con tu liquidación de sueldo*).
 - **El sueldo fijo de la ficha se deja en 0**: el sueldo ya lo paga su
   contrato. Si tiene uno escrito, Vendedores lo avisa en ámbar (no lo borra).
 - **Pagar** se registra como siempre.

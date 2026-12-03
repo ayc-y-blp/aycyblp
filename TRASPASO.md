@@ -1175,6 +1175,23 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   arriba para que se vea la niña también en la tarjeta baja del computador.
   Queda solo la cancha de beach tenis con ícono. Ver `CLAUDE.md`, "La foto de
   las cabalgatas".
+- **Con liquidación, sin caja del documento** (03-12-2026, lo pidió el
+  cliente: *"esa sección solo sirve ahora en boleta y factura"*): la caja
+  *📄 Liquidación · Comisión imponible* ya no sale en el link personal, en
+  *💰 Mis ventas* ni en el Informe. PR #442. Ver `panel/CLAUDE.md`, "La
+  liquidación".
+- **`promociones.html`: las experiencias y las actividades de cada
+  promoción** (03-12-2026, lo pidió el cliente: *"solo mostrar los productos
+  que se ofrecen en las promociones con su descripción"*): la sección de
+  experiencias muestra solo los menús de la promoción elegida, con su precio y
+  su descuento del panel (Fin de año −11%, Gran Premio *hasta −15% por grupo*,
+  Combate la tarjeta del curso con su menú), y *Actividades adicionales* solo
+  lo que incluye o deja sumar. Sin el panel, lo escrito en la página. Y se
+  fue *show ecuestre incluido* de las promociones (lo decidió el cliente: el
+  show va incluido solo en los días abiertos al público; los demás, la regla de
+  Configuración), y la tabla del Combate parte el segundo tramo en 20, como el
+  panel. PR #442.
+  Ver `CLAUDE.md`, "Las experiencias y las actividades de cada promoción".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

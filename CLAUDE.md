@@ -1493,7 +1493,7 @@ Brasas y Mesa de Directorio—.
   - **La foto** pasó a `assets/imgs3/asador-completo.jpg`, los dos parrilleros con el cordero al palo (la misma de Experiencias), encuadrada a la derecha para el celular (`.foco-asador`, `object-position` 86% 55%). La de la estaca (`asado-estaca.jpg`) queda en `assets/gallery/` sin usar.
   - **El texto sale de la presentación**: la promesa y la bajada dicen *profesor de parrilla* (se fue el nombre del chef, que no estaba en ninguna parte) y *Incluye* es la lista del curso —profesor y ayudante, la parrilla maestra y una cada 4 a 5 personas con carbón y leña, los ingredientes, el menú y el personal de servicio—. Se fue *Bar abierto*: el curso trae aperitivos.
   - **Los datos ya no son de ejemplo**: *desde $80.000 + IVA por persona*, *10 personas en adelante* y *1 parrilla cada 4 a 5 personas*, sin la etiqueta *de ejemplo*.
-  - **Precio por grupo, en una tabla** (`.precio-tramos`, en vez de *Condición especial · Por definir*): personas · lunes a viernes · sábado y domingo, $90.000 / $100.000 de 10 a 20, $85.000 / $95.000 de 21 a 39 y $80.000 / $90.000 desde 40, todos + IVA. **Viven en `precios.json` → `paquetes.combate`** (con su nota `_combate`: confirmados) y **tienen que decir lo mismo que los tramos de la promoción en el panel**, que es la que cotiza: con la promoción conectada, `cotizador.js` cambia la tabla escrita por la del panel (`data-cot="grupo"`). Los otros cuatro paquetes siguen de ejemplo.
+  - **Precio por grupo, en una tabla** (`.precio-tramos`, en vez de *Condición especial · Por definir*): personas · lunes a viernes · sábado y domingo, $90.000 / $100.000 de 10 a 19, $85.000 / $95.000 de 20 a 39 y $80.000 / $90.000 desde 40, todos + IVA (el segundo tramo parte en 20 desde el 2026-12-03, como en el panel: decía 21). **Viven en `precios.json` → `paquetes.combate`** (con su nota `_combate`: confirmados) y **tienen que decir lo mismo que los tramos de la promoción en el panel**, que es la que cotiza: con la promoción conectada, `cotizador.js` cambia la tabla escrita por la del panel (`data-cot="grupo"`). Los otros cuatro paquetes siguen de ejemplo.
   - **El `?` del producto**: `#detalles-productos` suma *combate de parrillas*, con el curso y el menú en corto, en los tres idiomas. En la página en español manda lo escrito en *Productos*.
   - La promoción por precio y el producto *Solo en promociones*, en `panel/CLAUDE.md`, "Promociones por precio".
 - Los nombres en inglés y portugués (*Grill Battle*, *Duelo de Churrasco*…)
@@ -1762,6 +1762,75 @@ solo en `promociones.html`). La mitad del panel —las promociones en
 - **Los precios de ejemplo de `precios.json` (`paquetes`) siguen** para quien
   no tiene JavaScript o mientras una promoción no esté conectada. Cuando las
   cinco estén en el panel, se pueden borrar de la lista y de la página.
+
+### Las experiencias y las actividades de cada promoción (2026-12-03)
+
+Lo pidió el cliente con una foto de `promociones.html#combate`: *"en las
+promociones deberías solo mostrar los productos que se ofrecen en las
+promociones con su descripción… revisa esto en las 3 promociones"*. La sección
+*Tres niveles de experiencias culinarias* era la misma para las seis: siempre
+Lo Pirque, Brasas y Sommelier con el −11% de Fin de año, también en el Combate
+de Parrillas (que es solo el curso) y en el Gran Premio (que descuenta por
+grupo). Y *Actividades adicionales* mostraba coaching con caballos y taller de
+queso, que ninguna ofrece. Eligió las dos recomendaciones: **que siga a la
+promoción y al panel**, y **filtrar solo las adicionales**.
+
+- **Las experiencias muestran solo los menús de la promoción**, con la
+  tarjeta de cada uno (`data-producto`, con los nombres con que llega del
+  panel). El precio dice lo de la promoción en el panel, en uno de cuatro
+  modos (`data-modo` en `#experiencias`):
+  - **dcto**, un solo descuento (Fin de año): el precio tachado, el de la
+    promoción y la pastilla *−11%*; la bajada dice *con el 11% ya aplicado*.
+  - **grupo**, varios tramos (Gran Premio): el precio normal y *hasta −15% por
+    grupo*; la bajada, *antes del descuento por grupo*.
+  - **precio**, por grupo (Combate): *desde $80.000*, el más bajo de la tabla;
+    la bajada manda a *Precio por grupo*, arriba.
+  - **normal**, sin descuento: el precio.
+- **El Combate tiene su tarjeta**: la foto de los parrilleros, *desde $80.000
+  + IVA*, y en el reverso el profesor y los aperitivos. Debajo, ***Ver el menú
+  del curso*** (cóctel, entradas, plato principal y postre), escrito desde lo
+  que el cliente puso en *Productos* para el curso. El título de la sección
+  pasa a *El curso de parrilla*; con dos o una experiencia, *Dos niveles…* o
+  *La experiencia culinaria*. *Igual en las tres experiencias* sale solo con
+  las tres.
+- **Si ningún menú de la promoción tiene tarjeta**, la sección no sale. Un
+  menú nuevo que se quiera mostrar ahí (otra experiencia) necesita su tarjeta
+  en la página, con su `data-producto`: es un PR del sitio.
+- **Actividades adicionales**: solo las que la promoción incluye o deja sumar
+  en el panel (hoy, el karting en las tres); sin ninguna, la sección no sale.
+  El show ecuestre y las actividades del recinto siguen, porque son del lugar.
+  La bajada del panel pasó a *Show ecuestre, juegos del recinto y lo que se
+  puede sumar*.
+- **Las tarjetas de la casa ya no dicen *sobre 25 personas*** en esta página:
+  cada promoción tiene su mínimo, y lo dice su bloque.
+- **Ni *show ecuestre incluido*** (el mismo día, lo pidió el cliente: *"de las
+  promociones saca el show ecuestre incluido. De hecho, el show ecuestre está
+  solo incluido en días públicos… Para el resto, corre la regla de la
+  configuración"*). Se fue de las tarjetas (Sommelier dice *Sommelier
+  incluido*) y del *Incluye*, la bajada y los datos del Gran Premio y del Día de
+  Campo. El show lo cotiza el cotizador con la regla de Configuración (incluido
+  en un día abierto al público; los demás, con su mínimo), y sale en *Se puede
+  sumar* de la promoción que lo tenga en el panel. Los otros landings no
+  cambian.
+- **La tabla *Precio por grupo* del Combate dice lo mismo que el panel**: el
+  segundo tramo parte en 20 (*10 a 19 · 20 a 39 · 40 o más*), en
+  `precios.json` (`desde_20`) y en la página. Con el panel conectado, la tabla
+  la escribe el panel; la de la página es solo para cuando no contesta.
+- **Sin el panel, o sin JavaScript, queda lo escrito en la página**, elegido
+  con los mismos botones de opción de la cabecera (CSS): el curso en Combate,
+  el −11% en Fin de año y el precio normal en las demás. Las clases `no-dcto`,
+  `no-grupo`, `no-normal` y `no-precio` dicen en qué modo no se ve cada texto,
+  y `exp-de-casa` / `exp-de-curso` qué tarjetas van con el curso.
+- **Lo hace `experiencias()` en `cotizador.js`**, al llegar las promociones
+  del panel y al cambiar de promoción. No es una excepción nueva de
+  JavaScript: vive dentro del cotizador. Los textos son los de la página, así
+  que se traducen con el resto.
+- **De paso, la tabla *Precio por grupo* en un teléfono angosto**: en inglés y
+  portugués (*$100,000 CLP*) no cabía a 360 y 393px y corría la página de lado;
+  bajo 440px lleva menos aire y algo menos de letra.
+- **Comprobado** en las seis promociones, en español, inglés, portugués y sin
+  JavaScript, a 1262×573, 1024×600, 393×740 y 360×640: ningún reverso se
+  corta y nada se sale de lado.
 
 ## Landing dossier (`dossier.html`) y los precios de empresa (2026-11-18)
 
