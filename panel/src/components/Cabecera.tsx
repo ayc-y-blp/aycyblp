@@ -185,9 +185,11 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
                   <span aria-hidden>🏠</span> {miPanel.texto}{enMiPanel && <span aria-hidden> ✓</span>}
                 </a>
               )}
-              <a href="/" className={`text-base font-bold uppercase tracking-widest text-oro ${conMenu ? 'max-lg:hidden' : ''}`}>
-                Reservas
-              </a>
+              {/* **Sin la palabra RESERVAS** (2026-12-03, lo marcó el cliente
+                  con una foto de Extras: *"aún aparece la palabra reservas en
+                  una sección nada que ver"*): era la marca del panel y se leía
+                  como el nombre de la pantalla. A la portada se va con
+                  *🏠 Mi panel*. */}
               {/* **En qué empresa estás** (2026-11-23, Fase 5): con dos
                   empresas el panel se ve igual en las dos direcciones, y
                   esto es lo que dice cuál es. Con una sola no se dibuja. */}

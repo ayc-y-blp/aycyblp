@@ -436,9 +436,14 @@ la vista.
   identificable, bien marcado"*), y ***🏠 Mi panel*** a su lado, **delineado**
   (borde y letra dorados; estando ahí, un anillo y ✓), para que no se confunda
   con *☰ Menú* (lo marcó el cliente con una foto: *"estos dos botones no pueden
-  ir en el mismo diseño"*). En el
-  computador sigue *Reservas* (la marca); en el celular la marca no va, para
-  que quepan los dos y el tema.
+  ir en el mismo diseño"*). **La palabra *Reservas*, que era la marca, se
+  fue** (el mismo día, lo marcó el cliente con una foto de Extras: *"aún
+  aparece la palabra reservas en una sección nada que ver"*; eligió sacarla):
+  a la portada se va con *🏠 Mi panel*.
+- **Los calendarios de Reservas y Cotizaciones, 5 días por fila desde
+  1200px** (el mismo día, lo pidió el cliente: en su notebook, de 1262px, iban
+  4 y el quinto bajaba solo; eligió *desde 1200* con capturas). Antes era desde
+  1280 (`xl:`); ahora `min-[1200px]:grid-cols-5`.
 - **Cuándo va el ☰ y cuándo las pastillas** (regla del cliente, el mismo día):
   en el celular, con **5 páginas o más** (*"celular desde 5 botón menú"*); en
   el computador, con **12 o más** (primero dijo 7, y al saber que a 1280 y

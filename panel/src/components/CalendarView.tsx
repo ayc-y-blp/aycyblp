@@ -827,14 +827,14 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
                 ))}
               </div>
             ) : chica ? (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 min-[1200px]:grid-cols-5">
                 {deLaSemana.map((d) => (
                   <DiaCompacto key={d.fecha} d={verDia(d)} onAbrir={alternar}
                     cambio={marcas.delta[d.fecha] ? { delta: marcas.delta[d.fecha], desde: marcas.desde } : undefined} />
                 ))}
               </div>
             ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-2 xl:grid-cols-5">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-2 min-[1200px]:grid-cols-5">
             {deLaSemana.map((d) => (
               <TarjetaDia key={d.fecha} d={verDia(d)} clima={pronostico.get(d.fecha)} de={deDonde}
                 delSocio={delSocio[d.fecha]}
