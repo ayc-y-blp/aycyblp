@@ -326,9 +326,9 @@ export default function TareasVista() {
           {PESTANAS.filter((x) => x.id !== 'ventas').map((x) => (
             <button key={x.id} type="button" role="tab" aria-selected={x.id === actual.id}
               onClick={() => { elegir(x.id); setVerHecho(false); }}
-              className={`tecla flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-[3px] px-1.5 text-[15px] font-bold sm:justify-start sm:gap-2 sm:px-3 ${x.id === actual.id
+              className={`tecla flex min-h-[44px] items-center justify-center gap-1 whitespace-nowrap rounded-xl border-[3px] px-1 text-[15px] font-bold sm:justify-start sm:gap-2 sm:px-3 ${x.id === actual.id
                 ? `${TONO_PESTANA[x.tono]} text-tinta` : 'border-hueso/50 bg-panel hover:border-oro/60'}`}>
-              <span aria-hidden>{x.icono}</span>
+              <span aria-hidden className="max-[400px]:hidden">{x.icono}</span>
               <span className="sm:hidden">{x.corto}</span><span className="hidden sm:inline">{x.nombre}</span>
               {x.n !== undefined && (
                 <span className={`rounded-full px-1.5 text-[14px] tabular-nums sm:px-2 ${x.rojo && x.n > 0
