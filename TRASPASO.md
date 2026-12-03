@@ -1173,7 +1173,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
 - **Con liquidación, sin caja del documento** (03-12-2026, lo pidió el
   cliente: *"esa sección solo sirve ahora en boleta y factura"*): la caja
   *📄 Liquidación · Comisión imponible* ya no sale en el link personal, en
-  *💰 Mis ventas* ni en el Informe. PR #NUM. Ver `panel/CLAUDE.md`, "La
+  *💰 Mis ventas* ni en el Informe. PR #442. Ver `panel/CLAUDE.md`, "La
   liquidación".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
