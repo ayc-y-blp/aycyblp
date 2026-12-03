@@ -1226,6 +1226,17 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   monto habitual y el teléfono de cada uno, y la actividad del que vino sin
   departamento. Ver
   `panel/CLAUDE.md`, "Importar colaboradores desde un Excel".
+- **El panel en el celular y el ☰ Menú por secciones** (03-12-2026, PR #446,
+  mergeado con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15
+  después): en el celular la letra dos puntos más grande, los días plegados,
+  los filtros en una fila, más contraste y *Compartir* en el paso Envío; y el
+  ***☰ Menú*** con cinco secciones (Operación, Ventas, Registros, Pagos e
+  informe, Configuración), siempre en el extremo izquierdo, desde 5 páginas en
+  el celular (baja desde el botón, no es una ventana) y desde 12 en el
+  computador. **Regla nueva: nada se sale de lado, y lo que reacomoda el ancho
+  se pregunta antes.** Lo de *Actividades* más ancho que la pantalla del
+  MacBook no se reprodujo: se le pidió al cliente probar con Cmd+0 (zoom). Ver
+  `panel/CLAUDE.md`, "El ☰ Menú por secciones".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
