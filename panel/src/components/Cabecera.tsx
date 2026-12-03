@@ -23,9 +23,9 @@
  */
 import AyudaCorta from './AyudaCorta';
 import { BotonVerComo, FranjaVerComo } from './VerComo';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import Nav, { PAGINAS, paginasDelMenu } from './Nav';
+import Nav, { PAGINAS, SeccionesMenu, esAqui, paginasDelMenu } from './Nav';
 import { puede, puedeVer, type Rol } from '@/lib/auth';
 import { NOMBRE_ROL } from '@/lib/roles';
 import BotonTema from './BotonTema';
@@ -71,13 +71,16 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
   // y la otra dirección lo canjea por una sesión, sin pedir la clave.
   const [pasando, setPasando] = useState('');
   /**
-   * **El menú ☰ en el celular** (2026-12-03, lo pidió el cliente: *"para los
-   * roles que tengan más que 4 botones de menú, se debería poner el típico
-   * botón de menú, las 3 filas… para que la primera pantalla no esté con
-   * tantos botones"*). Bajo 1024px, con más de cuatro páginas, el menú y los
-   * botones de la cuenta (*Ver como*, *Ayuda*, *Coméntame*, *Salir*) van
-   * dentro de *☰ Menú*, que dice en qué página se está. En el computador, como
-   * siempre.
+   * **El ☰ Menú** (2026-12-03). Primero solo en el celular (*"para los roles
+   * que tengan más que 4 botones de menú, se debería poner el típico botón de
+   * menú"*), y el mismo día **también en el computador**, por secciones
+   * (*"necesitamos el botón menú también para el computador… de forma
+   * videojuego amigable"*). Con más de cuatro páginas, la barra trae *Mi
+   * panel* aparte y *☰ Menú* con la página en que se está; un toque abre un
+   * panel con las cinco secciones a la vista (`SeccionesMenu`). Se cierra al
+   * ir a una página, con ✕, con Escape o tocando fuera. En el celular, el
+   * panel suma *Ver como*, *Ayuda*, *Coméntame* y *Salir*; en el computador
+   * esos siguen en la barra.
    */
   const [menuAbierto, setMenuAbierto] = useState(false);
   async function pasar(a: string) {
@@ -100,7 +103,24 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
 
   const delMenu = paginasDelMenu(rol, gerencia);
   const conMenu = delMenu.length > 4;
-  const paginaActual = delMenu.find((p) => (p.href === '/' ? ruta === '/' : ruta.startsWith(p.href)))?.texto ?? '';
+  const miPanel = delMenu.find((p) => p.href === '/tareas');
+  const enMiPanel = !!miPanel && esAqui(ruta, miPanel.href);
+  // La página que dice el botón: la del menú, o la que se está mirando aunque
+  // no esté en él (Estadísticas, un día).
+  const paginaActual = enMiPanel ? '' : (delMenu.find((p) => esAqui(ruta, p.href))?.texto
+    ?? (ruta.startsWith('/dia/') ? 'Reservas' : pagina?.texto ?? ''));
+  // Cerrar con Escape o tocando fuera del panel y del botón.
+  const zonaMenu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuAbierto) return;
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuAbierto(false); };
+    const toque = (e: PointerEvent) => {
+      if (zonaMenu.current && !zonaMenu.current.contains(e.target as Node)) setMenuAbierto(false);
+    };
+    document.addEventListener('keydown', tecla);
+    document.addEventListener('pointerdown', toque);
+    return () => { document.removeEventListener('keydown', tecla); document.removeEventListener('pointerdown', toque); };
+  }, [menuAbierto]);
   return (
     // **El marco, más compacto en el computador** (2026-11-21, lo pidió el
     // cliente: *"se puede compactar todas las vistas en el computador un poco
@@ -112,7 +132,7 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
     // contrato— y la entrada no lo llevan, y quedan como estaban.
     <header data-marco={esDeTrabajador || esEntrada ? undefined : 'panel'}
       className="peer border-b border-hueso/10">
-      <div className={`mx-auto max-w-7xl px-3 py-3 sm:px-5 ${esDeTrabajador || esEntrada ? '' : 'lg:py-2'}`}>
+      <div className={`relative mx-auto max-w-7xl px-3 py-3 sm:px-5 ${esDeTrabajador || esEntrada ? '' : 'lg:py-2'}`}>
         {esDeTrabajador || esEntrada ? (
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm font-bold uppercase tracking-widest text-oro">
@@ -149,6 +169,25 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
               <a href="/" className="text-base font-bold uppercase tracking-widest text-oro">
                 Reservas
               </a>
+              {/* **Mi panel y ☰ Menú**: en el computador, en esta misma fila;
+                  en el celular, en una fila propia debajo (`order-last`). */}
+              {conMenu && (
+                <div className="order-last flex basis-full gap-2 lg:order-none lg:basis-auto">
+                  {miPanel && (
+                    <a href={miPanel.href} aria-current={enMiPanel ? 'page' : undefined}
+                      className={`tecla boton min-h-[48px] shrink-0 rounded-xl !px-3 text-[16px] font-bold lg:min-h-[40px] ${enMiPanel ? 'boton-relleno' : ''}`}>
+                      <span aria-hidden>🏠</span> {miPanel.texto}
+                    </a>
+                  )}
+                  <button type="button" onClick={() => setMenuAbierto((v) => !v)} aria-expanded={menuAbierto}
+                    aria-controls="menu-secciones" data-menu-boton
+                    className="tecla flex min-h-[48px] min-w-0 flex-1 items-center gap-3 rounded-xl border-[3px] border-oro bg-oro/15 px-4 text-[16px] font-bold lg:min-h-[40px] lg:min-w-[15rem] lg:flex-none">
+                    <span aria-hidden className="text-[22px] leading-none">{menuAbierto ? '✕' : '☰'}</span>
+                    <span>Menú</span>
+                    {paginaActual && <span className="min-w-0 flex-1 truncate text-right font-semibold text-oro">{paginaActual}</span>}
+                  </button>
+                </div>
+              )}
               {/* **En qué empresa estás** (2026-11-23, Fase 5): con dos
                   empresas el panel se ve igual en las dos direcciones, y
                   esto es lo que dice cuál es. Con una sola no se dibuja. */}
@@ -192,22 +231,27 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
                 </>
               )}
             </div>
-            {/* Fila 2: a dónde puedes ir. */}
-            <div className={`mt-3 lg:mt-2 ${conMenu ? 'hidden lg:block' : ''}`}>
-              <Nav rol={rol} gerencia={gerencia} />
-            </div>
-            {conMenu && (
-              <div className="mt-3 lg:hidden">
-                <button type="button" onClick={() => setMenuAbierto((v) => !v)} aria-expanded={menuAbierto}
-                  className="tecla flex min-h-[48px] w-full items-center gap-3 rounded-xl border-[3px] border-oro bg-oro/15 px-4 text-[16px] font-bold">
-                  <span aria-hidden className="text-[22px] leading-none">{menuAbierto ? '✕' : '☰'}</span>
-                  <span>Menú</span>
-                  {paginaActual && <span className="min-w-0 flex-1 truncate text-right font-semibold text-oro">{paginaActual}</span>}
-                </button>
-                <div hidden={!menuAbierto} className="mt-2 rounded-xl border-[3px] border-oro/70 bg-panel p-2 shadow-lg">
-                  <Nav rol={rol} gerencia={gerencia} enMenu />
+            {/* Fila 2: a dónde puedes ir, con cuatro páginas o menos. */}
+            {!conMenu && (
+              <div className="mt-3 lg:mt-2">
+                <Nav rol={rol} gerencia={gerencia} />
+              </div>
+            )}
+            {conMenu && menuAbierto && (
+              <>
+                {/* Oscurece lo de atrás: se ve que es un panel encima, y tocar ahí lo cierra. */}
+                <div aria-hidden className="fixed inset-0 z-40 bg-black/40" />
+                <div id="menu-secciones" ref={zonaMenu} data-menu-panel
+                  className="absolute inset-x-2 top-full z-50 -mt-1 max-h-[calc(100svh-8rem)] overflow-y-auto rounded-2xl border-[3px] border-oro bg-tinta p-3 shadow-2xl sm:inset-x-4">
+                  <div className="mb-2 flex items-center gap-2">
+                    <span className="text-[16px] font-extrabold uppercase tracking-wide text-oro">☰ Menú</span>
+                    <span className="flex-1" />
+                    <button type="button" onClick={() => setMenuAbierto(false)}
+                      className="tecla boton min-h-[40px] !px-3 font-bold" aria-label="Cerrar el menú">✕ Cerrar</button>
+                  </div>
+                  <SeccionesMenu rol={rol} gerencia={gerencia} onIr={() => setMenuAbierto(false)} />
                   {usuario && (
-                    <div className="mt-2 grid grid-cols-2 gap-2 border-t-2 border-hueso/20 pt-2 [&>*]:w-full [&>*>button]:w-full">
+                    <div className="mt-3 grid grid-cols-2 gap-2 border-t-2 border-hueso/20 pt-3 lg:hidden [&>*]:w-full [&>*>button]:w-full">
                       {rol === 'admin' && !rolReal && <BotonVerComo />}
                       <a href="/ayuda" className="tecla boton min-h-[44px]">❓ Ayuda</a>
                       {conComentar && <Comentar />}
@@ -215,7 +259,7 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
                     </div>
                   )}
                 </div>
-              </div>
+              </>
             )}
             {soloMira && (
               <p className="mt-3 rounded-xl border-2 border-cielo-fuerte/60 bg-cielo/10 px-3 py-2 text-[14px]">

@@ -387,10 +387,8 @@ que valga en **las tres vistas**.
   mismos botones. *Mi panel* ya iba así.
 - **El menú ☰ en el celular** (el mismo día: *"para los roles que tengan más
   que 4 botones de menú, se debería poner el típico botón de menú, las 3
-  filas"*). Bajo 1024px, con más de cuatro páginas (`paginasDelMenu()` de
-  `Nav`), la barra trae ***☰ Menú*** a todo el ancho con la página en que se
-  está; abierto, las páginas de a dos y, debajo, *Ver como*, *Ayuda*,
-  *Coméntame* y *Salir*. Con cuatro o menos, como estaba. El computador no cambia.
+  filas"*). **Pasó a ser el ☰ Menú por secciones, también en el computador**:
+  ver "El ☰ Menú por secciones", abajo.
 - **Marcos y fondos más presentes en el celular** (*"jugar un poco más con los
   marcos… más marcados, contraste, y jugar un poco más con los colores de
   fondo"*): bajo 1024px `marcoGrupo(tono)` lleva el borde pleno y el fondo de
@@ -398,7 +396,52 @@ que valga en **las tres vistas**.
   (`marcoTarjeta`), más oscuro; la caja de cada semana (`BandaSeccion`), borde
   de 2px en su color y un fondo suave; y el marco *Ver* (`MarcoVer`), dorado.
   Todo con `max-lg:`: el computador queda igual.
+- **La letra, dos puntos más grande en el celular** (el mismo día: *"el
+  cambio es muy tímido… agrandar las letras"*, y *"que no se vea como uno de
+  estos videojuegos antiquísimos del 1985"*). En `globals.css`, bajo 1024px:
+  `text-[11px]`→13, `text-xs`/`[12px]`→14, `[13px]`→15, `text-sm`/`[14px]`→16,
+  `[15px]`→17, `text-base`/`[16px]`→18, y `.boton` a 16px en semi negrita con
+  44px de alto. El margen de la página baja a 12px (`px-3`). **Un día plegado
+  del calendario va en una línea**: fecha, estado y gente (`DiaCompacto`,
+  `PuntoDia enLinea="siempre"`). Lo que con la letra nueva se salía de lado
+  se acomodó: `FiltroOrigen` (el número bajo el nombre), los botones de
+  Estadísticas y la barra fija de la Recepción. El computador no cambia.
+- ***Compartir*** (el mismo día: *"donde dice mandar o mandar de nuevo, ponle
+  compartir. Y con el diseño típico de un botón compartir"*): el botón del paso
+  Envío de cotizar dice *Compartir*, con el ícono de la caja y la flecha
+  (`IconoCompartir`).
 - **Lecturas, permisos y columnas**: nada. **Ayuda**: el `?` del calendario.
+
+## El ☰ Menú por secciones, en el computador y el celular (2026-12-03)
+
+Lo pidió el cliente: *"necesitamos el botón menú también para el computador…
+secciones, pero no que tenga que apretar otro botón, sino se me muestran
+operaciones… registros… pagos… de forma videojuego amigable y importante
+revisarlo bien para computador y celular"*. Eligió, con alternativas, **cinco
+secciones con *Mi panel* aparte** y que ***☰ Menú* abra un panel** con todas a
+la vista.
+
+- **Las secciones** (`SECCIONES_MENU` y `seccion` en `lib/paginas.ts`), cada
+  una con su color: **🍽 Operación** (celeste: Reservas, Recepción, Turnos,
+  Extras, Caja) · **🤝 Ventas** (rosado: Cotizaciones, Clientes, Productos) ·
+  **👥 Registros** (morado: Equipo, Vendedores, Firmas) · **💵 Pagos e
+  informe** (verde: Informe) · **⚙ Configuración** (añil: Configuración,
+  Cuentas, Bitácora). Cada cuenta ve solo sus páginas; una sección vacía no
+  se dibuja. Una página nueva lleva su `seccion`.
+- **La barra**, con más de cuatro páginas: ***🏠 Mi panel*** aparte y ***☰
+  Menú*** con la página en que se está (en un día, *Reservas*; en
+  Estadísticas, *Estadísticas*). En el computador van en la fila de arriba, al
+  lado de *Reservas*, y la fila de pastillas se fue; en el celular, en su
+  propia fila. Con cuatro páginas o menos, como estaba.
+- **El panel** (`SeccionesMenu` de `Nav.tsx`): se abre encima de la página,
+  con lo de atrás oscurecido. En el computador, las secciones lado a lado
+  (392px de alto para el administrador); en el celular, una debajo de la otra
+  con los botones de a dos, y al pie *Ver como*, *Ayuda*, *Coméntame* y
+  *Salir* (en el computador siguen en la barra). Un toque en una página lleva;
+  la actual va rellena con ✓. **Se cierra** con ✕ *Cerrar*, con el mismo
+  botón, con Escape o tocando fuera.
+- **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: ninguna
+  describe la barra.
 
 ## A dónde se entra y a dónde se vuelve (2026-12-03)
 
