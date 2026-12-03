@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 02-12-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 03-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1177,8 +1177,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
 - **La cancha de beach tenis, fuera por ahora** (03-12-2026, lo pidió el
   cliente: *"saca la cancha de beach tennis por ahora en actividades (todo
   sitio)"*): sin su tarjeta en Actividades ni en los tres landings, y fuera de
-  la frase de la portada; quedan cinco actividades, en una fila en el
-  computador. PR #444. Ver `CLAUDE.md`, "La cancha de beach tenis, fuera por
+  la frase de la portada; quedan cinco actividades, en una sola fila desde
+  761px, sin estirar ninguna (*"en una línea y solo con 5… no agrandar"*).
+  **PR #444, mergeado el 03-12-2026** con el *"mergea"* del cliente;
+  `verificar.sh` dio 15 de 15 después. También la foto de las cabalgatas
+  (**PR #443**) y lo del otro chat (**PR #442**) están mergeados ese día. Ver `CLAUDE.md`, "La cancha de beach tenis, fuera por
   ahora".
 - **Con liquidación, sin caja del documento** (03-12-2026, lo pidió el
   cliente: *"esa sección solo sirve ahora en boleta y factura"*): la caja
