@@ -29,19 +29,19 @@ export const TONO: Record<Tono, {
 }> = {
   oro: {
     banda: 'border-oro/70', icono: 'bg-oro text-white', titulo: 'text-oro',
-    caja: 'border-oro/30'
+    caja: 'border-oro/30 max-lg:border-2 max-lg:border-oro/70 max-lg:bg-oro/[0.05]'
   },
   rosa: {
     banda: 'border-rosa-fuerte/70', icono: 'bg-rosa-fuerte text-white', titulo: 'text-rosa-texto',
-    caja: 'border-rosa-fuerte/30'
+    caja: 'border-rosa-fuerte/30 max-lg:border-2 max-lg:border-rosa-fuerte/70 max-lg:bg-rosa-fuerte/[0.05]'
   },
   cielo: {
     banda: 'border-cielo-fuerte/70', icono: 'bg-cielo-fuerte text-white', titulo: 'text-cielo-texto',
-    caja: 'border-cielo-fuerte/30'
+    caja: 'border-cielo-fuerte/30 max-lg:border-2 max-lg:border-cielo-fuerte/70 max-lg:bg-cielo-fuerte/[0.05]'
   },
   anil: {
     banda: 'border-anil-fuerte/70', icono: 'bg-anil-fuerte text-white', titulo: 'text-anil-texto',
-    caja: 'border-anil-fuerte/30'
+    caja: 'border-anil-fuerte/30 max-lg:border-2 max-lg:border-anil-fuerte/70 max-lg:bg-anil-fuerte/[0.05]'
   }
 };
 

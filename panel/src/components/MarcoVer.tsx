@@ -15,8 +15,8 @@ export default function MarcoVer({ children, titulo = 'Ver', className = '' }: {
 }) {
   return (
     <section aria-label={titulo}
-      className={`flex flex-col gap-2 rounded-xl border-2 border-hueso/30 bg-panel p-2 lg:contents ${className}`}>
-      <span className="px-1 text-[13px] font-bold uppercase tracking-wide text-hueso/75 lg:hidden">{titulo}</span>
+      className={`flex flex-col gap-2 rounded-xl border-[3px] border-oro/60 bg-oro/[0.07] p-2 lg:contents ${className}`}>
+      <span className="px-1 text-[13px] font-extrabold uppercase tracking-wide text-oro lg:hidden">{titulo}</span>
       {children}
     </section>
   );

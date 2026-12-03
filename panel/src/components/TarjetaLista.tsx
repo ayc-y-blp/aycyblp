@@ -39,7 +39,8 @@ export function marcoTarjeta(abierta: boolean, tono: TonoTarjeta = 'normal', ten
     case 'verde': return `${base} border-verde-fuerte/80 ${sombra} ${tenida ? 'bg-verde/[0.06]' : 'bg-panel'}`;
     case 'rojo': return `${base} border-rojo-fuerte/70 ${sombra} ${tenida ? 'bg-rojo/[0.05]' : 'bg-panel'}`;
     case 'apagada': return `${base} border-dashed border-hueso/40 bg-transparent`;
-    default: return `${base} ${dentro ? 'border-hueso/35' : 'border-hueso/55'} bg-panel ${sombra}`;
+    // En el celular, el marco más presente (2026-12-03, lo pidió el cliente).
+    default: return `${base} ${dentro ? 'border-hueso/35 max-lg:border-hueso/55' : 'border-hueso/55 max-lg:border-hueso/80'} bg-panel ${sombra}`;
   }
 }
 
@@ -77,15 +78,15 @@ export function marcoTarjeta(abierta: boolean, tono: TonoTarjeta = 'normal', ten
  */
 export type TonoGrupo = 'neutro' | 'verde' | 'cielo' | 'rosa' | 'ambar' | 'morado' | 'oro' | 'anil' | 'cafe';
 const COLOR_GRUPO: Record<TonoGrupo, string> = {
-  neutro: 'border-hueso/60 bg-hueso/[0.03]',
-  verde: 'border-verde-fuerte/80 bg-verde/[0.06]',
-  cielo: 'border-cielo-fuerte/80 bg-cielo/[0.06]',
-  rosa: 'border-rosa-fuerte/80 bg-rosa/[0.06]',
-  ambar: 'border-ambar-fuerte bg-ambar/5',
-  morado: 'border-morado-fuerte/80 bg-morado/[0.08]',
-  oro: 'border-oro/80 bg-oro/[0.05]',
-  anil: 'border-anil-fuerte/80 bg-anil/[0.07]',
-  cafe: 'border-cafe-fuerte/80 bg-cafe/[0.08]'
+  neutro: 'border-hueso/60 bg-hueso/[0.03] max-lg:border-hueso/80 max-lg:bg-hueso/[0.06]',
+  verde: 'border-verde-fuerte/80 bg-verde/[0.06] max-lg:border-verde-fuerte max-lg:bg-verde/[0.13]',
+  cielo: 'border-cielo-fuerte/80 bg-cielo/[0.06] max-lg:border-cielo-fuerte max-lg:bg-cielo/[0.13]',
+  rosa: 'border-rosa-fuerte/80 bg-rosa/[0.06] max-lg:border-rosa-fuerte max-lg:bg-rosa/[0.12]',
+  ambar: 'border-ambar-fuerte bg-ambar/5 max-lg:bg-ambar/[0.13]',
+  morado: 'border-morado-fuerte/80 bg-morado/[0.08] max-lg:border-morado-fuerte max-lg:bg-morado/[0.15]',
+  oro: 'border-oro/80 bg-oro/[0.05] max-lg:border-oro max-lg:bg-oro/[0.12]',
+  anil: 'border-anil-fuerte/80 bg-anil/[0.07] max-lg:border-anil-fuerte max-lg:bg-anil/[0.14]',
+  cafe: 'border-cafe-fuerte/80 bg-cafe/[0.08] max-lg:border-cafe-fuerte max-lg:bg-cafe/[0.15]'
 };
 export function marcoGrupo(tono: boolean | TonoGrupo = false): string {
   const t: TonoGrupo = tono === true ? 'ambar' : tono === false ? 'neutro' : tono;

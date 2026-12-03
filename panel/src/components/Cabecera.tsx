@@ -25,7 +25,7 @@ import AyudaCorta from './AyudaCorta';
 import { BotonVerComo, FranjaVerComo } from './VerComo';
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
-import Nav, { PAGINAS } from './Nav';
+import Nav, { PAGINAS, paginasDelMenu } from './Nav';
 import { puede, puedeVer, type Rol } from '@/lib/auth';
 import { NOMBRE_ROL } from '@/lib/roles';
 import BotonTema from './BotonTema';
@@ -70,6 +70,16 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
   // Pasar a la otra empresa (Fase 5): el servidor arma un pase de un minuto
   // y la otra dirección lo canjea por una sesión, sin pedir la clave.
   const [pasando, setPasando] = useState('');
+  /**
+   * **El menú ☰ en el celular** (2026-12-03, lo pidió el cliente: *"para los
+   * roles que tengan más que 4 botones de menú, se debería poner el típico
+   * botón de menú, las 3 filas… para que la primera pantalla no esté con
+   * tantos botones"*). Bajo 1024px, con más de cuatro páginas, el menú y los
+   * botones de la cuenta (*Ver como*, *Ayuda*, *Coméntame*, *Salir*) van
+   * dentro de *☰ Menú*, que dice en qué página se está. En el computador, como
+   * siempre.
+   */
+  const [menuAbierto, setMenuAbierto] = useState(false);
   async function pasar(a: string) {
     setPasando(a);
     try {
@@ -88,6 +98,9 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
     window.location.href = '/login';
   }
 
+  const delMenu = paginasDelMenu(rol, gerencia);
+  const conMenu = delMenu.length > 4;
+  const paginaActual = delMenu.find((p) => (p.href === '/' ? ruta === '/' : ruta.startsWith(p.href)))?.texto ?? '';
   return (
     // **El marco, más compacto en el computador** (2026-11-21, lo pidió el
     // cliente: *"se puede compactar todas las vistas en el computador un poco
@@ -165,6 +178,7 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
                     <span className="rounded-full border-2 border-cielo-fuerte/60 bg-cielo/10 px-2.5 py-0.5
                                      text-[13px] font-semibold text-cielo-texto">👁 Vista gerencia</span>
                   )}
+                  <span className={conMenu ? 'hidden lg:contents' : 'contents'}>
                   {rol === 'admin' && !rolReal && <BotonVerComo />}
                   {/* La ayuda del rol y el canal de comentarios (2026-11-12):
                       en todas las pantallas, al lado de quién eres. */}
@@ -174,13 +188,35 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
                   </a>
                   {conComentar && <Comentar />}
                   <button onClick={salir} className="tecla boton">Salir</button>
+                  </span>
                 </>
               )}
             </div>
             {/* Fila 2: a dónde puedes ir. */}
-            <div className="mt-3 lg:mt-2">
+            <div className={`mt-3 lg:mt-2 ${conMenu ? 'hidden lg:block' : ''}`}>
               <Nav rol={rol} gerencia={gerencia} />
             </div>
+            {conMenu && (
+              <div className="mt-3 lg:hidden">
+                <button type="button" onClick={() => setMenuAbierto((v) => !v)} aria-expanded={menuAbierto}
+                  className="tecla flex min-h-[48px] w-full items-center gap-3 rounded-xl border-[3px] border-oro bg-oro/15 px-4 text-[16px] font-bold">
+                  <span aria-hidden className="text-[22px] leading-none">{menuAbierto ? '✕' : '☰'}</span>
+                  <span>Menú</span>
+                  {paginaActual && <span className="min-w-0 flex-1 truncate text-right font-semibold text-oro">{paginaActual}</span>}
+                </button>
+                <div hidden={!menuAbierto} className="mt-2 rounded-xl border-[3px] border-oro/70 bg-panel p-2 shadow-lg">
+                  <Nav rol={rol} gerencia={gerencia} enMenu />
+                  {usuario && (
+                    <div className="mt-2 grid grid-cols-2 gap-2 border-t-2 border-hueso/20 pt-2 [&>*]:w-full [&>*>button]:w-full">
+                      {rol === 'admin' && !rolReal && <BotonVerComo />}
+                      <a href="/ayuda" className="tecla boton min-h-[44px]">❓ Ayuda</a>
+                      {conComentar && <Comentar />}
+                      <button onClick={salir} className="tecla boton min-h-[44px]">Salir</button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
             {soloMira && (
               <p className="mt-3 rounded-xl border-2 border-cielo-fuerte/60 bg-cielo/10 px-3 py-2 text-[14px]">
                 <strong className="text-cielo-texto">👁 Vista gerencia: acá solo miras.</strong>

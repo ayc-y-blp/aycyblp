@@ -39,6 +39,10 @@ revisan antes de cada cambio en esta carpeta.
     acción principal grande; las vistas y los filtros juntos en su propio marco,
     con su nombre y más chicos que una acción; y lo informativo (*al día*, el
     rango, un link) en una línea chica o en su `?`. Lo que se usa poco se pliega.
+  - **Marcos presentes y fondos con color** (2026-12-03): en el celular el
+    borde de una sección va pleno y su fondo con su color de verdad, no un
+    tinte que casi no se ve; y con más de cuatro páginas, el menú va en *☰
+    Menú*.
   - Antes de cerrar un cambio, **una captura del celular** de cada pantalla
     que toca, mirada con esta vara.
 - **Se juega como un videojuego, y cada sección tiene su color** (regla del
@@ -368,6 +372,19 @@ que valga en **las tres vistas**.
   no existe y todo queda en su fila, como estaba. En Cotizaciones la fila del
   computador es otra (`hidden lg:contents`) y el celular tiene la suya, con los
   mismos botones. *Mi panel* ya iba así.
+- **El menú ☰ en el celular** (el mismo día: *"para los roles que tengan más
+  que 4 botones de menú, se debería poner el típico botón de menú, las 3
+  filas"*). Bajo 1024px, con más de cuatro páginas (`paginasDelMenu()` de
+  `Nav`), la barra trae ***☰ Menú*** a todo el ancho con la página en que se
+  está; abierto, las páginas de a dos y, debajo, *Ver como*, *Ayuda*,
+  *Coméntame* y *Salir*. Con cuatro o menos, como estaba. El computador no cambia.
+- **Marcos y fondos más presentes en el celular** (*"jugar un poco más con los
+  marcos… más marcados, contraste, y jugar un poco más con los colores de
+  fondo"*): bajo 1024px `marcoGrupo(tono)` lleva el borde pleno y el fondo de
+  su color al doble (de 5–8% a 12–15%); el marco de una tarjeta
+  (`marcoTarjeta`), más oscuro; la caja de cada semana (`BandaSeccion`), borde
+  de 2px en su color y un fondo suave; y el marco *Ver* (`MarcoVer`), dorado.
+  Todo con `max-lg:`: el computador queda igual.
 - **Lecturas, permisos y columnas**: nada. **Ayuda**: el `?` del calendario.
 
 ## A dónde se entra y a dónde se vuelve (2026-12-03)

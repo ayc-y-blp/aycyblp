@@ -169,6 +169,10 @@ más abajo; esto es la lista para revisar.
     acción principal grande; las vistas y los filtros juntos en su propio marco,
     con su nombre y más chicos que una acción; y lo informativo (*al día*, el
     rango, un link) en una línea chica o en su `?`. Lo que se usa poco se pliega.
+  - **Marcos presentes y fondos con color** (2026-12-03): en el celular el
+    borde de una sección va pleno y su fondo con su color de verdad, no un
+    tinte que casi no se ve; y con más de cuatro páginas, el menú va en *☰
+    Menú*.
   - Antes de cerrar un cambio, **una captura del celular** de cada pantalla
     que toca, mirada con esta vara.
 - **Se juega como un videojuego, y cada sección tiene su color** (regla del

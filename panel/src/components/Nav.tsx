@@ -26,7 +26,15 @@ import { PAGINAS } from '@/lib/paginas';
 // por rol y sus pruebas, que no pueden importar un componente.
 export { PAGINAS };
 
-export default function Nav({ rol, gerencia = false }: { rol: string; gerencia?: boolean }) {
+/** Las páginas del menú de esta cuenta, con el nombre que lleva cada una. */
+export function paginasDelMenu(rol: string, gerencia = false) {
+  return PAGINAS.filter((p) => !p.fueraDelMenu && puedeVer(rol as Rol, p.accion, gerencia)
+    // *Firmas* (2026-12-01): quien entra a *Vendedores* lo tiene ahí, en cada ficha.
+    && !(p.href === '/firmas' && puedeVer(rol as Rol, 'vendedores', gerencia)))
+    .map((p) => ({ ...p, texto: p.href === '/vendedores' && rol === ROL.vendedor ? 'Mi resumen' : p.texto }));
+}
+
+export default function Nav({ rol, gerencia = false, enMenu = false }: { rol: string; gerencia?: boolean; enMenu?: boolean }) {
   const ruta = usePathname();
 
   // `flex-wrap`: la barra envuelve en vez de empujar. Con nueve páginas ya no
@@ -41,13 +49,9 @@ export default function Nav({ rol, gerencia = false }: { rol: string; gerencia?:
   return (
     // **En el computador, 6px entre botones y 10px adentro** (2026-11-23): con
     // *Caja* el menú del administrador ya no cabía en una fila a 1280px.
-    <nav className="flex flex-wrap gap-2 lg:gap-1.5">
+    <nav className={enMenu ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-2 lg:gap-1.5'}>
       {/* Con vista gerencia aparecen también las que solo se miran. */}
-      {PAGINAS.filter((p) => !p.fueraDelMenu && puedeVer(rol as Rol, p.accion, gerencia)
-                              // *Firmas* (2026-12-01): quien entra a *Vendedores* lo tiene ahí, en cada ficha.
-                              && !(p.href === '/firmas' && puedeVer(rol as Rol, 'vendedores', gerencia)))
-              .map(({ href, texto: rotulo }) => {
-        const texto = href === '/vendedores' && rol === ROL.vendedor ? 'Mi resumen' : rotulo;
+      {paginasDelMenu(rol, gerencia).map(({ href, texto }) => {
         // La raíz calza exacto; las demás también con lo que cuelgue de
         // ellas. /dia/2026-11-14 no es ninguna de las tres, así que ahí no
         // se marca nada, que es correcto: no es una página del menú.
@@ -55,7 +59,7 @@ export default function Nav({ rol, gerencia = false }: { rol: string; gerencia?:
         return (
           <a key={href} href={href}
              aria-current={aqui ? 'page' : undefined}
-             className={`tecla boton rounded-full lg:!px-2.5 ${aqui ? 'boton-relleno' : ''}`}>
+             className={`tecla boton ${enMenu ? 'min-h-[44px] justify-start !px-3 text-[15px]' : 'rounded-full lg:!px-2.5'} ${aqui ? 'boton-relleno' : ''}`}>
             {texto}
           </a>
         );
