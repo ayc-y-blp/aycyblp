@@ -44,6 +44,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'domingo de la semana pasada: cada casillero abre el Informe ya filtrado.',
       'Acá se ve cómo viene cada día que recibe público: cuánta gente hay '
       + 'reservada, cuánto cupo queda y qué menús pidieron.',
+      'En el celular cada día parte plegado, en una línea con su estado y cuánta gente '
+      + 'tiene: tócalo y se abre su tarjeta entera ahí mismo; ▴ Plegar el día lo vuelve a cerrar. '
+      + 'En el computador se ven las tarjetas completas.',
       'La pastilla rosada de un día —1 cotización · 80 posibles— se aprieta: abre las cotizaciones '
       + 'en curso de ese día, con quién gestiona cada una (👤) y lo cotizado.',
       'El punto de color y la palabra que va debajo dicen en qué está ese '
@@ -90,6 +93,9 @@ export const AYUDAS: Record<string, Ayuda> = {
     cuerpo: [
       'Todo lo de una fecha en una pantalla: quiénes reservaron, quién '
       + 'trabaja y qué actividades extras hay contratadas.',
+      'El botón de arriba a la izquierda vuelve a donde venías: ← Mi panel, '
+      + '← Turnos, ← Recepción… Si llegaste desde el calendario, ← Calendario, '
+      + 'a la misma semana o al mismo mes.',
       'En la lista de reservas, el círculo de cada una dice cómo va el pago; '
       + 'ábrela con “+” para ver qué compró, cómo ingresarla en Fudo y su '
       + 'contacto. 💬 WhatsApp abre el chat directo, con el saludo ya escrito y '
@@ -403,7 +409,7 @@ export const AYUDAS: Record<string, Ayuda> = {
   tareas: {
     titulo: 'Mi panel: la libreta del equipo',
     cuerpo: [
-      'Es la primera pantalla al entrar. Arriba, 🔔 Pendientes de Reservas y de Cotizaciones te llevan a lo que '
+      'Es la primera pantalla al entrar, y el logo de arriba te trae de vuelta. Arriba, 🔔 Pendientes de Reservas y de Cotizaciones te llevan a lo que '
       + 'tienes que trabajar en cada una, con cuántos son —en rojo si algo está atrasado—; si no hay ninguno, '
       + 'ese botón no sale. Al encargado de pagos le muestra además a quién falta pagarle.',
       'La libreta guarda tres cosas. ☐ Tarea: algo que se hace, con su plazo si lo tiene. 📣 Aviso: algo que se lee; '
@@ -411,7 +417,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Cada una lleva debajo su hilo: lo que se fueron diciendo. La libreta se pone al día sola: al volver a la pestaña y cada dos minutos.',
       'Las pestañas dicen qué mirar. Para mí: lo que te toca ahora, también un aviso que no has visto y una tarea tuya en la que te '
       + 'escribieron. Lo que mandé: lo tuyo que espera a otro. Avisos: los que siguen vigentes. Mis notas. Hecho: lo cerrado.',
-      'Si vendes, 💰 Mis ventas trae lo mismo de tu link personal: tu trato, lo que ganaste en el mes o la semana, tu comisión '
+      'Si vendes, 💰 Mis ventas —arriba, al lado de los pendientes— trae lo mismo de tu link personal: tu trato, lo que ganaste en el mes o la semana, tu comisión '
       + 'posible y garantizada, tu boleta o tu factura, evento por evento, lo que te pagamos y, en Lo que viene, los eventos que '
       + 'faltan por pagar. Sale de tu ficha de Vendedores, la misma con que te pagan.',
       'Una tarea a un rol entero (todos los encargados de turno, por ejemplo) la cierra el primero que la hace, y '

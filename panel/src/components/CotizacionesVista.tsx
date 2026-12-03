@@ -44,6 +44,7 @@ import {
 import { estaCerrado, esPrivada, esExclusiva } from '@/lib/columnas';
 import { semanaDe, sumarDias, rangoEnPalabras, enPalabras, esFecha } from '@/lib/fechas';
 import ElegirPeriodo from './ElegirPeriodo';
+import MarcoVer from './MarcoVer';
 import {
   MODOS_CALENDARIO, LO_QUE_VIENE, rangoDelPeriodo, cambiarModo, moverPeriodo, tituloDelPeriodo, lunesDelPeriodo,
   type PeriodoCalendario
@@ -721,7 +722,9 @@ export default function CotizacionesVista() {
           si los pendientes no caben a su lado, bajan ellos y los botones se
           quedan en esta fila (ver `Pendientes`). */}
       <div data-fila="barra" className="lg:mb-3 lg:flex lg:flex-wrap lg:items-center lg:gap-2">
-      <div className="mb-4 flex flex-wrap gap-2 lg:contents">
+      {/* En el celular esta fila no se dibuja: va ordenada abajo, en tres
+          zonas (2026-12-03, regla *cada nivel en su lugar*). */}
+      <div className="hidden lg:contents">
         {/* **← Volver al calendario, al extremo izquierdo, y + Cotizar a su
             lado** (2026-11-26, lo pidió el cliente: *"volver calendario →
             botón más izquierda… cotizar debe estar al lado derecho de volver
@@ -882,8 +885,56 @@ export default function CotizacionesVista() {
           quien ve al equipo: a la izquierda *👤 Por vendedor…*, a la derecha el
           periodo. En la Lista la dibuja `ListaCotizaciones` (con *🤝 Por
           socio…* y las fechas); acá, el calendario y *Sin fecha*. */}
+      {/* **En el celular, cada nivel en su lugar** (2026-12-03, regla del
+          cliente: *"no puede ser así un bloque de datos que solo te complica
+          la vista"*): arriba *🔔 Pendientes*; después *+ Cotizar* a todo el
+          ancho; y en el marco *Ver*, qué se mira (*Sin fecha*, *Lista*), de
+          quién (*Mías*, *De todos*, *Por vendedor…*) y el periodo. Son los
+          mismos botones de la fila del computador, que en el celular no va. */}
+      <div className="mb-4 flex flex-col gap-2 lg:hidden">
+        {!soloMira && (
+          <button type="button" onClick={() => setAbierta({ p: null })}
+            className="boton boton-relleno min-h-[48px] w-full text-[15px]">+ Cotizar</button>
+        )}
+        <MarcoVer>
+          <div className="grid grid-cols-2 gap-1.5">
+            {([
+              ['sinFecha', `Sin fecha (${agrupar(sinFecha).filter((p) => cuentaComoPosible(p, hoy)).length})`],
+              ['lista', '📋 Lista']
+            ] as const).map(([k, texto]) => (
+              <button key={k} type="button" onClick={() => setVista(vista === k ? 'calendario' : k)} aria-pressed={vista === k}
+                className={`${BOTON_VISTA} ${vista === k ? '!bg-oro/25' : ''}`}>
+                {texto}
+              </button>
+            ))}
+          </div>
+          {!(vista === 'lista' && !veElEquipo(datos.rol)) && (
+            <div className="grid grid-cols-2 gap-1.5 [&>button]:w-full" role="group" aria-label="De quién">
+              <BotonMias cuantas={agrupar(mias).length} elegido={soloMias} onClick={() => elegirDe('mias')} />
+              <BotonTodos texto="De todos" cuantas={agrupar(datos.presupuestos).length} elegido={!soloMias}
+                onClick={() => elegirDe('todos')} />
+            </div>
+          )}
+          {vista !== 'lista' && veElEquipo(datos.rol) && (
+            <div className="[&>*]:w-full [&>*>button]:w-full">
+              <BotonPorVendedor vendedor={vendedor} onSoltar={() => setVendedor('')} opciones={vendedoresDe(datos.presupuestos)}
+                onElegir={(id) => { setVendedor(id); elegirDe('todos'); }} />
+            </div>
+          )}
+          {vista === 'calendario' && (
+            <ElegirPeriodo modos={MODOS_CALENDARIO} modo={periodo.modo}
+              onModo={(clave) => setPeriodo(cambiarModo(periodo, clave, hoy))}
+              titulo={tituloDelPeriodo(periodo)} onMover={(n) => setPeriodo(moverPeriodo(periodo, n))} />
+          )}
+          {vista === 'sinFecha' && (
+            <p className="flex items-center gap-1.5 px-1 text-[14px] text-hueso/70">
+              No ocupan ninguna fecha del calendario. <AyudaCorta tema="sinFecha" />
+            </p>
+          )}
+        </MarcoVer>
+      </div>
       {vista !== 'lista' && veElEquipo(datos.rol) && (
-        <div className="mb-4 flex flex-wrap items-center gap-2 lg:mb-3">
+        <div className="mb-4 hidden flex-wrap items-center gap-2 lg:mb-3 lg:flex">
           <div role="group" aria-label="De quién" className="flex flex-wrap gap-2">
             <BotonPorVendedor vendedor={vendedor} onSoltar={() => setVendedor('')} opciones={vendedoresDe(datos.presupuestos)}
               onElegir={(id) => { setVendedor(id); elegirDe('todos'); }} />

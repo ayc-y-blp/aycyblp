@@ -66,6 +66,18 @@ más abajo; esto es la lista para revisar.
   importa, como una pregunta antes de confirmar— en la misma pasada en que
   se termina, sin esperar a que lo pida y sin preguntar si quiere verlo.
   Pocas preguntas: se pregunta solo lo que de verdad decide el cliente.
+- **Nada se sale de lado, y lo que reacomoda el ancho se pregunta** (regla
+  del cliente, 2026-12-03, con una foto de Actividades en su MacBook: *"ya
+  sobrepasa el ancho de la página… tengo que moverme hacia la derecha hasta
+  para ver el botón de WhatsApp. Estos cambios no los puedes aplicar sin previa
+  pregunta. Eso tiene que ser regla. Sobre todo en el ancho, que quede todo en
+  una pantalla siempre"*). En el sitio, los landings y el panel, **ninguna
+  página se desliza de lado**, en ningún tamaño ni con el zoom del navegador.
+  Un cambio que mueve columnas o filas —cuántas tarjetas van por fila, de a
+  cuántos, un botón que pasa a otra fila— **se le muestra al cliente con
+  capturas y se pregunta antes de aplicarlo**, aunque él lo haya pedido con
+  palabras, y se prueba a lo ancho de 700 a 1440px (y con zoom 110 y 125%)
+  midiendo que `scrollWidth` no pase del ancho de la ventana.
 - **Las dudas se preguntan con alternativas** (regla del cliente, 2026-12-01:
   *"¿y por qué no me preguntas las dudas siempre en el formato de multiple
   choice?… esto debería ser regla también"*). Cada pregunta que decide el
@@ -146,6 +158,50 @@ más abajo; esto es la lista para revisar.
   lo que se usa seguido; 40px en el celular, 2026-11-21), letra de 13px o más donde hay un dato, se
   distingue por forma y no solo por color, un solo botón relleno por vista,
   y tres tamaños: hito, acción y secundario.
+- **En el celular, contraste de verdad y nada que haya que adivinar** (regla
+  del cliente, 2026-12-03: *"todo debe tener en el celular más contraste, los
+  sub botones de filtros son difíciles de identificar, ser más rígido en los
+  temas amigabilidad e intuitividad"*). Se revisa con la misma vara que lo que
+  se aprieta, pero a 393px y al sol:
+  - **Un filtro o un botón secundario se ve como botón**: borde de 2px que se
+    note (no `/15` ni `/20`), letra a `/80` o más, y **el elegido relleno** de
+    su color, con ✓ o anillo: elegido y no elegido se distinguen sin leer.
+  - **Una fila de filtros o de botones hermanos va en una fila**: si no cabe,
+    cede el número o una palabra, o los botones se reparten el ancho; nunca uno
+    solo bajando al renglón de abajo.
+  - **Lo que se usa en terreno no esconde nada**: un toque abre lo que hay que
+    ver, sin pasos ni menús de más. En la duda, gana lo que se entiende sin
+    capacitación.
+  - **Cada nivel en su lugar, no un bloque** (2026-12-03, lo pidió el cliente
+    con una foto del calendario: *"botones que funcionan para distintas
+    funciones y distintos niveles de filtración, pero están todos juntos como
+    en un bloque… no puede ser así un bloque de datos que solo te complica la
+    vista"*). Arriba de una pantalla del celular, **la acción, la vista y los
+    filtros, y la información son tres cosas distintas y se ven distintas**: la
+    acción principal grande; las vistas y los filtros juntos en su propio marco,
+    con su nombre y más chicos que una acción; y lo informativo (*al día*, el
+    rango, un link) en una línea chica o en su `?`. Lo que se usa poco se pliega.
+  - **Marcos presentes y fondos con color** (2026-12-03): en el celular el
+    borde de una sección va pleno y su fondo con su color de verdad, no un
+    tinte que casi no se ve; y el menú va en *☰
+    Menú*, por secciones, siempre en el extremo izquierdo (regla del cliente,
+    2026-12-03): en el celular desde 5 páginas y en el computador desde 12;
+    con menos, las pastillas.
+  - **Letra de juego en línea, no de 1985** (2026-12-03, lo pidió el cliente:
+    *"el cambio es muy tímido… mucha superficie beige blanca e informaciones en
+    tipografías muy chicas… se tiene que ver como se ven hoy los juegos en
+    línea: lees cualquier botón súper cómodo, se ordenan correctamente, se usan
+    los espacios para información, se dejan los espacios entre informaciones,
+    entre secciones"*, y *"que no se vea como uno de estos videojuegos
+    antiquísimos del 1985, donde solo viste palabras grandes y tampoco
+    entendiste nada"*). En el celular la letra va **dos puntos más grande que
+    en el computador** (13→15, 14→16, 15→17, botones a 16 en semi negrita), el
+    margen de la página es de 12px y **lo que es una línea de datos se
+    compacta en una línea** (un día plegado: fecha, estado y gente juntos). Más
+    grande no es más grande sin pensar: la jerarquía, el aire entre secciones
+    y la información siguen mandando.
+  - Antes de cerrar un cambio, **una captura del celular** de cada pantalla
+    que toca, mirada con esta vara.
 - **Se juega como un videojuego, y cada sección tiene su color** (regla del
   cliente, 2026-12-02: *"distinga las distintas secciones más por colores y
   contrastes… no te debería tener que decir esto"*, y la aclaró el mismo día:
@@ -1224,6 +1280,18 @@ inteligente"*. Era una de las dos actividades que seguían con ícono.
   traducciones.
 - **Comprobado** a 1262×573 y 393×740: la niña y la cabeza del caballo se ven
   en las dos.
+
+### La foto del show en la tarjeta de actividades (2026-12-03)
+
+Lo marcó el cliente con una captura del celular: *"esta mal recortada"*. La
+tarjeta *Show ecuestre* usa `gallery/g02.jpg`, vertical, y el recorte al centro
+le cortaba la cabeza al huaso. Ahora la `<img>` lleva `foco-show-tarjeta`
+(`object-position` 50% 30%): el huaso con su sombrero, la bailarina con el
+pañuelo y la cabeza del caballo, también en la tarjeta baja del computador. El
+cliente eligió ese encuadre entre tres (*C, más caballo*). **Es la misma tarjeta
+en cuatro lugares**: *Actividades* (regla en `site.css`) y los tres landings
+(regla en el `<style>` de cada uno); se rehicieron los PDF del dossier y de
+socios. La foto grande del bloque foto + texto (`foco-show`) no cambió.
 
 ### La cancha de beach tenis, fuera por ahora (2026-12-03)
 

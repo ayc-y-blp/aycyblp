@@ -270,6 +270,20 @@ button:active:not(:disabled), .tecla:active:not(:disabled) {
   color: rgb(var(--hueso) / .8);
 }
 .boton:hover { border-color: rgb(var(--oro)); color: rgb(var(--oro)); }
+/*
+ * **En el celular, contraste de verdad** (regla del cliente, 2026-12-03:
+ * *"todo debe tener en el celular más contraste, los sub botones de filtros
+ * son difíciles de identificar"*). Bajo 1024px el borde pasa a 2px y se nota,
+ * la letra casi plena, y un botón apretado (`aria-pressed`) va relleno de
+ * dorado suave con su borde dorado: elegido y no elegido se distinguen sin
+ * leer. Lo que una pantalla pinta con sus clases sigue mandando (las
+ * utilidades le ganan a esta capa). En el computador, como estaba.
+ */
+@media (max-width: 1023px) {
+  .boton { border-width: 2px; border-color: rgb(var(--hueso) / .45); color: rgb(var(--hueso) / .92); }
+  .boton[aria-pressed="true"] { border-color: rgb(var(--oro)); background-color: rgb(var(--oro) / .22); color: rgb(var(--oro)); font-weight: 600; }
+  .boton:disabled { border-color: rgb(var(--hueso) / .25); }
+}
 }
 
 /**
@@ -583,3 +597,53 @@ fieldset:disabled :is(button, .tecla):active { transform: none; }
   z-index: -1;
   background: rgb(var(--hoy-luz) / var(--hoy-luz-a));
 }
+
+/*
+ * **En el celular, letra de juego en línea** (2026-12-03, lo pidió el cliente:
+ * *"el cambio es muy tímido… veo mucha superficie beige blanca e informaciones
+ * escritas en tipografías muy chicas… en el celular se tiene que ver como se
+ * ven hoy los juegos en línea: lees cualquier botón súper cómodo, se ordenan
+ * correctamente, se usan los espacios"*). Bajo 1024px cada tamaño de letra
+ * sube dos puntos —13 a 15, 14 a 16, 15 a 17— y los botones van a 16px en
+ * semi negrita y 44px de alto. Va acá, en una sola regla, para que llegue a
+ * todas las pantallas a la vez; el computador no cambia.
+ */
+@media (max-width: 1023px) {
+  .text-\[11px\] { font-size: 13px !important; }
+  .text-\[12px\] { font-size: 14px !important; }
+  .text-xs { font-size: 14px !important; line-height: 1.35 !important; }
+  .text-\[13px\] { font-size: 15px !important; }
+  .text-sm { font-size: 16px !important; line-height: 1.4 !important; }
+  .text-\[14px\] { font-size: 16px !important; }
+  .text-\[15px\] { font-size: 17px !important; }
+  .text-base { font-size: 18px !important; }
+  .text-\[16px\] { font-size: 18px !important; }
+  .boton { font-size: 16px; font-weight: 600; min-height: 2.75rem; }
+  body { font-size: 17px; }
+}
+
+/*
+ * **En un teléfono angosto, los filtros de a cuatro ceden un punto**
+ * (2026-12-03): a 360px *Abonadas*, *Sin pagar*, *Sin marcar* y
+ * *🤝 Cotización* se salían 2 a 5px de su botón. Bajo 380px van a 14px, que
+ * sigue sobre los 13 de la regla. Va después de la regla del celular, que si
+ * no le gana.
+ */
+@media (max-width: 380px) {
+  .letra-angosta, .letra-angosta .text-\[13px\] { font-size: 14px !important; letter-spacing: -0.01em; }
+}
+
+/*
+ * **El ☰ Menú del celular baja desde su botón** (2026-12-03, lo pidió el
+ * cliente: *"que no sea otro pop-up, sino… como un slide"*): se despliega de
+ * arriba hacia abajo, anclado a la esquina del botón. En el computador sigue
+ * siendo un panel encima, sin animación.
+ */
+@media (max-width: 1023px) {
+  .menu-baja { transform-origin: top left; animation: menu-baja 220ms ease-out both; }
+}
+@keyframes menu-baja {
+  from { opacity: 0; transform: scale(0.92, 0.4); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .menu-baja { animation: none; } }

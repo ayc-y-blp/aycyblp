@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { leerSesion, secretoDeSesion, cookieDe, COOKIE_SESION } from './lib/sesion.ts';
-import { puede, puedeVer, esTareaProgramada, type Rol } from './lib/auth.ts';
+import { esTareaProgramada } from './lib/auth.ts';
 import { empresaDe } from './lib/empresas.ts';
 
 
@@ -142,31 +142,9 @@ export async function middleware(req: NextRequest) {
   const sesion = leida && leida.empresa === empresaDe(req.headers, process.env)
     ? leida : null;
   if (sesion) {
-    // Quien no puede ver el calendario no tiene nada que hacer en la
-    // portada: aterrizaría en una pantalla que carga y falla, y parecería
-    // que el panel está roto en vez de que esa parte no es suya.
-    //
-    // **Hoy no lo usa nadie**, y queda igual: era el caso de la cuenta de
-    // pagos, que hasta el 2026-11-01 solo leía el informe; desde que el
-    // cliente le dio todo lo del encargado, sí puede ver el calendario y
-    // entra por la puerta de siempre. Se deja porque la guarda es correcta
-    // para cualquier rol que mañana tenga el informe y no el calendario, y
-    // porque no cuesta nada: es un `if` que no se cumple.
-    // La anfitriona (2026-11-11): no ve el calendario, entra a la recepción.
-    if (ruta === '/' && !puedeVer(sesion.rol as Rol, 'ver', sesion.gerencia)
-        && puede(sesion.rol as Rol, 'asistencia')) {
-      const recepcion = req.nextUrl.clone();
-      recepcion.pathname = '/recepcion';
-      recepcion.search = '';
-      return NextResponse.redirect(recepcion);
-    }
-    if (ruta === '/' && !puedeVer(sesion.rol as Rol, 'ver', sesion.gerencia)
-        && puede(sesion.rol as Rol, 'informe')) {
-      const informe = req.nextUrl.clone();
-      informe.pathname = '/informe';
-      informe.search = '';
-      return NextResponse.redirect(informe);
-    }
+    // **Dónde cae cada cuenta al entrar** lo decide la portada (`app/page.tsx`
+    // con `pantallaDeEntrada()`, 2026-12-03): antes había dos casos acá, para
+    // quien no veía el calendario.
     return NextResponse.next();
   }
 

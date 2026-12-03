@@ -1183,6 +1183,19 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   `verificar.sh` dio 15 de 15 después. También la foto de las cabalgatas
   (**PR #443**) y lo del otro chat (**PR #442**) están mergeados ese día. Ver `CLAUDE.md`, "La cancha de beach tenis, fuera por
   ahora".
+- **La foto del show en la tarjeta de actividades, con la cabeza del huaso**
+  (03-12-2026, lo marcó el cliente con una captura; eligió el encuadre C): en
+  Actividades y en los tres landings. Ver `CLAUDE.md`, "La foto del show en la
+  tarjeta de actividades".
+- **A dónde se entra y a dónde se vuelve** (03-12-2026, lo pidió el cliente):
+  `/` manda a *Mi panel* (la anfitriona, a la Recepción), también con la sesión
+  ya abierta, el logo y *Ver como*; el calendario pasó a `/reservas` (los links
+  viejos redirigen); y la página del día vuelve a donde se venía, con su nombre
+  (*← Mi panel*, *← Turnos*…). PR #446. Ver `panel/CLAUDE.md`.
+- ***💰 Mis ventas*, en la fila de los pendientes** (03-12-2026, lo pidió el
+  cliente: *"tiene que estar en un lugar más destacado"*): un botón rosado al
+  lado de *🔔 Pendientes de Reservas · de Cotizaciones*, y ya no entre las
+  pestañas. PR #446. Ver `panel/CLAUDE.md`, "*💰 Mis ventas* en *Mi panel*".
 - **Con liquidación, sin caja del documento** (03-12-2026, lo pidió el
   cliente: *"esa sección solo sirve ahora en boleta y factura"*): la caja
   *📄 Liquidación · Comisión imponible* ya no sale en el link personal, en

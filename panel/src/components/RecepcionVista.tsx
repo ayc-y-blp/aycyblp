@@ -249,7 +249,7 @@ export default function RecepcionVista() {
           lista: en el celular, quien recibe busca un nombre tras otro y no
           puede volver a subir cada vez. Llevan su propio fondo para que la
           lista no se vea por debajo. */}
-      <div className="sticky top-0 z-10 -mx-5 mt-2 bg-tinta px-5 pb-2 pt-2 shadow-sm lg:flex lg:items-stretch lg:gap-2">
+      <div className="sticky top-0 z-10 -mx-3 mt-2 bg-tinta px-3 sm:-mx-5 sm:px-5 pb-2 pt-2 shadow-sm lg:flex lg:items-stretch lg:gap-2">
       <div className="grid grid-cols-3 gap-2 lg:flex-1">
         {([
           [`${llegaron}/${esperadas}`, 'personas llegaron', 'text-verde-texto', 'border-verde-fuerte/70 bg-verde/[0.10]'],

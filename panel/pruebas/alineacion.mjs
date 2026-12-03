@@ -281,7 +281,9 @@ export async function revisarEspacio(page) {
         if (s.display === 'none' || s.visibility === 'hidden') return;
         if (/^(BUTTON|INPUT|SELECT|TEXTAREA|IMG|SVG|A)$/i.test(n.tagName) || n.getAttribute('role') === 'img') return suma(n.getBoundingClientRect());
         // Una caja con borde o con fondo ocupa su ancho entero, esté llena o no.
-        if (parseFloat(s.borderTopWidth) > 0 || parseFloat(s.borderBottomWidth) > 0) return suma(n.getBoundingClientRect());
+        // **Salvo `display: contents`** (2026-12-03): no tiene caja, aunque su
+        // borde siga escrito (`MarcoVer` en el computador): se mira lo de adentro.
+        if (s.display !== 'contents' && (parseFloat(s.borderTopWidth) > 0 || parseFloat(s.borderBottomWidth) > 0)) return suma(n.getBoundingClientRect());
         for (const h of n.childNodes) camina(h);
       };
       camina(el);

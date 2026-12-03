@@ -28,6 +28,10 @@ import { lineasDe, personasDe, folioDe, type Presupuesto, type LineaPresupuesto 
 import { aCSV } from '@/lib/csv';
 import { ocupaLugar, faltaCobrar, estaAbonada, enPesos } from '@/lib/ocupacion';
 import { Aviso, VOLVER_CALENDARIO } from './CalendarView';
+import { AL_CALENDARIO, vueltaDesde, type Vuelta } from '@/lib/volver';
+
+/** La vuelta de la página del día cuando se pasa de un día a otro (`vueltaDesde()`). */
+const VOLVER_DIA = 'blp-volver-dia';
 import ReservaForm from './ReservaForm';
 import Dialogo from './Dialogo';
 import { PieCorreccion } from './Correccion';
@@ -43,6 +47,8 @@ import { pendientesDeAprobar, pendientesDePago, pendientesDeDescuentoVisto, junt
 import { personasEnLaMesa, cuantosAgregados, opcionesParaAgregar, mesasDelDia, partesMarcaMesa, resumenAgregados, pesosCL } from '@/lib/mesa';
 import { partesMarca, firmaPago } from '@/lib/plata';
 import { leerCobroLocal, fraseCobro } from '@/lib/cobroLocal';
+import FiltroOrigen from './FiltroOrigen';
+import MarcoVer from './MarcoVer';
 import { QUE_RESERVAS, origenDeReserva, type Tipo } from '@/lib/estadisticas';
 
 /** La palabra del filtro de origen: *🛒 Shopify*, *✍ A mano*, *🤝 Cotización*. */
@@ -234,12 +240,31 @@ export default function DayView(
   const [asisError, setAsisError] = useState('');
   // *← Calendario* vuelve a la semana o al mes que se estaba mirando
   // (2026-11-24): lo anota el calendario al cambiar de periodo.
-  const [volverA, setVolverA] = useState('/');
+  //
+  // **Y a donde se venía, con su nombre** (2026-12-03, lo pidió el cliente:
+  // *"repensar cuándo vuelvo a turnos, cuándo vuelvo a reservas, o cuándo debo
+  // terminar de nuevo en mi panel"*): llegando desde Mi panel, Turnos, la
+  // Recepción… el botón dice *← Mi panel*, *← Turnos*, *← Recepción* y vuelve
+  // ahí (`vueltaDesde()`). De un día a otro se conserva la de antes; desde el
+  // calendario o escribiendo la dirección, *← Calendario*.
+  const [volver, setVolver] = useState<Vuelta>(AL_CALENDARIO);
   useEffect(() => {
+    let cal = AL_CALENDARIO;
     try {
       const a = sessionStorage.getItem(VOLVER_CALENDARIO);
-      if (a && a.startsWith('/?ver=')) setVolverA(a);
+      if (a && a.startsWith('/reservas?ver=')) cal = { ...AL_CALENDARIO, href: a };
     } catch { /* sin sessionStorage, vuelve a lo que viene */ }
+    let v: Vuelta = cal;
+    try {
+      const desde = vueltaDesde(document.referrer, window.location.origin, '/dia/');
+      if (desde === 'misma') {
+        const guardada = JSON.parse(sessionStorage.getItem(VOLVER_DIA) ?? 'null') as Vuelta | null;
+        if (guardada?.href?.startsWith('/') && !guardada.href.startsWith('//') && guardada.texto) v = guardada;
+      } else if (desde) v = desde;
+      if (v === cal) sessionStorage.removeItem(VOLVER_DIA);
+      else sessionStorage.setItem(VOLVER_DIA, JSON.stringify(v));
+    } catch { /* sin sessionStorage, al calendario */ }
+    setVolver(v);
   }, []);
   /** El cupo de este día, para el bloque de sobrecupo (2026-11-12). */
   const [cupoDia, setCupoDia] = useState<CupoDelDia | null>(null);
@@ -1252,8 +1277,8 @@ export default function DayView(
                 foto: *"lo mismo aún con los botones orientadores como
                 calendario"*): `BOTON_VISTA`, el de *← Volver* de Cotizaciones y
                 Estadísticas. Es por donde se sale de esta página. */}
-            <a href={volverA} className={`tecla ${BOTON_VISTA} !px-4`}>
-              ← Calendario
+            <a href={volver.href} className={`tecla ${BOTON_VISTA} !px-4`} data-volver>
+              {volver.texto}
             </a>
             <h1 className="mt-3 text-xl font-bold uppercase tracking-wide lg:mt-0 lg:text-lg">
               {enPalabras(fecha)}<Ayuda tema="dia" />
@@ -1764,48 +1789,53 @@ export default function DayView(
           *Agregar reserva*, y dos rellenos es no tener ninguno. */}
       {/* **Reservas, con su banda** (2026-12-02, regla *cada sección, su color*). */}
       <BandaGrupo tono="oro" icono="📋" titulo="Reservas del día" cuantos={delDia.length} className="mt-4 rounded-xl" />
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        {(['todas','pagadas','abonadas','sinPagar'] as Filtro[]).map((f) => (
-          <button key={f} onClick={() => setFiltro(f)}
-            aria-pressed={filtro === f}
-            className={`boton rounded-full ${filtro === f
-              ? 'border-oro bg-oro/15 font-semibold text-oro' : ''}`}>
-            {{ todas: 'Todas', pagadas: 'Pagadas', abonadas: 'Abonadas', sinPagar: 'Sin pagar' }[f]}
-          </button>
-        ))}
-        {/* **Mías** (2026-11-12, lo pidió el cliente): de un toque, solo las
-            que anotó o vendió esta cuenta. Se suma al filtro del pago. */}
-        <BotonMias cuantas={cuantasMias} elegido={soloMias} onClick={() => setSoloMias((v) => !v)} />
-        {/* **De dónde viene** (2026-11-23): los mismos nombres de Estadísticas
-            (`QUE_RESERVAS`). Como *Mías*, se aprieta para filtrar y otra vez
-            para soltar, con cuántas hay; el que no tiene ninguna, apagado. */}
-        <span role="group" aria-label="De dónde viene" className="flex flex-wrap items-center gap-2 lg:border-l-2 lg:border-hueso/15 lg:pl-2">
-          {QUE_RESERVAS.filter(([k]) => k !== 'todo').map(([k, t]) => {
-            const n = delDia.filter((r) => dondeViene(r) === k).length;
-            const elegido = deDonde === k;
-            return (
-              <button key={k} type="button" aria-pressed={elegido} disabled={!n && !elegido}
-                onClick={() => setDeDonde(elegido ? '' : k as Exclude<Tipo, 'todo'>)}
-                className={`boton rounded-full disabled:opacity-40 ${elegido ? 'border-oro bg-oro/15 font-semibold text-oro' : ''}`}>
-                {t} <span className="tabular-nums text-hueso/65">{n}</span>
+      {/* **En el celular, cada nivel en su lugar** (2026-12-03, regla del
+          cliente: *"no puede ser así un bloque de datos que solo te complica
+          la vista"*): *Agregar reserva* arriba, a todo el ancho; los filtros
+          juntos en su marco (`MarcoVer`), cada fila con su nombre y
+          repartiendo el ancho; *Exportar CSV*, que casi no se usa, chico al
+          final. En el computador, la misma fila de siempre. */}
+      <div className="mt-2 flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
+        <MarcoVer titulo="Filtrar" className="order-2 lg:order-none">
+          <span className="px-1 text-[13px] text-hueso/70 lg:hidden">Pago</span>
+          <div className="grid grid-cols-4 gap-1.5 lg:contents">
+            {(['todas','pagadas','abonadas','sinPagar'] as Filtro[]).map((f) => (
+              <button key={f} onClick={() => setFiltro(f)}
+                aria-pressed={filtro === f}
+                className={`boton letra-angosta !px-1 rounded-full lg:!px-3 ${filtro === f
+                  ? '!border-oro !bg-oro/25 font-semibold !text-oro' : ''}`}>
+                {{ todas: 'Todas', pagadas: 'Pagadas', abonadas: 'Abonadas', sinPagar: 'Sin pagar' }[f]}
               </button>
-            );
-          })}
-        </span>
-        <span className="flex-1" />
+            ))}
+          </div>
+          {/* **Mías** (2026-11-12, lo pidió el cliente): de un toque, solo las
+              que anotó o vendió esta cuenta. Se suma al filtro del pago. */}
+          <div className="flex flex-col [&>button]:w-full lg:contents lg:[&>button]:w-auto">
+            <BotonMias cuantas={cuantasMias} elegido={soloMias} onClick={() => setSoloMias((v) => !v)} />
+          </div>
+          <span className="px-1 text-[13px] text-hueso/70 lg:hidden">De dónde viene</span>
+          {/* **De dónde viene** (2026-11-23): los mismos nombres de Estadísticas
+              (`QUE_RESERVAS`). Como *Mías*, se aprieta para filtrar y otra vez
+              para soltar, con cuántas hay; el que no tiene ninguna, apagado. */}
+          <FiltroOrigen className="lg:border-l-2 lg:border-hueso/15 lg:pl-2"
+            cuentas={Object.fromEntries((['shopify', 'mano', 'cotizacion'] as const).map((k) => [k, delDia.filter((r) => dondeViene(r) === k).length]))}
+            elegido={deDonde} onElegir={setDeDonde} />
+        </MarcoVer>
+        <span className="hidden flex-1 lg:order-none lg:block" />
         {/* **Del tamaño de los demás botones de la página, por lo menos**
             (2026-12-01, lo pidió el cliente con una foto: *Agregar reserva* se
-            veía más chico que *Planificar equipo*): 44px y letra de 15px. */}
-        <button onClick={exportar} className="boton !min-h-[44px] !px-4 !text-[15px]">Exportar CSV</button>
+            veía más chico que *Planificar equipo*): 44px y letra de 15px. En el
+            celular, chico y al final. */}
+        <button onClick={exportar} className="boton order-3 self-start lg:order-none lg:!min-h-[44px] lg:!px-4 lg:!text-[15px]">Exportar CSV</button>
         {conAnotar ? (
           <button onClick={() => { setEditando(null); setCreando(true); }}
             disabled={diaCerrado && !puedeCorregir}
-            className="boton boton-relleno !min-h-[44px] !px-5 !text-[16px] !font-bold">
+            className="boton boton-relleno order-1 !min-h-[48px] !px-5 !text-[16px] !font-bold lg:order-none lg:!min-h-[44px]">
             Agregar reserva
           </button>
         ) : conReservas && conPresupuestos && (
           // El vendedor cotiza este día; la reserva nace al ganarla.
-          <a href={`/presupuestos?cotizar=${fecha}`} className="tecla boton boton-relleno">
+          <a href={`/presupuestos?cotizar=${fecha}`} className="tecla boton boton-relleno order-1 lg:order-none">
             + Cotizar este día
           </a>
         )}

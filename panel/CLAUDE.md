@@ -16,6 +16,50 @@ revisan antes de cada cambio en esta carpeta.
   lo que se usa seguido; 40px en el celular, 2026-11-21), letra de 13px o más donde hay un dato, se
   distingue por forma y no solo por color, un solo botón relleno por vista,
   y tres tamaños: hito, acción y secundario.
+- **En el celular, contraste de verdad y nada que haya que adivinar** (regla
+  del cliente, 2026-12-03: *"todo debe tener en el celular más contraste, los
+  sub botones de filtros son difíciles de identificar, ser más rígido en los
+  temas amigabilidad e intuitividad"*). Se revisa con la misma vara que lo que
+  se aprieta, pero a 393px y al sol:
+  - **Un filtro o un botón secundario se ve como botón**: borde de 2px que se
+    note (no `/15` ni `/20`), letra a `/80` o más, y **el elegido relleno** de
+    su color, con ✓ o anillo: elegido y no elegido se distinguen sin leer.
+  - **Una fila de filtros o de botones hermanos va en una fila**: si no cabe,
+    cede el número o una palabra, o los botones se reparten el ancho; nunca uno
+    solo bajando al renglón de abajo.
+  - **Lo que se usa en terreno no esconde nada**: un toque abre lo que hay que
+    ver, sin pasos ni menús de más. En la duda, gana lo que se entiende sin
+    capacitación.
+  - **Cada nivel en su lugar, no un bloque** (2026-12-03, lo pidió el cliente
+    con una foto del calendario: *"botones que funcionan para distintas
+    funciones y distintos niveles de filtración, pero están todos juntos como
+    en un bloque… no puede ser así un bloque de datos que solo te complica la
+    vista"*). Arriba de una pantalla del celular, **la acción, la vista y los
+    filtros, y la información son tres cosas distintas y se ven distintas**: la
+    acción principal grande; las vistas y los filtros juntos en su propio marco,
+    con su nombre y más chicos que una acción; y lo informativo (*al día*, el
+    rango, un link) en una línea chica o en su `?`. Lo que se usa poco se pliega.
+  - **Marcos presentes y fondos con color** (2026-12-03): en el celular el
+    borde de una sección va pleno y su fondo con su color de verdad, no un
+    tinte que casi no se ve; y el menú va en *☰
+    Menú*, por secciones, siempre en el extremo izquierdo (regla del cliente,
+    2026-12-03): en el celular desde 5 páginas y en el computador desde 12;
+    con menos, las pastillas.
+  - **Letra de juego en línea, no de 1985** (2026-12-03, lo pidió el cliente:
+    *"el cambio es muy tímido… mucha superficie beige blanca e informaciones en
+    tipografías muy chicas… se tiene que ver como se ven hoy los juegos en
+    línea: lees cualquier botón súper cómodo, se ordenan correctamente, se usan
+    los espacios para información, se dejan los espacios entre informaciones,
+    entre secciones"*, y *"que no se vea como uno de estos videojuegos
+    antiquísimos del 1985, donde solo viste palabras grandes y tampoco
+    entendiste nada"*). En el celular la letra va **dos puntos más grande que
+    en el computador** (13→15, 14→16, 15→17, botones a 16 en semi negrita), el
+    margen de la página es de 12px y **lo que es una línea de datos se
+    compacta en una línea** (un día plegado: fecha, estado y gente juntos). Más
+    grande no es más grande sin pensar: la jerarquía, el aire entre secciones
+    y la información siguen mandando.
+  - Antes de cerrar un cambio, **una captura del celular** de cada pantalla
+    que toca, mirada con esta vara.
 - **Se juega como un videojuego, y cada sección tiene su color** (regla del
   cliente, 2026-12-02: *"distinga las distintas secciones más por colores y
   contrastes… no te debería tener que decir esto"*, y la aclaró el mismo día:
@@ -301,6 +345,154 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## En el celular: los días plegados, los filtros en una fila y más contraste (2026-12-03)
+
+Lo marcó el cliente con dos fotos del celular: *"los filtros Shopify, mano, etc.
+se ordenan en 2 filas… haz revisión completa en el sitio por celular si estas
+cosas pasan en otros lados también"*; *"para el celular es mejor que… estén
+colapsados los días desde el inicio y simplemente al cliquear se abre"*; y
+*"todo debe tener en el celular más contraste, los sub botones de filtros son
+difíciles de identificar… sumarlo como regla"* (la regla está arriba, en las
+reglas fijas). Eligió, con alternativas, que un toque abra **solo ese día** y
+que valga en **las tres vistas**.
+
+- **El calendario de Reservas, bajo 1024px**: cada día es una línea
+  (`DiaCompacto`, con su estado, la barra y la gente); un toque abre su tarjeta
+  entera (`TarjetaDia`) ahí mismo, y ***▴ Plegar el día*** la cierra. En *Lo que
+  viene*, *Semana* y *Mes*. *+ Ampliar / − Achicar* de las semanas lejanas
+  queda solo en el computador, que no cambia. La frase de arriba dice *Toca un
+  día para abrirlo*.
+- **`FiltroOrigen`**, una pieza para *🛒 Shopify · ✍ A mano · 🤝 Cotización*
+  (antes copiada en el calendario y la página del día): en el celular los tres
+  se reparten el ancho, con el número bajo el nombre; el elegido, relleno.
+- **Más contraste en el celular** (`globals.css`): bajo 1024px `.boton` lleva
+  borde de 2px al 45% y letra al 92%, y uno apretado (`aria-pressed`) va con
+  borde dorado y relleno dorado suave. Lo que una pantalla pinta con sus clases
+  sigue mandando. El computador no cambia.
+- **Filas que dejaban un botón suelto abajo**, repartidas: los botones de
+  arriba del calendario (*Agregar reserva* a todo el ancho; *Agregar fecha* y
+  *Estadísticas* lado a lado), *Tarea · Aviso · Nota para mí* y las pestañas de
+  *Mi panel* (de a dos), los accesos a los pendientes y *💰 Mis ventas* (cada
+  uno a todo el ancho) y *Catálogo · Promociones · Otras empresas* en
+  *Productos*.
+- **Cada nivel en su lugar, arriba de cada pantalla** (el mismo día, con otra
+  foto del calendario; eligió *tres zonas* y llevarlo a las demás pantallas en
+  el mismo PR). En el celular: **arriba la acción** (*🔔 Pendientes* y el botón
+  relleno a todo el ancho), **en el medio un marco con nombre**
+  (`MarcoVer`: *Ver*, *Filtrar*, *Buscar y filtrar*) con el periodo y los
+  filtros, cada fila repartiendo el ancho, y **abajo lo informativo y lo que se
+  usa poco**, chico (*Al día ↻*, el rango, *+ Agregar fecha*, *📊
+  Estadísticas*, *Exportar CSV*). En el calendario de Reservas, la página del
+  día, Cotizaciones y Clientes. `MarcoVer` usa `lg:contents`: en el computador
+  no existe y todo queda en su fila, como estaba. En Cotizaciones la fila del
+  computador es otra (`hidden lg:contents`) y el celular tiene la suya, con los
+  mismos botones. *Mi panel* ya iba así.
+- **El menú ☰ en el celular** (el mismo día: *"para los roles que tengan más
+  que 4 botones de menú, se debería poner el típico botón de menú, las 3
+  filas"*). **Pasó a ser el ☰ Menú por secciones, también en el computador**:
+  ver "El ☰ Menú por secciones", abajo.
+- **Marcos y fondos más presentes en el celular** (*"jugar un poco más con los
+  marcos… más marcados, contraste, y jugar un poco más con los colores de
+  fondo"*): bajo 1024px `marcoGrupo(tono)` lleva el borde pleno y el fondo de
+  su color al doble (de 5–8% a 12–15%); el marco de una tarjeta
+  (`marcoTarjeta`), más oscuro; la caja de cada semana (`BandaSeccion`), borde
+  de 2px en su color y un fondo suave; y el marco *Ver* (`MarcoVer`), dorado.
+  Todo con `max-lg:`: el computador queda igual.
+- **La letra, dos puntos más grande en el celular** (el mismo día: *"el
+  cambio es muy tímido… agrandar las letras"*, y *"que no se vea como uno de
+  estos videojuegos antiquísimos del 1985"*). En `globals.css`, bajo 1024px:
+  `text-[11px]`→13, `text-xs`/`[12px]`→14, `[13px]`→15, `text-sm`/`[14px]`→16,
+  `[15px]`→17, `text-base`/`[16px]`→18, y `.boton` a 16px en semi negrita con
+  44px de alto. El margen de la página baja a 12px (`px-3`). **Un día plegado
+  del calendario va en una línea**: fecha, estado y gente (`DiaCompacto`,
+  `PuntoDia enLinea="siempre"`). Lo que con la letra nueva se salía de lado
+  se acomodó: `FiltroOrigen` (el número bajo el nombre), los botones de
+  Estadísticas y la barra fija de la Recepción. El computador no cambia.
+- ***Compartir*** (el mismo día: *"donde dice mandar o mandar de nuevo, ponle
+  compartir. Y con el diseño típico de un botón compartir"*): el botón del paso
+  Envío de cotizar dice *Compartir*, con el ícono de la caja y la flecha
+  (`IconoCompartir`).
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: el `?` del calendario.
+
+## El ☰ Menú por secciones, en el computador y el celular (2026-12-03)
+
+Lo pidió el cliente: *"necesitamos el botón menú también para el computador…
+secciones, pero no que tenga que apretar otro botón, sino se me muestran
+operaciones… registros… pagos… de forma videojuego amigable y importante
+revisarlo bien para computador y celular"*. Eligió, con alternativas, **cinco
+secciones con *Mi panel* aparte** y que ***☰ Menú* abra un panel** con todas a
+la vista.
+
+- **Las secciones** (`SECCIONES_MENU` y `seccion` en `lib/paginas.ts`), cada
+  una con su color: **🍽 Operación** (celeste: Reservas, Recepción, Turnos,
+  Extras, Caja) · **🤝 Ventas** (rosado: Cotizaciones, Clientes, Productos) ·
+  **👥 Registros** (morado: Equipo, Vendedores, Firmas) · **💵 Pagos e
+  informe** (verde: Informe) · **⚙ Configuración** (añil: Configuración,
+  Cuentas, Bitácora). Cada cuenta ve solo sus páginas; una sección vacía no
+  se dibuja. Una página nueva lleva su `seccion`.
+- **La barra**: ***☰ MENÚ*** **siempre en el extremo izquierdo**, relleno
+  dorado con las tres líneas (lo pidió el cliente: *"el menú debe quedar
+  siempre al lado más izquierda y simplemente con las 3 líneas típicas, bien
+  identificable, bien marcado"*), y ***🏠 Mi panel*** a su lado. En el
+  computador sigue *Reservas* (la marca); en el celular la marca no va, para
+  que quepan los dos y el tema.
+- **Cuándo va el ☰ y cuándo las pastillas** (regla del cliente, el mismo día):
+  en el celular, con **5 páginas o más** (*"celular desde 5 botón menú"*); en
+  el computador, con **12 o más** (primero dijo 7, y al saber que a 1280 y
+  1262px caben 14 pastillas en una fila eligió *"desde 12"*). Con menos, las
+  pastillas sueltas de siempre. Hoy: la anfitriona (2) con pastillas en los
+  dos; el vendedor (5), el encargado de turno (7) y operaciones (11) con ☰ en
+  el celular y pastillas en el computador; pagos, gerencia (14) y el
+  administrador (15) con ☰ en los dos.
+- **El panel** (`SeccionesMenu` de `Nav.tsx`): se abre encima de la página,
+  con lo de atrás oscurecido. En el computador, las secciones lado a lado
+  (392px de alto para el administrador); en el celular, una debajo de la otra
+  con los botones de a dos, y al pie *Ver como*, *Ayuda*, *Coméntame* y
+  *Salir* (en el computador siguen en la barra). **En el celular no es una
+  ventana encima: baja desde el botón ☰**, entero y sin barra de
+  desplazamiento propia, y empuja la página hacia abajo (`menu-baja` en
+  `globals.css`; lo pidió el cliente el mismo día: *"que salga íntegramente,
+  que no sea otro pop-up, sino… como un slide… desde este punto del botón"*).
+  Un toque en una página lleva;
+  la actual va rellena con ✓. **Se cierra** con ✕ *Cerrar*, con el mismo
+  botón, con Escape o tocando fuera.
+- **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: ninguna
+  describe la barra.
+
+## A dónde se entra y a dónde se vuelve (2026-12-03)
+
+Lo pidió el cliente: *"mi panel… debería ser… la página principal… cuando uno
+entra, deberías ver tu panel. Pero después, para flujos que vienen de otros
+momentos, repensar cuándo vuelvo a turnos, cuándo vuelvo a reservas, o cuándo
+debo terminar de nuevo en mi panel"*. Se revisó cada entrada y cada vuelta, y
+eligió, con alternativas: **Mi panel es la dirección principal** y ***← Volver*
+lleva a donde se venía, con su nombre**.
+
+- **`/` ya no es el calendario: manda a la pantalla de entrada de cada cuenta**
+  (`app/page.tsx`, `pantallaDeEntrada()` en `lib/volver.ts`): *Mi panel* para
+  quien lo tiene; la anfitriona, la Recepción. Así caen en el mismo lugar
+  escribir la clave, **abrir el panel con la sesión ya abierta** (que caía en
+  Reservas), el logo, *Ver como*, pasar a la otra empresa y *No, ir a mi panel*
+  de la ayuda (que decía *mi panel* y llevaba a Reservas).
+- **El calendario de Reservas vive en `/reservas`** (el botón del menú, la vuelta
+  del día, Estadísticas, los accesos de Mi panel, las misiones). **Un link viejo
+  con consulta** (`/?ver=mes&en=…`, `/?pendientes=1`, `/?casillero=…`) va a
+  `/reservas` con la misma. Se fueron del middleware los dos casos de quien no
+  veía el calendario: lo decide la portada.
+- **La página de un día vuelve a donde se venía** (`vueltaDesde()`): por la
+  página anterior (`document.referrer`), solo si es del mismo panel, el botón
+  dice ***← Mi panel***, ***← Turnos***, ***← Extras***, ***← Equipo***, ***←
+  Recepción***, ***← Cotizaciones***, ***← Clientes***, ***← Informe***, ***←
+  Caja*** o ***← Estadísticas***. De un día a otro se conserva la de antes
+  (`blp-volver-dia`, en `sessionStorage`); desde el calendario o escribiendo la
+  dirección, ***← Calendario***, a la semana o al mes que se miraba, como antes.
+  Nunca se navega a la dirección anterior tal cual: solo a la pantalla que nombra.
+- **Lo demás no cambia**: las ventanas se cierran donde se abrieron, y
+  *← Volver* de Cotizaciones y Estadísticas sigue igual.
+- **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: el `?` de *Mi
+  panel* y el del día. **Pruebas**: las rutas del calendario en
+  `ventanas.mjs` y `capturas-ayuda.mjs` pasaron a `/reservas`.
+
 ## Importar colaboradores desde un Excel (2026-12-03)
 
 Lo pidió el cliente con el Excel de los jinetes del show ecuestre (12 personas,
@@ -385,6 +577,13 @@ mensaje/tarea"*.
 - **Lo pagado es solo lo de comisión**, en la pestaña y desde ahora también en
   el link personal (antes el link contaba cualquier pago a ese nombre): lo mismo
   que cuenta *Vendedores*.
+- **El acceso, en la fila de los pendientes** (el mismo día, lo pidió el
+  cliente con una foto: *"tiene que estar en un lugar más destacado"*; eligió
+  con alternativas *"en la misma fila de pendientes"*): ***💰 Mis ventas →***,
+  un botón rosado del mismo tamaño que *🔔 Pendientes de Reservas · de
+  Cotizaciones* (`BOTON_PENDIENTES`), al lado de ellos. Abre la pestaña y baja
+  hasta ella; apretado queda relleno. **Ya no va entre las pestañas**, para no
+  estar dos veces.
 - **Los pendientes van arriba**: *🔔 Pendientes de Reservas · de Cotizaciones*
   (y, para pagos, los casilleros de por pagar) quedan bajo la banda de *Mi
   panel*, y la caja *Escribir* debajo, antes de las pestañas.

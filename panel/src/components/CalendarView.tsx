@@ -19,6 +19,8 @@ import type { FechaHabil, Ocupacion, Reserva } from '@/lib/tipos';
 import ReservaForm from './ReservaForm';
 import DiaEditor from './DiaEditor';
 import TarjetaDia from './TarjetaDia';
+import FiltroOrigen from './FiltroOrigen';
+import MarcoVer from './MarcoVer';
 import DiaCompacto from './DiaCompacto';
 import CotizadoDelDia from './CotizadoDelDia';
 import type { FilaCotizada } from '@/lib/cotizadoDelDia';
@@ -69,7 +71,7 @@ const TONO: Record<Tono, string> = {
  * *Lo que viene* —desde hoy, los días de Configuración, como siempre—, una
  * *Semana* o un *Mes*, con ◀ ▶ hacia atrás y hacia adelante. Es la pieza del
  * periodo de las otras pantallas (`ElegirPeriodo`). Va en la dirección
- * (`/?ver=mes&en=2026-10`), así que *← Calendario* de la página del día
+ * (`/reservas?ver=mes&en=2026-10`), así que *← Calendario* de la página del día
  * vuelve al mismo periodo.
  */
 /** La clave de la página del día para volver al mismo periodo (`DayView`). */
@@ -83,7 +85,7 @@ function periodoDeLaDireccion(): Periodo {
   if (q.get('ver') === 'mes' && /^\d{4}-\d{2}$/.test(en)) return { modo: 'mes', en };
   return LO_QUE_VIENE;
 }
-const direccionDe = (p: Periodo) => (p.modo === 'viene' ? '/' : `/?ver=${p.modo}&en=${p.en}`);
+const direccionDe = (p: Periodo) => (p.modo === 'viene' ? '/reservas' : `/reservas?ver=${p.modo}&en=${p.en}`);
 
 export default function CalendarView({ rol, usuario = '', gerencia = false }: {
   rol: string; usuario?: string; gerencia?: boolean;
@@ -156,6 +158,27 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
    * Ver `DiaCompacto`.
    */
   const [abiertas, setAbiertas] = useState<Set<string>>(() => new Set());
+  /**
+   * **En el celular, cada día parte plegado** (2026-12-03, lo pidió el
+   * cliente: *"para el celular es mejor que… estén colapsados los días desde
+   * el inicio y simplemente al cliquear se abre. En computador está bien como
+   * está"*; eligió que un toque abra **solo ese día**, en las tres vistas).
+   * Bajo 1024px cada día es una línea (`DiaCompacto`) y abre su tarjeta
+   * entera ahí mismo; en el computador, como siempre.
+   */
+  const [celular, setCelular] = useState(false);
+  const [diasAbiertos, setDiasAbiertos] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    const m = window.matchMedia('(max-width: 1023px)');
+    const ver = () => setCelular(m.matches);
+    ver(); m.addEventListener('change', ver);
+    return () => m.removeEventListener('change', ver);
+  }, []);
+  const alternarDia = (fecha: string) => setDiasAbiertos((antes) => {
+    const otro = new Set(antes);
+    if (otro.has(fecha)) otro.delete(fecha); else otro.add(fecha);
+    return otro;
+  });
   /**
    * Lo que el CRM del socio tiene, por fecha, **sin lo que ya está anotado**.
    *
@@ -236,7 +259,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
   const [tareasMias, setTareasMias] = useState({ total: 0, atrasadas: 0 });
   /** Lo que cuentan los casilleros de pagos, para el número de *🔔 Pendientes*. */
   const [cuentaPagos, setCuentaPagos] = useState({ n: 0, rojo: false });
-  /** `/?pendientes=1` (desde *Mi panel*) o `?casillero=…` llegan con *Pendientes* abierto. */
+  /** `/reservas?pendientes=1` (desde *Mi panel*) o `?casillero=…` llegan con *Pendientes* abierto. */
   const [abrirPendientes] = useState(() => typeof window !== 'undefined'
     && /[?&](pendientes|casillero)=/.test(window.location.search));
   const [comentariosMios, setComentariosMios] = useState({ nuevos: 0, respuestas: 0 });
@@ -477,8 +500,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
       {/* **En el computador, *Al día* va en la fila de los botones**
           (2026-11-21, el computador más compacto: eran tres filas —esta, la
           frase y los botones— antes de la primera semana). En el celular
-          sigue acá, en su fila. */}
-      <div className="lg:hidden"><BarraAlDia {...alDia} /></div>
+          sigue acá, en su fila. **Desde el 2026-12-03 baja a la línea de
+          información, abajo** (regla *cada nivel en su lugar*). */}
       {/* Quien sube el cupo lo ve en la bandeja, con *Ampliar* de un toque;
           los demás roles, el aviso de siempre. */}
       {!conCupo && <AvisoSobrecupo dias={sobrecupo} />}
@@ -523,25 +546,16 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
       </BotonPendientes>
       </div>
       {conAvisos && <AvisosRecepcion reservas={reservas} />}
-      {/* En el computador la frase no va: *toca un día* lo dice el `?`, y el
-          rango con su enlace pasa a la fila de los botones. */}
-      <p className="text-hueso/60 text-sm mb-6 lg:hidden">
-        Toca un día para ver quiénes vienen.{' '}
-        {periodo.modo === 'viene' && <>
-          {dias.length > 0 && (
-            <span className="text-hueso/40">
-              {dias.length} días, hasta {enPalabras(dias[dias.length - 1].fecha)}.{' '}
-            </span>
-          )}
-          <a href="/config" className="text-oro hover:underline">Cambiar el rango</a>.
-        </>}
-      </p>
 
       {/* También está en la vista de cada día, pero ahí hay que entrar
           primero. Una reserva que llega por teléfono se anota sin saber
           todavía de qué día es: la fecha se elige en el formulario. */}
+      {/* **En el celular, los botones se reparten el ancho** (2026-12-03, regla
+          *contraste de verdad y nada que adivinar*): *Agregar reserva* a todo
+          el ancho y los otros dos lado a lado, en vez de *Estadísticas* solo
+          en el renglón de abajo. */}
       <div className="mb-6 lg:mb-3">
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3 [&>*:first-child]:w-full lg:[&>*:first-child]:w-auto">
         {puede(rol as Rol, 'anotar') ? (
           <button onClick={() => setCreando(true)}
             className="boton boton-relleno min-h-[48px] text-[15px] lg:min-h-[44px]">
@@ -559,15 +573,17 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             </span>
           </span>
         )}
+        {/* En el celular, *Agregar fecha* y *Estadísticas* van abajo, en la
+            línea de información (regla *cada nivel en su lugar*). */}
         {conDias && (
           <button onClick={() => setAgregandoFecha(true)}
-            className="boton">
+            className="boton hidden lg:inline-flex">
             Agregar fecha
           </button>
         )}
         {/* **Las estadísticas** (2026-11-19): operaciones hacia arriba, solo mirar. */}
         {puedeVer(rol as Rol, 'estadisticas', gerencia) && (
-          <a href="/estadisticas" className="tecla boton inline-flex items-center">📊 Estadísticas</a>
+          <a href="/estadisticas" className="tecla boton hidden items-center lg:inline-flex">📊 Estadísticas</a>
         )}
         {/* **En el computador, *Al día* a la derecha de los botones**
             (2026-11-24): con el marco del periodo, en la fila de los filtros
@@ -582,22 +598,13 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             los botones no cabían todos. */}
         <div className="mt-3 flex flex-wrap items-center gap-2 lg:mt-2">
           {/* **El periodo** (2026-11-24): *Lo que viene* como siempre, o una
-              semana o un mes, pasados o por venir, con ◀ ▶. */}
-          <ElegirPeriodo modos={MODOS_CALENDARIO} modo={periodo.modo} onModo={elegirModo}
-            titulo={tituloPeriodo} onMover={moverPeriodo} />
-          <span role="group" aria-label="De dónde viene" className="flex flex-wrap items-center gap-2">
-            {QUE_RESERVAS.filter(([k]) => k !== 'todo').map(([k, t]) => {
-              const n = porOrigen[k] ?? 0;
-              const elegido = deDonde === k;
-              return (
-                <button key={k} type="button" aria-pressed={elegido} disabled={!n && !elegido}
-                  onClick={() => setDeDonde(elegido ? '' : k as Exclude<Tipo, 'todo'>)}
-                  className={`boton rounded-full disabled:opacity-40 ${elegido ? 'border-oro bg-oro/15 font-semibold text-oro' : ''}`}>
-                  {t} <span className="tabular-nums text-hueso/65">{n}</span>
-                </button>
-              );
-            })}
-          </span>
+              semana o un mes, pasados o por venir, con ◀ ▶. En el celular, con
+              los filtros en el marco *Ver* (`MarcoVer`). */}
+          <MarcoVer className="w-full">
+            <ElegirPeriodo modos={MODOS_CALENDARIO} modo={periodo.modo} onModo={elegirModo}
+              titulo={tituloPeriodo} onMover={moverPeriodo} />
+            <FiltroOrigen cuentas={porOrigen} elegido={deDonde} onElegir={setDeDonde} />
+          </MarcoVer>
           <span className="hidden flex-1 lg:block" />
           {/* Solo en el computador: el rango y *Al día*, a la derecha de los filtros. */}
           {periodo.modo === 'viene' && (
@@ -607,6 +614,25 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             </p>
           )}
         </div>
+      </div>
+
+      {/* **La línea de información, en el celular** (2026-12-03, regla *cada
+          nivel en su lugar*): *Al día* con su ↻, el rango y los botones que se
+          usan poco, chicos y juntos, debajo del marco *Ver*. */}
+      <div className="mb-4 flex flex-col gap-2 border-t border-hueso/15 pt-2 text-[14px] text-hueso/70 lg:hidden">
+        <BarraAlDia {...alDia} className="" />
+        {periodo.modo === 'viene' && dias.length > 0 && (
+          <p>{dias.length} días, hasta {enPalabras(dias[dias.length - 1].fecha)}.{' '}
+            <a href="/config" className="text-oro underline">Cambiar el rango</a></p>
+        )}
+        {(conDias || puedeVer(rol as Rol, 'estadisticas', gerencia)) && (
+          <div className="flex flex-wrap gap-2">
+            {conDias && <button onClick={() => setAgregandoFecha(true)} className="boton">+ Agregar fecha</button>}
+            {puedeVer(rol as Rol, 'estadisticas', gerencia) && (
+              <a href="/estadisticas" className="tecla boton inline-flex items-center">📊 Estadísticas</a>
+            )}
+          </div>
+        )}
       </div>
 
       {avisoPlanilla && (
@@ -717,7 +743,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
         // mira poco y a 90 días las tarjetas completas hacían perder la
         // orientación a fuerza de scroll.
         // Una semana o un mes se ven completos: son pocas semanas, y es lo que se vino a mirar.
-        const lejana = periodo.modo === 'viene' && i >= 2;
+        const lejana = !celular && periodo.modo === 'viene' && i >= 2;
         const chica = lejana && !abiertas.has(semana);
         const alternar = () => setAbiertas((antes) => {
           const otra = new Set(antes);
@@ -774,7 +800,33 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
                 </button>
               )}
             </div>
-            {chica ? (
+            {celular ? (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {deLaSemana.map((d) => diasAbiertos.has(d.fecha) ? (
+                  <div key={d.fecha} className="flex flex-col gap-1">
+                    <TarjetaDia d={verDia(d)} clima={pronostico.get(d.fecha)} de={deDonde}
+                      delSocio={delSocio[d.fecha]}
+                      conEquipo={conEquipo} conDias={conDias}
+                      cambio={marcas.delta[d.fecha] ? { delta: marcas.delta[d.fecha], desde: marcas.desde } : undefined}
+                      resumen={equipo
+                        ? resumenEquipo(equipo.turnos, equipo.puestos, d.fecha, d.tomadas)
+                        : null}
+                      cotizadoAbierto={verCotizado === d.fecha}
+                      onCotizado={cotizado[d.fecha]?.length ? () => setVerCotizado((v) => (v === d.fecha ? '' : d.fecha)) : undefined}
+                      onEditar={() => setEditando(d)}
+                      onPlanificar={() => setPlanificando({ fecha: d.fecha, personas: d.tomadas,
+                        preparacion: esPreparacion({ conEquipo: true, abierto: !d.bloqueada, personas: d.tomadas }) })} />
+                    <button type="button" onClick={() => alternarDia(d.fecha)} aria-expanded
+                      className="flex min-h-[40px] w-full items-center justify-center rounded-lg border-2 border-oro/60 text-[14px] font-semibold text-oro">
+                      ▴ Plegar el día
+                    </button>
+                  </div>
+                ) : (
+                  <DiaCompacto key={d.fecha} d={verDia(d)} onAbrir={() => alternarDia(d.fecha)} titulo="Abrir el día"
+                    cambio={marcas.delta[d.fecha] ? { delta: marcas.delta[d.fecha], desde: marcas.desde } : undefined} />
+                ))}
+              </div>
+            ) : chica ? (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
                 {deLaSemana.map((d) => (
                   <DiaCompacto key={d.fecha} d={verDia(d)} onAbrir={alternar}
@@ -801,7 +853,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             )}
             {/* **Las cotizaciones del día apretado, bajo su semana** (2026-12-01,
                 `CotizadoDelDia`): con quién las gestiona, para todos. */}
-            {!chica && deLaSemana.some((d) => d.fecha === verCotizado) && (
+            {!chica && deLaSemana.some((d) => d.fecha === verCotizado && (!celular || diasAbiertos.has(d.fecha))) && (
               <CotizadoDelDia filas={cotizado[verCotizado] ?? []} puedeAbrir={abreCotizaciones}
                 titulo={`Cotizaciones del ${enPalabras(verCotizado)}`} onCerrar={() => setVerCotizado('')} />
             )}

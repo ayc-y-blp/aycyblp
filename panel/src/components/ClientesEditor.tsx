@@ -28,6 +28,7 @@ import { UltimaNota } from './LoConversado';
 import { PastillaContacto, PastillaNueva } from './Pastilla';
 import { PastillaEnvio } from './ConfirmarEnvio';
 import BotonPorVendedor from './BotonPorVendedor';
+import MarcoVer from './MarcoVer';
 import { pasoDelClic } from './pasoDelClic';
 import { PASO, pasoDelEstado, linkACotizacion } from '@/lib/pasos';
 import { ordenarNotas, type Nota } from '@/lib/notas';
@@ -296,20 +297,26 @@ export default function ClientesEditor() {
         </div>
       )}
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      {/* **En el celular, cada nivel en su lugar** (2026-12-03, regla del
+          cliente): *+ Nuevo cliente* arriba, a todo el ancho, y el buscador con
+          los filtros juntos en su marco (`MarcoVer`), repartiendo el ancho. En
+          el computador, la misma fila de siempre. */}
+      <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center lg:gap-3">
+        <MarcoVer titulo="Buscar y filtrar" className="order-2 lg:order-none">
         <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar por nombre, empresa, teléfono, correo o RUT"
           aria-label="Buscar cliente"
           className={`${ENTRADA} min-h-[44px] flex-1 basis-full sm:max-w-md sm:basis-0`} />
         {/* El mismo *Mías* de todo el panel (`BotonMias`). */}
         {hayFiltro && (
-          <div role="group" aria-label="De quién son" className="flex gap-2">
+          <div role="group" aria-label="De quién son" className="grid grid-cols-2 gap-1.5 [&>button]:w-full lg:flex lg:gap-2 lg:[&>button]:w-auto">
             <BotonMias texto="Míos" cuantas={mios.length} elegido={soloMios && !vendedor}
               onClick={() => { setVer('mios'); setVendedor(''); }} />
             <BotonTodos texto="Todos" cuantas={clientes!.length} elegido={!soloMios && !vendedor}
               onClick={() => { setVer('todos'); setVendedor(''); }} />
           </div>
         )}
+        <div className="grid grid-cols-2 gap-1.5 empty:hidden [&>*:only-child]:col-span-2 [&>*]:w-full [&>*>button]:w-full lg:contents lg:[&>*]:w-auto lg:[&>*>button]:w-auto">
         {hayFiltro && porVendedor && (
           <BotonPorVendedor vendedor={vendedor} nombre={nombreVendedor(vendedor)} cuantos={delVendedor.size}
             vacia="No hay vendedores." onSoltar={() => setVendedor('')}
@@ -327,10 +334,12 @@ export default function ClientesEditor() {
             📞 Por contactar <span className="ml-1 tabular-nums text-hueso/60">{conRecontacto}</span>
           </button>
         )}
+        </div>
+        </MarcoVer>
         {!nuevo && !soloMira && (
           <button onClick={() => { setNuevo({ ...CLIENTE_VACIO, nombre: busqueda }); setParecidas([]);
                                    setAviso(''); }}
-            className="boton boton-relleno min-h-[44px] px-5 text-[15px]">
+            className="boton boton-relleno order-1 min-h-[48px] px-5 text-[15px] lg:order-none lg:min-h-[44px]">
             + Nuevo cliente
           </button>
         )}

@@ -3374,13 +3374,13 @@ export default function CotizacionDialogo({
                       </a>
                     )}
                     <button type="button" aria-expanded={mandarAbierto} onClick={() => setMandarAbierto(!mandarAbierto)}
-                      className="boton hidden min-h-[44px] !border-2 font-semibold lg:inline-flex">
-                      {mandarAbierto ? '▴ Cerrar' : '📤 Mandar de nuevo'}
+                      className="boton hidden min-h-[44px] !gap-1.5 !border-2 font-semibold lg:inline-flex">
+                      {mandarAbierto ? '▴ Cerrar' : <><IconoCompartir /> Compartir</>}
                     </button>
                   </div>
                   <div className={`mt-2 ${mandarAbierto ? '' : 'lg:hidden'}`}>
                     {/* En el celular siguen a la vista, con su rótulo. */}
-                    <p className="mb-1 text-[13px] font-medium uppercase tracking-wide text-hueso/60 lg:hidden">Mandarla de nuevo</p>
+                    <p className="mb-1 flex items-center gap-1.5 text-[13px] font-medium uppercase tracking-wide text-hueso/60 lg:hidden"><IconoCompartir /> Compartir</p>
                     <BotonesMandar link={link} whatsapp={whatsapp} correo={correo} onMandar={mandar} sinVer />
                   </div>
                 </div>
@@ -4145,6 +4145,22 @@ function Camino({ pasos }: { pasos: { nombre: string; listo: boolean }[] }) {
  * WhatsApp, correo, link y el documento: los cuatro preguntan "¿la mandaste?"
  * (ver `mandar()`). `correo` es la dirección: el botón la copia (2026-11-25).
  */
+/**
+ * **El ícono de compartir** (2026-12-03, lo pidió el cliente: *"donde dice
+ * mandar o mandar de nuevo, ponle compartir. Y con el diseño típico de un
+ * botón compartir"*): la caja con la flecha hacia arriba. Va en el color del
+ * texto del botón.
+ */
+function IconoCompartir() {
+  return (
+    <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+      <path d="M12 3v12" /><path d="M7.5 7.5 12 3l4.5 4.5" />
+      <path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2" />
+    </svg>
+  );
+}
+
 function BotonesMandar({ link, whatsapp, correo, onMandar, grande = false, ver = 'Ver el documento', sinVer = false }: {
   link: string; whatsapp: string; correo: string;
   onMandar: (via: 'whatsapp' | 'correo' | 'link' | 'ver') => void; grande?: boolean;

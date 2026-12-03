@@ -27,6 +27,23 @@ Lo que se puede medir, se mide con una prueba y no con la memoria.
 - **Un aviso no se dibuja como botón**: lo que no se aprieta va sin borde
   grueso ni esquinas de botón (una pastilla fina).
 - Los números que se miran de lejos van grandes.
+- **En el celular, contraste de verdad y nada que adivinar** (regla del
+  cliente, 2026-12-03): un filtro o botón secundario lleva borde de 2px que se
+  note y letra a `/80` o más; el elegido va relleno de su color. Una fila de
+  botones hermanos no deja uno solo en el renglón de abajo: cede el número o una
+  palabra, o se reparten el ancho. Se mira con una captura a 393px.
+- **En el celular, cada nivel en su lugar** (2026-12-03): la acción principal,
+  las vistas y filtros (juntos, en su marco con nombre, más chicos) y lo
+  informativo (una línea chica o su `?`) no van apilados como un solo bloque.
+- **En el celular, letra de juego en línea, no de 1985** (2026-12-03): dos
+  puntos más grande que en el computador (13→15, 14→16; botones a 16 en semi
+  negrita), margen de página de 12px, y una línea de datos se compacta en una
+  línea. Grande con jerarquía y aire, no palabras grandes sin orden.
+- **El ☰ Menú, por secciones** (2026-12-03): en el celular desde 5 páginas y
+  en el computador desde 12; con menos, botones sueltos. El ☰, siempre en el
+  extremo izquierdo, con las tres líneas y bien marcado. Abre un panel con las
+  secciones a la vista, cada una con su color, y las páginas como botones
+  grandes: un toque y se llega. La página de inicio va aparte, al lado.
 
 - **Se juega como un videojuego, y cada sección tiene su color.** *Videojuego*
   es **cómo se usa**, no cómo se ve: agregar, editar y cambiar algo se hace ahí

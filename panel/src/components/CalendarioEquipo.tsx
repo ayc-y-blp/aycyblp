@@ -157,7 +157,7 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
         Planificar un día cerrado <strong>no lo abre al público</strong>, así
         que un día de preparación no necesita nada más. Abrir un día para
         recibir reservas se sigue haciendo en el{' '}
-        <a href="/" className="text-oro hover:underline">calendario</a>.
+        <a href="/reservas" className="text-oro hover:underline">calendario</a>.
       </AvisoFijo>
       </div>
 

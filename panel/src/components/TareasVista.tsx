@@ -271,12 +271,28 @@ export default function TareasVista() {
           *🔔 Pendientes* ya abierto; al encargado de pagos, además, a quién
           falta pagarle (`CasillerosPagos`). */}
       {d.yo.rol === 'pagos' && <CasillerosPagos soloPorPagar />}
-      <div className="flex flex-wrap gap-2 empty:hidden" data-fila-propia>
+      <div className="flex flex-wrap gap-2 empty:hidden [&>*]:w-full sm:[&>*]:w-auto" data-fila-propia>
         {puede(d.yo.rol as Rol, 'ver') && (
-          <AccesoPendientes href="/?pendientes=1" donde="Reservas" cuenta={cuentas?.reservas} />
+          <AccesoPendientes href="/reservas?pendientes=1" donde="Reservas" cuenta={cuentas?.reservas} />
         )}
         {puede(d.yo.rol as Rol, 'presupuestos') && (
           <AccesoPendientes href="/presupuestos?pendientes=1" donde="Cotizaciones" cuenta={cuentas?.cotizaciones} />
+        )}
+        {/* **💰 Mis ventas, en la fila de los pendientes** (2026-12-03, lo
+            pidió el cliente: *"tiene que estar en un lugar más destacado"*,
+            *"en la misma fila de pendientes"*): el mismo tamaño, en rosado.
+            Abre la pestaña de abajo y baja hasta ella; ya no está entre las
+            pestañas, así no va dos veces. */}
+        {ventas?.vende && !elegida && (
+          <button type="button" data-acceso-ventas aria-pressed={pestana === 'ventas'}
+            onClick={() => {
+              elegir('ventas');
+              requestAnimationFrame(() => document.querySelector('[role="tabpanel"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+            }}
+            className={`${BOTON_PENDIENTES} border-rosa-fuerte ${pestana === 'ventas' ? 'bg-rosa text-tinta ring-2 ring-oro/60' : 'bg-rosa/[0.12] text-rosa-texto'}`}>
+            <span aria-hidden>💰</span> Mis ventas
+            <span aria-hidden className="text-[13px] opacity-70">{pestana === 'ventas' ? '▾' : '→'}</span>
+          </button>
         )}
       </div>
 
@@ -291,10 +307,10 @@ export default function TareasVista() {
       {/* **Las pestañas** (2026-12-02, etapa 2): qué mirar. La elegida va
           rellena de su color —el mismo de la banda de abajo—; el número de
           *Para mí*, en rojo si hay algo. */}
-      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Qué mirar" data-pestanas>
-        {PESTANAS.map((x) => (
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center [&>*:last-child:nth-child(odd)]:col-span-2" role="tablist" aria-label="Qué mirar" data-pestanas>
+        {PESTANAS.filter((x) => x.id !== 'ventas').map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={x.id === actual.id} onClick={() => elegir(x.id)}
-            className={`tecla flex min-h-[44px] items-center gap-2 rounded-xl border-[3px] px-3 text-[15px] font-bold ${x.id === actual.id
+            className={`tecla flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-[3px] px-2 text-[15px] font-bold sm:justify-start sm:px-3 ${x.id === actual.id
               ? `${TONO_PESTANA[x.tono]} text-tinta` : 'border-hueso/30 bg-panel hover:border-oro/60'}`}>
             <span aria-hidden>{x.icono}</span>{x.nombre}
             {x.n !== undefined && (
@@ -776,10 +792,10 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
   if (enLinea) return (
     <>
       <BandaGrupo tono="oro" icono="✍" titulo="Escribir" className="flex-wrap">
-        <span className="flex flex-wrap gap-2 normal-case tracking-normal" role="group" aria-label="Qué es">
+        <span className="grid w-full grid-cols-3 gap-1.5 normal-case tracking-normal sm:flex sm:w-auto sm:flex-wrap sm:gap-2" role="group" aria-label="Qué es">
           {([['tarea', '☐ Tarea', 'se hace'], ['aviso', '📣 Aviso', 'se lee'], ['nota', '📝 Nota para mí', 'tu bloc']] as const).map(([id, texto, que2]) => (
             <button key={id} type="button" aria-pressed={tipo === id} onClick={() => { setTipo(id); if (id !== 'aviso') setPara((ya) => ya.filter((x) => x !== PARA_TODOS && !x.startsWith('grupo:'))); }}
-              className={`tecla flex min-h-[36px] items-center gap-2 rounded-xl border-2 px-3 text-[15px] text-hueso ${tipo === id
+              className={`tecla flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border-2 px-1.5 text-[14px] leading-tight text-hueso sm:min-h-[36px] sm:justify-start sm:gap-2 sm:px-3 sm:text-[15px] ${tipo === id
                 ? 'border-tinta bg-panel font-extrabold shadow' : 'border-transparent bg-panel/60 font-semibold hover:bg-panel'}`}>
               {texto} <span className="hidden text-[13px] font-normal text-hueso/65 sm:inline">{que2}</span>
             </button>

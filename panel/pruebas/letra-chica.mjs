@@ -32,7 +32,7 @@ const HABIA = {
     "src/components/DiaEditor.tsx": 1,
     "src/components/EquipoDialogo.tsx": 1,
     "src/components/UsuariosEditor.tsx": 3,
-    "src/components/ReservaForm.tsx": 10,
+    "src/components/ReservaForm.tsx": 0,
     "src/components/FichaColaborador.tsx": 1,
     "src/components/CalendarView.tsx": 0,
     "src/components/TarjetaDia.tsx": 1,

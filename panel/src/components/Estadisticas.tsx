@@ -274,7 +274,8 @@ export default function Estadisticas() {
     <div className="flex w-full gap-1 lg:w-auto xl:shrink-0" role="group" aria-label="Qué reservas">
       {QUE_RESERVAS.map(([k, t]) => (
         <button key={k} type="button" aria-pressed={tipo === k} onClick={() => setTipo(k)}
-          className={`boton min-h-[40px] flex-1 lg:flex-none ${tipo === k ? ELEGIDO : ''}`}>{t}</button>
+          className={`boton min-h-[40px] min-w-0 flex-1 max-sm:!whitespace-normal max-sm:!px-1 max-sm:text-center
+                      max-sm:text-[13px] max-sm:leading-tight lg:flex-none ${tipo === k ? ELEGIDO : ''}`}>{t}</button>
       ))}
     </div>
   );
@@ -298,7 +299,7 @@ export default function Estadisticas() {
             calendario*, *Sin fecha* y *📋 Lista*. */}
         {vista === 'equipo' && datos?.equipo
           ? <a href="/informe" className={`${BOTON_VISTA} inline-flex items-center`}>← Volver al informe</a>
-          : <a href="/" className={`${BOTON_VISTA} inline-flex items-center`}>← Volver al calendario</a>}
+          : <a href="/reservas" className={`${BOTON_VISTA} inline-flex items-center`}>← Volver al calendario</a>}
         {/* Las dos vistas, dos botones grandes: solo para quien también ve el informe. */}
         {datos?.equipo && (
           <div role="group" aria-label="Qué estadísticas" className="flex gap-2">
