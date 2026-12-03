@@ -177,8 +177,12 @@ export default function Cabecera({ rol, usuario, gerencia = false, rolReal = '',
               )}
               {conMenu && miPanel && (
                 <a href={miPanel.href} aria-current={enMiPanel ? 'page' : undefined}
-                  className={`tecla boton min-h-[48px] shrink-0 rounded-xl !px-3 text-[16px] font-bold lg:min-h-[40px] ${enMiPanel ? 'boton-relleno' : ''} ${conMenuPc ? '' : 'lg:hidden'}`}>
-                  <span aria-hidden>🏠</span> {miPanel.texto}
+                  // **Delineado, nunca relleno como ☰ Menú** (2026-12-03, lo
+                  // marcó el cliente con una foto: *"estos dos botones no
+                  // pueden ir en el mismo diseño, distinguir"*): borde y letra
+                  // dorados; estando en Mi panel, un anillo y ✓.
+                  className={`tecla boton min-h-[48px] shrink-0 rounded-xl !border-2 !border-oro !bg-transparent !px-3 text-[16px] font-bold !text-oro lg:min-h-[40px] ${enMiPanel ? 'ring-2 ring-oro ring-offset-2 ring-offset-tinta' : ''} ${conMenuPc ? '' : 'lg:hidden'}`}>
+                  <span aria-hidden>🏠</span> {miPanel.texto}{enMiPanel && <span aria-hidden> ✓</span>}
                 </a>
               )}
               <a href="/" className={`text-base font-bold uppercase tracking-widest text-oro ${conMenu ? 'max-lg:hidden' : ''}`}>
