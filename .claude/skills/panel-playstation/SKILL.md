@@ -27,6 +27,11 @@ Lo que se puede medir, se mide con una prueba y no con la memoria.
 - **Un aviso no se dibuja como botón**: lo que no se aprieta va sin borde
   grueso ni esquinas de botón (una pastilla fina).
 - Los números que se miran de lejos van grandes.
+- **En el celular, contraste de verdad y nada que adivinar** (regla del
+  cliente, 2026-12-03): un filtro o botón secundario lleva borde de 2px que se
+  note y letra a `/80` o más; el elegido va relleno de su color. Una fila de
+  botones hermanos no deja uno solo en el renglón de abajo: cede el número o una
+  palabra, o se reparten el ancho. Se mira con una captura a 393px.
 
 - **Se juega como un videojuego, y cada sección tiene su color.** *Videojuego*
   es **cómo se usa**, no cómo se ve: agregar, editar y cambiar algo se hace ahí

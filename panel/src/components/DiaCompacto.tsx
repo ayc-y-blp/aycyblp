@@ -22,16 +22,18 @@ import { hoy } from '@/lib/fechas';
 import PuntoDia from './PuntoDia';
 import { COLOR_TARJETA, sinConfigurar } from './TarjetaDia';
 
-export default function DiaCompacto({ d, onAbrir, cambio }: {
+export default function DiaCompacto({ d, onAbrir, cambio, titulo = 'Ampliar la semana' }: {
   d: Ocupacion;
   onAbrir: () => void;
+  /** Lo que dice al pasar el mouse: abre la semana, o en el celular solo ese día. */
+  titulo?: string;
   /** Si este día cambió de gente en la última actualización (ver `AlDia`). */
   cambio?: { delta: number; desde: string };
 }) {
   const conCupo = !sinConfigurar(d) && d.capacidad > 0;
   return (
     <button type="button" onClick={onAbrir}
-      title="Ampliar la semana"
+      title={titulo} aria-expanded={false}
       className={`tecla relative flex w-full min-w-0 flex-col gap-1.5 rounded-xl border-2 px-3 py-2
                   text-left hover:border-oro/70 ${COLOR_TARJETA(d)} ${d.fecha === hoy() ? MARCO_HOY : ''}`}>
       {cambio && <MarcaCambio {...cambio} />}

@@ -270,6 +270,20 @@ button:active:not(:disabled), .tecla:active:not(:disabled) {
   color: rgb(var(--hueso) / .8);
 }
 .boton:hover { border-color: rgb(var(--oro)); color: rgb(var(--oro)); }
+/*
+ * **En el celular, contraste de verdad** (regla del cliente, 2026-12-03:
+ * *"todo debe tener en el celular más contraste, los sub botones de filtros
+ * son difíciles de identificar"*). Bajo 1024px el borde pasa a 2px y se nota,
+ * la letra casi plena, y un botón apretado (`aria-pressed`) va relleno de
+ * dorado suave con su borde dorado: elegido y no elegido se distinguen sin
+ * leer. Lo que una pantalla pinta con sus clases sigue mandando (las
+ * utilidades le ganan a esta capa). En el computador, como estaba.
+ */
+@media (max-width: 1023px) {
+  .boton { border-width: 2px; border-color: rgb(var(--hueso) / .45); color: rgb(var(--hueso) / .92); }
+  .boton[aria-pressed="true"] { border-color: rgb(var(--oro)); background-color: rgb(var(--oro) / .22); color: rgb(var(--oro)); font-weight: 600; }
+  .boton:disabled { border-color: rgb(var(--hueso) / .25); }
+}
 }
 
 /**

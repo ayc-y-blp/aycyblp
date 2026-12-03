@@ -44,6 +44,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'domingo de la semana pasada: cada casillero abre el Informe ya filtrado.',
       'Acá se ve cómo viene cada día que recibe público: cuánta gente hay '
       + 'reservada, cuánto cupo queda y qué menús pidieron.',
+      'En el celular cada día parte plegado, en una línea con su estado y cuánta gente '
+      + 'tiene: tócalo y se abre su tarjeta entera ahí mismo; ▴ Plegar el día lo vuelve a cerrar. '
+      + 'En el computador se ven las tarjetas completas.',
       'La pastilla rosada de un día —1 cotización · 80 posibles— se aprieta: abre las cotizaciones '
       + 'en curso de ese día, con quién gestiona cada una (👤) y lo cotizado.',
       'El punto de color y la palabra que va debajo dicen en qué está ese '

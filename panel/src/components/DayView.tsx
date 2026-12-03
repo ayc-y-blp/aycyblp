@@ -47,6 +47,7 @@ import { pendientesDeAprobar, pendientesDePago, pendientesDeDescuentoVisto, junt
 import { personasEnLaMesa, cuantosAgregados, opcionesParaAgregar, mesasDelDia, partesMarcaMesa, resumenAgregados, pesosCL } from '@/lib/mesa';
 import { partesMarca, firmaPago } from '@/lib/plata';
 import { leerCobroLocal, fraseCobro } from '@/lib/cobroLocal';
+import FiltroOrigen from './FiltroOrigen';
 import { QUE_RESERVAS, origenDeReserva, type Tipo } from '@/lib/estadisticas';
 
 /** La palabra del filtro de origen: *🛒 Shopify*, *✍ A mano*, *🤝 Cotización*. */
@@ -1802,19 +1803,9 @@ export default function DayView(
         {/* **De dónde viene** (2026-11-23): los mismos nombres de Estadísticas
             (`QUE_RESERVAS`). Como *Mías*, se aprieta para filtrar y otra vez
             para soltar, con cuántas hay; el que no tiene ninguna, apagado. */}
-        <span role="group" aria-label="De dónde viene" className="flex flex-wrap items-center gap-2 lg:border-l-2 lg:border-hueso/15 lg:pl-2">
-          {QUE_RESERVAS.filter(([k]) => k !== 'todo').map(([k, t]) => {
-            const n = delDia.filter((r) => dondeViene(r) === k).length;
-            const elegido = deDonde === k;
-            return (
-              <button key={k} type="button" aria-pressed={elegido} disabled={!n && !elegido}
-                onClick={() => setDeDonde(elegido ? '' : k as Exclude<Tipo, 'todo'>)}
-                className={`boton rounded-full disabled:opacity-40 ${elegido ? 'border-oro bg-oro/15 font-semibold text-oro' : ''}`}>
-                {t} <span className="tabular-nums text-hueso/65">{n}</span>
-              </button>
-            );
-          })}
-        </span>
+        <FiltroOrigen className="lg:border-l-2 lg:border-hueso/15 lg:pl-2"
+          cuentas={Object.fromEntries((['shopify', 'mano', 'cotizacion'] as const).map((k) => [k, delDia.filter((r) => dondeViene(r) === k).length]))}
+          elegido={deDonde} onElegir={setDeDonde} />
         <span className="flex-1" />
         {/* **Del tamaño de los demás botones de la página, por lo menos**
             (2026-12-01, lo pidió el cliente con una foto: *Agregar reserva* se

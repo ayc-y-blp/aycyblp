@@ -19,6 +19,7 @@ import type { FechaHabil, Ocupacion, Reserva } from '@/lib/tipos';
 import ReservaForm from './ReservaForm';
 import DiaEditor from './DiaEditor';
 import TarjetaDia from './TarjetaDia';
+import FiltroOrigen from './FiltroOrigen';
 import DiaCompacto from './DiaCompacto';
 import CotizadoDelDia from './CotizadoDelDia';
 import type { FilaCotizada } from '@/lib/cotizadoDelDia';
@@ -156,6 +157,27 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
    * Ver `DiaCompacto`.
    */
   const [abiertas, setAbiertas] = useState<Set<string>>(() => new Set());
+  /**
+   * **En el celular, cada día parte plegado** (2026-12-03, lo pidió el
+   * cliente: *"para el celular es mejor que… estén colapsados los días desde
+   * el inicio y simplemente al cliquear se abre. En computador está bien como
+   * está"*; eligió que un toque abra **solo ese día**, en las tres vistas).
+   * Bajo 1024px cada día es una línea (`DiaCompacto`) y abre su tarjeta
+   * entera ahí mismo; en el computador, como siempre.
+   */
+  const [celular, setCelular] = useState(false);
+  const [diasAbiertos, setDiasAbiertos] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    const m = window.matchMedia('(max-width: 1023px)');
+    const ver = () => setCelular(m.matches);
+    ver(); m.addEventListener('change', ver);
+    return () => m.removeEventListener('change', ver);
+  }, []);
+  const alternarDia = (fecha: string) => setDiasAbiertos((antes) => {
+    const otro = new Set(antes);
+    if (otro.has(fecha)) otro.delete(fecha); else otro.add(fecha);
+    return otro;
+  });
   /**
    * Lo que el CRM del socio tiene, por fecha, **sin lo que ya está anotado**.
    *
@@ -526,7 +548,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
       {/* En el computador la frase no va: *toca un día* lo dice el `?`, y el
           rango con su enlace pasa a la fila de los botones. */}
       <p className="text-hueso/60 text-sm mb-6 lg:hidden">
-        Toca un día para ver quiénes vienen.{' '}
+        Toca un día para abrirlo.{' '}
         {periodo.modo === 'viene' && <>
           {dias.length > 0 && (
             <span className="text-hueso/40">
@@ -540,17 +562,21 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
       {/* También está en la vista de cada día, pero ahí hay que entrar
           primero. Una reserva que llega por teléfono se anota sin saber
           todavía de qué día es: la fecha se elige en el formulario. */}
+      {/* **En el celular, los botones se reparten el ancho** (2026-12-03, regla
+          *contraste de verdad y nada que adivinar*): *Agregar reserva* a todo
+          el ancho y los otros dos lado a lado, en vez de *Estadísticas* solo
+          en el renglón de abajo. */}
       <div className="mb-6 lg:mb-3">
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3 [&>*:last-child:nth-child(even)]:col-span-2">
         {puede(rol as Rol, 'anotar') ? (
           <button onClick={() => setCreando(true)}
-            className="boton boton-relleno min-h-[48px] text-[15px] lg:min-h-[44px]">
+            className="boton boton-relleno col-span-2 min-h-[48px] text-[15px] lg:min-h-[44px]">
             Agregar reserva
           </button>
         ) : puede(rol as Rol, 'presupuestos') && (
           // **El vendedor no anota directo** (2026-11-12, lo pidió el
           // cliente): su reserva pasa por Cotizaciones y nace al ganarla.
-          <span className="flex flex-wrap items-center gap-3">
+          <span className="col-span-2 flex flex-wrap items-center gap-3">
             <a href="/presupuestos" className="tecla boton boton-relleno min-h-[48px] text-[15px] lg:min-h-[44px]">
               + Cotizar una reserva
             </a>
@@ -585,19 +611,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
               semana o un mes, pasados o por venir, con ◀ ▶. */}
           <ElegirPeriodo modos={MODOS_CALENDARIO} modo={periodo.modo} onModo={elegirModo}
             titulo={tituloPeriodo} onMover={moverPeriodo} />
-          <span role="group" aria-label="De dónde viene" className="flex flex-wrap items-center gap-2">
-            {QUE_RESERVAS.filter(([k]) => k !== 'todo').map(([k, t]) => {
-              const n = porOrigen[k] ?? 0;
-              const elegido = deDonde === k;
-              return (
-                <button key={k} type="button" aria-pressed={elegido} disabled={!n && !elegido}
-                  onClick={() => setDeDonde(elegido ? '' : k as Exclude<Tipo, 'todo'>)}
-                  className={`boton rounded-full disabled:opacity-40 ${elegido ? 'border-oro bg-oro/15 font-semibold text-oro' : ''}`}>
-                  {t} <span className="tabular-nums text-hueso/65">{n}</span>
-                </button>
-              );
-            })}
-          </span>
+          <FiltroOrigen cuentas={porOrigen} elegido={deDonde} onElegir={setDeDonde} />
           <span className="hidden flex-1 lg:block" />
           {/* Solo en el computador: el rango y *Al día*, a la derecha de los filtros. */}
           {periodo.modo === 'viene' && (
@@ -717,7 +731,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
         // mira poco y a 90 días las tarjetas completas hacían perder la
         // orientación a fuerza de scroll.
         // Una semana o un mes se ven completos: son pocas semanas, y es lo que se vino a mirar.
-        const lejana = periodo.modo === 'viene' && i >= 2;
+        const lejana = !celular && periodo.modo === 'viene' && i >= 2;
         const chica = lejana && !abiertas.has(semana);
         const alternar = () => setAbiertas((antes) => {
           const otra = new Set(antes);
@@ -774,7 +788,33 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
                 </button>
               )}
             </div>
-            {chica ? (
+            {celular ? (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {deLaSemana.map((d) => diasAbiertos.has(d.fecha) ? (
+                  <div key={d.fecha} className="flex flex-col gap-1">
+                    <TarjetaDia d={verDia(d)} clima={pronostico.get(d.fecha)} de={deDonde}
+                      delSocio={delSocio[d.fecha]}
+                      conEquipo={conEquipo} conDias={conDias}
+                      cambio={marcas.delta[d.fecha] ? { delta: marcas.delta[d.fecha], desde: marcas.desde } : undefined}
+                      resumen={equipo
+                        ? resumenEquipo(equipo.turnos, equipo.puestos, d.fecha, d.tomadas)
+                        : null}
+                      cotizadoAbierto={verCotizado === d.fecha}
+                      onCotizado={cotizado[d.fecha]?.length ? () => setVerCotizado((v) => (v === d.fecha ? '' : d.fecha)) : undefined}
+                      onEditar={() => setEditando(d)}
+                      onPlanificar={() => setPlanificando({ fecha: d.fecha, personas: d.tomadas,
+                        preparacion: esPreparacion({ conEquipo: true, abierto: !d.bloqueada, personas: d.tomadas }) })} />
+                    <button type="button" onClick={() => alternarDia(d.fecha)} aria-expanded
+                      className="flex min-h-[40px] w-full items-center justify-center rounded-lg border-2 border-oro/60 text-[14px] font-semibold text-oro">
+                      ▴ Plegar el día
+                    </button>
+                  </div>
+                ) : (
+                  <DiaCompacto key={d.fecha} d={verDia(d)} onAbrir={() => alternarDia(d.fecha)} titulo="Abrir el día"
+                    cambio={marcas.delta[d.fecha] ? { delta: marcas.delta[d.fecha], desde: marcas.desde } : undefined} />
+                ))}
+              </div>
+            ) : chica ? (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
                 {deLaSemana.map((d) => (
                   <DiaCompacto key={d.fecha} d={verDia(d)} onAbrir={alternar}
@@ -801,7 +841,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             )}
             {/* **Las cotizaciones del día apretado, bajo su semana** (2026-12-01,
                 `CotizadoDelDia`): con quién las gestiona, para todos. */}
-            {!chica && deLaSemana.some((d) => d.fecha === verCotizado) && (
+            {!chica && deLaSemana.some((d) => d.fecha === verCotizado && (!celular || diasAbiertos.has(d.fecha))) && (
               <CotizadoDelDia filas={cotizado[verCotizado] ?? []} puedeAbrir={abreCotizaciones}
                 titulo={`Cotizaciones del ${enPalabras(verCotizado)}`} onCerrar={() => setVerCotizado('')} />
             )}

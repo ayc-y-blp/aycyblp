@@ -321,10 +321,10 @@ export default function MenusEditor() {
         <h1 className="text-xl font-bold uppercase tracking-wide">
           Productos<Ayuda tema="menus" />
         </h1>
-        <div role="tablist" aria-label="Qué mirar" className="flex flex-wrap gap-2">
+        <div role="tablist" aria-label="Qué mirar" className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:gap-2">
           {([['catalogo', '📦 Catálogo'], ['promociones', '🎁 Promociones'], ['empresas', '🤝 Otras empresas']] as const).map(([v, texto]) => (
             <button key={v} type="button" role="tab" aria-selected={vista === v} onClick={() => verVista(v)}
-              className={`boton min-h-[44px] ${vista === v ? 'border-oro bg-oro/15 font-semibold text-hueso' : ''}`}>
+              className={`boton min-h-[44px] !whitespace-normal !px-1 text-center sm:!whitespace-nowrap sm:!px-3 ${vista === v ? '!border-oro !bg-oro/25 font-semibold !text-hueso' : ''}`}>
               {texto}
             </button>
           ))}

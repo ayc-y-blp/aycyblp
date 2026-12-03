@@ -146,6 +146,22 @@ más abajo; esto es la lista para revisar.
   lo que se usa seguido; 40px en el celular, 2026-11-21), letra de 13px o más donde hay un dato, se
   distingue por forma y no solo por color, un solo botón relleno por vista,
   y tres tamaños: hito, acción y secundario.
+- **En el celular, contraste de verdad y nada que haya que adivinar** (regla
+  del cliente, 2026-12-03: *"todo debe tener en el celular más contraste, los
+  sub botones de filtros son difíciles de identificar, ser más rígido en los
+  temas amigabilidad e intuitividad"*). Se revisa con la misma vara que lo que
+  se aprieta, pero a 393px y al sol:
+  - **Un filtro o un botón secundario se ve como botón**: borde de 2px que se
+    note (no `/15` ni `/20`), letra a `/80` o más, y **el elegido relleno** de
+    su color, con ✓ o anillo: elegido y no elegido se distinguen sin leer.
+  - **Una fila de filtros o de botones hermanos va en una fila**: si no cabe,
+    cede el número o una palabra, o los botones se reparten el ancho; nunca uno
+    solo bajando al renglón de abajo.
+  - **Lo que se usa en terreno no esconde nada**: un toque abre lo que hay que
+    ver, sin pasos ni menús de más. En la duda, gana lo que se entiende sin
+    capacitación.
+  - Antes de cerrar un cambio, **una captura del celular** de cada pantalla
+    que toca, mirada con esta vara.
 - **Se juega como un videojuego, y cada sección tiene su color** (regla del
   cliente, 2026-12-02: *"distinga las distintas secciones más por colores y
   contrastes… no te debería tener que decir esto"*, y la aclaró el mismo día:

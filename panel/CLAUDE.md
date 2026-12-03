@@ -16,6 +16,22 @@ revisan antes de cada cambio en esta carpeta.
   lo que se usa seguido; 40px en el celular, 2026-11-21), letra de 13px o más donde hay un dato, se
   distingue por forma y no solo por color, un solo botón relleno por vista,
   y tres tamaños: hito, acción y secundario.
+- **En el celular, contraste de verdad y nada que haya que adivinar** (regla
+  del cliente, 2026-12-03: *"todo debe tener en el celular más contraste, los
+  sub botones de filtros son difíciles de identificar, ser más rígido en los
+  temas amigabilidad e intuitividad"*). Se revisa con la misma vara que lo que
+  se aprieta, pero a 393px y al sol:
+  - **Un filtro o un botón secundario se ve como botón**: borde de 2px que se
+    note (no `/15` ni `/20`), letra a `/80` o más, y **el elegido relleno** de
+    su color, con ✓ o anillo: elegido y no elegido se distinguen sin leer.
+  - **Una fila de filtros o de botones hermanos va en una fila**: si no cabe,
+    cede el número o una palabra, o los botones se reparten el ancho; nunca uno
+    solo bajando al renglón de abajo.
+  - **Lo que se usa en terreno no esconde nada**: un toque abre lo que hay que
+    ver, sin pasos ni menús de más. En la duda, gana lo que se entiende sin
+    capacitación.
+  - Antes de cerrar un cambio, **una captura del celular** de cada pantalla
+    que toca, mirada con esta vara.
 - **Se juega como un videojuego, y cada sección tiene su color** (regla del
   cliente, 2026-12-02: *"distinga las distintas secciones más por colores y
   contrastes… no te debería tener que decir esto"*, y la aclaró el mismo día:
@@ -300,6 +316,38 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## En el celular: los días plegados, los filtros en una fila y más contraste (2026-12-03)
+
+Lo marcó el cliente con dos fotos del celular: *"los filtros Shopify, mano, etc.
+se ordenan en 2 filas… haz revisión completa en el sitio por celular si estas
+cosas pasan en otros lados también"*; *"para el celular es mejor que… estén
+colapsados los días desde el inicio y simplemente al cliquear se abre"*; y
+*"todo debe tener en el celular más contraste, los sub botones de filtros son
+difíciles de identificar… sumarlo como regla"* (la regla está arriba, en las
+reglas fijas). Eligió, con alternativas, que un toque abra **solo ese día** y
+que valga en **las tres vistas**.
+
+- **El calendario de Reservas, bajo 1024px**: cada día es una línea
+  (`DiaCompacto`, con su estado, la barra y la gente); un toque abre su tarjeta
+  entera (`TarjetaDia`) ahí mismo, y ***▴ Plegar el día*** la cierra. En *Lo que
+  viene*, *Semana* y *Mes*. *+ Ampliar / − Achicar* de las semanas lejanas
+  queda solo en el computador, que no cambia. La frase de arriba dice *Toca un
+  día para abrirlo*.
+- **`FiltroOrigen`**, una pieza para *🛒 Shopify · ✍ A mano · 🤝 Cotización*
+  (antes copiada en el calendario y la página del día): en el celular los tres
+  se reparten el ancho, con el número bajo el nombre; el elegido, relleno.
+- **Más contraste en el celular** (`globals.css`): bajo 1024px `.boton` lleva
+  borde de 2px al 45% y letra al 92%, y uno apretado (`aria-pressed`) va con
+  borde dorado y relleno dorado suave. Lo que una pantalla pinta con sus clases
+  sigue mandando. El computador no cambia.
+- **Filas que dejaban un botón suelto abajo**, repartidas: los botones de
+  arriba del calendario (*Agregar reserva* a todo el ancho; *Agregar fecha* y
+  *Estadísticas* lado a lado), *Tarea · Aviso · Nota para mí* y las pestañas de
+  *Mi panel* (de a dos), los accesos a los pendientes y *💰 Mis ventas* (cada
+  uno a todo el ancho) y *Catálogo · Promociones · Otras empresas* en
+  *Productos*.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: el `?` del calendario.
 
 ## A dónde se entra y a dónde se vuelve (2026-12-03)
 
