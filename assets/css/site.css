@@ -440,6 +440,8 @@ a.card .mas{
 /* El karting: los cascos van en el tercio de arriba y el recorte al centro
    los cortaba (lo marcó el cliente el 2026-11-23). */
 .card-photo img.foco-karting{ object-position: 50% 40%; }
+/* Cabalgatas (2026-12-03): la niña y la cabeza del caballo, no el piso. */
+.tile-media img.foco-cabalgata{ object-position: 50% 4%; }
 .flip-card:hover .flip-front img{ filter: grayscale(0) brightness(0.9); }
 .flip-hint{
   position:absolute; top:10px; right:10px; z-index:2;
