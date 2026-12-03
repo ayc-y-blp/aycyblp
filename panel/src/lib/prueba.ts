@@ -36,7 +36,7 @@ import { prepararLineas, esDiaPublico, clienteDe, conCliente, otrasAlternativas,
 import { estadoNormal, cuentasDe, documentoDe, DOCUMENTO, numeroONulo , juntarLinks, linksDe } from './presupuestos.ts';
 import { condicionesDe, estadoCobros, leerCobrosDe, filaCobro, ENCABEZADO_COBROS, limpiarCobro,
          montoCobro, cobrosDe, CONCEPTO_COBRO, avisosDeCobro, diasEntre, porRevisar,
-         problemaConArchivo, puedeGanar, nombreDelPago, faltaComprobante, cobrosDeReserva } from './cobros.ts';
+         problemaConArchivo, MAX_CONTRATO, puedeGanar, nombreDelPago, faltaComprobante, cobrosDeReserva } from './cobros.ts';
 import { porQueNoAnotaPago } from './pagosReserva.ts';
 import { idDeDrive } from './config.ts';
 import { ufDeBoostr, ufDeMindicador, aPesos, enUF } from './uf.ts';
@@ -5188,6 +5188,9 @@ console.log('\nCotizaciones, fase 2');
      'una foto o un PDF se aceptan');
   ok(problemaConArchivo('application/zip', 1000) !== '' && problemaConArchivo('image/png', 5 * 1024 * 1024) !== '',
      'otro tipo, o más de 4 MB (lo que Vercel no recibe), no');
+  ok(problemaConArchivo('application/pdf', 11 * 1024 * 1024, MAX_CONTRATO) === ''
+     && problemaConArchivo('application/pdf', 13 * 1024 * 1024, MAX_CONTRATO).includes('12 MB'),
+     'el contrato firmado, directo a Drive, entra hasta 12 MB y no más');
   ok(porRevisar([{ revisadoPor: '' }, { revisadoPor: 'Felipe' }]).length === 1,
      'por revisar son los que nadie revisó');
   const enc = ENCABEZADO_COBROS;

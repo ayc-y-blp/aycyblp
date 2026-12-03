@@ -1250,6 +1250,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   se ve llega sin preguntar a todas las vistas del mismo patrón; las secciones
   no usan el dorado ni el café de los botones; una tarjeta que se despliega se
   pliega tocando su cabeza. Ver `panel/CLAUDE.md`.
+- **El contrato firmado, hasta 12 MB** (03-12-2026, lo pidió el cliente): lo
+  de más de 4 MB va directo del navegador a Drive, sin pasar por Vercel; los
+  comprobantes siguen en 4 MB. **Falta comprobarlo en producción con un PDF de
+  más de 4 MB** (Google tiene que aceptar la subida del navegador). Ver
+  `panel/CLAUDE.md`, "El contrato firmado, hasta 12 MB".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

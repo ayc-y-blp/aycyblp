@@ -364,6 +364,42 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## El contrato firmado, hasta 12 MB, directo a Drive (2026-12-03)
+
+Lo preguntó el cliente (*"¿cuál es el límite de tamaño para subir un
+contrato?"*): eran 4 MB, porque **Vercel no recibe más de 4,5 MB por envío**.
+Eligió, con alternativas, la subida directa a Drive y *"súbelo a 12 MB"*.
+
+- **Hasta 4 MB, igual que siempre**: el archivo cruza el panel (`POST
+  /api/presupuestos/contrato`). Las fotos se siguen achicando antes.
+- **De 4 a 12 MB no cruza Vercel** (`subirDirectoADrive()` en
+  `lib/subidaDirecta.ts`):
+  1. `PUT` a la ruta con el tipo y el tamaño: comprueba el permiso, el tipo y
+     el tope (`MAX_CONTRATO`), y abre en Drive una **subida reanudable** en la
+     carpeta de la cotización, con el nombre de siempre
+     (`abrirSubidaDirecta()` en `lib/drive.ts`). Devuelve solo la dirección de
+     esa subida: sirve para ese archivo y no lleva la credencial. Se abre con
+     el `Origin` de la página, que es lo que deja al navegador mandarle el
+     archivo a Google.
+  2. El navegador manda el archivo a esa dirección y Drive le da su id.
+  3. `PATCH` con el id: el panel mira que esté en la carpeta de esa
+     cotización, que sea foto o PDF y que no pase de 12 MB
+     (`comprobarSubida()`), y lo deja como contrato. La bitácora dice *·
+     directo a Drive*.
+- **Más de 12 MB** no sale del navegador: *El archivo pasa de 12 MB…*.
+- **Los comprobantes de pago siguen en 4 MB** (`MAX_COMPROBANTE`): el cliente
+  preguntó por el contrato. Si se quieren más grandes, es la misma pieza.
+- **Si se corta entre la subida y el aviso**, el archivo queda en Drive sin ser
+  el contrato: se sube de nuevo.
+- **El panel de ejemplo** atrapa la subida (`capturas.sh` cambia las dos
+  funciones). **Lo único que no se pudo probar desde acá es Google mismo**:
+  que acepte el archivo del navegador (CORS). Se comprueba con un PDF de más
+  de 4 MB en producción; si falla, el mensaje dice *Google Drive no recibió el
+  archivo* y lo de hasta 4 MB sigue andando igual.
+- **Lecturas de Google**: abrir y cerrar la subida, una tanda cada uno
+  (Presupuestos, Config, Clientes), como el `POST`. **Permisos y columnas**:
+  nada nuevo. **Ayuda**: ninguna dice el tamaño.
+
 ## En el celular: los días plegados, los filtros en una fila y más contraste (2026-12-03)
 
 Lo marcó el cliente con dos fotos del celular: *"los filtros Shopify, mano, etc.

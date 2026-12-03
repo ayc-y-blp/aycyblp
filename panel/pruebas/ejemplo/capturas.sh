@@ -76,6 +76,15 @@ cambiar("export async function leerComprobante(id: string): Promise<{ tipo: stri
         "'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') };\n"
         "    const [tipo, nombre] = fs.readFileSync(base + '.tipo', 'utf8').split('\\n');\n"
         "    return { tipo, nombre, datos: fs.readFileSync(base) }; }\n")
+# La subida directa del contrato grande (2026-12-03): la sesión es una
+# dirección inventada que la prueba atrapa con Playwright, y lo subido se da
+# por bueno.
+cambiar("export async function abrirSubidaDirecta(o: SubidaDirecta): Promise<string> {\n",
+        "export async function abrirSubidaDirecta(o: SubidaDirecta): Promise<string> {\n"
+        "  return 'https://subida.ejemplo.invalid/' + encodeURIComponent(o.nombre);\n")
+cambiar("export async function comprobarSubida(o: SubidaHecha): Promise<string> {\n",
+        "export async function comprobarSubida(o: SubidaHecha): Promise<string> {\n"
+        "  return o.id.startsWith('ejemplo-') ? '' : 'Ese archivo no es el que se subió.';\n")
 open(p, 'w').write(s)
 PY
 # **Fudo de mentira** (2026-12-01): `pedirFudo()` le pregunta a

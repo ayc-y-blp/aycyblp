@@ -55,6 +55,8 @@ import { buscarClientes, porNombreCliente, faltaParaFactura, empresaAparte, type
 import { puedeTocarPresupuesto, puede, esSuya, type Rol } from '@/lib/auth';
 import { porConfirmarDelGrupo } from '@/lib/envio';
 import { achicarFoto } from '@/lib/achicarFoto';
+import { CABE_POR_EL_PANEL, MAX_CONTRATO } from '@/lib/cobros';
+import { subirDirectoADrive } from '@/lib/subidaDirecta';
 import { faltaDelCliente, partirHorario, textoHorario, moverHora, PASO_HORARIO } from '@/lib/contrato';
 import CampoRut from './CampoRut';
 import { frasesCancelacion } from '@/lib/cancelacion';
@@ -256,6 +258,17 @@ function Elegir({ opciones, valor, onElegir, etiqueta }: {
       ))}
     </div>
   );
+}
+
+/**
+ * Un contrato de más de 4 MB, directo a Drive (2026-12-03): el panel abre la
+ * subida, el navegador manda el archivo y el panel lo deja como contrato.
+ */
+async function subirContratoDirecto(id: string, archivo: File) {
+  if (archivo.size > MAX_CONTRATO) {
+    return { error: 'El archivo pasa de 12 MB. Si es un PDF, escanéalo en menor calidad o súbelo como fotos.' };
+  }
+  return subirDirectoADrive('/api/presupuestos/contrato', id, archivo);
 }
 
 export default function CotizacionDialogo({
@@ -1254,13 +1267,19 @@ export default function CotizacionDialogo({
     if (!p) return;
     setSubiendoContrato(true); setError('');
     try {
-      const datosForm = new FormData();
-      datosForm.set('id', p.id);
-      datosForm.set('archivo', await achicarFoto(archivo));
-      const r = await fetch('/api/presupuestos/contrato', { method: 'POST', body: datosForm });
-      const d = await r.json().catch(() => ({ error: 'No se pudo subir el contrato.' }));
+      const listo = await achicarFoto(archivo);
+      let d: { error?: string; contratoSubidoPor?: string; contratoSubido?: string };
+      if (listo.size > CABE_POR_EL_PANEL) {
+        d = await subirContratoDirecto(p.id, listo);
+      } else {
+        const datosForm = new FormData();
+        datosForm.set('id', p.id);
+        datosForm.set('archivo', listo);
+        const r = await fetch('/api/presupuestos/contrato', { method: 'POST', body: datosForm });
+        d = await r.json().catch(() => ({ error: 'No se pudo subir el contrato.' }));
+      }
       if (d.error) return setError(d.error);
-      setFirmado({ por: d.contratoSubidoPor, cuando: d.contratoSubido });
+      setFirmado({ por: d.contratoSubidoPor ?? '', cuando: d.contratoSubido ?? '' });
       avisar('Contrato firmado guardado');
       onCambio();
     } finally { setSubiendoContrato(false); }
