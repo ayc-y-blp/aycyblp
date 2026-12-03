@@ -1225,6 +1225,18 @@ inteligente"*. Era una de las dos actividades que seguían con ícono.
 - **Comprobado** a 1262×573 y 393×740: la niña y la cabeza del caballo se ven
   en las dos.
 
+### La foto del show en la tarjeta de actividades (2026-12-03)
+
+Lo marcó el cliente con una captura del celular: *"esta mal recortada"*. La
+tarjeta *Show ecuestre* usa `gallery/g02.jpg`, vertical, y el recorte al centro
+le cortaba la cabeza al huaso. Ahora la `<img>` lleva `foco-show-tarjeta`
+(`object-position` 50% 30%): el huaso con su sombrero, la bailarina con el
+pañuelo y la cabeza del caballo, también en la tarjeta baja del computador. El
+cliente eligió ese encuadre entre tres (*C, más caballo*). **Es la misma tarjeta
+en cuatro lugares**: *Actividades* (regla en `site.css`) y los tres landings
+(regla en el `<style>` de cada uno); se rehicieron los PDF del dossier y de
+socios. La foto grande del bloque foto + texto (`foco-show`) no cambió.
+
 ### La cancha de beach tenis, fuera por ahora (2026-12-03)
 
 Lo pidió el cliente: *"saca la cancha de beach tennis por ahora en

@@ -1183,6 +1183,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   `verificar.sh` dio 15 de 15 después. También la foto de las cabalgatas
   (**PR #443**) y lo del otro chat (**PR #442**) están mergeados ese día. Ver `CLAUDE.md`, "La cancha de beach tenis, fuera por
   ahora".
+- **La foto del show en la tarjeta de actividades, con la cabeza del huaso**
+  (03-12-2026, lo marcó el cliente con una captura; eligió el encuadre C): en
+  Actividades y en los tres landings. Ver `CLAUDE.md`, "La foto del show en la
+  tarjeta de actividades".
 - **Con liquidación, sin caja del documento** (03-12-2026, lo pidió el
   cliente: *"esa sección solo sirve ahora en boleta y factura"*): la caja
   *📄 Liquidación · Comisión imponible* ya no sale en el link personal, en

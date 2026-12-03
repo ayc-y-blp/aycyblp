@@ -442,6 +442,8 @@ a.card .mas{
 .card-photo img.foco-karting{ object-position: 50% 40%; }
 /* Cabalgatas (2026-12-03): la niña y la cabeza del caballo, no el piso. */
 .tile-media img.foco-cabalgata{ object-position: 50% 4%; }
+/* El show en la tarjeta (2026-12-03, lo marcó el cliente: "está mal recortada"; eligió el encuadre C): la foto es vertical y al centro le cortaba la cabeza al huaso. */
+.tile-media img.foco-show-tarjeta{ object-position: 50% 30%; }
 .flip-card:hover .flip-front img{ filter: grayscale(0) brightness(0.9); }
 .flip-hint{
   position:absolute; top:10px; right:10px; z-index:2;
