@@ -343,7 +343,7 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
       </AvisoFijo>
 
       {/* La caja del mes, con el tono de Extras, como la de Turnos. */}
-      <div className={`rounded-lg border p-3 ${TONO.anil.caja}`}>
+      <div className={`rounded-lg p-3 ${TONO.anil.caja}`}>
       {/* **El mes, en una banda añil** (2026-12-02): el color de las actividades,
           con los botones de mes adentro. Antes, una línea gris. */}
       <BandaMes tono="anil" icono="🎪" mes={mesEnPalabras(mes)}

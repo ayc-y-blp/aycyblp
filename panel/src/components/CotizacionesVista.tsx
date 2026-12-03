@@ -62,7 +62,7 @@ import { puedeVerNotas, ordenarNotas, type Nota } from '@/lib/notas';
 import type { Ocupacion } from '@/lib/tipos';
 import PuntoDia, { PuntoYPalabra } from './PuntoDia';
 import FechaDia, { MarcaAhora, MARCO_HOY } from './FechaDia';
-import BandaSeccion, { TONO } from './BandaSeccion';
+import BandaSeccion, { TONO, CABEZA_SEMANA, FECHA_SEMANA } from './BandaSeccion';
 import { BarraDia, COLOR_TARJETA } from './TarjetaDia';
 
 import AvisoSobrecupo, { type SobrecupoCorto } from './AvisoSobrecupo';
@@ -1060,12 +1060,12 @@ export default function CotizacionesVista() {
           )}
           {cajas.map((c) => (
             /* La caja de la semana, igual que en Reservas. */
-            <div key={c.lunes} className={`rounded-lg border p-3 lg:p-2 ${TONO.rosa.caja}`}>
-              <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-hueso/10 pb-2 lg:mb-2 lg:pb-1.5">
-                <strong className="text-sm">
+            <div key={c.lunes} className={`rounded-lg p-3 lg:p-2 ${TONO.rosa.caja}`}>
+              <div className={`${CABEZA_SEMANA} ${TONO.rosa.cabeza}`}>
+                <strong className={FECHA_SEMANA}>
                   {rangoEnPalabras(Array.from({ length: 7 }, (_, d) => sumarDias(c.lunes, d)))}
                 </strong>
-                {c.lunes === inicio && <MarcaAhora>esta semana</MarcaAhora>}
+                {c.lunes === inicio && <MarcaAhora relleno>esta semana</MarcaAhora>}
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-2 min-[1200px]:grid-cols-5">
                 {celular

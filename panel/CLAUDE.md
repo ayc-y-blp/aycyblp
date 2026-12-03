@@ -467,6 +467,28 @@ la vista.
 - **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: ninguna
   describe la barra.
 
+## La semana, encasillada: marco de 3px y su fecha en una banda (2026-12-03)
+
+Lo pidió el cliente con fotos del celular y del computador: *"marca más extremo
+las semanas… la fecha de los días de una semana un poco más grueso, los
+contrastes y los marcos un poco más marcados"*, *"el marco me debería encasillar
+mejor una semana. Todo más videojuego"*, y que valga en todo el panel.
+
+- **La caja de la semana** (`TONO[…].caja` de `BandaSeccion`): borde de 3px en
+  su color pleno y un fondo de su color al 7%, **también en el computador**
+  (antes, un borde fino al 30%). Vale para la semana de Reservas (dorado) y de
+  Cotizaciones (rosado), y para la caja del mes de Turnos (celeste) y Extras
+  (añil).
+- **La fecha de la semana va en una banda rellena** arriba de la caja
+  (`CABEZA_SEMANA`, `TONO[…].cabeza`), en blanco y negrita de 17px (16 en el
+  computador), con *ESTA SEMANA* relleno. Lo que va al lado —los avisos de la
+  semana, *Enviar planilla semanal*, *+ Ampliar*— lleva fondo propio para
+  leerse sobre la banda.
+- **El mes de Reservas pasó a café**: la semana es ahora dorada y dos bandas
+  vecinas no van del mismo color.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: ninguna describe el
+  marco.
+
 ## Mi panel en tres pestañas, y los días plegados de Cotizaciones (2026-12-03)
 
 Lo pidió el cliente con dos fotos del celular: *"hay que simplificar los
