@@ -1242,8 +1242,12 @@ footer a:hover{ color: var(--ink); }
 }
 .grid-4{ grid-template-columns: repeat(4,1fr); }
 @media (max-width: 999px){ .grid-4{ grid-template-columns: repeat(2,1fr); } }
+/* Son cinco desde que salió la cancha de beach tenis (2026-12-03), y van en una sola
+   fila desde 761px, cada una de su ancho: lo pidió el cliente, "en una línea y solo con 5…
+   no agrandar". Entre 761 y 999px, de a tres, quedaba un hueco o una tarjeta estirada. */
+@media (min-width: 761px) and (max-width: 999px){ .tiles{ grid-template-columns: repeat(5,1fr); } .tile-cuerpo{ padding: 12px 14px 16px; } .tile-media img, .tile-icono{ aspect-ratio:auto; height: clamp(90px, calc(var(--alto-util) - 360px), 200px); } }
 @media (min-width: 1000px){
-  .tiles{ grid-template-columns: repeat(6,1fr); }
+  .tiles{ grid-template-columns: repeat(5,1fr); }
   .tile-cuerpo{ padding: 12px 14px 16px; }
   .tile-media img, .tile-icono{ aspect-ratio:auto; height: clamp(90px, calc(var(--alto-util) - 360px), 200px); }
   .incluye-grid{ grid-template-columns: repeat(6,1fr); gap:16px; }

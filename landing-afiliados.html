@@ -591,8 +591,12 @@
     .oferta-dato{ padding: 14px 18px; }
     .oferta-dato b{ font-size: 2rem; }
   }
+  /* Son cinco desde que salió la cancha de beach tenis (2026-12-03), y van en una sola
+     fila desde 761px, cada una de su ancho: lo pidió el cliente, "en una línea y solo con 5…
+     no agrandar". Entre 761 y 999px, de a tres, quedaba un hueco o una tarjeta estirada. */
+  @media (min-width: 761px) and (max-width: 999px){ .fam-grid{ grid-template-columns: repeat(5,1fr); } .fam-cuerpo{ padding: 12px 14px 16px; } .fam-media img, .fam-icono{ aspect-ratio:auto; height: clamp(90px, calc(var(--alto-util) - 340px), 200px); } }
   @media (min-width: 1000px){
-    .fam-grid{ grid-template-columns: repeat(6,1fr); }
+    .fam-grid{ grid-template-columns: repeat(5,1fr); }
     .fam-cuerpo{ padding: 12px 14px 16px; }
     .fam-media img, .fam-icono{ aspect-ratio:auto; height: clamp(90px, calc(var(--alto-util) - 340px), 200px); }
     .ext-card .ext-photo{ aspect-ratio:auto; height: clamp(110px, calc(var(--alto-util) - 300px), 260px); }
@@ -1011,13 +1015,6 @@
             <div class="fam-cuerpo">
               <h3>Ping-pong y tacataca</h3>
               <p>Juegos para todas las edades, disponibles toda la tarde.</p>
-            </div>
-          </div>
-          <div class="fam-card">
-            <div class="fam-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg></div>
-            <div class="fam-cuerpo">
-              <h3>Cancha de beach tenis</h3>
-              <p>Espacio deportivo al aire libre para animar la jornada.</p>
             </div>
           </div>
         </div>
