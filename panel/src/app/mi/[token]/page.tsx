@@ -67,6 +67,8 @@ import { leerTrabajadores, leerTurnos, leerAjustesSueltos, leerFechas, leerConfi
          leerPresupuestos, leerLineasPresupuesto, leerCobros, leerClientes, leerUsuarios, leerTareas } from '@/lib/datos';
 import { HOJA_TAREAS } from '@/lib/tareas';
 import LibretaDelLink from './Libreta';
+import { AvisoOjo } from '@/components/OjoCondiciones';
+import { cambiosPorReserva, diasDelAviso, ojoDeLosDias, paraElPuesto, type OjoDeReserva } from '@/lib/textoCambiado';
 import { colaboradorPorToken } from '@/lib/extras';
 import VistaColaborador from './Colaborador';
 import VistaSocio from './Socio';
@@ -314,9 +316,11 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
 }) {
   // **Todo en una tanda** (2026-11-12): eran siete consultas a Google por
   // visita, una por pestaña; ahora es una sola, con los extras incluidos.
-  const [gente, turnos, fechas, cfg, reservas, catalogo, pagos, clima, colaboradores, extras, fichasV, boletas, sueltos, libreta] = await conLecturas(
+  const [gente, turnos, fechas, cfg, reservas, catalogo, pagos, clima, colaboradores, extras, fichasV, boletas, sueltos, libreta,
+    cotizacionesDia, lineasDia] = await conLecturas(
     [HOJA_TRABAJADORES, HOJA_TURNOS, HOJA_FECHAS, HOJA_CONFIG, HOJA_RESERVAS, HOJA_MENUS, HOJA_PAGOS,
-     HOJA_COLABORADORES, HOJA_ACTIVIDADES, HOJA_VENDEDORES, HOJA_BOLETAS, HOJA_AJUSTES_SUELTOS, HOJA_TAREAS],
+     HOJA_COLABORADORES, HOJA_ACTIVIDADES, HOJA_VENDEDORES, HOJA_BOLETAS, HOJA_AJUSTES_SUELTOS, HOJA_TAREAS,
+     HOJA_PRESUPUESTOS, HOJA_LINEAS],
     async () => Promise.all([
     leerTrabajadores(), leerTurnos(),
     // Igual que las reservas: la hora de apertura y las notas del día son un
@@ -348,7 +352,11 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
     // que no trabajó. Sin poder leerlos, la página sale igual.
     leerAjustesSueltos().catch(() => []),
     // La libreta (2026-12-02, etapa 3): lo que le mandaron. Es un extra: si no se puede leer, la página sale igual.
-    leerTareas().catch(() => [])
+    leerTareas().catch(() => []),
+    // **⚠ Ojo: condiciones especiales** (2026-12-04): lo que una cotización
+    // ganada cambió de un producto, para el puesto de hoy o de mañana. En la
+    // misma tanda (ninguna lectura más); si no se puede leer, no hay aviso.
+    leerPresupuestos().catch(() => []), leerLineasPresupuesto().catch(() => [])
   ]))();
 
   // La lista vacía no es "tu link no sirve": no existe el caso de un token
@@ -565,6 +573,20 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
   const futura = !esMes && desde > estaSemana;
   const porVenirDelPeriodo = esMes ? [] : mios.filter((t) => t.fecha >= desde && t.fecha <= hasta);
 
+  /**
+   * **⚠ Ojo: condiciones especiales** (2026-12-04, `lib/textoCambiado.ts`): de
+   * sus turnos de hoy y de mañana, las reservas con algo cambiado, con solo lo
+   * que le toca a su puesto (la barra, los bebestibles; garzones, parrilla y
+   * cocina, lo que incluye).
+   */
+  const cambiadosDia = cambiosPorReserva(cotizacionesDia, lineasDia, catalogo);
+  const ojoDelTurno: OjoDeReserva[] = mios
+    .filter((t) => diasDelAviso(ahora).includes(t.fecha))
+    .flatMap((t) => ojoDeLosDias(delDia(t.fecha), cambiadosDia, ahora)
+      .filter((r) => r.fecha === t.fecha)
+      .map((r) => ({ ...r, cambios: paraElPuesto(r.cambios, t.puesto) }))
+      .filter((r) => r.cambios.length));
+
   // Lo que viene, agrupado por semana para la pestaña "Lo que viene".
   const semanasQueVienen = [...new Set(mios.map((t) => semanaDe(t.fecha)))].sort();
 
@@ -574,6 +596,12 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
         Tu resumen
       </p>
       <h1 className="mt-1 text-xl font-bold uppercase tracking-wide">{quien.nombre}</h1>
+
+      {/* **⚠ Ojo: condiciones especiales** (2026-12-04, lo pidió el cliente:
+          *"bebestibles para barra, qué incluye para garzón y jefe parrilla y
+          jefe cocina"*): el día antes y el día de su turno, lo que le toca a su
+          puesto. Arriba de todo, antes de la libreta. */}
+      <AvisoOjo reservas={ojoDelTurno} hoy={ahora} className="mt-4" />
 
       {/* **La libreta** (2026-12-02, etapa 3): lo que le mandaron, arriba de todo. */}
       <LibretaDelLink tareas={libreta} yo={{ usuario: quien.nombre, rol: 'link personal', clase: 'equipo' }}

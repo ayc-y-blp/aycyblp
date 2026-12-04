@@ -153,11 +153,15 @@ export function propioOVacio(nombre: string, parte: 'descripcion' | 'bebestibles
   return siempre && llano(valor) === llano(siempre) ? '' : String(valor ?? '');
 }
 
+/** Si una parte de la línea —qué incluye o los bebestibles— dice lo mismo que propone el producto. */
+export function parteIgual(nombre: string, parte: 'descripcion' | 'bebestibles',
+  linea: DetallePropio, producto: DetallePropio): boolean {
+  return llano(propioOVacio(nombre, parte, linea[parte] ?? '')) === llano(propioOVacio(nombre, parte, producto[parte] ?? ''));
+}
+
 /** Si una línea dice lo mismo que propone el producto (o el sitio, si el producto no trae). */
 export function igualAlProducto(nombre: string, linea: DetallePropio, producto: DetallePropio): boolean {
-  const parte = (k: 'descripcion' | 'bebestibles') =>
-    llano(propioOVacio(nombre, k, linea[k] ?? '')) === llano(propioOVacio(nombre, k, producto[k] ?? ''));
-  return parte('descripcion') && parte('bebestibles');
+  return parteIgual(nombre, 'descripcion', linea, producto) && parteIgual(nombre, 'bebestibles', linea, producto);
 }
 
 /** Un renglón *"Nombre: texto"* partido en dos, para dibujarlo en columnas. */

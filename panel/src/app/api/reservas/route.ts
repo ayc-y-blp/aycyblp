@@ -23,6 +23,7 @@ import { HOJA_COBROS, type Cobro } from '@/lib/cobros';
 import { leerReservas, crearReserva, primerPagoDeReserva, leerMenus, abrirElDiaSiHaceFalta, reservasDeCotizaciones,
          leerFechas, leerConfig } from '@/lib/datos';
 import { comoIngresar, acordadosPorReserva } from '@/lib/fudo';
+import { cambiosPorReserva } from '@/lib/textoCambiado';
 import { ASISTENCIA, ESTADO_PAGO } from '@/lib/columnas';
 import { telefonoNormal, correoNormal } from '@/lib/contacto';
 import { alcanceDeContacto, recortarReserva } from '@/lib/privacidad';
@@ -51,6 +52,10 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HO
     // ella a quien no ve la plata de esa reserva. Esta ruta pide `ver`, que
     // la anfitriona no tiene. Las líneas vienen en la misma tanda.
     const acordados = acordadosPorReserva(presupuestos, lineasCot, menus);
+    // **⚠ Ojo: condiciones especiales** (2026-12-04, `lib/textoCambiado.ts`):
+    // lo que la cotización ganada cambió de un producto. No es plata: lo ve
+    // todo el que ve la reserva. De las mismas líneas: ninguna lectura más.
+    const cambiados = cambiosPorReserva(presupuestos, lineasCot, menus);
     // **Quién vendió cada reserva que viene de una cotización** (2026-11-12,
     // lo pidió el cliente): el encargado lo ve en la lista del día para saber
     // con quién hablar. Sale de la misma tanda de lecturas.
@@ -133,8 +138,12 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HO
     for (const lista of Object.values(pagos)) lista.sort((a, b) => (a.fecha + a.cuando).localeCompare(b.fecha + b.cuando));
     return NextResponse.json({
       pagos,
-      reservas: reservas.map((r) => recortarReserva({ ...r, ingreso: comoIngresar(r, menus, deCot.has(r.id), acordados.get(r.id)) },
-        alcance, { hoy: h, propia: esSuya(quien.usuario, r.anotadaPor) || esSuya(quien.usuario, vendedorDe[r.id] ?? '') })),
+      reservas: reservas.map((r) => {
+        const v = recortarReserva({ ...r, ingreso: comoIngresar(r, menus, deCot.has(r.id), acordados.get(r.id)) },
+          alcance, { hoy: h, propia: esSuya(quien.usuario, r.anotadaPor) || esSuya(quien.usuario, vendedorDe[r.id] ?? '') });
+        const cambios = cambiados.get(r.id);
+        return cambios ? { ...v, textoCambiado: cambios } : v;
+      }),
       menus: sinCostos(menus), dia, capacidadMaxima, firma: firmaDe(reservas, fechas), apertura, abierto, descuentos,
       // Qué reservas vienen de una cotización: esas no se sueltan acá, se
       // cancelan desde su cotización.

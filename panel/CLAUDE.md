@@ -304,6 +304,7 @@ revisan antes de cada cambio en esta carpeta.
   | Los pagos de una cotización o de una reserva anotada a mano: la lista, *falta comprobante* y anotar el siguiente | `PagosEnEtapas` (paso Envío de cotizar y *💵 Los pagos* de la reserva en la página del día) |
   | Lo ya pagado de una mesa, lo que falta y cómo pagó el resto | `CobroMesa`, dentro de `MesaReserva` (Recepción y la página del día) |
   | El dinero de la caja chica: en la caja, por recibir, en manos de | `Azulejo` en `CajaChica` (y *Efectivo del día* en *Las mesas*) |
+  | Una reserva cuya cotización cambió *Qué incluye* o *Bebestibles*: la marca, lo cambiado en rojo y el aviso de hoy y mañana | `MarcaOjo`, `CajaOjo` y `AvisoOjo` de `OjoCondiciones` (la página del día, la Recepción, *Mi panel* de la encargada y el link personal), con `lib/textoCambiado.ts`; en la cotización, el 📝 en rojo |
   | Qué incluye cada producto: el menú de la casa, lo común y lo que cambia en cada alternativa | `QueIncluye` y `Producto` (la cotización y el contrato), con los textos de `lib/detalle.ts` o los que trae cada línea (`detalleDe()`); se edita con `TextoDeLinea` (el *📝* de cada línea, en el paso Productos) |
   | La promoción aplicada a una cotización y cómo elegirla | `AplicarPromocion` (*🎁 Promoción…*) y la pastilla *🎁 nombre −N%* al lado del descuento sobre el total (paso Productos) |
 | Lo que cobra otra empresa (el karting): aparte del total, con quién lo cobra | La pastilla *lo cobra … · aparte* en la línea, y *Aparte, lo cobra …* bajo el total con *💬 Escribirle* (ventana de cotizar); el recuadro *Aparte: lo cobra otra empresa*, con los datos de la empresa, en `TablaCotizacion` (la cotización y el contrato) |
@@ -363,6 +364,103 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## ⚠ Ojo: condiciones especiales — lo cambiado de un producto, en rojo y el día del evento (2026-12-04)
+
+Lo pidió el cliente: *"si en una cotización se cambia la descripción de un
+producto, por ejemplo, qué incluye o bebestibles… debería quedar en rojo para
+que uno se da cuenta directamente… obviamente no hay que mostrarlo en rojo en
+la cotización. Y luego, si… esa cotización llega al día en que la reserva
+llega, a la encargada de turno y la anfitriona le tienen que saltar un aviso muy
+visible en distintos lugares, primera pantalla, pero también dentro de cuando
+revisen la reserva"*. Eligió, con alternativas: el aviso **el día antes y el día
+del evento**, **lo cambiado escrito en rojo** dentro de la reserva, y sumó
+*"que aparezca en el link personal, bebestibles para barra, qué incluye para
+garzón y jefe parrilla y jefe cocina"*.
+
+- **Qué cuenta como cambiado** (`lib/textoCambiado.ts`, puro y con pruebas):
+  una línea cuyo *Qué incluye* o *Bebestibles* no es lo que propone su producto
+  en *Productos* (o el texto del sitio, si el producto no trae). Es **la misma
+  cuenta que pinta el 📝 de la línea** (`parteIgual()` de `lib/detalle.ts`,
+  que `igualAlProducto()` usa para las dos partes): si mañana cambia el texto
+  del producto, lo que la cotización tenía igual pasa a contar como cambiado, y
+  al revés. Lo que cobra otra empresa no cuenta (no lleva ese texto).
+  `cambioDeLinea()` devuelve, por cada parte cambiada, **el texto como quedó**.
+- **En la cotización** (paso Productos): el 📝 de una línea cambiada va **en
+  rojo**, con ✎ y borde rojo (antes, dorado); al pasar el mouse dice que el día
+  del evento sale *⚠ Ojo*. **La hoja del cliente y el contrato no cambian**:
+  ahí el texto se lee como siempre, sin marca.
+- **El día del evento, tres piezas** (`components/OjoCondiciones.tsx`, sin
+  hooks: sirven también en el link personal):
+  - ***⚠ Ojo***, la pastilla roja (`MarcaOjo`), en la línea cerrada de la
+    reserva: en la página del día, primera de las marcas; en la Recepción, en
+    la columna de las marcas.
+  - ***⚠ Ojo: condiciones especiales*** dentro de la reserva abierta
+    (`CajaOjo`): cada producto con lo que incluye o sus bebestibles **escritos
+    completos y en rojo**, *Se cambió solo para esta reserva; lo de siempre no
+    vale*. En la página del día va arriba, a todo el ancho, antes de *En Fudo*
+    y *La mesa* (fuera de su grilla, que sigue lado a lado); en la Recepción, al
+    abrir la tarjeta con + y en el paso *Llegó*, antes de lo acordado en Fudo.
+  - **El aviso grande** (`AvisoOjo`, `role="alert"`): las reservas **de hoy y
+    de mañana** con algo cambiado (`diasDelAviso()`, `ojoDeLosDias()`), cada
+    una con *HOY* o *MAÑANA* relleno en rojo, su nombre, la gente, la mesa y lo
+    cambiado, y *Ver el día →*. Va en:
+    - **la Recepción**, arriba (la anfitriona);
+    - ***Mi panel* de la encargada de turno**, bajo el título (solo ese rol:
+      lo eligió el cliente; los demás lo ven en el día);
+    - **la página del día**, justo bajo el encabezado, antes de *El día en
+      Fudo* y *Las mesas*: es lo primero que se ve, también en el celular;
+    - **el link personal** de quien trabaja ese día (ver abajo).
+- **Cuál cotización**: la ganada, la que tiene la reserva en su `ID Reserva`
+  (`cambiosPorReserva()`). Una reserva de Shopify o a mano no tiene texto
+  propio. Una que se cayó o no ocupa lugar no avisa.
+- **El link personal, cada puesto con su parte** (`queVeElPuesto()`,
+  `paraElPuesto()`): el día antes y el día de **su turno**, el aviso con lo que
+  le toca. **La barra** (*Barra*, *Bartender*, *Barman*) ve los bebestibles;
+  **garzones, parrilla y cocina** (*Garzón*, *Mesero*, *Parrilla*, *Jefe de
+  parrilla*, *Cocina*, *Jefe de cocina*, *Chef*…), lo que incluye. Se reconoce
+  por el nombre del puesto, sin mayúsculas ni tildes. **Los demás puestos no
+  lo ven.** Dice el nombre de la reserva, la gente y la mesa, no su contacto.
+- **No es plata**: lo ve todo el que ve la reserva, sin recorte por rol.
+- **Lecturas de Google**: ninguna más en el panel. `/api/reservas` y
+  `/api/recepcion` usan las líneas de las cotizaciones que ya leían para *Cómo
+  ingresarla en Fudo* (la Recepción ahora las lee siempre, dentro de la misma
+  tanda); *Mi panel* lo saca de la respuesta de `/api/reservas` que ya pedía
+  `/api/pendientes`. **El link personal suma `Presupuestos` y `Presupuesto
+  Líneas` a su tanda**: una tanda, igual que antes. **Permisos y columnas**:
+  nada nuevo.
+- **Ayuda**: el 📝 del paso Productos (`agregarProducto`), el `?` de la Recepción,
+  el del día y el de *Mi panel*.
+- **El panel de ejemplo**: la cotización de *Agrícola El Peumo* (Rocío
+  Fuenzalida, sábado 5 de diciembre) trae *Qué incluye* y *Bebestibles*
+  cambiados.
+
+## *Sin anticipo* se queda puesto (2026-12-04)
+
+Lo encontró el cliente en el paso Envío: *"existe el botón… sin anticipo, y en
+la primera lo mete a 0 y me muestra el botón marcar, pero si uno por alguna
+razón toca corto otra superficie, salta de vuelta a 30, no deja marcar más sin
+anticipo y desaparece el botón marcar por ganada"*. Eran tres cosas juntas:
+
+- **El botón era un interruptor**: un segundo toque, aunque fuera de pasada,
+  borraba el 0 y la cotización volvía al anticipo de Configuración (30%). Con
+  30% y sin cobros, *Marcar ganada* deja de salir (`ganaSinRespaldo()`), que es
+  lo correcto para un 30%. **Ahora apretado queda**: dice *✓ Sin anticipo*, y
+  para volver a un anticipo se escribe el % o el monto.
+- **Al salir del campo, la pantalla topaba lo que ya estaba guardado**: con
+  *Sin anticipo* aprobado como condición especial (o puesto por quien pasa por
+  encima), tocar el campo y salir lo subía al tope del vendedor. El servidor ya
+  no topa lo que no cambió (`aplicarTopes()` con `antes`); **la pantalla ahora
+  hace lo mismo** (`yaGuardado()` en `toparCampo()` y `toparMonto()`).
+- **Si el servidor topa algo al guardar, la ventana muestra lo que quedó**: el
+  `PATCH` devuelve `condiciones` con lo guardado y la ventana lo pone en los
+  campos. Antes seguía mostrando lo escrito, y lo que se veía no era lo
+  guardado.
+- **A quien no puede ofrecerlo, el botón ya no se apaga en silencio**: va con
+  borde punteado y, al apretarlo, dice *Sin anticipo no cabe en lo que permite
+  Configuración (anticipo de 30%). Si el cliente lo necesita, pide condiciones
+  especiales*, como los demás topes.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: `condicionesPago`.
 
 ## El contrato firmado, hasta 12 MB, directo a Drive (2026-12-03)
 

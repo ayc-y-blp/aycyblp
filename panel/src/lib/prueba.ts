@@ -9272,5 +9272,52 @@ console.log('\nImportar colaboradores');
   ok(vueltaDesde(`${o}/tareasx`, o, '/dia/') === null, 'solo la pantalla entera, no un prefijo suelto');
 }
 
+// **Lo que una cotización cambió de un producto** (2026-12-04, `lib/textoCambiado.ts`).
+console.log('\nTexto cambiado en una cotización');
+{
+  const TC = await import('./textoCambiado.ts');
+  const cat = [
+    nuevoProducto({ nombre: 'Tradiciones', precioEnLinea: 44000, precioEnLocal: 49000 }),
+    nuevoProducto({ nombre: 'Karting', tipo: 'Extra', descripcion: 'Diez minutos en la pista' })
+  ];
+  const linea = (concepto: string, l: Partial<LineaPresupuesto> = {}) =>
+    ({ presupuesto: 'P1', concepto, cantidad: 1, precio: 0, personas: 0, descuento: 0, ...l }) as LineaPresupuesto;
+  ok(TC.cambioDeLinea(linea('Tradiciones'), cat) === null, 'una línea con el texto del producto no está cambiada');
+  ok(TC.cambioDeLinea(linea('Karting', { descripcion: 'diez minutos en la  pista' }), cat) === null,
+     'ni con el mismo texto escrito con otras mayúsculas o espacios');
+  const c1 = TC.cambioDeLinea(linea('Tradiciones', { bebestibles: 'Sin alcohol: jugos y bebidas' }), cat);
+  ok(!!c1 && c1.bebestibles === 'Sin alcohol: jugos y bebidas' && c1.queIncluye === '',
+     'cambiar los bebestibles de un menú marca solo los bebestibles');
+  const c2 = TC.cambioDeLinea(linea('Karting', { descripcion: 'Veinte minutos y casco' }), cat);
+  ok(!!c2 && c2.queIncluye === 'Veinte minutos y casco', 'cambiar lo que incluye un extra lo marca');
+  ok(TC.cambioDeLinea(linea('Karting', { descripcion: 'Veinte minutos', loCobra: 'Pista Sur' }), cat) === null,
+     'lo que cobra otra empresa no cuenta');
+  const porReserva = TC.cambiosPorReserva(
+    [{ id: 'P1', idReserva: 'R1' }, { id: 'P2', idReserva: '' }, { id: 'P3', idReserva: 'R3' }],
+    [linea('Tradiciones', { bebestibles: 'Jugos' }), { ...linea('Karting', { descripcion: 'Otra cosa' }), presupuesto: 'P2' },
+     { ...linea('Tradiciones'), presupuesto: 'P3' }], cat);
+  ok(porReserva.size === 1 && porReserva.get('R1')?.[0].producto === 'Tradiciones',
+     'solo las reservas de una cotización ganada con algo cambiado');
+  ok(TC.diasDelAviso('2026-12-05').join(' ') === '2026-12-05 2026-12-06', 'el aviso grande: hoy y mañana');
+  const ojo = TC.ojoDeLosDias([
+    { id: 'R1', fecha: '2026-12-06', nombre: 'Grupo B', personas: 20 },
+    { id: 'R2', fecha: '2026-12-05', nombre: 'Grupo A', personas: 10 },
+    { id: 'R3', fecha: '2026-12-07', nombre: 'Grupo C', personas: 5 }
+  ], { R1: [{ producto: 'Tradiciones', queIncluye: '', bebestibles: 'Jugos' }], R3: [{ producto: 'X', queIncluye: 'Y', bebestibles: '' }] },
+  '2026-12-05');
+  ok(ojo.length === 1 && ojo[0].id === 'R1', 'sale solo lo de hoy y mañana con algo cambiado');
+  ok(TC.queVeElPuesto('Barra').bebestibles && !TC.queVeElPuesto('Barra').queIncluye
+     && TC.queVeElPuesto('Bartender').bebestibles && !TC.queVeElPuesto('Barbacoa').bebestibles,
+     'la barra ve los bebestibles');
+  ok(TC.queVeElPuesto('Garzón').queIncluye && TC.queVeElPuesto('Jefe de parrilla').queIncluye
+     && TC.queVeElPuesto('Jefe de Cocina').queIncluye && !TC.queVeElPuesto('Garzón').bebestibles,
+     'garzones, parrilla y cocina ven lo que incluye');
+  ok(!TC.queVeElPuesto('Anfitriona').queIncluye && !TC.queVeElPuesto('Aseo').bebestibles, 'los demás puestos, nada');
+  const ambos = [{ producto: 'Tradiciones', queIncluye: 'Cordero', bebestibles: 'Jugos' }, { producto: 'Karting', queIncluye: 'Casco', bebestibles: '' }];
+  ok(TC.paraElPuesto(ambos, 'Barra').length === 1 && TC.paraElPuesto(ambos, 'Barra')[0].queIncluye === ''
+     && TC.paraElPuesto(ambos, 'Garzón').length === 2 && TC.paraElPuesto(ambos, 'Aseo').length === 0,
+     'cada puesto ve solo su parte');
+}
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

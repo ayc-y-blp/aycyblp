@@ -63,6 +63,7 @@ import { estaRectificada, personasEfectivas, menuEfectivo, porAprobar, rechazado
          resumenRectificacion } from '@/lib/rectificacion';
 import BloqueSobrecupo, { AvisarCaida, type CupoDelDia } from './BloqueSobrecupo';
 import IngresoFudo, { MarcaAcordado } from './IngresoFudo';
+import { AvisoOjo, CajaOjo, MarcaOjo } from './OjoCondiciones';
 import { BloqueCRM, SIN_EVENTOS } from './EventosCRM';
 import type { EventoCRM, EventosDelDia } from '@/lib/crm';
 import Clima, { usePronostico } from './Clima';
@@ -855,6 +856,8 @@ export default function DayView(
     const socioLinea = idCotizacion ? (origen.socio[r.id] ?? '') : '';
     const marcasLinea = (
       <>
+        {/* **⚠ Ojo: condiciones especiales** (2026-12-04): su cotización cambió lo que incluye un producto. */}
+        {!!r.textoCambiado?.length && <MarcaOjo />}
         {repetida && (
           <span title="Pedido repetido en la planilla" className="shrink-0 text-[15px] font-bold
             text-ambar-texto">⚠</span>
@@ -1053,7 +1056,10 @@ export default function DayView(
                 && (puedeMesa || puedeAsignarMesa || r.valorFinal != null || cuantosAgregados(r.agregados) > 0);
               if (!ocupaLugar(r)) return null;
               const pagos = bloquePagos(r, !!idCotizacion, !conMesa);
-              return (
+              /* **⚠ Ojo** (2026-12-04): lo cambiado va arriba, a todo el ancho,
+                 fuera de la grilla, así *En Fudo* y la mesa siguen lado a lado. */
+              return (<>
+                <CajaOjo cambios={r.textoCambiado ?? []} />
                 <div className={conMesa ? 'space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0'
                   : pagos ? 'space-y-3' : ''}>
                   {/* **Los pagos van bajo *En Fudo*** (2026-12-02): en el
@@ -1068,7 +1074,7 @@ export default function DayView(
                       confirmaFudo={puede(rol as Rol, 'equipo')} />
                   )}
                 </div>
-              );
+              </>);
             })()}
 
             {/* **La rectificación del día** (2026-11-12): qué cambió,
@@ -1371,6 +1377,14 @@ export default function DayView(
       )}
       </div>
       </div>
+
+      {/* **⚠ Ojo: condiciones especiales** (2026-12-04, lo pidió el cliente):
+          justo bajo el encabezado del día, las reservas que traen algo distinto de lo
+          de siempre: es lo primero que se ve, también en el celular. */}
+      <AvisoOjo className="mt-3" hoy={hoy()}
+        reservas={(todas ?? []).filter((r) => r.fecha === fecha && ocupaLugar(r) && !!r.textoCambiado?.length)
+          .map((r) => ({ fecha: r.fecha, id: r.id, nombre: r.nombre, personas: Number(r.personas) || 0,
+            mesa: String(r.numeroMesa ?? ''), cambios: r.textoCambiado ?? [] }))} />
 
       {/* **🧾 El día en Fudo** (2026-12-01): lo vendido y cobrado allá, y lo que
           no calza con las reservas. Para quien planifica el equipo (el

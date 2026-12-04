@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 03-12-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 04-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1255,6 +1255,18 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   comprobantes siguen en 4 MB. **Falta comprobarlo en producción con un PDF de
   más de 4 MB** (Google tiene que aceptar la subida del navegador). Ver
   `panel/CLAUDE.md`, "El contrato firmado, hasta 12 MB".
+- ***Sin anticipo* se queda puesto, y *⚠ Ojo: condiciones especiales***
+  (04-12-2026, lo pidió el cliente; PR #457): en el paso Envío, *Sin anticipo*
+  ya no se saca con un segundo toque, salir de un campo no vuelve a topar lo ya
+  guardado y la ventana muestra lo que guardó el servidor (así *Marcar ganada*
+  no desaparece). Y lo que una cotización cambia de *Qué incluye* o
+  *Bebestibles* va con el 📝 en rojo en el panel (no en la hoja del cliente) y,
+  el día antes y el día del evento, sale un aviso rojo en la Recepción, en *Mi
+  panel* de la encargada de turno, arriba de la página del día y en el link
+  personal de la barra (los bebestibles) y de garzones, parrilla y cocina (lo
+  que incluye); abierta, la reserva lo dice escrito en rojo. Ninguna lectura de
+  Google más en el panel, ningún permiso ni columna. Ver `panel/CLAUDE.md`, "⚠
+  Ojo: condiciones especiales…" y "*Sin anticipo* se queda puesto".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

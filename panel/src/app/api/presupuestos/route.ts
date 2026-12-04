@@ -904,8 +904,13 @@ export const PATCH = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_MENUS, HO
                                : 'Editó una cotización',
       detalle: `${folioDe(p)} · ${p.estado || 'Borrador'}`
              + (motivoCorreccion ? ` · cambios: ${motivoCorreccion}` : '') });
+    // **Lo que quedó en su tope vuelve a la pantalla** (2026-12-04): si no,
+    // la ventana seguía mostrando lo escrito y al reabrirla salía otra cosa.
     return NextResponse.json({ ok: true, contratoEnviado: p.contratoEnviado, recortes: topados.recortes,
-      validoHasta: p.validoHasta });
+      validoHasta: p.validoHasta,
+      ...(topados.recortes.length ? { condiciones: {
+        anticipo: p.anticipo, anticipoMonto: p.anticipoMonto, saldoDias: p.saldoDias, cambiosFecha: p.cambiosFecha,
+        cancelacionDias: p.cancelacionDias, reembolso: p.reembolso, descuento: p.descuento } } : {}) });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
