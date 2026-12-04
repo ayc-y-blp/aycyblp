@@ -1256,7 +1256,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   más de 4 MB** (Google tiene que aceptar la subida del navegador). Ver
   `panel/CLAUDE.md`, "El contrato firmado, hasta 12 MB".
 - ***Sin anticipo* se queda puesto, y *⚠ Ojo: condiciones especiales***
-  (04-12-2026, lo pidió el cliente; PR #NUMERO): en el paso Envío, *Sin anticipo*
+  (04-12-2026, lo pidió el cliente; PR #457): en el paso Envío, *Sin anticipo*
   ya no se saca con un segundo toque, salir de un campo no vuelve a topar lo ya
   guardado y la ventana muestra lo que guardó el servidor (así *Marcar ganada*
   no desaparece). Y lo que una cotización cambia de *Qué incluye* o
