@@ -45,6 +45,8 @@ import { BotonMesa, PanelMesa } from './MesaRapida';
 import { juntarMesas, mesasEscritas } from '@/lib/fudoVentas';
 import { leerAgregados, escribirAgregados, cuantosAgregados, pesosCL, leerPrecios, textoPrecios, llegadaDe, type Agregado } from '@/lib/mesa';
 import IngresoFudo, { IconoFudo, MarcaAcordado } from './IngresoFudo';
+import { AvisoOjo, CajaOjo, MarcaOjo } from './OjoCondiciones';
+import type { TextoCambiado, OjoDeReserva } from '@/lib/textoCambiado';
 import { usarSoloMira } from './SesionCliente';
 import type { Ingreso } from '@/lib/fudo';
 import { useEffect, useMemo, useState } from 'react';
@@ -85,6 +87,8 @@ interface R {
   gestiona?: string;
   showAparte?: string;
   precios?: string;
+  /** **⚠ Ojo: condiciones especiales** (2026-12-04): lo que su cotización cambió de un producto. */
+  textoCambiado?: TextoCambiado[];
 }
 interface Datos {
   fecha: string; apertura: string; abierta: boolean; cerrado: boolean; reservas: R[];
@@ -95,6 +99,8 @@ interface Datos {
   confirmaFudo?: boolean;
   menus?: string[];
   catalogo?: Menu[];
+  /** Las reservas de hoy y de mañana con algo cambiado: el aviso de arriba. */
+  ojo?: OjoDeReserva[];
 }
 
 const sinTildes = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -231,6 +237,9 @@ export default function RecepcionVista() {
           onClick={() => setAnotando(true)}>+ Agregar reserva</button>
       )}
       </div>
+      {/* **⚠ Ojo: condiciones especiales** (2026-12-04, lo pidió el cliente):
+          lo primero que ve la anfitriona, con lo de hoy y de mañana. */}
+      <AvisoOjo reservas={d.ojo ?? []} hoy={d.fecha} enlace={(f) => `/dia/${f}`} className="mt-3" />
       {anotando && (
         <ReservaForm fecha={d.fecha} reserva={null} soloHoy menusConocidos={d.menus ?? []} catalogo={d.catalogo ?? []}
           onCancelar={() => setAnotando(false)}
@@ -354,7 +363,8 @@ export default function RecepcionVista() {
                     </span>
                     {/* Precios negociados en su cotización (2026-11-20). La
                         anfitriona no recibe lo acordado, así que no la ve. */}
-                    <span data-columna={`marcas-${lugar % 2}`} data-eje="centro" className="flex justify-center">
+                    <span data-columna={`marcas-${lugar % 2}`} data-eje="centro" className="flex flex-wrap justify-center gap-1">
+                      {!!r.textoCambiado?.length && <MarcaOjo />}
                       <MarcaAcordado ingreso={r.ingreso} />
                     </span>
                   </span>
@@ -377,6 +387,7 @@ export default function RecepcionVista() {
               {/* Abierta con (+): cómo ingresarla en Fudo y Avisar. */}
               {abiertaEsta && !contandoEsta && !avisandoEsta && (
                 <div className={`space-y-2 ${CUERPO_ABIERTO} px-3 py-2.5`}>
+                  <CajaOjo cambios={r.textoCambiado ?? []} />
                   {!noVino && <IngresoFudo ingreso={r.ingreso} />}
                   {vino && (
                     <MesaReserva r={r} fecha={d.fecha} reservadas={reservadas} opciones={r.opciones ?? []} preciosLista={preciosDelLocal} editable={!bloqueada} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
@@ -426,6 +437,7 @@ export default function RecepcionVista() {
                   </div>
                   {/* Al apretar Llegó se abre la mesa: lo que hay que
                       ingresar en Fudo va acá mismo, sin abrir nada. */}
+                  <CajaOjo cambios={r.textoCambiado ?? []} className="mb-2" />
                   <IngresoFudo ingreso={r.ingreso} compacto />
                   <p className="mt-3 text-[18px] font-semibold">¿Llegaron las {reservadas}?</p>
                   <button type="button" disabled={!!guardando}

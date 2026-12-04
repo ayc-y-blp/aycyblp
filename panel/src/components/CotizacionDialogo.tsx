@@ -47,7 +47,7 @@ import {
   arriendoDelDia, personasParaMinimos, enFormaDeLinea, conMinimoShow, conMinimoArriendo, type ReglaArriendo
 } from '@/lib/cotizar';
 import { paraCotizar, precioParaCotizar, aPrecio, TIPO_PRODUCTO, MONEDA, COBRO, textosDelProducto, canonizar, type Menu } from '@/lib/menus';
-import { igualAlProducto } from '@/lib/detalle';
+import { cambioDeLinea } from '@/lib/textoCambiado';
 import {
   condicionesDe, estadoCobros, ganaSinRespaldo, type Cobro
 } from '@/lib/cobros';
@@ -705,16 +705,36 @@ export default function CotizacionDialogo({
   const topes = beneficio.descuento > topesSinPromo.descuento
     ? { ...topesSinPromo, descuento: beneficio.descuento } : topesSinPromo;
   const marcaCond = condicionesEspecialesDe(condMarca);
+  /** *Sin anticipo* pasa del tope de esta cuenta: se pide como condición especial. */
+  const sinAnticipoPedido = !pasaPorEncima && topes.anticipo > 0;
   /** Los botones de descuento: los de Configuración, el aprobado si es más y el de la promoción. */
   const botonesDescuento = [...new Set([0, ...datos.descuentos,
     ...(topes.descuento > Math.max(0, ...datos.descuentos) ? [topes.descuento] : []),
     // El de la promoción aplicada, aunque no sea uno de Configuración (el 11% de fin de año).
     ...(beneficio.descuento ? [beneficio.descuento] : [])])].sort((a, b) => a - b);
+  /**
+   * **Lo que ya está guardado no se topa al salir del campo** (2026-12-04, lo
+   * encontró el cliente: una cotización *Sin anticipo* volvía al 30% con solo
+   * tocar el campo del anticipo y salir, y con eso se iba *Marcar ganada*).
+   * Es la regla del servidor (`aplicarTopes()` con `antes`): un valor que no
+   * cambió no pasa por el tope, porque el cliente ya lo vio.
+   */
+  const yaGuardado = (clave: string, n: number) => {
+    if (!guardada) return false;
+    try {
+      const v = String((JSON.parse(guardada) as Record<string, unknown>)[clave] ?? '').trim();
+      return v !== '' && Math.round(Number(v)) === n;
+    } catch { return false; }
+  };
+  const CLAVE_CAMPO: Record<CampoCondicion, string> = {
+    anticipo: 'anticipoTxt', saldoDias: 'saldoTxt', cambiosFecha: 'cambiosTxt',
+    cancelacionDias: 'cancelTxt', reembolso: 'reembolsoTxt', descuento: 'descuento'
+  };
   /** Al salir de un campo: si se pasa del tope, queda en él y se dice. El servidor hace lo mismo. */
   const toparCampo = (campo: CampoCondicion, txt: string, poner: (t: string) => void) => {
     if (pasaPorEncima || !txt.trim()) return;
     const n = Math.round(Number(txt));
-    if (!Number.isFinite(n)) return;
+    if (!Number.isFinite(n) || yaGuardado(CLAVE_CAMPO[campo], n)) return;
     const t = alTope(campo, n, topes);
     if (t === n) return;
     poner(String(t));
@@ -725,7 +745,7 @@ export default function CotizacionDialogo({
   const toparMonto = () => {
     const m = Number(anticipoMontoTxt);
     const minimo = Math.round((cuentas.total * topes.anticipo) / 100);
-    if (pasaPorEncima || !(m > 0) || !(cuentas.total > 0) || m >= minimo) return;
+    if (pasaPorEncima || !(m > 0) || !(cuentas.total > 0) || m >= minimo || yaGuardado('anticipoMontoTxt', m)) return;
     setAnticipoMontoTxt(String(minimo));
     setRecorteCond(`Anticipo: ${enPesos(m)} no cabe en lo que permite Configuración (${topes.anticipo}%); `
       + `queda en ${enPesos(minimo)}. Si el cliente lo necesita, pide condiciones especiales.`);
@@ -974,13 +994,17 @@ export default function CotizacionDialogo({
    */
   const botonTexto = (l: Linea, prod: Menu | undefined, i: number, clase: string) => {
     if (l.loCobra) return null;
-    const cambiado = !igualAlProducto(l.concepto, l, textosDelProducto(prod));
+    // **En rojo si cambió** (2026-12-04, lo pidió el cliente: *"debería quedar
+    // en rojo para que uno se da cuenta directamente"*). Es la misma cuenta del
+    // aviso *⚠ Ojo: condiciones especiales* del día del evento
+    // (`cambioDeLinea()`); en la cotización del cliente no se marca nada.
+    const cambiado = !!cambioDeLinea(l, prod ? [prod] : []);
     return (
       <button type="button" onClick={() => setTextoDe(i)}
         aria-label={`Qué incluye ${l.concepto}${cambiado ? ', cambiado para esta cotización' : ''}`}
-        title={cambiado ? 'Qué incluye: cambiado para esta cotización' : 'Qué incluye'}
+        title={cambiado ? 'Qué incluye: cambiado solo para esta cotización. El día del evento sale ⚠ Ojo: condiciones especiales' : 'Qué incluye'}
         className={`boton min-h-[36px] !px-2 text-[13px] font-normal lg:min-w-[36px] ${clase}
-                    ${cambiado ? 'border-oro/70 font-semibold text-oro' : ''}`}>
+                    ${cambiado ? '!border-rojo-fuerte bg-rojo/10 !font-bold !text-rojo-texto' : ''}`}>
         <span aria-hidden="true">📝{cambiado ? ' ✎' : ''}</span>
         <span aria-hidden="true" className="lg:hidden">Qué incluye</span>
       </button>
@@ -1100,6 +1124,15 @@ export default function CotizacionDialogo({
       if (d.error) { setError(d.error); ultimoError.current = d.error; return ''; }
       if (Array.isArray(d.recortes) && d.recortes.length) {
         setRecorteCond(`Quedó en lo que permite Configuración: ${d.recortes.join(' · ')}. Si el cliente lo necesita, pide condiciones especiales.`);
+        // **Lo que guardó el servidor, a la vista** (2026-12-04): si topó algo,
+        // la ventana muestra lo que quedó y no lo que se había escrito.
+        const c = (d.condiciones ?? d.presupuesto) as Partial<Presupuesto> | undefined;
+        if (c) {
+          const txt = (v: number | null | undefined) => v == null ? '' : String(v);
+          setAnticipoTxt(txt(c.anticipo)); setAnticipoMontoTxt(c.anticipoMonto ? String(c.anticipoMonto) : ''); setSaldoTxt(txt(c.saldoDias));
+          setCambiosTxt(txt(c.cambiosFecha)); setCancelTxt(txt(c.cancelacionDias)); setReembolsoTxt(txt(c.reembolso));
+          if (typeof c.descuento === 'number') setDescuento(c.descuento);
+        }
       }
       if (!solo) {
         avisar(p ? 'Cotización guardada' : (cuerpo.estado === ESTADO_PRESUPUESTO.candidato
@@ -3192,12 +3225,27 @@ export default function CotizacionDialogo({
                     )}
                   </span>
                 </label>
+                {/* **Sin anticipo no es un interruptor** (2026-12-04, lo
+                    encontró el cliente: un segundo toque, aunque fuera de
+                    pasada, lo devolvía al anticipo de Configuración y se iba
+                    *Marcar ganada*). Apretado, queda; para volver a un
+                    anticipo se escribe el % o el monto. Y a quien no lo puede
+                    ofrecer no se le apaga sin decir por qué: lo dice y deja
+                    pedirlo como condición especial. */}
                 <button type="button" aria-pressed={cond.pct === 0}
-                  disabled={!pasaPorEncima && topes.anticipo > 0 && cond.pct !== 0}
-                  title={!pasaPorEncima && topes.anticipo > 0 ? 'Sin anticipo se pide como condición especial' : undefined}
-                  onClick={() => { setAnticipoMontoTxt(''); setAnticipoTxt(cond.pct === 0 ? '' : '0'); }}
-                  className={`boton min-h-[44px] ${cond.pct === 0 ? '!border-oro bg-oro/15 font-semibold' : ''}`}>
-                  Sin anticipo
+                  aria-disabled={(sinAnticipoPedido && cond.pct !== 0) || undefined}
+                  onClick={() => {
+                    if (cond.pct === 0) return;
+                    if (sinAnticipoPedido) {
+                      setRecorteCond(`Sin anticipo no cabe en lo que permite Configuración (anticipo de ${topes.anticipo}%). `
+                        + 'Si el cliente lo necesita, pide condiciones especiales.');
+                      return;
+                    }
+                    setAnticipoMontoTxt(''); setAnticipoTxt('0');
+                  }}
+                  className={`boton min-h-[44px] ${cond.pct === 0 ? '!border-oro bg-oro/15 font-semibold'
+                    : sinAnticipoPedido ? 'border-dashed text-hueso/70' : ''}`}>
+                  {cond.pct === 0 ? '✓ Sin anticipo' : 'Sin anticipo'}
                 </button>
                 <label className="block">
                   <span className="mb-1 block text-[13px] text-hueso/70">Saldo, días antes</span>

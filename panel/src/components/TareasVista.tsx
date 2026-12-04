@@ -40,6 +40,8 @@ import { marcoGrupo, marcoTarjeta, BandaGrupo, LISTA_TARJETAS, type TonoGrupo } 
 import CasillerosPagos from './CasillerosPagos';
 import MisVentas, { type DatosVentas } from './MisVentas';
 import { BOTON_PENDIENTES } from './BotonPendientes';
+import { AvisoOjo } from './OjoCondiciones';
+import type { OjoDeReserva } from '@/lib/textoCambiado';
 import { puede, type Rol } from '@/lib/auth';
 import {
   ESTADO_TAREA, estaAbierta, estaAtrasada, leToca, laMande, esParaMi, rolesDelDestino, personasDelDestino, puedeHacer, puedeEditar, destinoDelEnlace,
@@ -149,7 +151,9 @@ export default function TareasVista() {
   // **Los números de los dos accesos** (2026-12-01, segunda etapa): una sola
   // llamada, que cuesta una lectura de Google. Mientras llega —o si falla—
   // los accesos van sin número; con cero, no se dibujan.
-  const [cuentas, setCuentas] = useState<{ reservas: CuentaPendientes | null; cotizaciones: CuentaPendientes | null } | null>(null);
+  const [cuentas, setCuentas] = useState<{ reservas: CuentaPendientes | null; cotizaciones: CuentaPendientes | null;
+    /** **⚠ Ojo: condiciones especiales** (2026-12-04): lo de hoy y mañana, para la encargada de turno. */
+    ojo?: OjoDeReserva[]; hoy?: string } | null>(null);
   useEffect(() => {
     fetch('/api/pendientes').then((r) => (r.ok ? r.json() : null)).then((j) => j && setCuentas(j)).catch(() => {});
   }, []);
@@ -277,6 +281,14 @@ export default function TareasVista() {
   return (
     <div className="space-y-3">
       <BandaSeccion tono="cielo" icono="📋" seccion="Mi panel" titulo="La libreta del equipo" ayuda={<Ayuda tema="tareas" />} />
+
+      {/* **⚠ Ojo: condiciones especiales** (2026-12-04, lo pidió el cliente):
+          una reserva de hoy o de mañana con *Qué incluye* o *Bebestibles*
+          cambiados en su cotización. Arriba de todo: es lo primero que ve la
+          encargada de turno al entrar. */}
+      {!!cuentas?.ojo?.length && !elegida && (
+        <AvisoOjo reservas={cuentas.ojo} hoy={cuentas.hoy ?? ''} enlace={(f) => `/dia/${f}`} />
+      )}
 
       {/* **Los pendientes de cada pantalla, desde acá** (2026-12-01, lo pidió
           el cliente: *Mi panel* los junta). Cada botón lleva a su pantalla con

@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
 import { exigirVer, quienEs } from '@/lib/permisos';
-import { puede } from '@/lib/auth';
+import { puede, ROL } from '@/lib/auth';
+import { ojoDeLosDias, diasDelAviso, type TextoCambiado } from '@/lib/textoCambiado';
+import { ocupaLugar } from '@/lib/ocupacion';
+import { hoy } from '@/lib/fechas';
+import type { Reserva } from '@/lib/tipos';
 import { pendientesDeReservas, pendientesDeCotizaciones, cuentaDeCotizaciones } from '@/lib/pendientesDePantalla';
 import { GET as ocupacion } from '../ocupacion/route';
 import { GET as reservas } from '../reservas/route';
@@ -45,15 +49,27 @@ export const GET = conLecturas([], async function GET(req: Request) {
       cuentas: o.cuentas ?? [], acuerdos: o.acuerdos ?? [], exclusivos: o.exclusivos ?? [], condiciones: o.condiciones ?? [],
       caja: o.caja ?? [], fechasHoja: f.fechas ?? [], dias: o.ocupacion ?? [], capacidadMaxima: o.config?.capacidadMaxima ?? 0
     }).length;
-    return { n, rojo: false };
+    // **⚠ Ojo: condiciones especiales** (2026-12-04, `lib/textoCambiado.ts`):
+    // el aviso grande de *Mi panel*, para la encargada de turno (lo eligió el
+    // cliente: ella y la anfitriona, que lo ve en la Recepción). De la misma
+    // respuesta de `/api/reservas`: ninguna lectura más.
+    const lista = (r.reservas ?? []) as (Reserva & { textoCambiado?: TextoCambiado[] })[];
+    const h = hoy();
+    const ojo = quien.rol === ROL.encargado
+      ? ojoDeLosDias(lista.filter((x) => diasDelAviso(h).includes(x.fecha) && ocupaLugar(x)),
+          Object.fromEntries(lista.filter((x) => x.textoCambiado?.length).map((x) => [x.id, x.textoCambiado])), h)
+      : [];
+    return { n, rojo: false, ojo, hoy: h };
   };
   const deCotizaciones = async () => {
     if (!puede(quien.rol, 'presupuestos')) return null;
     return cuentaDeCotizaciones(pendientesDeCotizaciones(await pedir('/api/presupuestos', presupuestos)));
   };
   const [a, b] = await Promise.allSettled([deReservas(), deCotizaciones()]);
+  const deR = a.status === 'fulfilled' ? a.value : null;
   return NextResponse.json({
-    reservas: a.status === 'fulfilled' ? a.value : null,
+    reservas: deR ? { n: deR.n, rojo: deR.rojo } : null,
+    ojo: deR?.ojo ?? [], hoy: deR?.hoy ?? '',
     cotizaciones: b.status === 'fulfilled' ? b.value : null
   });
 });

@@ -54,6 +54,8 @@ export interface Reserva {
    * deducirlo.
    */
   ingreso?: import('./fudo.ts').Ingreso | null;
+  /** **⚠ Ojo: condiciones especiales** (2026-12-04): lo que su cotización cambió de un producto. Lo arma `/api/reservas`. */
+  textoCambiado?: import('./textoCambiado.ts').TextoCambiado[];
   /** El id del evento del CRM del socio del que salió, o vacío. */
   eventoCRM: string;
   /**

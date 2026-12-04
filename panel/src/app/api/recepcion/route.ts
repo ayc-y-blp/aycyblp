@@ -24,6 +24,7 @@ import { puede, ROL } from '@/lib/auth';
 import { leerReservas, leerFechas, leerConfig, leerCierres, leerMenus, reservasDeCotizaciones,
          leerPresupuestos, leerLineasPresupuesto } from '@/lib/datos';
 import { comoIngresar, acordadosPorReserva, type Acordado } from '@/lib/fudo';
+import { cambiosPorReserva, ojoDeLosDias, diasDelAviso, type TextoCambiado } from '@/lib/textoCambiado';
 import { hoy } from '@/lib/fechas';
 import { ahoraEnChile } from '@/lib/bitacora';
 import { yaAbrio, estaCerrado as diaCerrado } from '@/lib/cierres';
@@ -55,10 +56,14 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
     // viene en la tanda de esta ruta: ninguna lectura más.
     const cotizaciones = await leerPresupuestos().catch(() => []);
     const vendio = new Map(cotizaciones.filter((p) => p.idReserva).map((p) => [p.idReserva, String(p.creadoPor ?? '').trim()]));
+    const lineasCot = puede(quien.rol, 'ver') ? await leerLineasPresupuesto().catch(() => []) : [];
     const acordados = puede(quien.rol, 'ver')
-      ? acordadosPorReserva(cotizaciones,
-                            await leerLineasPresupuesto().catch(() => []), menus)
+      ? acordadosPorReserva(cotizaciones, lineasCot, menus)
       : new Map<string, Acordado>();
+    // **⚠ Ojo: condiciones especiales** (2026-12-04, `lib/textoCambiado.ts`):
+    // lo que la cotización ganada cambió de un producto, en cada reserva y en
+    // el aviso de arriba con lo de hoy y de mañana. De las mismas líneas.
+    const cambiados: Map<string, TextoCambiado[]> = cambiosPorReserva(cotizaciones, lineasCot, menus);
     const apertura = fechas.find((f) => f.fecha === fecha)?.apertura || cfg.horaApertura;
     const cobrar = puede(quien.rol, 'caja');
     const alcance = alcanceDeContacto(quien.rol, quien.gerencia);
@@ -79,6 +84,7 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
         agregados: r.agregados ?? '', valorFinal: r.valorFinal ?? null, mesaCerrada: r.mesaCerrada ?? '',
         // En qué mesa se sentó (2026-11-28).
         numeroMesa: r.numeroMesa ?? '',
+        textoCambiado: cambiados.get(r.id) ?? [],
         gestiona: vendio.get(r.id) || String(r.anotadaPor ?? '').trim(),
         // El show de quien come a la carta, para cobrarlo (2026-11-28).
         showAparte: r.showAparte ?? '',
@@ -105,6 +111,8 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
         } : {})
       })),
       cobrar,
+      // El aviso grande: las reservas de hoy y de mañana con algo cambiado.
+      ojo: ojoDeLosDias(reservas.filter((r) => diasDelAviso(fecha).includes(r.fecha) && ocupaLugar(r)), cambiados, fecha),
       // **Anotar una reserva de hoy desde la Recepción** (2026-11-28, lo pidió
       // el cliente): la anfitriona (solo hoy) y quien ya anota reservas. Con
       // los menús del sitio y sus precios, que son públicos.

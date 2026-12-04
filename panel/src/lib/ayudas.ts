@@ -105,6 +105,12 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'show, los descuentos— con el valor que se ingresa en Fudo, siempre con '
       + 'IVA, para cerrarla con esos precios y no con la carta. Al anotar el '
       + 'valor final, si queda bajo lo acordado, avisa antes de guardar.',
+      '⚠ Ojo: condiciones especiales, en rojo: la cotización de esa reserva '
+      + 'cambió lo que incluye un producto o sus bebestibles, solo para ella. '
+      + 'Arriba del día salen todas, y abierta, la reserva dice lo cambiado. '
+      + 'El día antes y el día, lo ven también la Recepción, Mi panel de la '
+      + 'encargada de turno y el link de la barra, los garzones, la parrilla y '
+      + 'la cocina.',
       'El teléfono y el correo de una reserva los ve quien la atiende: la '
       + 'administración, el encargado de turno de hoy en adelante y el vendedor '
       + 'solo en las suyas. Si te llega con 🔒 y tapado (···· 5678), pídeselo a '
@@ -413,7 +419,8 @@ export const AYUDAS: Record<string, Ayuda> = {
     cuerpo: [
       'Es la primera pantalla al entrar, y el logo de arriba te trae de vuelta. Arriba, 🔔 Pendientes de Reservas y de Cotizaciones te llevan a lo que '
       + 'tienes que trabajar en cada una, con cuántos son —en rojo si algo está atrasado—; si no hay ninguno, '
-      + 'ese botón no sale. Al encargado de pagos le muestra además a quién falta pagarle.',
+      + 'ese botón no sale. Al encargado de pagos le muestra además a quién falta pagarle. A la encargada de turno, '
+      + '⚠ Ojo: condiciones especiales, en rojo, si una reserva de hoy o de mañana trae lo que incluye o sus bebestibles cambiados.',
       'La libreta guarda tres cosas. ☐ Tarea: algo que se hace, con su plazo si lo tiene. 📣 Aviso: algo que se lee; '
       + 'cada uno marca 👍 Visto y quien lo mandó ve quiénes lo vieron. 📝 Nota para mí: tu bloc, que solo ves tú.',
       'Cada una lleva debajo su hilo: lo que se fueron diciendo. La libreta se pone al día sola: al volver a la pestaña y cada dos minutos.',
@@ -728,6 +735,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'otro menú sigue siendo el mismo grupo; los de más se suman a la mesa; '
       + 'y si llegaron menos, la reserva no cambia y le avisa al jefe de turno.',
       '✎ Editar, en la reserva abierta con +, cambia el nombre, el teléfono, el día, la mesa, la nota y quiénes vienen. En una de Shopify lo comprado va con candado; una de cotización se cambia en su cotización.',
+      '⚠ Ojo: condiciones especiales, arriba y en rojo: una reserva de hoy o de mañana cuya cotización cambió lo que incluye un producto o sus bebestibles. La tarjeta lleva ⚠ Ojo, y abierta con + dice lo cambiado, para avisarle a la cocina y a la barra.',
       'El ✎ de cada menú cambia su precio en esa reserva, y Fudo cobra ese, '
       + 'también en una de Shopify por pagar. Una ya pagada no se toca.',
       '+ Agregar reserva anota a quien llega sin reserva, para hoy, con el '
@@ -1034,7 +1042,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Los menús son la gente: adultos, niños y pequeños suman cuántos vienen. El primero nace en 1 y se escribe cuántos; los demás, en 0. Si con eso se pasa del cupo del día, aquí sale el aviso rojo.',
       'La once, el desayuno y lo demás por persona nacen con todos y se ajustan con − y +. Si quedan para más gente que la de los menús, aquí se avisa.',
       'El precio se cambia en la línea: es parte de la negociación. "Otra línea" es para algo que no está en el catálogo.',
-      '📝, en cada línea: qué incluye ese producto, lo que dicen la cotización y el contrato. Nace con el texto del producto y se cambia ahí, solo para esta cotización. 📝 ✎, en dorado, es que ya se cambió.',
+      '📝, en cada línea: qué incluye ese producto, lo que dicen la cotización y el contrato. Nace con el texto del producto y se cambia ahí, solo para esta cotización. 📝 ✎, en rojo, es que ya se cambió: ganada, el día antes y el día del evento la anfitriona, la encargada de turno y la cocina ven ⚠ Ojo: condiciones especiales con lo cambiado. La cotización del cliente no lo marca.',
       'En un día privado con poca gente, el show ecuestre tiene un precio mínimo (Configuración → Extras y arriendo). Si no va, quítalo.',
       'El arriendo también: en un día que no está abierto al público con poca gente, o en un evento exclusivo en un día público, la línea de arriendo aparece sola con su mínimo. Se puede subir, no bajar ni quitar. Si ese día ya hay otro evento, no tiene mínimo.'
     ]
@@ -1124,6 +1132,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Condiciones de pago',
     texto: [
       'En blanco vale lo de Configuración; lo que escribas acá vale solo para esta cotización. Se puede pedir más anticipo o el saldo antes, no menos: lo de Configuración es el tope, y algo más generoso se pide como condición especial.',
+      'Sin anticipo queda marcado con ✓ hasta que escribas un % o un monto: tocarlo de nuevo no lo saca. Si no lo puedes ofrecer, al tocarlo te dice por qué y lo pides como condición especial.',
       'Si el evento ya está más cerca que el plazo del saldo, el contrato dice que todo se paga al firmar.',
       'Se marca ganada con el anticipo pagado, o con el contrato firmado subido. Son las mismas condiciones que imprime el contrato.'
     ]

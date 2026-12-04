@@ -232,7 +232,11 @@ const peumo = cotizacion(Date.parse('2026-10-28T19:02:33.851Z'), {
   creado: '2026-10-28 16:02', invitados: 45, tipoEvento: 'Empresa', documento: 'Factura', anticipo: 30,
   enviada: '2026-10-28', contratoEnviado: '2026-11-03', idReserva: 'MANUAL-1762200000002'
 });
-linea(peumo, 'A Brasas abiertas', 45, 75000, 45);
+// **⚠ Ojo: condiciones especiales** (2026-12-04): lo que incluye y los bebestibles, cambiados solo para esta cotización.
+linea(peumo, 'A Brasas abiertas', 45, 75000, 45, {
+  descripcion: 'El menú de la casa, sin cerdo: la parrillada va con vacuno y pollo.',
+  bebestibles: 'Sin destilados: vino, cerveza, jugos y bebidas. Lo pidió la empresa.'
+});
 COBROS.push({ id: 'COB-mhjx3-e5f6', presupuesto: peumo, fecha: '2026-11-02', concepto: 'Anticipo', monto: 1012500, medio: 'Transferencia',
   nota: '', registradoPor: 'Jorge', cuando: '2026-11-02 11:20', comprobante: '', revisadoPor: 'Verónica Lagos', revisado: '2026-11-02 17:45' });
 
