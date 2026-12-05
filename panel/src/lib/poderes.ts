@@ -66,13 +66,15 @@ export const PODER: Record<Accion, { icono: string; corto: string }> = {
 /** Los cinco mundos, en el orden en que se leen. */
 export const MUNDOS: { id: string; icono: string; nombre: string; poderes: Accion[] }[] = [
   { id: 'reservas', icono: '📅', nombre: 'Reservas y días',
-    poderes: ['ver', 'anotar', 'reservas', 'asistencia', 'dias', 'operarDia', 'cupo', 'rectificar', 'descontar', 'exclusividad', 'estadisticas'] },
+    poderes: ['ver', 'anotar', 'reservas', 'asistencia', 'dias', 'operarDia', 'cupo', 'rectificar', 'exclusividad', 'estadisticas'] },
   { id: 'equipo', icono: '👥', nombre: 'El equipo',
     poderes: ['equipo', 'extras', 'cerrar', 'corregir', 'planilla', 'puestos', 'enviarLink', 'links', 'sueldos'] },
   { id: 'ventas', icono: '💼', nombre: 'Ventas',
     poderes: ['presupuestos', 'showBajoMinimo', 'clientes', 'aprobar', 'vendedores', 'agregarVendedores', 'agregarSocios', 'asignarVendedor', 'firmas', 'costos'] },
   { id: 'plata', icono: '💰', nombre: 'La plata',
-    poderes: ['informe', 'pagar', 'boleta', 'caja', 'recibirCaja'] },
+    // El descuento de una reserva es plata (2026-12-05): en *Reservas y días*
+    // alargaba la ventana *Ver como* sobre una pantalla.
+    poderes: ['descontar', 'informe', 'pagar', 'boleta', 'caja', 'recibirCaja'] },
   { id: 'sistema', icono: '⚙️', nombre: 'El sistema',
     poderes: ['tareas', 'configurar', 'bitacora', 'usuarios', 'mantencion'] }
 ];
