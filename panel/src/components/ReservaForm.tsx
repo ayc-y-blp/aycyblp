@@ -538,7 +538,7 @@ export default function ReservaForm({
                 baja. Separado con una línea fina. Ahí hay lugar: en *Menús*
                 la ventana pasaba de una pantalla. */}
             {puedeDescontar && (
-              <ElegirDescuento className="mt-2 border-t border-hueso/15 pt-2" columna="5.75rem" valor={desc} onCambio={setDesc}
+              <ElegirDescuento className="mt-2 border-t border-hueso/15 pt-2" columna valor={desc} onCambio={setDesc}
                 estandar={descuentos} puedeAprobar={puedeAprobar} cambiado={cambioDescuento} bloqueo={bloqueoDescuento} />
             )}
 

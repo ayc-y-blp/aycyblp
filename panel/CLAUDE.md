@@ -399,9 +399,12 @@ pruebas; `components/ElegirDescuento.tsx`)
 
 - **Dónde**: en *Agregar / Editar reserva* (`ReservaForm`), **dentro de *💵 El
   pago***, bajo el monto que baja (en *Menús* la ventana pasaba de una
-  pantalla); y en *✎ Editar* de la anfitriona (`EditarComprada`), bajo
-  *¿Quiénes vienen?*. Como el resto de *El pago*, con el nombre en su columna
-  (`columna="5.75rem"`).
+  pantalla), con el nombre en la columna de los nombres como *Monto* y *Cómo
+  pagó* (`columna`; en el celular, el nombre va arriba: los cinco botones no
+  caben al lado); y en *✎ Editar* de la anfitriona (`EditarComprada`), **en su
+  propia columna, rosada**: la ventana pasa a tres columnas, como *Agregar
+  reserva* (bajo *¿Quiénes vienen?*, abierto, pasaba de una pantalla). Sale
+  solo si se puede poner, o si la reserva ya trae uno.
 - **Cómo**: *Sin · 5% · 10% · 15% · Otro* (los de Configuración, `descuentos`).
   *Otro* se vuelve el campo del % en la misma tecla. Con descuento, ***¿Por
   qué?*** de un toque —*Convenio, Cliente frecuente, Cortesía, Reclamo*,
@@ -446,7 +449,9 @@ pruebas; `components/ElegirDescuento.tsx`)
   poner un descuento al editar, una lectura de `Config`. **Columnas**: ninguna
   nueva. **Ayuda**: `descuentoReserva` (nueva), el `?` del día, el de la
   Recepción, `montoDeLaReserva`, la misión de la mesa y lo que puede cada rol.
-  **Ventanas**: `v-reserva-descuento` (580px); con el día cerrado, 630px.
+  **Ventanas**: `v-reserva-descuento` (580px) y
+  `v-reserva-editar-comprada-descuento` (559px); con el día cerrado, 630px. El
+  aviso fijo de la Recepción dice que *✎ Editar* cambia también el descuento.
 
 ## ⚠ Ojo: condiciones especiales — lo cambiado de un producto, en rojo y el día del evento (2026-12-04)
 

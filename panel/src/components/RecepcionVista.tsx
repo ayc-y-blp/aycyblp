@@ -297,7 +297,7 @@ export default function RecepcionVista() {
       {!bloqueada && (
         <AvisoFijo clave="recepcion-avisar" className="mt-1">
           Abre la reserva con <strong>+</strong>: <strong>✎ Editar</strong> cambia el nombre, el teléfono, el día,
-          la mesa y quiénes vienen. Para el pago, <strong>📣 Avisar al jefe de turno</strong>.
+          la mesa, quiénes vienen y el descuento. Para el pago, <strong>📣 Avisar al jefe de turno</strong>.
         </AvisoFijo>
       )}
 

@@ -88,6 +88,8 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
     manual, deCotizacion: false, pagada,
     canje: esCanje({ estadoPago: pagada ? 'paid' : '', notaPago: r.notaPago }), liberada: false
   });
+  // La columna del descuento, si hay algo que mostrar: se puede poner, o ya tiene uno.
+  const conDescuento = puedeDescontar && (!bloqueoDescuento || porcentajePedido(desc.descuento) > 0);
 
   const ll = llegadaDe(base, vienen);
   const cambioGente = escribirAgregados(vienen) !== escribirAgregados(partida);
@@ -134,8 +136,8 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
   }
 
   return (
-    <Dialogo titulo="Editar reserva" onCerrar={onCerrar} ancho="max-w-3xl">
-      <div className="grid gap-3 lg:grid-cols-2" data-ficha>
+    <Dialogo titulo="Editar reserva" onCerrar={onCerrar} ancho={conDescuento ? 'max-w-6xl' : 'max-w-3xl'}>
+      <div className={`grid gap-3 ${conDescuento ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`} data-ficha>
         <div className="space-y-3">
           {/* Lo comprado: se ve, no se toca. */}
           <section className="rounded-xl border-[3px] border-hueso/45 p-3" aria-label={manual ? 'Lo reservado' : 'Lo comprado en Shopify'}>
@@ -178,12 +180,15 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
               ? `${manual ? 'Reservaron' : 'Compraron'} ${reservadas} · vienen ${ll.personas}: queda una nota${pagada ? ' para ver si se devuelve' : ''}. Lo ${manual ? 'reservado' : 'comprado'} no cambia.`
               : ll.frase.replace('Reservaron', manual ? 'Reservaron' : 'Compraron').replace('llegaron', 'vienen')}
           </p>
-          {/* **🏷 Descuento** (2026-12-05), al pie de lo que viene. */}
-          {puedeDescontar && (
-            <ElegirDescuento className="mt-3 border-t border-hueso/20 pt-2.5" valor={desc} onCambio={setDesc}
-              estandar={descuentos} puedeAprobar={puedeAprobar} cambiado={cambioDescuento} bloqueo={bloqueoDescuento} />
-          )}
         </section>
+        {/* **🏷 Descuento** (2026-12-05), en su columna: al pie de lo que viene,
+            abierto, la ventana pasaba de una pantalla. */}
+        {conDescuento && (
+          <section className="rounded-xl border-[3px] border-rosa-fuerte/60 bg-rosa/[0.06] p-3" aria-label="Descuento">
+            <ElegirDescuento valor={desc} onCambio={setDesc}
+              estandar={descuentos} puedeAprobar={puedeAprobar} cambiado={cambioDescuento} bloqueo={bloqueoDescuento} />
+          </section>
+        )}
       </div>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
         <button type="button" className="boton min-h-[48px]" onClick={onCerrar}>Volver</button>

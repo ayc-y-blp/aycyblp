@@ -91,8 +91,12 @@ export const NO_CABEN = {
   'v-cotizar-5-contrato-vendedor': 678
 };
 
-/** Hallazgos de alineación que se aceptan, con el porqué. Hoy, ninguno. */
+/** Hallazgos de alineación que se aceptan, con el porqué. */
 export const ALINEACION_ACEPTADA = {
+  // *✎ Editar* con el descuento (2026-12-05): la nota del descuento va en su
+  // propia columna, en otra sección que *Quién reserva*; que quede cerca de la
+  // altura del teléfono es casualidad, no un campo corrido.
+  'v-reserva-editar-comprada-descuento': ['"Nota del descuento"']
 };
 
 /**
@@ -392,6 +396,19 @@ export const ESCENAS = {
       await clic(p.locator('main button[aria-expanded]:visible', { hasText: 'Shopify' }));
       await clic(boton(/^✎ Editar$/));
       await p.getByRole('dialog', { name: 'Editar reserva' }).waitFor();
+    } finally { await ctx.addCookies([{ name: 'sesion', value: SESIONES.admin, url: URL_PANEL }]); }
+  },
+  // **Con el descuento abierto** (2026-12-05): una de Shopify por pagar, que
+  // es donde la anfitriona lo pone, con el 10% y su motivo. Va en su columna.
+  'v-reserva-editar-comprada-descuento': async () => {
+    await ctx.addCookies([{ name: 'sesion', value: SESIONES.anfitrion, url: URL_PANEL }]);
+    try {
+      await ir('/dia/2026-11-14');
+      await clic(p.locator('main button[aria-expanded]:visible', { hasText: 'Daniela Olivares' }));
+      await clic(boton(/^✎ Editar$/));
+      const d = p.getByRole('dialog', { name: 'Editar reserva' }).locator('[data-descuento]');
+      await clic(d.getByRole('button', { name: '10%' }));
+      await clic(d.getByRole('button', { name: 'Cliente frecuente' }));
     } finally { await ctx.addCookies([{ name: 'sesion', value: SESIONES.admin, url: URL_PANEL }]); }
   },
   'v-reserva-editar': async () => { await ir('/dia/2026-11-14'); await abrirPrimera(); await clic(boton(/^✎ Editar$/)); },

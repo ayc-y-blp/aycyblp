@@ -27,7 +27,7 @@ const NO = 'border-rosa-fuerte/70 text-rosa-texto hover:bg-rosa/10';
 /** El elegido, además de relleno, con un anillo: se distingue sin leer. */
 const ANILLO = 'ring-2 ring-rosa-fuerte/45 ring-offset-1 ring-offset-panel';
 
-export default function ElegirDescuento({ valor, onCambio, estandar, puedeAprobar, cambiado, bloqueo = '', className = '', columna = '' }: {
+export default function ElegirDescuento({ valor, onCambio, estandar, puedeAprobar, cambiado, bloqueo = '', className = '', columna = false }: {
   valor: PedidoDescuento;
   onCambio: (p: PedidoDescuento) => void;
   /** Los descuentos estándar de Configuración. */
@@ -40,12 +40,12 @@ export default function ElegirDescuento({ valor, onCambio, estandar, puedeAproba
   bloqueo?: string;
   className?: string;
   /**
-   * El ancho de la columna de los nombres, si el formulario los lleva en una
-   * (*El pago* del formulario de reserva: `5.75rem`). Así *Descuento* y *¿Por
-   * qué?* calzan con *Monto* y *Cómo pagó* (regla *los formularios van
-   * alineados*), y no suma el renglón del rótulo.
+   * Con los nombres en una columna (la de 5.75rem de *El pago*, en el
+   * formulario de reserva). Así *Descuento* y *¿Por qué?* calzan con *Monto* y
+   * *Cómo pagó* (regla *los formularios van alineados*) y no suman el renglón
+   * del rótulo. Solo desde el computador: en el celular, el nombre va arriba.
    */
-  columna?: string;
+  columna?: boolean;
 }) {
   const d = porcentajePedido(valor.descuento);
   const otro = d > 0 && !estandar.includes(d);
@@ -63,19 +63,23 @@ export default function ElegirDescuento({ valor, onCambio, estandar, puedeAproba
     ) : null;
   }
 
-  // Con columna, cada renglón es nombre | valor; sin ella, el nombre arriba.
-  const fila = columna ? 'grid items-start gap-2' : '';
-  const estilo = columna ? { gridTemplateColumns: `${columna} minmax(0,1fr)` } : undefined;
+  // Con columna, cada renglón es nombre | valor desde el computador (en el
+  // celular no caben los cinco botones al lado del nombre: va arriba).
+  const fila = columna ? 'lg:grid lg:grid-cols-[5.75rem_minmax(0,1fr)] lg:items-start lg:gap-2' : '';
   const ROTULO = 'flex items-center gap-1 text-[13px] font-semibold uppercase tracking-wide text-hueso/65'
-    + (columna ? ' pt-2.5' : '');
+    + (columna ? ' lg:pt-2.5' : '');
 
   return (
     <div data-descuento className={className}>
-      <div className={fila} style={estilo}>
+      <div className={fila}>
         {/* En la columna de los nombres no cabe *🏷 Descuento ?*: el `?` va al
             final de los botones. */}
-        <p className={ROTULO}>{columna ? 'Descuento' : <>🏷 Descuento <AyudaCorta tema="descuentoReserva" /></>}</p>
-        <div className={`${columna ? 'grid-cols-[repeat(4,minmax(0,1fr))_minmax(4rem,1.3fr)_auto] gap-1' : 'mt-1.5 grid-cols-5 gap-1.5'} grid items-center`}>
+        <p className={ROTULO}>
+          {columna ? <><span className="max-lg:hidden">Descuento</span><span className="lg:hidden">🏷 Descuento</span>
+            <span className="lg:hidden"><AyudaCorta tema="descuentoReserva" /></span></>
+            : <>🏷 Descuento <AyudaCorta tema="descuentoReserva" /></>}
+        </p>
+        <div className={`${columna ? 'max-lg:mt-1.5 grid-cols-[repeat(4,minmax(0,1fr))_minmax(4rem,1.3fr)] lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(4rem,1.3fr)_auto] gap-1' : 'mt-1.5 grid-cols-5 gap-1.5'} grid items-center`}>
           <button type="button" aria-pressed={d === 0 && !otroAbierto}
             onClick={() => onCambio({ descuento: null, motivo: '', nota: '' })}
             className={`${TECLA} ${d === 0 && !otroAbierto ? 'border-hueso/70 bg-hueso/15 text-hueso' : 'border-hueso/40 text-hueso/85 hover:bg-hueso/5'}`}>
@@ -105,14 +109,14 @@ export default function ElegirDescuento({ valor, onCambio, estandar, puedeAproba
               Otro
             </button>
           )}
-          {columna && <AyudaCorta tema="descuentoReserva" />}
+          {columna && <span className="max-lg:hidden"><AyudaCorta tema="descuentoReserva" /></span>}
         </div>
       </div>
 
       {d > 0 && (
-        <div className={`mt-1.5 ${fila}`} style={estilo}>
+        <div className={`mt-1.5 ${fila}`}>
           <p className={ROTULO}>¿Por qué?</p>
-          <div className={columna ? '' : 'mt-1'}>
+          <div className={columna ? 'max-lg:mt-1' : 'mt-1'}>
             <div className="grid grid-cols-2 gap-1.5">
               {MOTIVOS_DESCUENTO.map((m) => (
                 <button key={m} type="button" aria-pressed={valor.motivo === m} onClick={() => poner({ motivo: m })}
