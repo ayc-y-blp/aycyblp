@@ -1269,7 +1269,8 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   Google más en el panel, ningún permiso ni columna. Ver `panel/CLAUDE.md`, "⚠
   Ojo: condiciones especiales…" y "*Sin anticipo* se queda puesto".
 - **La semana se libera el lunes a la 01:00, y el descuento de la reserva**
-  (05-12-2026, lo pidió el cliente; PR #459): ya no se espera la hora de
+  (05-12-2026, lo pidió el cliente; PR #459, mergeado el 05-12-2026 con el
+  *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después): ya no se espera la hora de
   apertura. Rectificar, sumar gente a la mesa y avisar al jefe se hacen desde
   el lunes de la semana de la reserva a la 01:00 (*"ellos preplanifican las
   reservas"*), y Llegó, el valor final y cobrar la mesa, desde las 00:00 del
