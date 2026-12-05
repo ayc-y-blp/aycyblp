@@ -24,6 +24,11 @@ import ElegirMesas from './ElegirMesas';
 import { leerAgregados, escribirAgregados, leerPrecios, textoPrecios, llegadaDe, type Agregado } from '@/lib/mesa';
 import { menuEfectivo, personasEfectivas } from '@/lib/rectificacion';
 import type { Reserva } from '@/lib/tipos';
+import ElegirDescuento from './ElegirDescuento';
+import { usarPuede } from './SesionCliente';
+import { descuentoInicial, cambiaDescuento, porcentajePedido, erroresDescuento, porQueNoDescuenta,
+         type PedidoDescuento } from '@/lib/descuentoReserva';
+import { esCanje } from '@/lib/pagos';
 
 const ROTULO = 'w-[5.5rem] shrink-0 text-[13px] font-semibold uppercase tracking-wide text-hueso/65';
 const CAMPO = 'min-h-[44px] w-full min-w-0 rounded-lg border-2 border-hueso/20 bg-panel px-3 text-[16px]';
@@ -31,9 +36,12 @@ const CAMPO = 'min-h-[44px] w-full min-w-0 rounded-lg border-2 border-hueso/20 b
 /** Lo que la ventana necesita de la reserva: la página del día manda la reserva entera; la Recepción, esto. */
 type Editable = Pick<Reserva, 'fila' | 'id' | 'nombre' | 'menu' | 'personas'> & Partial<Pick<Reserva, 'fecha' | 'telefono' | 'notaPago'>>
   & { agregados?: string; precios?: string; numeroMesa?: string; contactoTapado?: boolean;
-      personasReales?: number | null; menuReal?: string; rectificacion?: string };
+      personasReales?: number | null; menuReal?: string; rectificacion?: string;
+      descuento?: number | null; aprobacion?: string };
 
-export default function EditarComprada({ r, opciones, preciosLista, pagada, onCerrar, onGuardado, manual = false, base: baseDada, reservadas: reservadasDadas, hoy }: {
+export default function EditarComprada({ r, opciones, preciosLista, pagada, onCerrar, onGuardado, manual = false, base: baseDada, reservadas: reservadasDadas, hoy, descuentos = [5, 10, 15] }: {
+  /** Los descuentos estándar de Configuración (2026-12-05, `ElegirDescuento`). */
+  descuentos?: number[];
   /**
    * Una anotada a mano, desde la Recepción (2026-11-30): la misma ventana,
    * sin candado. El pago y el monto se cambian en *Reservas*, con el
@@ -70,15 +78,33 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
   const [vienen, setVienen] = useState<Agregado[]>(partida);
   const [precios, setPrecios] = useState<Record<string, number>>(() => leerPrecios(r.precios));
   const [guardando, setGuardando] = useState(false);
+  // **🏷 El descuento** (2026-12-05, lo pidió el cliente: la anfitriona también
+  // lo pone). En una de Shopify, solo si se paga en el local.
+  const puedeDescontar = usarPuede('descontar');
+  const puedeAprobar = usarPuede('aprobar');
+  const [desc, setDesc] = useState<PedidoDescuento>(() => descuentoInicial(r));
+  const cambioDescuento = puedeDescontar && cambiaDescuento(r, desc);
+  const bloqueoDescuento = porQueNoDescuenta({
+    manual, deCotizacion: false, pagada,
+    canje: esCanje({ estadoPago: pagada ? 'paid' : '', notaPago: r.notaPago }), liberada: false
+  });
+  // La columna del descuento, si hay algo que mostrar: se puede poner, o ya tiene uno.
+  const conDescuento = puedeDescontar && (!bloqueoDescuento || porcentajePedido(desc.descuento) > 0);
 
   const ll = llegadaDe(base, vienen);
   const cambioGente = escribirAgregados(vienen) !== escribirAgregados(partida);
   const cambioPrecio = textoPrecios(precios) !== textoPrecios(leerPrecios(r.precios));
-  const hayCambios = cambioGente || cambioPrecio || nombre.trim() !== (r.nombre ?? '')
+  const hayCambios = cambioGente || cambioPrecio || cambioDescuento || nombre.trim() !== (r.nombre ?? '')
     || mesa.trim() !== (r.numeroMesa ?? '') || nota.trim() !== (r.notaPago ?? '')
     || telefono.trim() !== telefonoVisto || fecha !== (r.fecha ?? hoy);
 
   async function guardar() {
+    if (cambioDescuento) {
+      const d = porcentajePedido(desc.descuento);
+      if (desc.descuento !== null && d === 0) { avisar('Escribe el % del descuento, o elige Sin.', 'atencion'); return; }
+      const errores = erroresDescuento(desc);
+      if (errores.length) { avisar(errores.join(' '), 'atencion'); return; }
+    }
     setGuardando(true);
     try {
       const res = await fetch(`/api/reservas/${r.fila}`, {
@@ -91,12 +117,15 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
           ...(fecha !== (r.fecha ?? hoy) ? { fecha } : {}),
           ...(nota.trim() !== (r.notaPago ?? '') ? { notaPago: nota.trim() } : {}),
           ...(cambioGente ? { vienen: escribirAgregados(vienen) } : {}),
-          ...(cambioPrecio ? { precios: textoPrecios(precios) } : {})
+          ...(cambioPrecio ? { precios: textoPrecios(precios) } : {}),
+          ...(cambioDescuento ? { descuento: porcentajePedido(desc.descuento) || null,
+                                  motivoDescuento: desc.motivo, notaDescuento: desc.nota } : {})
         })
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok || d.error) { avisar(d.error || 'No se pudo guardar.', 'atencion'); return; }
-      avisar(`${nombre.trim() || r.nombre}: guardado`);
+      avisar(d.porAprobar ? `${nombre.trim() || r.nombre}: guardado · el descuento quedó por aprobar`
+        : `${nombre.trim() || r.nombre}: guardado`, d.porAprobar ? 'atencion' : 'ok');
       onGuardado();
       onCerrar();
     } catch (e) {
@@ -107,8 +136,8 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
   }
 
   return (
-    <Dialogo titulo="Editar reserva" onCerrar={onCerrar} ancho="max-w-3xl">
-      <div className="grid gap-3 lg:grid-cols-2" data-ficha>
+    <Dialogo titulo="Editar reserva" onCerrar={onCerrar} ancho={conDescuento ? 'max-w-6xl' : 'max-w-3xl'}>
+      <div className={`grid gap-3 ${conDescuento ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`} data-ficha>
         <div className="space-y-3">
           {/* Lo comprado: se ve, no se toca. */}
           <section className="rounded-xl border-[3px] border-hueso/45 p-3" aria-label={manual ? 'Lo reservado' : 'Lo comprado en Shopify'}>
@@ -152,6 +181,14 @@ export default function EditarComprada({ r, opciones, preciosLista, pagada, onCe
               : ll.frase.replace('Reservaron', manual ? 'Reservaron' : 'Compraron').replace('llegaron', 'vienen')}
           </p>
         </section>
+        {/* **🏷 Descuento** (2026-12-05), en su columna: al pie de lo que viene,
+            abierto, la ventana pasaba de una pantalla. */}
+        {conDescuento && (
+          <section className="rounded-xl border-[3px] border-rosa-fuerte/60 bg-rosa/[0.06] p-3" aria-label="Descuento">
+            <ElegirDescuento valor={desc} onCambio={setDesc}
+              estandar={descuentos} puedeAprobar={puedeAprobar} cambiado={cambioDescuento} bloqueo={bloqueoDescuento} />
+          </section>
+        )}
       </div>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
         <button type="button" className="boton min-h-[48px]" onClick={onCerrar}>Volver</button>

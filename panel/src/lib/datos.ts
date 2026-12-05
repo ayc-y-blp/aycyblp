@@ -135,6 +135,15 @@ export async function crearReserva(r: Omit<Reserva, 'id' | 'fila' | 'creada'>): 
   if (r.showAparte) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS.showAparte);
   // El precio escrito de un menú (2026-11-29): solo si viene.
   if (r.precios) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS.precios);
+  // El descuento al anotarla (2026-12-05, `lib/descuentoReserva.ts`): las
+  // columnas de la rectificación, solo si viene, y la revisión de pagos.
+  if (r.rectificacion) {
+    for (const c of [COL_RESERVAS.personasReales, COL_RESERVAS.menuReal, COL_RESERVAS.descuento,
+                     COL_RESERVAS.rectificacion, COL_RESERVAS.aprobacion]) {
+      enc = await asegurarColumna(HOJA_RESERVAS, enc, c);
+    }
+  }
+  if (r.descuentoRevisado) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS.descuentoRevisado);
   // MANUAL- para que no pueda chocar con un id de Shopify, que es numérico.
   const id = 'MANUAL-' + Date.now();
   await agregarFila(HOJA_RESERVAS, filaReserva(enc, {

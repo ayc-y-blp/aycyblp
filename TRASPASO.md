@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 04-12-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 05-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1268,6 +1268,18 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   que incluye); abierta, la reserva lo dice escrito en rojo. Ninguna lectura de
   Google más en el panel, ningún permiso ni columna. Ver `panel/CLAUDE.md`, "⚠
   Ojo: condiciones especiales…" y "*Sin anticipo* se queda puesto".
+- **La semana se libera el lunes a la 01:00, y el descuento de la reserva**
+  (05-12-2026, lo pidió el cliente; PR #459): ya no se espera la hora de
+  apertura. Rectificar, sumar gente a la mesa y avisar al jefe se hacen desde
+  el lunes de la semana de la reserva a la 01:00 (*"ellos preplanifican las
+  reservas"*), y Llegó, el valor final y cobrar la mesa, desde las 00:00 del
+  día. Y ***🏷 Descuento*** al anotar o editar una reserva (en *El pago*, y en
+  *✎ Editar* de la anfitriona): *Sin · 5 · 10 · 15 · Otro*, con motivo de un
+  toque; el estándar vale al tiro y otro % queda por aprobar. Va en las
+  columnas de la rectificación, baja el monto calculado cuando vale y la carga
+  en Fudo lo pone en el precio. Permiso nuevo `descontar` (anfitriona hacia
+  arriba). Ninguna columna. Ver `panel/CLAUDE.md`, "La semana se libera el
+  lunes a la 01:00…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

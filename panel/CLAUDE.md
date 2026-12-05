@@ -318,6 +318,7 @@ revisan antes de cada cambio en esta carpeta.
   | Los botones que cambian de vista: *← Volver*, *Sin fecha*, *📋 Lista* (Cotizaciones) y *← Volver*, *📅 Reservas · 👥 Equipo* (Estadísticas) | `BOTON_VISTA` (`filaCotizacion.ts`): el marco de la vista, 3px dorado y negrita |
   | Una cotización del sitio que espera el primer contacto | `PastillaNueva` (*🆕 Nueva · promoción · hace 2 h*): el bloque *🆕 Nuevas del sitio* de Cotizaciones y *🆕 Nuevos* de Clientes |
   | Un nombre suelto —una persona, un puesto o un colaborador que está en lo guardado y no en la lista— y a quién pasarlo | `ReengancharSuelto` (*Es…* / *Pasar a…*, en Equipo y Extras) |
+  | El descuento de una reserva: los estándar, *Otro*, el motivo y qué pasa al guardar | `ElegirDescuento` (el formulario de reserva, en *El pago*, y *✎ Editar* de la anfitriona), con `lib/descuentoReserva.ts`; en la línea del día, la pastilla *🏷 −10%* |
   | Corregir un día cerrado: el aviso de arriba y el pie con la lista de cambios y la casilla | `AvisoCierre` y `PieCorreccion` de `Correccion`, con `lib/correccion.ts`. El pie se acomoda con `modo`: `fila` (la ventana del equipo), `dosFilas` (el formulario de una reserva) y `apilado` (borrar una reserva, y guardar una cotización ganada) |
 - **La ayuda siempre al día** (regla del cliente, 2026-11-13; está también
   en la raíz). Un cambio que altera algo que una ayuda describe la
@@ -364,6 +365,93 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## La semana se libera el lunes a la 01:00, y el descuento de la reserva (2026-12-05)
+
+Lo pidió el cliente: *"necesito que se elimine el límite de editar una reserva
+(13h o hora apertura) para anfitriona y encargada de turno. Además al poner una
+reserva se debe poder indicar las opciones de descuento, y anfitriona y
+encargada de turno también deberían poder agregar un descuento en la reserva"*.
+Eligió, en preguntas con alternativas: liberar antes, *"ellos preplanifican las
+reservas, así creo que lunes 1am se deben liberar las reservas de la semana
+actual"*; **estándar + Otro, con motivo**; y que la anfitriona lo ponga **en las
+reservas a mano y en las de Shopify por pagar**.
+
+**La semana se libera el lunes a la 01:00** (`semanaLiberada()` en
+`lib/cierres.ts`, con pruebas). Ya no se espera la hora de apertura
+(`yaAbrio()` queda, sin uso en las rutas):
+
+- **Preparar**, desde el lunes de la semana de la reserva a la 01:00:
+  **Rectificar** (`/api/reservas/rectificar`), **sumar gente a la mesa**
+  (agregados) y **📣 Avisar al jefe de turno**. La anfitriona, de hoy en
+  adelante (en la página del día, `puedeMesa`).
+- **Lo del día mismo**, desde las 00:00 de ese día (`yaLlego()`): **Llegó / No
+  vino**, cuántos llegaron, **el valor final** y **cobrar la mesa**
+  (`/api/reservas/[fila]/cobro`). La anfitriona, solo hoy, como antes.
+- **Para todos los roles** que hacen esas tareas, no solo la anfitriona y la
+  encargada: la regla vivía en el día, no en el rol.
+- La pantalla lo sigue: `/api/reservas` manda `abierto` (la semana) y `llego`
+  (el día), y `/api/recepcion`, `abierta` con `yaLlego()`. `MesaReserva` recibe
+  `diaMismo`: sin él, la mesa deja sumar gente y no el valor final ni cobrar.
+
+**🏷 El descuento de la reserva** (`lib/descuentoReserva.ts`, pura y con
+pruebas; `components/ElegirDescuento.tsx`)
+
+- **Dónde**: en *Agregar / Editar reserva* (`ReservaForm`), **dentro de *💵 El
+  pago***, bajo el monto que baja (en *Menús* la ventana pasaba de una
+  pantalla), con el nombre en la columna de los nombres como *Monto* y *Cómo
+  pagó* (`columna`; en el celular, el nombre va arriba: los cinco botones no
+  caben al lado); y en *✎ Editar* de la anfitriona (`EditarComprada`), **en su
+  propia columna, rosada**: la ventana pasa a tres columnas, como *Agregar
+  reserva* (bajo *¿Quiénes vienen?*, abierto, pasaba de una pantalla). Sale
+  solo si se puede poner, o si la reserva ya trae uno.
+- **Cómo**: *Sin · 5% · 10% · 15% · Otro* (los de Configuración, `descuentos`).
+  *Otro* se vuelve el campo del % en la misma tecla. Con descuento, ***¿Por
+  qué?*** de un toque —*Convenio, Cliente frecuente, Cortesía, Reclamo*,
+  obligatorio— y una nota opcional. Abajo, una frase: *✓ Vale al guardar* o
+  *⏳ El 20% no es estándar: queda por aprobar*.
+- **Quién** (permiso nuevo **`descontar`**): la anfitriona, el encargado de
+  turno, operaciones, pagos, la gerencia y el administrador.
+- **A qué reservas** (`porQueNoDescuenta()`): una a mano, y una de Shopify por
+  pagar. No a una pagada en la tienda, a un canje, a una que se cayó ni a una
+  que viene de una cotización (lleva el de su cotización; el día, se
+  rectifica). La anfitriona, en las que ya edita: a mano y Shopify, de hoy en
+  adelante.
+- **Va en las columnas de la rectificación** (`Descuento`, `Rectificación`,
+  `Aprobación`), con el motivo ***Descuento: Convenio***
+  (`esDescuentoDeReserva()`, `PREFIJO_DESCUENTO`). Así la aprobación, la
+  bandeja de pagos (`descuentoPorVer`) y la caja de Fudo son las de siempre:
+  - **un estándar vale al tiro**; **otro % queda por aprobar**, salvo que lo
+    ponga quien aprueba (`aprobar`); lo pone pagos, queda visto;
+  - **volver a guardar sin cambiarlo no lo vuelve a firmar**; el mismo %, ya
+    aprobado, con otro motivo, no se vuelve a pedir;
+  - **quitarlo** (*Sin*) borra la marca, salvo que la reserva tenga además la
+    gente o el menú rectificados: ahí queda *Se quitó el descuento*.
+- **El monto**: el calculado lo trae cuando vale (`descuentoEnElMonto()`,
+  `montoConDescuento()`: baja lo de los menús, no el show aparte). Uno por
+  aprobar no lo baja; **al aprobarlo**, `/api/reservas/aprobar` baja el monto
+  si era el calculado (y vuelve a sacar el estado de sus pagos, si tiene). Un
+  monto escrito a mano no se toca. **Un descuento de Rectificar no va en el
+  monto**, como siempre: lo pone Fudo.
+- **Fudo**: la caja (`comoIngresar()`) dice *Descuento −10%: −$9.800*; si cobra
+  el monto anotado —a un menú le falta precio—, dice *ya está en el monto
+  anotado* y no lo descuenta dos veces. **La carga** (`itemsParaFudo()`) pone el
+  precio de cada menú con el descuento (comentario *· −10%*), así la venta
+  calza con *El día en Fudo*; uno de Rectificar se avisa (*ponlo en la cuenta
+  de Fudo*).
+- **En la página del día**: la línea dice ***🏷 −10%*** (⏳ por aprobar,
+  tachado si se rechazó); abierta, *🏷 Descuento −10% · Convenio*, sin
+  *Deshacer la rectificación* (se quita con *Sin*).
+- **Un hueco cerrado**: el `PATCH` de una reserva aceptaba `descuento`,
+  `rectificacion`, `aprobacion`, `personasReales` y `menuReal` escritos por la
+  pantalla. Ahora los descarta: los arma el servidor.
+- **Lecturas de Google**: aprobar suma `Menús` y `Presupuestos` a su tanda;
+  poner un descuento al editar, una lectura de `Config`. **Columnas**: ninguna
+  nueva. **Ayuda**: `descuentoReserva` (nueva), el `?` del día, el de la
+  Recepción, `montoDeLaReserva`, la misión de la mesa y lo que puede cada rol.
+  **Ventanas**: `v-reserva-descuento` (580px) y
+  `v-reserva-editar-comprada-descuento` (559px); con el día cerrado, 630px. El
+  aviso fijo de la Recepción dice que *✎ Editar* cambia también el descuento.
 
 ## ⚠ Ojo: condiciones especiales — lo cambiado de un producto, en rojo y el día del evento (2026-12-04)
 
@@ -2064,7 +2152,9 @@ propina, y lo demás dejarlo a la vista.
 - **De hoy en adelante, la mesa** de cada reserva, también antes de la
   apertura (`puedeAsignarMesa`, `mesaEditable` de `MesaReserva`).
 - **Lo del día mismo sigue siendo del día**: *Vino / No vino*, agregados y el
-  valor final, solo hoy y desde la apertura (`anfitrionaOtroDia`).
+  valor final, solo hoy y desde la apertura (`anfitrionaOtroDia`). **Cambió el
+  2026-12-05**: desde las 00:00 del día, y los agregados desde el lunes de su
+  semana (ver "La semana se libera el lunes a la 01:00").
 - **En un día que ya pasó, lo único que hace es anotar**: el servidor le
   rechaza cualquier cambio a una reserva de un día pasado (`PATCH
   /api/reservas/<fila>`).
@@ -5136,7 +5226,7 @@ las recomendaciones"*) y dio el dato de partida: **la caja tiene hoy $7.000**.
   falta: lo que sobra es propina y va en la propina del día (`limpiarCobro()`,
   también en el servidor).
 - **Qué hace** (`POST /api/reservas/[fila]/cobro`, permiso `caja`, desde la
-  hora de apertura del día):
+  hora de apertura del día; **desde el 2026-12-05, desde las 00:00 del día**):
   - **A mano o de Shopify**: la reserva queda *Pagada* en el panel. **A
     Shopify no se le cambia nada**: allá el pedido sigue *por pagar*, y la
     sincronización ya no la devuelve a *por pagar* mientras tenga su cobro
@@ -14150,7 +14240,8 @@ Fudo… que tenga que documentar estos cambios obligatoriamente"*. Lógica en
 - **Editar y rectificar son dos cosas.** Editar es cambiar lo pactado, y lo
   hace quien la anotó. Rectificar es anotar lo que pasó en la mesa —cuántos
   llegaron, qué menús, un descuento— **desde la apertura del día**
-  (`yaAbrio()`, la misma hora de la recepción) y sobre **cualquier reserva**
+  (`yaAbrio()`, la misma hora de la recepción; **desde el 2026-12-05, desde el
+  lunes de su semana a la 01:00**, `semanaLiberada()`) y sobre **cualquier reserva**
   del día, con el permiso `rectificar` (administrador, gerente, encargado y
   quien paga). Un día cerrado se rectifica como corrección.
 - **El encargado ya no edita la reserva que anotó otra persona**
@@ -14624,7 +14715,9 @@ vino o no vino. Por ahora"*. El rol se usa **solo el día de apertura**.
   `avisoRecepcion`; cualquier otro responde *"Eso no lo puedes cambiar tú:
   avísale al jefe de turno"*. Y solo de hoy.
 - **Todo lo de la entrada se anota desde la hora de apertura de ese día**
-  (`yaAbrio()` en `cierres.ts`, con pruebas), para la anfitriona **y para
+  (`yaAbrio()` en `cierres.ts`, con pruebas; **cambió el 2026-12-05**: lo del
+  día mismo desde las 00:00 y preparar desde el lunes de su semana, ver "La
+  semana se libera el lunes a la 01:00"), para la anfitriona **y para
   el jefe de turno**: *"no puede ser ningún riesgo que influyan en algo que
   está aún en el futuro"*. La hora es la del día en `Fechas Hábiles` o la de
   Configuración. Antes, la pantalla lo dice y no muestra los botones; un día

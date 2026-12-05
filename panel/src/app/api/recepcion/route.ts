@@ -8,9 +8,9 @@
  * va como pago directo, o es solo reserva y se cobra sin descuento. Llega
  * armado (`comoIngresar()`), no los datos del pago con que se arma.
  *
- * Con el permiso `asistencia`. Dice además si la recepción ya abrió
- * (`yaAbrio()`) y si el día está cerrado, para que la pantalla lo diga en
- * vez de dejar apretar y fallar.
+ * Con el permiso `asistencia`. Dice además si el día está cerrado, para que
+ * la pantalla lo diga en vez de dejar apretar y fallar. **Ya no espera la hora
+ * de apertura** (2026-12-05, lo pidió el cliente).
  */
 import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
@@ -26,8 +26,7 @@ import { leerReservas, leerFechas, leerConfig, leerCierres, leerMenus, reservasD
 import { comoIngresar, acordadosPorReserva, type Acordado } from '@/lib/fudo';
 import { cambiosPorReserva, ojoDeLosDias, diasDelAviso, type TextoCambiado } from '@/lib/textoCambiado';
 import { hoy } from '@/lib/fechas';
-import { ahoraEnChile } from '@/lib/bitacora';
-import { yaAbrio, estaCerrado as diaCerrado } from '@/lib/cierres';
+import { yaLlego, estaCerrado as diaCerrado } from '@/lib/cierres';
 import { ocupaLugar } from '@/lib/ocupacion';
 import { paraReservar, TIPO_PRODUCTO } from '@/lib/menus';
 import { opcionesParaAgregar } from '@/lib/mesa';
@@ -71,7 +70,12 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
     const delSitio = paraReservar(menus).map((m) => m.nombre);
     return NextResponse.json({
       fecha, apertura,
-      abierta: yaAbrio(fecha, apertura, ahoraEnChile()),
+      // **Sin esperar la hora de apertura** (2026-12-05, lo pidió el cliente:
+      // se prepara desde el lunes de la semana). La Recepción es de hoy, así
+      // que está abierta todo el día; queda el campo por si mira otro día.
+      abierta: yaLlego(fecha, hoy()),
+      // Los descuentos estándar, para *✎ Editar* (2026-12-05, `ElegirDescuento`).
+      descuentos: cfg.descuentos,
       cerrado: diaCerrado(cierres, fecha),
       reservas: reservas.filter((r) => r.fecha === fecha && ocupaLugar(r)).map((r) => ({
         fila: r.fila, id: r.id, nombre: r.nombre, personas: r.personas, menu: r.menu,
@@ -93,6 +97,8 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
         opciones: opcionesParaAgregar(r.menu, delSitio),
         // Lo reservado (o lo ya rectificado): de ahí parte *¿Quiénes llegaron?* (2026-11-29).
         menuBase: menuEfectivo(r), personasBase: personasEfectivas(r),
+        // **🏷 El descuento** (2026-12-05, `ElegirDescuento`): para que *✎ Editar* lo muestre.
+        descuento: r.descuento ?? null, rectificacion: r.rectificacion ?? '', aprobacion: r.aprobacion ?? '',
         // **✎ Editar, también desde la Recepción** (2026-11-30, `EditarComprada`):
         // si es de Shopify (lo comprado va con candado), si viene de una
         // cotización (se cambia allá), la nota y si ya pagó.

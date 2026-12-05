@@ -25,6 +25,7 @@ import * as Caida from './caida.ts';
 import * as T from './tareas.ts';
 import * as CM from './comentarios.ts';
 import * as FV from './fudoVentas.ts';
+import * as DR from './descuentoReserva.ts';
 import { ESTADO_PAGO, esPrivada } from './columnas.ts';
 import { leerConfigDe, aFilasConfig, aDiasSemana, deDiasSemana, aDescuentos, aFechas,
          POR_DEFECTO, CLAVES } from './config.ts';
@@ -44,7 +45,7 @@ import { puedeTocarPresupuesto, puedeVer, NO_SE_LEE_CON_GERENCIA } from './auth.
 import { comoIngresar, acordadoDe } from './fudo.ts';
 import { personasEfectivas, menuEfectivo, descuentoVigente, necesitaAprobacion, erroresRectificacion,
          avisosRectificacion, esCambioGrande, resumenRectificacion, personasDelMenu, POR_APROBAR,
-         partesRectificacion } from './rectificacion.ts';
+         partesRectificacion, esDescuentoDeReserva } from './rectificacion.ts';
 import { pendientesDeAprobar, pendientesDeCupo, pendientesDeSobrecupo, juntarPendientes, pendientesDeExclusivo } from './aprobaciones.ts';
 import { limiteSinAprobar, subeElCupo, marcaCupoPedido, cupoPedidoDe, cupoAlAprobar } from './cupo.ts';
 import { leerClientesDe, filaCliente, limpiarCliente, faltaEnCliente, parecidos,
@@ -124,7 +125,7 @@ import { leerColaboradoresDe, aFilasColaboradores, actividadesConocidas,
 import { telefonoNormal, telefonoParaEnlace, celularChileno, enlaceWhatsApp,
          avisoTelefono, correoNormal, correoValido, avisoCorreo,
          FORMATO_TELEFONO } from './contacto.ts';
-import { estaCerrado as diaCerrado, cierreDe, faltaParaCerrar, sePuedeCerrar, yaLlego, yaAbrio,
+import { estaCerrado as diaCerrado, cierreDe, faltaParaCerrar, sePuedeCerrar, yaLlego, yaAbrio, semanaLiberada,
          diasPorCerrar, leerCierresDe, corregirDiaCerrado, type Cierre } from './cierres.ts';
 import { climaDe, iconoDe, climaEnPalabras, urlPronostico, horaEnChile } from './clima.ts';
 import { createHmac } from 'node:crypto';
@@ -5501,8 +5502,8 @@ console.log('\nEl cupo al ganar una cotización');
 }
 
 console.log('\nEl rol de anfitrión');
-ok((Object.keys(PERMISOS) as Accion[]).filter((x) => puede(ROL.anfitrion, x)).join() === 'ver,asistencia',
-   'la anfitriona ve el calendario (2026-11-29) y marca la asistencia; las tareas no (2026-11-26)');
+ok((Object.keys(PERMISOS) as Accion[]).filter((x) => puede(ROL.anfitrion, x)).join() === 'ver,asistencia,descontar',
+   'la anfitriona ve el calendario (2026-11-29), marca la asistencia y pone el descuento de la reserva (2026-12-05); las tareas no (2026-11-26)');
 ok(puede(ROL.vendedor, 'reservas') && !puede(ROL.vendedor, 'anotar') && puede(ROL.vendedor, 'presupuestos')
    && puede(ROL.encargado, 'anotar'),
    'el vendedor edita sus reservas pero no anota una directo: va por Cotizaciones (2026-11-12)');
@@ -9317,6 +9318,68 @@ console.log('\nTexto cambiado en una cotización');
   ok(TC.paraElPuesto(ambos, 'Barra').length === 1 && TC.paraElPuesto(ambos, 'Barra')[0].queIncluye === ''
      && TC.paraElPuesto(ambos, 'Garzón').length === 2 && TC.paraElPuesto(ambos, 'Aseo').length === 0,
      'cada puesto ve solo su parte');
+}
+
+// **La semana se libera el lunes a la 01:00, y el descuento de la reserva**
+// (2026-12-05, lo pidió el cliente).
+{
+  // El sábado 12 de diciembre de 2026 es de la semana que parte el lunes 7.
+  ok(!semanaLiberada('2026-12-12', '2026-12-07 00:59'), 'la semana: el lunes antes de la 01:00, todavía no');
+  ok(semanaLiberada('2026-12-12', '2026-12-07 01:00'), 'la semana: desde el lunes a la 01:00, sí');
+  ok(semanaLiberada('2026-12-07', '2026-12-07 01:00'), 'el mismo lunes también');
+  ok(!semanaLiberada('2026-12-14', '2026-12-12 20:00'), 'la semana siguiente, no');
+  ok(semanaLiberada('2026-12-05', '2026-12-12 09:00'), 'un día de una semana pasada, sí');
+  ok(!semanaLiberada('', '2026-12-12 09:00'), 'sin fecha, no');
+
+  const quien = { quien: 'Carla', ahora: '2026-12-05 10:00', estandar: [5, 10, 15], puedeAprobar: false, esPagos: false };
+  const pedido = { descuento: 10, motivo: 'Convenio', nota: 'Municipalidad' };
+  ok(DR.erroresDescuento({ descuento: 10, motivo: '', nota: '' }).length === 1, 'el descuento pide su motivo');
+  ok(DR.erroresDescuento({ descuento: 12.5, motivo: 'Convenio', nota: '' }).length === 1, 'el descuento es un entero');
+  ok(DR.erroresDescuento({ descuento: null, motivo: '', nota: '' }).length === 0, 'sin descuento no pide nada');
+  const nuevo = DR.cambiosDeDescuento(null, pedido, quien);
+  ok(!!nuevo && nuevo.descuento === 10 && nuevo.aprobacion === '' && String(nuevo.rectificacion).includes('Descuento: Convenio')
+     && String(nuevo.rectificacion).endsWith('Municipalidad'),
+     'un descuento estándar vale al tiro, con su motivo y su nota');
+  ok(esDescuentoDeReserva(nuevo as never) && DR.descuentoEnElMonto(nuevo as never) === 10, 'y es un descuento de reserva, que va en el monto');
+  ok(DR.cambiosDeDescuento(nuevo as never, pedido, quien) === null, 'guardar lo mismo no lo vuelve a firmar');
+  const otro = DR.cambiosDeDescuento(null, { ...pedido, descuento: 20 }, quien);
+  ok(otro?.aprobacion === POR_APROBAR && DR.descuentoEnElMonto(otro as never) === 0,
+     'otro % queda por aprobar, y no baja el monto hasta aprobarlo');
+  const aprobado = DR.cambiosDeDescuento(null, { ...pedido, descuento: 20 }, { ...quien, puedeAprobar: true, esPagos: true });
+  ok(String(aprobado?.aprobacion).startsWith('Aprobado') && !!aprobado?.descuentoRevisado,
+     'quien aprueba lo deja aprobado, y si es pagos, visto');
+  const mismo = DR.cambiosDeDescuento({ ...(otro as object), aprobacion: 'Aprobado · Vero · x' } as never, { ...pedido, descuento: 20, motivo: 'Reclamo' }, quien);
+  ok(String(mismo?.aprobacion).startsWith('Aprobado'), 'el mismo % ya aprobado, con otro motivo, no se vuelve a pedir');
+  const quitado = DR.cambiosDeDescuento(nuevo as never, { descuento: null, motivo: '', nota: '' }, quien);
+  ok(quitado?.descuento === null && quitado?.rectificacion === '', 'quitarlo deja la reserva sin rectificar');
+  const conGente = DR.cambiosDeDescuento({ ...(nuevo as object), personasReales: 4 } as never, { descuento: null, motivo: '', nota: '' }, quien);
+  ok(String(conGente?.rectificacion).includes('Se quitó el descuento'), 'con la gente cambiada, la rectificación sigue');
+  const rect = { descuento: 10, rectificacion: '2026-12-05 14:00 · Carla · Reclamo · se demoró la comida', aprobacion: '' };
+  ok(!esDescuentoDeReserva(rect) && DR.descuentoEnElMonto(rect) === 0, 'un descuento de rectificar no va en el monto: lo pone Fudo');
+  ok(DR.montoConDescuento(98000, 10) === 88200 && DR.montoConDescuento(98000, 0) === 98000, 'el monto con el descuento');
+  const lista = DR.montoDeLista({ menu: '2 × Tradiciones', estadoPago: 'pending', showAparte: '2|15000' },
+    [nuevoProducto({ nombre: 'Tradiciones', precioEnLinea: 44000, precioEnLocal: 49000 })]);
+  ok(lista?.menus === 98000 && lista?.show === 30000, 'lo que valen los menús y el show aparte');
+  const sinCosas = { manual: true, deCotizacion: false, pagada: false, canje: false, liberada: false };
+  ok(DR.porQueNoDescuenta(sinCosas) === '', 'a una a mano se le pone descuento');
+  ok(DR.porQueNoDescuenta({ ...sinCosas, manual: false }) === '', 'a una de Shopify por pagar, también');
+  ok(DR.porQueNoDescuenta({ ...sinCosas, manual: false, pagada: true }) !== '', 'a una pagada en Shopify, no');
+  ok(DR.porQueNoDescuenta({ ...sinCosas, deCotizacion: true }) !== '' && DR.porQueNoDescuenta({ ...sinCosas, canje: true }) !== '',
+     'ni a una de cotización ni a un canje');
+
+  // Fudo: el monto ya trae el descuento; la carga lo pone en el precio.
+  const cartaD = [nuevoProducto({ nombre: 'Tradiciones', precioEnLinea: 44000, precioEnLocal: 49000 })];
+  const conDesc = { id: 'MANUAL-9', menu: '2 × Tradiciones', tipoPago: '', estadoPago: 'pending', monto: 88200, ...(nuevo as object) };
+  const caja = comoIngresar(conDesc as never, cartaD);
+  ok(!!caja && caja.lineas.some((l) => l.includes('Descuento −10%: −$9.800')), 'Fudo: el descuento de la reserva sale en la caja');
+  const sinPrecioD = comoIngresar({ ...conDesc, menu: '2 × Desconocido' } as never, cartaD);
+  ok(!!sinPrecioD && sinPrecioD.lineas.some((l) => l.includes('ya está en el monto')), 'Fudo: con el monto anotado, no se descuenta dos veces');
+  const cargaD = FV.itemsParaFudo(conDesc as never, cartaD);
+  ok(cargaD.items[0].precio === 44100 && cargaD.items[0].comentario.endsWith('−10%') && !cargaD.avisos.some((a) => a.includes('Descuento')),
+     'Fudo: la carga pone el descuento de la reserva en el precio');
+  const cargaR = FV.itemsParaFudo({ ...conDesc, ...rect } as never, cartaD);
+  ok(cargaR.items[0].precio === 49000 && cargaR.avisos.some((a) => a.includes('Descuento de 10%')),
+     'Fudo: uno de rectificar se avisa para ponerlo en la cuenta');
 }
 
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');

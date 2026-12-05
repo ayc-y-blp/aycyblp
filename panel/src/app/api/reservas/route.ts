@@ -29,9 +29,12 @@ import { telefonoNormal, correoNormal } from '@/lib/contacto';
 import { alcanceDeContacto, recortarReserva } from '@/lib/privacidad';
 import { guardaDelDia } from '@/lib/guardaCierre';
 import { firmaDe } from '@/lib/cambios';
-import { yaAbrio } from '@/lib/cierres';
+import { semanaLiberada, yaLlego } from '@/lib/cierres';
 import { ahoraEnChile } from '@/lib/bitacora';
 import { showAparte, textoShowAparte, leerPrecios, textoPrecios } from '@/lib/mesa';
+import { cambiosDeDescuento, erroresDescuento, porQueNoDescuenta, porcentajePedido } from '@/lib/descuentoReserva';
+import { POR_APROBAR } from '@/lib/rectificacion';
+import { esCanje, liberaCupo } from '@/lib/pagos';
 
 export const dynamic = 'force-dynamic';   // nunca cachear: son datos vivos
 
@@ -97,13 +100,17 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HO
     const empresa = (await leerConfig()).empresa.nombre;
     let apertura = '';
     let abierto = false;
+    let llego = false;
     let descuentos: number[] = [];
     if (esFecha(pedido)) {
       const cfg = await leerConfig();
-      // **Desde cuándo se rectifica** (2026-11-12): la hora de apertura del
-      // día y si ya llegó, con la hora de Chile del servidor.
+      // **Desde cuándo se rectifica y se prepara la mesa** (2026-11-12; desde
+      // el 2026-12-05, el lunes de su semana a la 01:00, `semanaLiberada()`).
+      // `llego`: si el día ya llegó, para lo del día mismo —quién vino, el
+      // valor final—, a cualquier hora.
       apertura = fechas.find((x) => x.fecha === pedido)?.apertura || cfg.horaApertura;
-      abierto = yaAbrio(pedido, apertura, ahoraEnChile());
+      abierto = semanaLiberada(pedido, ahoraEnChile());
+      llego = yaLlego(pedido, hoy());
       descuentos = cfg.descuentos;
       const f = fechas.find((x) => x.fecha === pedido);
       if (f) {
@@ -144,7 +151,7 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HO
         const cambios = cambiados.get(r.id);
         return cambios ? { ...v, textoCambiado: cambios } : v;
       }),
-      menus: sinCostos(menus), dia, capacidadMaxima, firma: firmaDe(reservas, fechas), apertura, abierto, descuentos,
+      menus: sinCostos(menus), dia, capacidadMaxima, firma: firmaDe(reservas, fechas), apertura, abierto, llego, descuentos,
       // Qué reservas vienen de una cotización: esas no se sueltan acá, se
       // cancelan desde su cotización.
       deCotizacion: Object.fromEntries(deCot),
@@ -194,6 +201,25 @@ export const POST = conLecturas([], async function POST(req: Request) {
       return NextResponse.json(
         { error: 'Una reserva sin personas no es una reserva.' }, { status: 400 });
     }
+    // **El descuento al anotarla** (2026-12-05, `lib/descuentoReserva.ts`):
+    // los estándar valen al tiro; otro %, por aprobar. Quién lo pone, del permiso.
+    const pedidoDescuento = {
+      descuento: b.descuento == null || b.descuento === '' ? null : Number(b.descuento),
+      motivo: String(b.motivoDescuento ?? ''), nota: String(b.notaDescuento ?? '')
+    };
+    const conDescuento = porcentajePedido(pedidoDescuento.descuento) > 0;
+    if (conDescuento) {
+      if (!puede(yo.rol as Rol, 'descontar')) {
+        return NextResponse.json({ error: 'El descuento no lo puedes poner tú: pídeselo al jefe de turno.', permiso: true },
+          { status: 403 });
+      }
+      const porQue = porQueNoDescuenta({ manual: true, deCotizacion: false, pagada: false,
+        canje: esCanje(b), liberada: liberaCupo(b.estadoPago) });
+      if (porQue) return NextResponse.json({ error: porQue }, { status: 409 });
+      const errores = erroresDescuento(pedidoDescuento);
+      if (errores.length) return NextResponse.json({ error: errores.join(' ') }, { status: 400 });
+    }
+
     // Anotar una reserva en un día ya cerrado también es corregirlo.
     const guarda = await guardaDelDia(req, [String(b.fecha)], b.correccion);
     if ('error' in guarda) return guarda.error;
@@ -201,6 +227,10 @@ export const POST = conLecturas([], async function POST(req: Request) {
     // **Quién la anota se resuelve antes de escribirla**, no después: es un
     // campo de la fila, no solo una línea de bitácora. Ver `COL_RESERVAS`.
     const quien = await quienEs(req);
+    const descuento = !conDescuento ? null : cambiosDeDescuento(null, pedidoDescuento, {
+      quien: quien.usuario, ahora: ahoraEnChile(), estandar: (await leerConfig()).descuentos,
+      puedeAprobar: puede(quien.rol as Rol, 'aprobar'), esPagos: puede(quien.rol as Rol, 'pagar')
+    });
 
     const id = await crearReserva({
       fecha: b.fecha, nombre: b.nombre, email: correoNormal(b.email),
@@ -248,7 +278,8 @@ export const POST = conLecturas([], async function POST(req: Request) {
         estadoPago: b.estadoPago ?? '', notaPago: String(b.notaPago ?? '').trim(),
         monto: b.monto == null || b.monto === '' ? null : Number(b.monto),
         abonado: b.estadoPago === ESTADO_PAGO.abonado && Number(b.abonado) > 0 ? Math.round(Number(b.abonado)) : null
-      }, quien.usuario, ahoraEnChile(), puede(quien.rol as Rol, 'pagar'))
+      }, quien.usuario, ahoraEnChile(), puede(quien.rol as Rol, 'pagar')),
+      ...(descuento ?? {})
     });
     // **Nace con su primer pago** (2026-12-02, los pagos en etapas): *Pagada*
     // o *Abonada* es un pago que llegó, y queda en su lista para subirle el
@@ -270,9 +301,11 @@ export const POST = conLecturas([], async function POST(req: Request) {
     await anotar({ ...quien,
       accion: guarda.motivo ? 'Anotó una reserva en un día cerrado' : 'Anotó una reserva',
       detalle: `${b.nombre} · ${b.fecha} · ${b.personas} personas · ${b.menu ?? 'sin menú'}` +
+               (descuento ? ` · descuento −${descuento.descuento}% (${pedidoDescuento.motivo.trim()})`
+                 + (descuento.aprobacion === POR_APROBAR ? ', por aprobar' : '') : '') +
                (guarda.motivo ? ` · cambios: ${guarda.motivo}` : '') });
 
-    return NextResponse.json({ id });
+    return NextResponse.json({ id, porAprobar: descuento?.aprobacion === POR_APROBAR });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

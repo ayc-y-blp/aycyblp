@@ -206,6 +206,18 @@ export function resumenRectificacion(r: Pick<Reserva, 'personas' | 'menu'> & Rec
 }
 
 /**
+ * **El descuento puesto al anotar o editar la reserva** (2026-12-05,
+ * `lib/descuentoReserva.ts`): va en las mismas columnas que una rectificación,
+ * con el motivo *"Descuento: Convenio"*. Así la caja de Fudo, la aprobación y
+ * la revisión de pagos son las de siempre.
+ */
+export const PREFIJO_DESCUENTO = 'Descuento: ';
+
+export function esDescuentoDeReserva(r: Rectificacion): boolean {
+  return estaRectificada(r) && partesRectificacion(String(r.rectificacion ?? '')).motivo.startsWith(PREFIJO_DESCUENTO);
+}
+
+/**
  * Las partes de la marca de `Rectificación`: *"2026-11-14 14:03 · Carla ·
  * Llegaron menos · llegaron cuatro de seis"*. El comentario puede traer su
  * propio `·`, así que todo lo que sigue al motivo es comentario.

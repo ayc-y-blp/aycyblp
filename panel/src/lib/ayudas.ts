@@ -123,7 +123,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'soltar; si lo elegiste en el calendario, el día abre con él puesto. '
       + 'Exportar CSV baja lo que se ve.',
       '✓ Vino y ✕ No vino, en la línea de cada reserva —cerrada o abierta—, '
-      + 'marcan quién vino desde la apertura del día. Los usan el encargado de '
+      + 'marcan quién vino desde el mismo día, a cualquier hora. Los usan el encargado de '
       + 'turno, operaciones, pagos, la gerencia y el administrador; apretar el '
       + 'marcado lo deja sin marcar. En un día cerrado es corregirlo: se '
       + 'confirma con la casilla. La anfitriona marca en la Recepción.',
@@ -136,7 +136,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'que la revisa. En una de Shopify, lo que cambies acá se queda: la '
       + 'tienda ya no lo reescribe. El encargado de turno edita cualquiera, '
       + 'la haya anotado quien la haya anotado; la anfitriona, las anotadas a '
-      + 'mano de hoy en adelante.',
+      + 'mano de hoy en adelante. Ahí mismo va 🏷 Descuento: los estándar valen '
+      + 'al tiro y otro % queda por aprobar.',
       'Si el cliente avisa que no viene, ✕ Se cayó… pide el motivo, libera su '
       + 'lugar y la pasa a Se cayeron, plegado al final de la lista. ↺ No, sí '
       + 'viene la devuelve. Borrar queda solo para el administrador, en una '
@@ -147,9 +148,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Con el día cerrado, editar una reserva o darla por caída es '
       + 'corregirlo: el panel muestra lo que cambia, lo confirmas y guardas. '
       + 'Eso queda en la bitácora, con tu nombre.',
-      'La mesa, en cada reserva abierta: quién se sumó en el día —con su menú '
-      + 'o a la carta— y el valor final de la cuenta en Fudo. Se anota desde la '
-      + 'hora de apertura. Arriba, Las mesas suma los valores finales del día y '
+      'La mesa, en cada reserva abierta: quién se sumó —con su menú o a la '
+      + 'carta—, que se prepara desde el lunes de su semana, y el valor final de '
+      + 'la cuenta en Fudo, desde el mismo día. Arriba, Las mesas suma los valores finales del día y '
       + 'dice cuántas mesas faltan, para compararlo con Fudo.',
       'Con el valor final, la mesa dice Ya pagado y Falta por cobrar: quien '
       + 'cobra elige cómo pagó el resto y aprieta ✓ Pagó todo. Las mesas suma '
@@ -765,8 +766,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'Avisar al jefe de turno, para todo lo demás —personas, menús, pago, un '
       + 'pedido especial—.'
     ],
-    ojo: 'Antes de la hora de apertura, o con el día cerrado, los botones no '
-       + 'aparecen.'
+    ojo: 'Con el día cerrado, los botones no aparecen. Ya no hay que esperar '
+       + 'la hora de apertura: se trabaja desde la mañana.'
   },
 
   firmas: {
@@ -932,7 +933,17 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'Se calcula con los precios de Productos: el de pagar por adelantado si está pagada, el del local si no.',
       'El precio de cada menú se cambia con el ✎ de su fila, solo para esta reserva: por ejemplo, 44 en vez de 49 a quien ya pagó. El monto se recalcula con él.',
+      'Con un descuento (🏷 Descuento, abajo), lo de los menús baja ese %; el show aparte no. Uno que queda por aprobar no lo baja hasta que lo aprueben.',
       'Se puede corregir encima: un grupo con un acuerdo distinto se anota así. "Volver al calculado" lo deja como antes.'
+    ]
+  },
+  descuentoReserva: {
+    titulo: 'El descuento de la reserva',
+    texto: [
+      'Los de Configuración (5, 10 y 15%) valen al tiro. Otro % queda por aprobar: lo aprueban operaciones, pagos o la gerencia, y mientras tanto en Fudo no se ingresa.',
+      'El motivo es obligatorio —Convenio, Cliente frecuente, Cortesía o Reclamo— y la nota, opcional. Queda con tu nombre y le llega a pagos para revisarlo.',
+      'Lo ponen la anfitriona, el encargado de turno y los de arriba. En una reserva de Shopify, solo si se paga en el local; una que viene de una cotización lleva el de su cotización.',
+      'Para otro %, aprieta Otro y escribe el número en la misma tecla. El monto calculado ya lo trae y la caja de Fudo lo dice al ingresar la mesa. Para quitarlo, Sin.'
     ]
   },
   contactoTapado: {

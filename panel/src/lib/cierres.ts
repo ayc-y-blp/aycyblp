@@ -25,7 +25,7 @@
  */
 import { VINO, type Turno } from './equipo.ts';
 import type { Extra } from './extras.ts';
-import type { Fecha } from './fechas.ts';
+import { semanaDe, type Fecha } from './fechas.ts';
 
 export const HOJA_CIERRES = 'Cierres';
 
@@ -126,6 +126,27 @@ export function yaAbrio(fecha: Fecha, apertura: string, ahora: string): boolean 
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(apertura ?? '').trim());
   if (!m) return true;
   return hora >= `${m[1].padStart(2, '0')}:${m[2]}`;
+}
+
+/** A qué hora del lunes se libera la semana (2026-12-05). */
+export const HORA_LIBERA_SEMANA = '01:00';
+
+/**
+ * **La semana se libera el lunes a la 01:00** (2026-12-05, lo pidió el
+ * cliente: *"se tiene que liberar antes, ellos preplanifican las reservas, así
+ * creo que lunes 1am se deben liberar las reservas de la semana actual"*).
+ * Reemplaza a la hora de apertura (`yaAbrio()`) para lo que es preparar una
+ * reserva: rectificarla, sumar gente a la mesa, avisarle al jefe de turno. Lo
+ * que es del día mismo —si vino, el valor final, cobrar la mesa— sigue
+ * pidiendo que el día llegue (`yaLlego()`), ahora desde las 00:00 y no desde
+ * la apertura.
+ *
+ * La semana parte en lunes (`semanaDe()`). `ahora` es `AAAA-MM-DD HH:MM` en
+ * hora de Chile (`ahoraEnChile()`), y se compara como texto.
+ */
+export function semanaLiberada(fecha: Fecha, ahora: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fecha ?? ''))) return false;
+  return ahora.trim() >= `${semanaDe(fecha)} ${HORA_LIBERA_SEMANA}`;
 }
 
 /** Si el día se puede cerrar: hay a quién marcar y no falta nadie por marcar. */
