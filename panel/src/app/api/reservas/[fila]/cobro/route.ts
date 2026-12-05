@@ -5,12 +5,12 @@ import { HOJA_FECHAS, HOJA_RESERVAS, ESTADO_PAGO } from '@/lib/columnas';
 import { HOJA_CONFIG } from '@/lib/config';
 import { HOJA_PRESUPUESTOS, HOJA_LINEAS, folioDe } from '@/lib/presupuestos';
 import { HOJA_COBROS } from '@/lib/cobros';
-import { HOJA_CIERRES, estaCerrado, yaAbrio } from '@/lib/cierres';
+import { HOJA_CIERRES, estaCerrado, yaLlego } from '@/lib/cierres';
 import { HOJA_CAJA, TIPO_CAJA } from '@/lib/caja';
 import { exigir, exigirVer, quienEs } from '@/lib/permisos';
 import { puede, type Rol } from '@/lib/auth';
 import {
-  leerReservas, leerFechas, leerConfig, leerCierres, reservasDeCotizaciones, editarReserva, anotar,
+  leerReservas, leerConfig, leerCierres, reservasDeCotizaciones, editarReserva, anotar,
   anotarCobro, borrarCobro, leerCobros, actualizarPagoDeReserva, congelarComision,
   agregarMovimientos, borrarMovimientos, leerCaja
 } from '@/lib/datos';
@@ -38,7 +38,8 @@ export const maxDuration = 60;
  *   revisado (después, solo pagos).
  * - `GET`: ver el comprobante de la transferencia, a través del panel.
  *
- * Con el permiso `caja`, desde la hora de apertura del día. **El efectivo
+ * Con el permiso `caja`, desde el mismo día (hasta el 2026-12-05, desde la
+ * hora de apertura). **El efectivo
  * entra a la caja chica** en el mismo acto.
  */
 
@@ -50,18 +51,17 @@ async function laMesa(req: Request, fila: number):
   Promise<{ error: NextResponse } | { r: Reserva; deCotizacion: string | undefined; quien: Awaited<ReturnType<typeof quienEs>>; cerrado: boolean }> {
   const quien = await quienEs(req);
   if (!(fila > 1)) return { error: NextResponse.json({ error: 'Fila inválida.' }, { status: 400 }) };
-  const [reservas, fechas, cfg, cierres, deCot] = await Promise.all([
-    leerReservas(), leerFechas(), leerConfig(), leerCierres(), reservasDeCotizaciones()
+  const [reservas, cierres, deCot] = await Promise.all([
+    leerReservas(), leerCierres(), reservasDeCotizaciones()
   ]);
   // Con el `id` de la dirección (2026-11-25, `reservaDeLaFila()`): si la fila
   // se movió, se cobra la mesa que se estaba mirando.
   const r = reservaDeLaFila(reservas, fila, new URL(req.url).searchParams.get('id'));
   if (!r) return { error: NextResponse.json({ error: 'Esa reserva ya no está: recarga la página.' }, { status: 404 }) };
-  const apertura = fechas.find((f) => f.fecha === r.fecha)?.apertura || cfg.horaApertura;
-  if (!yaAbrio(r.fecha, apertura, ahoraEnChile())) {
-    return { error: NextResponse.json({
-      error: `Una mesa se cobra desde la apertura de su día${r.fecha === hoy() ? `, a las ${apertura}` : ''}.`
-    }, { status: 400 }) };
+  // **Desde el mismo día, a cualquier hora** (2026-12-05, lo pidió el cliente:
+  // sacar el límite de la hora de apertura). Un día que no llega no se cobra.
+  if (!yaLlego(r.fecha, hoy())) {
+    return { error: NextResponse.json({ error: 'Una mesa se cobra desde el mismo día.' }, { status: 400 }) };
   }
   // **Un día cerrado se corrige**: lo puede quien corrige —desde el
   // 2026-11-23, también el encargado de turno—, y queda en la bitácora.

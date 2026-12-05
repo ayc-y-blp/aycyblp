@@ -4,19 +4,23 @@ import { ESTADO_PAGO, esManual } from '@/lib/columnas';
 import { exigir, quienEs } from '@/lib/permisos';
 import { marcasDePago } from '@/lib/plata';
 import { limpiarAgregados, limpiarValorFinal, llegaronDespues, marcaMesa, resumenAgregados, pesosCL, showAparte, textoShowAparte, leerPrecios, textoPrecios,
-         leerAgregados, llegadaDe, montoDeMenus, totalShow } from '@/lib/mesa';
-import { menuEfectivo, personasEfectivas, marcaRectificacion } from '@/lib/rectificacion';
+         leerAgregados, llegadaDe } from '@/lib/mesa';
+import { menuEfectivo, personasEfectivas, marcaRectificacion, POR_APROBAR } from '@/lib/rectificacion';
 import { ASISTENCIA } from '@/lib/columnas';
-import { precioDe } from '@/lib/menus';
 import { puedeTocarReserva, puede, ROL, type Rol } from '@/lib/auth';
 import { editarReserva, borrarReserva, anotar, leerReservas, leerCobros, actualizarPagoDeReservaAMano,
-         reservasDeCotizaciones, leerFechas, leerConfig, leerMenus } from '@/lib/datos';
+         reservasDeCotizaciones, leerMenus, leerConfig } from '@/lib/datos';
+import {
+  cambiaDescuento, cambiosDeDescuento, erroresDescuento, porQueNoDescuenta, porcentajePedido,
+  montoDeLista, montoConDescuento, descuentoEnElMonto
+} from '@/lib/descuentoReserva';
+import { ocupaLugar } from '@/lib/ocupacion';
 import { cobrosDeReserva } from '@/lib/cobros';
-import { liberaCupo } from '@/lib/pagos';
+import { liberaCupo, esCanje } from '@/lib/pagos';
 import { folioDe } from '@/lib/presupuestos';
 import { empujarDias } from '@/lib/crm-escribir';
 import { guardaDelDia } from '@/lib/guardaCierre';
-import { yaLlego, yaAbrio } from '@/lib/cierres';
+import { yaLlego, semanaLiberada } from '@/lib/cierres';
 import { ahoraEnChile } from '@/lib/bitacora';
 import { hoy } from '@/lib/fechas';
 import { reservaDeLaFila } from '@/lib/filas';
@@ -110,9 +114,15 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     // `anotadaPor` sale de la lista igual que `tipoPago`: quién anotó una
     // reserva es un hecho de cuando se anotó, no algo que se edite después.
     // Las marcas de la plata (`plata.ts`) tampoco: las pone el servidor.
+    // **El descuento lo escribe el servidor** (2026-12-05,
+    // `lib/descuentoReserva.ts`): de la pantalla llegan el %, el motivo y la
+    // nota; las columnas de la rectificación —la marca, la aprobación, la gente
+    // y el menú real— no se aceptan del navegador.
     const { tipoPago, id, creada, fila: _f, correccion, anotadaPor,
             pagoAnotado: _pa, pagoRevisado: _pr, descuentoRevisado: _dr, mesaCerrada: _mc,
             cayo: _cy, cambiadoEnPanel: _cp,
+            descuento: descuentoPedido, motivoDescuento, notaDescuento,
+            rectificacion: _re, aprobacion: _ap, personasReales: _pre, menuReal: _mre,
             ...cambios } = cuerpo;
     if (cambios.llegaron !== undefined) {
       const n = Number(cambios.llegaron);
@@ -264,7 +274,9 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
       // cotización.
       if (!esManual(antes.id)) {
         const DE_LA_ANFITRIONA = new Set(['id', 'nombre', 'telefono', 'fecha', 'numeroMesa', 'notaPago', 'vienen', 'llegada', 'precios',
-          'asistencia', 'llegaron', 'avisoRecepcion', 'agregados', 'valorFinal']);
+          'asistencia', 'llegaron', 'avisoRecepcion', 'agregados', 'valorFinal',
+          // El descuento, en una que se paga en el local (2026-12-05, `porQueNoDescuenta()`).
+          'descuento', 'motivoDescuento', 'notaDescuento']);
         const prohibidos = Object.keys(cuerpo).filter((k) => !DE_LA_ANFITRIONA.has(k));
         if (prohibidos.length || (await reservasDeCotizaciones()).has(antes.id)) {
           return NextResponse.json({
@@ -314,20 +326,52 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
         }, { status: 409 });
       }
     }
+    // **El descuento de la reserva** (2026-12-05, lo pidió el cliente; ver
+    // `lib/descuentoReserva.ts`): el estándar vale al tiro, otro % queda por
+    // aprobar. Solo si cambió: volver a guardar no lo vuelve a firmar.
+    let descuentoNuevo = false;
+    if (descuentoPedido !== undefined && antes) {
+      const pedido = {
+        descuento: descuentoPedido === null || descuentoPedido === '' ? null : Number(descuentoPedido),
+        motivo: String(motivoDescuento ?? ''), nota: String(notaDescuento ?? '')
+      };
+      if (cambiaDescuento(antes, pedido)) {
+        if (!puede(quien0.rol as Rol, 'descontar')) {
+          return NextResponse.json({ error: 'El descuento no lo puedes poner tú: pídeselo al jefe de turno.', permiso: true },
+            { status: 403 });
+        }
+        const porQue = porQueNoDescuenta({
+          manual: esManual(antes.id), deCotizacion: !!deCotizacion, pagada: yaPago,
+          canje: esCanje({ estadoPago: cambios.estadoPago ?? antes.estadoPago, notaPago: cambios.notaPago ?? antes.notaPago }),
+          liberada: !ocupaLugar(antes) || liberaCupo(cambios.estadoPago)
+        });
+        // Quitar un descuento siempre se puede; ponerlo, solo donde corresponde.
+        if (porQue && porcentajePedido(pedido.descuento) > 0) {
+          return NextResponse.json({ error: porQue }, { status: 409 });
+        }
+        const errores = erroresDescuento(pedido);
+        if (errores.length) return NextResponse.json({ error: errores.join(' ') }, { status: 400 });
+        const c = cambiosDeDescuento(antes, pedido, {
+          quien: quien0.usuario, ahora: ahoraEnChile(), estandar: (await leerConfig()).descuentos,
+          puedeAprobar: puede(quien0.rol as Rol, 'aprobar'), esPagos: puede(quien0.rol as Rol, 'pagar')
+        });
+        if (c) { Object.assign(cambios, c); descuentoNuevo = true; }
+      }
+    }
     // **El monto sigue al precio anotado** (2026-11-29): en una reserva a
     // mano cuyo monto era el calculado, cambiar un precio desde la mesa lo
     // recalcula. Antes Fudo decía un total y *por cobrar* seguía con el otro.
     // Un monto escrito a mano no se toca. Cuesta leer `Menús`, solo acá.
-    if (cambios.precios !== undefined && antes && esManual(antes.id) && !deCotizacion
-        && cambios.monto === undefined && cambios.menu === undefined
-        && cambios.precios !== textoPrecios(leerPrecios(antes.precios))) {
+    // **Y al descuento** (2026-12-05): el que vale baja el monto calculado.
+    const cambiaPrecio = cambios.precios !== undefined && cambios.precios !== textoPrecios(leerPrecios(antes?.precios));
+    if ((cambiaPrecio || descuentoNuevo) && antes && esManual(antes.id) && !deCotizacion
+        && cambios.monto === undefined && cambios.menu === undefined) {
       const catalogo = await leerMenus();
-      const enElLocal = String(antes.estadoPago ?? '').trim().toLowerCase() !== ESTADO_PAGO.pagado;
-      const lista = Object.fromEntries(catalogo.map((m) => [m.nombre, precioDe(m, enElLocal)]));
-      const show = totalShow(showAparte(antes.showAparte));
-      const era = montoDeMenus(antes.menu, lista, leerPrecios(antes.precios));
-      const sera = montoDeMenus(antes.menu, lista, leerPrecios(cambios.precios));
-      if (era !== null && sera !== null && Number(antes.monto) === era + show) cambios.monto = sera + show;
+      const era = montoDeLista(antes, catalogo);
+      const sera = montoDeLista(antes, catalogo, cambios.precios ?? antes.precios);
+      if (era && sera && Number(antes.monto) === montoConDescuento(era.menus, descuentoEnElMonto(antes)) + era.show) {
+        cambios.monto = montoConDescuento(sera.menus, descuentoEnElMonto({ ...antes, ...cambios })) + sera.show;
+      }
     }
     // **Con pagos en etapas, el pago lo dicen los pagos** (2026-12-02,
     // `lib/pagosReserva.ts`): en una reserva a mano que ya tiene su lista de
@@ -370,26 +414,30 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
         { error: 'Ese día todavía no llega: quién vino se marca desde el mismo día.' },
         { status: 400 });
     }
-    // **Lo de la entrada, desde la hora de apertura** (2026-11-11, lo pidió
-    // el cliente): ni la anfitriona ni el jefe de turno anotan quién llegó,
-    // cuántos ni avisos antes de que el día abra (`yaAbrio()`).
+    // **Lo de la entrada** (2026-11-11; cambió el 2026-12-05, lo pidió el
+    // cliente: *"se tiene que liberar antes, ellos preplanifican las
+    // reservas… lunes 1am"*). Ya no espera la hora de apertura:
+    // - **lo del día mismo** —si vino, cuántos llegaron, el valor final— se
+    //   anota desde ese día, a cualquier hora (`yaLlego()`);
+    // - **lo que es preparar** —sumar gente a la mesa, el aviso al jefe de
+    //   turno— desde el lunes de su semana, a la 01:00 (`semanaLiberada()`).
     // *Quiénes vienen*, anotado antes de que lleguen, no es de la entrada (2026-11-30).
-    const deEntrada = ['asistencia', 'llegaron', 'avisoRecepcion', 'agregados', 'valorFinal']
+    const delDiaMismo = ['asistencia', 'llegaron', 'valorFinal'].some((k) => cambios[k] !== undefined);
+    const dePreparar = ['avisoRecepcion', 'agregados']
       .some((k) => cambios[k] !== undefined && !(deVienen && k === 'agregados'));
-    if (deEntrada && diaDeLaReserva) {
-      const [fechas, cfg] = await Promise.all([leerFechas(), leerConfig()]);
-      const apertura = fechas.find((f) => f.fecha === diaDeLaReserva)?.apertura || cfg.horaApertura;
-      if (!yaAbrio(diaDeLaReserva, apertura, ahoraEnChile())) {
-        return NextResponse.json({
-          error: `La recepción de ese día se abre ${diaDeLaReserva === hoy() ? `a las ${apertura}` : 'el mismo día, a la hora de apertura'}.`
-        }, { status: 400 });
-      }
-      // La anfitriona solo trabaja el día de hoy: lo de otros días es del jefe.
-      if (conAsistencia && !puede(quien0.rol as Rol, 'reservas') && diaDeLaReserva !== hoy()) {
-        return NextResponse.json({
-          error: 'Solo se anota la recepción de hoy. Para otro día, avísale al jefe de turno.', permiso: true
-        }, { status: 403 });
-      }
+    if (delDiaMismo && diaDeLaReserva && !yaLlego(diaDeLaReserva, hoy())) {
+      return NextResponse.json({ error: 'Ese día todavía no llega: quién vino y el valor final se anotan desde el mismo día.' },
+        { status: 400 });
+    }
+    if (dePreparar && diaDeLaReserva && !semanaLiberada(diaDeLaReserva, ahoraEnChile())) {
+      return NextResponse.json({ error: 'La mesa de ese día se prepara desde el lunes de su semana, a la 01:00.' },
+        { status: 400 });
+    }
+    // La anfitriona anota la entrada de hoy: lo de otros días es del jefe.
+    if (delDiaMismo && conAsistencia && !puede(quien0.rol as Rol, 'reservas') && diaDeLaReserva && diaDeLaReserva !== hoy()) {
+      return NextResponse.json({
+        error: 'Solo se anota la recepción de hoy. Para otro día, avísale al jefe de turno.', permiso: true
+      }, { status: 403 });
     }
     // **La plata la confirma pagos** (2026-11-13): un pago anotado a mano
     // —Pagada o Abonada— queda a nombre de quien lo anota y le llega a la
@@ -418,6 +466,10 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     // poder preguntar, no una copia de la planilla. Ver bitacora.ts.
     // La mesa se anota con lo que se anotó: es un registro para la gerencia.
     const deMesa = cambios.agregados !== undefined || cambios.valorFinal !== undefined;
+    // El descuento, con su % y su motivo (2026-12-05): es plata.
+    const fraseDescuento = !descuentoNuevo ? '' : Number(cambios.descuento) > 0
+      ? ` · descuento −${cambios.descuento}% (${String(motivoDescuento ?? '').trim()})${cambios.aprobacion === POR_APROBAR ? ', por aprobar' : ''}`
+      : ' · sin descuento';
     await anotar({ ...quien,
       accion: guarda.motivo ? 'Corrigió una reserva de un día cerrado' : deMesa ? 'Anotó la mesa' : 'Editó una reserva',
       detalle: (deMesa
@@ -426,9 +478,9 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
            cambios.agregados !== undefined ? (resumenAgregados(cambios.agregados) || 'sin agregados') : '',
            cambios.valorFinal !== undefined ? (cambios.valorFinal == null ? 'sin valor final'
              : 'valor final ' + pesosCL(Number(cambios.valorFinal))) : ''].filter(Boolean).join(' · ')
-        : `fila ${fila} · ${Object.keys(cambios).join(', ')}`) +
+        : `fila ${fila} · ${Object.keys(cambios).join(', ')}`) + fraseDescuento +
                (guarda.motivo ? ` · cambios: ${guarda.motivo}` : '') });
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, porAprobar: descuentoNuevo && cambios.aprobacion === POR_APROBAR });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

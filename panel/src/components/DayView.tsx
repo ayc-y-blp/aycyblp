@@ -60,7 +60,8 @@ import { porQueNoAnotaPago } from '@/lib/pagosReserva';
 import { CONCEPTO_COBRO } from '@/lib/cobros';
 import { avisar } from './AvisoFlotante';
 import { estaRectificada, personasEfectivas, menuEfectivo, porAprobar, rechazado,
-         resumenRectificacion } from '@/lib/rectificacion';
+         resumenRectificacion, esDescuentoDeReserva } from '@/lib/rectificacion';
+import { motivoDeDescuento } from '@/lib/descuentoReserva';
 import BloqueSobrecupo, { AvisarCaida, type CupoDelDia } from './BloqueSobrecupo';
 import IngresoFudo, { MarcaAcordado } from './IngresoFudo';
 import { AvisoOjo, CajaOjo, MarcaOjo } from './OjoCondiciones';
@@ -295,9 +296,12 @@ export default function DayView(
   /** Quién vendió y qué número tiene la cotización de cada reserva (por id de reserva). */
   /** La reserva que se está rectificando (2026-11-12), o `null`. */
   const [rectificando, setRectificando] = useState<Reserva | null>(null);
-  /** Desde qué hora se rectifica, si ya llegó, y los descuentos estándar. */
-  const [infoDia, setInfoDia] = useState<{ apertura: string; abierto: boolean; descuentos: number[] }>(
-    { apertura: '', abierto: false, descuentos: [5, 10, 15] });
+  /**
+   * Si la semana del día ya se liberó (`abierto`: el lunes a la 01:00, desde el
+   * 2026-12-05), si el día ya llegó (`llego`) y los descuentos estándar.
+   */
+  const [infoDia, setInfoDia] = useState<{ apertura: string; abierto: boolean; llego: boolean; descuentos: number[] }>(
+    { apertura: '', abierto: false, llego: false, descuentos: [5, 10, 15] });
   /** **Mías** (2026-11-12, lo pidió el cliente): solo las que anotó o vendió esta cuenta. */
   const [soloMias, setSoloMias] = useState(false);
   /**
@@ -437,7 +441,7 @@ export default function DayView(
         setEnCurso({ filas: d.cotizado?.[fecha] ?? [], abre: !!d.abreCotizaciones });
         setOrigen({ vendedor: d.vendedorDe ?? {}, folio: d.folioDeReserva ?? {}, empresa: d.empresaDeReserva ?? {},
           socio: d.socioDeReserva ?? {} });
-        setInfoDia({ apertura: d.apertura ?? '', abierto: !!d.abierto,
+        setInfoDia({ apertura: d.apertura ?? '', abierto: !!d.abierto, llego: !!d.llego,
                      descuentos: Array.isArray(d.descuentos) && d.descuentos.length ? d.descuentos : [5, 10, 15] });
       })
       .catch((e) => setError(String(e)));
@@ -761,24 +765,30 @@ export default function DayView(
   const puedeCorregir = !!equipo?.puedeCorregir;
   /**
    * **La mesa** (2026-11-17, `mesa.ts`): la anotan quienes reciben —el
-   * permiso `asistencia`— desde la apertura y con el día abierto. El
-   * registro de las mesas lo leen quienes ven la plata del día.
+   * permiso `asistencia`— con el día abierto. **Sumar gente, desde el lunes de
+   * su semana; el valor final y cobrarla, desde el mismo día** (2026-12-05, lo
+   * pidió el cliente: antes, todo desde la hora de apertura). El registro de
+   * las mesas lo leen quienes ven la plata del día.
    */
   // La anfitriona, como en la Recepción, solo el día de hoy (2026-11-29: desde
   // que ve el calendario puede abrir otros días; el servidor también lo rechaza).
   const anfitrionaOtroDia = rol === 'anfitrion' && fecha !== hoy();
-  const puedeMesa = puede(rol as Rol, 'asistencia') && infoDia.abierto && !diaCerrado && !anfitrionaOtroDia;
-  // **En qué mesa va, también antes de abrir** (2026-11-29): para dejar listo
-  // el día siguiente. Lo demás de la mesa (agregados, valor final) espera la
-  // apertura, como siempre.
+  // **Preparar la mesa, desde el lunes de su semana a la 01:00** (2026-12-05,
+  // lo pidió el cliente: *"ellos preplanifican las reservas"*): sumar gente y
+  // avisar al jefe, también la anfitriona, de hoy en adelante. El valor final
+  // y cobrar esperan el mismo día (`diaMismo` de `MesaReserva`).
+  const puedeMesa = puede(rol as Rol, 'asistencia') && infoDia.abierto && !diaCerrado
+    && !(rol === 'anfitrion' && fecha < hoy());
+  // **En qué mesa va, también antes** (2026-11-29): para dejar listo el día.
   const puedeAsignarMesa = puede(rol as Rol, 'asistencia') && fecha >= hoy() && !diaCerrado;
   // **La mesa, a un toque en la línea** (2026-12-01, lo pidió el cliente:
   // *"elegir mesa debería estar más visible, más accesible"*): quien la puede
   // asignar la elige sin abrir la reserva. La columna de la mesa pasa de
   // adentro de la línea al lado de *Vino / No vino*.
   const mesaEnLinea = puedeMesa || puedeAsignarMesa;
-  // Quién vino: desde la apertura, y en un día cerrado solo quien corrige.
-  const puedeAsistencia = puede(rol as Rol, 'asistencia') && infoDia.abierto && (!diaCerrado || puedeCorregir) && !anfitrionaOtroDia;
+  // Quién vino: desde el mismo día, a cualquier hora (2026-12-05; antes, desde
+  // la apertura), y en un día cerrado solo quien corrige.
+  const puedeAsistencia = puede(rol as Rol, 'asistencia') && infoDia.llego && (!diaCerrado || puedeCorregir) && !anfitrionaOtroDia;
   const verMesas = puede(rol as Rol, 'rectificar') || puede(rol as Rol, 'informe');
   const opcionesDe = (r: Reserva) => opcionesParaAgregar(r.menu, paraReservar(catalogo).map((m) => m.nombre));
   const vinieron = turnosDelDia.filter((t) => t.asistencia === VINO.si).length;
@@ -862,13 +872,21 @@ export default function DayView(
           <span title="Pedido repetido en la planilla" className="shrink-0 text-[15px] font-bold
             text-ambar-texto">⚠</span>
         )}
-        {estaRectificada(r) && (
+        {estaRectificada(r) && (esDescuentoDeReserva(r) ? (
+          /* **🏷 El descuento de la reserva** (2026-12-05): con su %, no como rectificada. */
+          <span title={`Descuento ${r.descuento}% · ${motivoDeDescuento(r)}${porAprobar(r) ? ' · por aprobar' : rechazado(r) ? ' · rechazado' : ''}`}
+            className={`shrink-0 whitespace-nowrap rounded-full border-2 px-2 py-0.5 text-[13px] font-bold ${porAprobar(r)
+              ? 'border-ambar-fuerte/60 bg-ambar/10 text-ambar-texto' : rechazado(r) ? 'border-hueso/30 text-hueso/60 line-through'
+              : 'border-rosa-fuerte/60 bg-rosa/10 text-rosa-texto'}`}>
+            {porAprobar(r) ? '⏳' : '🏷'} −{r.descuento}%
+          </span>
+        ) : (
           <span title={porAprobar(r) ? 'Rectificada · descuento por aprobar' : 'Rectificada'}
             className={`shrink-0 rounded-full border-2 px-2 py-0.5 text-[13px] font-bold ${porAprobar(r)
               ? 'border-ambar-fuerte/60 bg-ambar/10 text-ambar-texto' : 'border-cielo-fuerte/50 bg-cielo/10 text-cielo-texto'}`}>
             {porAprobar(r) ? '⏳' : '✎'}
           </span>
-        )}
+        ))}
       </>
     );
     return (
@@ -1069,7 +1087,7 @@ export default function DayView(
                     <div className="space-y-3"><IngresoFudo ingreso={r.ingreso} />{pagos}</div>
                   ) : (<><IngresoFudo ingreso={r.ingreso} />{pagos}</>)}
                   {conMesa && (
-                    <MesaReserva r={r} fecha={fecha} reservadas={personasEfectivas(r)} opciones={opcionesDe(r)} preciosLista={preciosDelLocal} editable={puedeMesa} mesaEditable={puedeMesa || puedeAsignarMesa} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
+                    <MesaReserva r={r} fecha={fecha} reservadas={personasEfectivas(r)} opciones={opcionesDe(r)} preciosLista={preciosDelLocal} editable={puedeMesa} diaMismo={infoDia.llego} mesaEditable={puedeMesa || puedeAsignarMesa} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
                       cobrar={puede(rol as Rol, 'caja')} revisado={!!r.cobroLocal && partesMarca(r.pagoRevisado)?.firma === firmaPago(r)}
                       confirmaFudo={puede(rol as Rol, 'equipo')} />
                   )}
@@ -1083,7 +1101,16 @@ export default function DayView(
             {estaRectificada(r) && (
               <div className={`rounded-xl border-2 p-3 ${porAprobar(r)
                 ? 'border-ambar-fuerte/60 bg-ambar/10' : 'border-cielo-fuerte/50 bg-cielo/5'}`}>
-                <p className="text-[15px] font-bold">✎ Rectificada · {resumenRectificacion(r)}</p>
+                <p className="text-[15px] font-bold">
+                  {esDescuentoDeReserva(r)
+                    ? <>🏷 Descuento −{r.descuento}% · {motivoDeDescuento(r)}{(() => {
+                        // Si además llegó otra gente u otro menú, se dice al lado.
+                        const otros = resumenRectificacion(r).split(' · ')
+                          .filter((x) => !x.startsWith('−') && x !== 'sin cambios de números');
+                        return otros.length ? <> · {otros.join(' · ')}</> : null;
+                      })()}</>
+                    : <>✎ Rectificada · {resumenRectificacion(r)}</>}
+                </p>
                 <p className="mt-0.5 text-[14px] text-hueso/80">{r.rectificacion}</p>
                 {menuEfectivo(r) !== r.menu && (
                   <p className="text-[13px] text-hueso/65">Reservó: {r.menu}</p>
@@ -1107,7 +1134,8 @@ export default function DayView(
                         onClick={() => void aprobarDescuento(r, false)}>✕ Rechazar</button>
                     </>
                   )}
-                  {(puedeAprobarDescuentos || esSuya(usuario, String(r.rectificacion).split(' · ')[1] ?? '')) && (
+                  {/* Un descuento de la reserva se quita en ✎ Editar, donde el monto se vuelve a calcular. */}
+                  {!esDescuentoDeReserva(r) && (puedeAprobarDescuentos || esSuya(usuario, String(r.rectificacion).split(' · ')[1] ?? '')) && (
                     <button type="button" className="boton min-h-[44px]" onClick={() => void deshacerRectificacion(r)}>
                       Deshacer la rectificación
                     </button>
@@ -1225,9 +1253,9 @@ export default function DayView(
                     {!conReservas ? '' : 'No la anotaste tú: pídeselo a quien la anotó.'}
                   </span>
                 ) : null}
-                {/* **Rectificar** (2026-11-12): desde la apertura del
-                    día, cualquier reserva. Antes, la de otro la cambia
-                    quien la anotó, y se dice desde qué hora. */}
+                {/* **Rectificar** (2026-11-12): cualquier reserva, desde el
+                    lunes de su semana a la 01:00 (2026-12-05; antes, desde la
+                    apertura del día). Antes, la de otro la cambia quien la anotó. */}
                 {puedeRectificar && ocupaLugar(r) && (
                   infoDia.abierto && (!diaCerrado || puedeCorregir) ? (
                     <button type="button" onClick={() => setRectificando(r)}
@@ -1236,7 +1264,7 @@ export default function DayView(
                     </button>
                   ) : !mia && !idCotizacion ? (
                     <span className="text-[14px] text-hueso/70">
-                      Se rectifica desde las <strong>{infoDia.apertura || 'la apertura'}</strong> del día.
+                      Se rectifica desde el <strong>lunes de su semana</strong>.
                       Antes la cambia quien la anotó.
                     </span>
                   ) : null
@@ -1967,6 +1995,7 @@ export default function DayView(
       {editandoComprada && (
         <EditarComprada r={editandoComprada} opciones={opcionesDe(editandoComprada)} preciosLista={preciosDelLocal}
           pagada={String(editandoComprada.estadoPago ?? '').toLowerCase() === 'paid'} hoy={hoy()}
+          descuentos={infoDia.descuentos}
           onCerrar={() => setEditandoComprada(null)} onGuardado={() => void cargar()} />
       )}
       {(creando || editando || anotandoCRM) && (
@@ -1977,6 +2006,7 @@ export default function DayView(
           catalogo={catalogo}
           reserva={editando}
           pagos={editando ? pagosDe[editando.id] ?? [] : []}
+          descuentos={infoDia.descuentos}
           diaCerrado={diaCerrado}
           onSeCayo={editando && puede(rol as Rol, 'reservas') && ocupaLugar(editando) && !deCotizacionIds[editando.id]
             ? () => { const r = editando; setEditando(null); setCayendo(r); } : undefined}

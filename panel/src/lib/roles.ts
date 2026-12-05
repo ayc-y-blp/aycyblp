@@ -39,7 +39,8 @@ export const PALABRAS: Record<Accion, string> = {
   enviarLink: 'Mandar su link personal a un trabajador o un colaborador: crearlo, copiarlo y renovarlo',
   puestos: 'Editar los puestos del equipo',
   corregir: 'Corregir un día ya cerrado',
-  rectificar: 'Rectificar una reserva el día del servicio (personas, menús, descuento)',
+  rectificar: 'Rectificar una reserva desde el lunes de su semana (personas, menús, descuento)',
+  descontar: 'Poner un descuento al anotar o editar una reserva (los estándar al tiro; otro %, por aprobar)',
   aprobar: 'Aprobar descuentos sobre el estándar',
   cupo: 'Subir el cupo de un día y aprobar los pedidos de más cupo',
   boleta: 'Marcar en el informe que llegó la boleta',
@@ -79,7 +80,7 @@ export const RESUMEN_ROL: Record<string, string> = {
   [ROL.encargado]: 'El día a día: reservas, equipo y extras —con la ficha completa, sueldos, cuenta y su link personal—, cobrar las mesas con la caja chica, y cerrar y corregir el día. No agrega ni edita fechas. Sin cotizaciones, el informe, pagos ni configuración.',
   [ROL.pagos]: 'Lo del encargado de turno, más la plata y la configuración. No toca cuentas.',
   [ROL.vendedor]: 'Ve todo el calendario y cotiza; sus reservas nacen de una cotización ganada, y solo toca lo suyo.',
-  [ROL.anfitrion]: 'Recibe a los clientes y anota reservas; de hoy en adelante las edita y ve su teléfono.'
+  [ROL.anfitrion]: 'Recibe a los clientes y anota reservas, con su descuento si lo hay; de hoy en adelante las edita y ve su teléfono.'
 };
 
 /**

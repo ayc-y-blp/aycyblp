@@ -6,9 +6,9 @@ import { HOJA_PRESUPUESTOS } from '@/lib/presupuestos';
 import { exigir, quienEs } from '@/lib/permisos';
 import { firmaDescuento, marcaPlata } from '@/lib/plata';
 import { puede, type Rol } from '@/lib/auth';
-import { editarReserva, anotar, leerReservas, leerFechas, leerConfig } from '@/lib/datos';
+import { editarReserva, anotar, leerReservas, leerConfig } from '@/lib/datos';
 import { ocupaLugar } from '@/lib/ocupacion';
-import { yaAbrio } from '@/lib/cierres';
+import { semanaLiberada } from '@/lib/cierres';
 import { ahoraEnChile } from '@/lib/bitacora';
 import { empujarDias } from '@/lib/crm-escribir';
 import { guardaDelDia } from '@/lib/guardaCierre';
@@ -27,9 +27,9 @@ export const dynamic = 'force-dynamic';
  * - Permiso `rectificar`: administrador, gerente, encargado y quien paga.
  *   **Cualquier reserva del día**, también la de otro vendedor: esa es la
  *   diferencia con editar, que es solo la propia.
- * - **Solo desde la apertura del día** (`yaAbrio()`): antes la reserva no
- *   ha llegado. Un día cerrado es una corrección (`guardaDelDia()`), o sea
- *   del gerente, quien paga o el administrador.
+ * - **Desde el lunes de su semana, a la 01:00** (`semanaLiberada()`, desde
+ *   el 2026-12-05; antes, desde la apertura del día): se prepara antes de
+ *   que llegue. Un día cerrado es una corrección (`guardaDelDia()`).
  * - **Un descuento que no es estándar queda por aprobar**, salvo que quien
  *   rectifica pueda aprobarlo (permiso `aprobar`).
  * - No toca las columnas de la reserva: escribe las suyas, que Shopify y la
@@ -42,16 +42,17 @@ export const POST = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_P
     const cuerpo = (await req.json().catch(() => ({}))) ?? {};
     const fila = Number(cuerpo.fila);
     if (!(fila > 1)) return NextResponse.json({ error: 'Fila inválida.' }, { status: 400 });
-    const [reservas, fechas, cfg] = await Promise.all([leerReservas(), leerFechas(), leerConfig()]);
+    const [reservas, cfg] = await Promise.all([leerReservas(), leerConfig()]);
     const r = reservas.find((x) => x.fila === fila);
     if (!r) return NextResponse.json({ error: 'Esa reserva ya no está.' }, { status: 404 });
     if (!ocupaLugar(r)) {
       return NextResponse.json({ error: 'Esa reserva ya no viene: no hay nada que rectificar.' }, { status: 409 });
     }
-    const apertura = fechas.find((f) => f.fecha === r.fecha)?.apertura || cfg.horaApertura;
-    if (!yaAbrio(r.fecha, apertura, ahoraEnChile())) {
+    // **Desde el lunes de su semana** (2026-12-05, lo pidió el cliente: se
+    // preplanifica). Antes era desde la hora de apertura del día.
+    if (!semanaLiberada(r.fecha, ahoraEnChile())) {
       return NextResponse.json({
-        error: `Una reserva se rectifica desde la apertura de su día (${apertura}). Antes, la cambia quien la anotó.`
+        error: 'Una reserva se rectifica desde el lunes de su semana, a la 01:00. Antes, la cambia quien la anotó.'
       }, { status: 409 });
     }
 

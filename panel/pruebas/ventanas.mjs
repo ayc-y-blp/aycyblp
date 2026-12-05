@@ -370,6 +370,15 @@ export const ESCENAS = {
   },
   // Reservas y días.
   'v-reserva-nueva': async () => { await ir('/reservas'); await clic(boton('Agregar reserva')); },
+  // **Con el descuento abierto** (2026-12-05): *Otro* con su %, el motivo y la
+  // nota, que es cuando más mide.
+  'v-reserva-descuento': async () => {
+    await ir('/reservas'); await clic(boton('Agregar reserva'));
+    const d = ventana().locator('[data-descuento]');
+    await clic(d.getByRole('button', { name: 'Otro' }));
+    await d.getByLabel('Otro descuento, en %').fill('20');
+    await clic(d.getByRole('button', { name: 'Convenio' }));
+  },
   // Desde la Recepción, para hoy (2026-11-28): el mismo formulario, con la fecha fija.
   'v-reserva-recepcion': async () => { await ir('/recepcion'); await clic(boton('+ Agregar reserva')); },
   // *✎ Editar* es el de la reserva: con /^Editar/ la escena abría *Editar

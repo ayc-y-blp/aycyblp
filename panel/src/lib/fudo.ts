@@ -22,7 +22,7 @@ import { ESTADO_PAGO, TIPO_PAGO, esManual } from './columnas.ts';
 import { liberaCupo, esCanje } from './pagos.ts';
 import { desglosarMenu } from './shopify.ts';
 import type { Menu } from './menus.ts';
-import { estaRectificada, personasEfectivas, menuEfectivo, descuentoVigente, porAprobar, rechazado,
+import { estaRectificada, personasEfectivas, menuEfectivo, descuentoVigente, porAprobar, rechazado, esDescuentoDeReserva,
          type Rectificacion } from './rectificacion.ts';
 import { leerAgregados, A_LA_CARTA, showAparte, fraseShow, leerPrecios, precioEnLaReserva } from './mesa.ts';
 import { IVA, cuentasDe, folioDe, type LineaPresupuesto, type Presupuesto } from './presupuestos.ts';
@@ -251,7 +251,7 @@ export function comoIngresar(
         ...notasRect,
         ...(dif > 0 ? [`Llegaron ${dif} más de lo pagado: cóbralos aparte a precio del local.`] : []),
         ...(dif < 0 ? [`Llegaron ${-dif} menos: lo pagado no se devuelve desde acá, avísale a quien paga.`] : []),
-        ...(desc > 0 ? [`Descuento −${desc}% sobre lo que se cobre aparte.`] : []),
+        ...(desc > 0 && !esDescuentoDeReserva(r) ? [`Descuento −${desc}% sobre lo que se cobre aparte.`] : []),
         ...lineaShow,
         ...lineasAgregados(r.agregados, menus, preciosMesa),
         conAcordado ? 'No se le cobra lo de la cotización: lo que consuma aparte, sí.'
@@ -288,8 +288,14 @@ export function comoIngresar(
   const bruto = deCotizacion
     ? (dif !== 0 && porPersona > 0 ? Math.round(porPersona * reales) : (r.monto ?? 0))
     : todosConPrecio ? deCarta : (r.monto ?? 0);
-  const total = conDescuento(bruto);
-  const lineaDescuento = desc > 0 && bruto > 0 ? [`Descuento −${desc}%: −${pesos(bruto - total)}`] : [];
+  // **El descuento puesto al anotar la reserva ya está en su monto**
+  // (2026-12-05, `lib/descuentoReserva.ts`): si se cobra el monto anotado —a
+  // un menú le falta precio—, no se descuenta otra vez.
+  const yaEnElMonto = !deCotizacion && !todosConPrecio && esManual(r.id) && esDescuentoDeReserva(r) && desc > 0;
+  const total = yaEnElMonto ? bruto : conDescuento(bruto);
+  const lineaDescuento = !(desc > 0 && bruto > 0) ? []
+    : yaEnElMonto ? [`Descuento −${desc}%: ya está en el monto anotado`]
+    : [`Descuento −${desc}%: −${pesos(bruto - total)}`];
 
   if (estado === ESTADO_PAGO.abonado) {
     const abonado = r.abonado ?? 0;

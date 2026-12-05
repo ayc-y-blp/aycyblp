@@ -29,6 +29,7 @@ export const PODER: Record<Accion, { icono: string; corto: string }> = {
   operarDia: { icono: '🧭', corto: 'Llevar el día' },
   cupo: { icono: '📈', corto: 'Subir el cupo' },
   rectificar: { icono: '🔧', corto: 'Rectificar en el día' },
+  descontar: { icono: '🏷️', corto: 'Descuento en la reserva' },
   exclusividad: { icono: '🟣', corto: 'Días exclusivos' },
   equipo: { icono: '👥', corto: 'Armar el equipo' },
   extras: { icono: '🐴', corto: 'Actividades extras' },
@@ -65,7 +66,7 @@ export const PODER: Record<Accion, { icono: string; corto: string }> = {
 /** Los cinco mundos, en el orden en que se leen. */
 export const MUNDOS: { id: string; icono: string; nombre: string; poderes: Accion[] }[] = [
   { id: 'reservas', icono: '📅', nombre: 'Reservas y días',
-    poderes: ['ver', 'anotar', 'reservas', 'asistencia', 'dias', 'operarDia', 'cupo', 'rectificar', 'exclusividad', 'estadisticas'] },
+    poderes: ['ver', 'anotar', 'reservas', 'asistencia', 'dias', 'operarDia', 'cupo', 'rectificar', 'descontar', 'exclusividad', 'estadisticas'] },
   { id: 'equipo', icono: '👥', nombre: 'El equipo',
     poderes: ['equipo', 'extras', 'cerrar', 'corregir', 'planilla', 'puestos', 'enviarLink', 'links', 'sueldos'] },
   { id: 'ventas', icono: '💼', nombre: 'Ventas',

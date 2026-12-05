@@ -28,7 +28,7 @@ import { ESTADO_PAGO, TIPO_PAGO, esManual } from './columnas.ts';
 import { liberaCupo, esCanje } from './pagos.ts';
 import { desglosarMenu } from './shopify.ts';
 import { COBRO, TIPO_PRODUCTO, type Menu } from './menus.ts';
-import { menuEfectivo, type Rectificacion } from './rectificacion.ts';
+import { menuEfectivo, descuentoVigente, esDescuentoDeReserva, type Rectificacion } from './rectificacion.ts';
 import { leerAgregados, A_LA_CARTA, showAparte, leerPrecios, precioEnLaReserva } from './mesa.ts';
 import { IVA, type LineaPresupuesto, type Presupuesto } from './presupuestos.ts';
 
@@ -382,15 +382,22 @@ export function itemsParaFudo(
     if (d > 0 && !pagada) avisos.push(`Descuento de ${d}% sobre el total: ponlo en la cuenta de Fudo.`);
   } else {
     const precios = leerPrecios(r.precios);
+    // **El descuento de la reserva va en el precio de cada menú** (2026-12-05,
+    // `lib/descuentoReserva.ts`): así la cuenta de Fudo dice lo mismo que el
+    // monto. Uno puesto al rectificar el día se avisa, como en la caja.
+    const desc = pagada || canje ? 0 : descuentoVigente(r);
+    const enElPrecio = desc > 0 && esDescuentoDeReserva(r);
     for (const plato of desglosarMenu(menuEfectivo(r), menus)) {
       if (comparable(plato.menu) === comparable(A_LA_CARTA)) continue;
       const lista = enCarta(plato.menu, menus)?.precioEnLocal ?? 0;
-      const precio = pagada || canje ? 0 : precioEnLaReserva(precios, plato.menu, lista);
+      const base = pagada || canje ? 0 : precioEnLaReserva(precios, plato.menu, lista);
+      const precio = enElPrecio ? Math.round(base * (1 - desc / 100)) : base;
       items.push({
         nombre: plato.menu, enFudo: enFudo(plato.menu), cantidad: plato.cantidad, precio,
-        comentario: `${marca}${canje ? ' · canje' : pagada ? ' · pagado' : ''}`
+        comentario: `${marca}${canje ? ' · canje' : pagada ? ' · pagado' : enElPrecio && base > 0 ? ` · −${desc}%` : ''}`
       });
     }
+    if (desc > 0 && !enElPrecio) avisos.push(`Descuento de ${desc}%: ponlo en la cuenta de Fudo.`);
   }
   // Lo que se cobra aparte, en cualquier estado del pago: lo agregado a la
   // mesa y el show de quien come a la carta.

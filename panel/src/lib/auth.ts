@@ -548,6 +548,15 @@ export const PERMISOS = {
    */
   rectificar: [ROL.admin, ROL.encargado, ROL.operaciones, ROL.pagos, ROL.gerencia],
   /**
+   * **Poner un descuento al anotar o editar una reserva** (2026-12-05, lo pidió
+   * el cliente: *"anfitriona y encargada de turno también deberían poder
+   * agregar un descuento en la reserva"*). Los estándar de Configuración valen
+   * al tiro; otro % queda por aprobar (`aprobar`). **La anfitriona sí**, en las
+   * que anota o edita: las a mano y las de Shopify que se pagan en el local
+   * (`porQueNoDescuenta()`). El vendedor no: el suyo va en la cotización.
+   */
+  descontar: [ROL.admin, ROL.encargado, ROL.operaciones, ROL.pagos, ROL.gerencia, ROL.anfitrion],
+  /**
    * **Aprobar un descuento sobre el estándar** (2026-11-12). El encargado da
    * los descuentos de Configuración; uno mayor queda por aprobar hasta que
    * lo confirme el gerente, quien paga o el administrador.

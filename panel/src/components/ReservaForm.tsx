@@ -46,11 +46,18 @@ import { cambiosDeLaReserva, textoDeCambios } from '@/lib/correccion';
 import { PieCorreccion } from './Correccion';
 import { A_LA_CARTA, showAparte, textoShowAparte, leerPrecios, textoPrecios, leerAgregados, precioEnLaReserva } from '@/lib/mesa';
 import PrecioMenu from './PrecioMenu';
+import ElegirDescuento from './ElegirDescuento';
+import { avisar } from './AvisoFlotante';
+import { usarPuede } from './SesionCliente';
+import { descuentoInicial, cambiaDescuento, porcentajePedido, valeAlGuardar, descuentoEnElMonto, montoConDescuento,
+         erroresDescuento, porQueNoDescuenta, type PedidoDescuento } from '@/lib/descuentoReserva';
 
 export default function ReservaForm({
   fecha, reserva, menusConocidos, catalogo, diaCerrado = false, desdeCRM, soloHoy = false,
-  onListo, onCancelar, onSeCayo, pagos = []
+  onListo, onCancelar, onSeCayo, pagos = [], descuentos = [5, 10, 15]
 }: {
+  /** Los descuentos estándar de Configuración (2026-12-05, `ElegirDescuento`). */
+  descuentos?: number[];
   fecha: string;
   /**
    * **La anfitriona anota solo las de hoy** (2026-11-28, lo decidió el
@@ -185,14 +192,29 @@ export default function ReservaForm({
     setPrecioPropio(precio === null ? resto : { ...resto, [nombre]: precio });
     setMontoManual('');
   };
+  // **🏷 El descuento** (2026-12-05, lo pidió el cliente; `ElegirDescuento`):
+  // lo ponen quienes tienen `descontar`. El que vale al guardar baja lo de los
+  // menús en el monto sugerido; uno por aprobar, no todavía.
+  const puedeDescontar = usarPuede('descontar');
+  const puedeAprobar = usarPuede('aprobar');
+  const [desc, setDesc] = useState<PedidoDescuento>(() => descuentoInicial(reserva));
+  const dElegido = porcentajePedido(desc.descuento);
+  const cambioDescuento = cambiaDescuento(reserva, desc);
+  const dEnMonto = !cambioDescuento ? descuentoEnElMonto(reserva ?? {})
+    : valeAlGuardar(dElegido, descuentos, puedeAprobar) ? dElegido : 0;
+  const bloqueoDescuento = porQueNoDescuenta({
+    manual: !deShopify, deCotizacion: false,
+    pagada: deShopify && String(f.estadoPago).trim().toLowerCase() === ESTADO_PAGO.pagado,
+    canje, liberada: liberaCupo(f.estadoPago) || !!reserva?.cayo
+  });
   const sugerido = useMemo(() => {
     let suma = 0;
     for (const [nombre, n] of Object.entries(cuenta)) {
       if (nombre === A_LA_CARTA) continue;
       suma += precioUnitario(nombre) * n;
     }
-    return suma + (conShow ? showCuantos * aMonto(showPrecio) : 0);
-  }, [cuenta, catalogo, enElLocal, conShow, showCuantos, showPrecio, precioPropio]); // eslint-disable-line react-hooks/exhaustive-deps
+    return montoConDescuento(suma, dEnMonto) + (conShow ? showCuantos * aMonto(showPrecio) : 0);
+  }, [cuenta, catalogo, enElLocal, conShow, showCuantos, showPrecio, precioPropio, dEnMonto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // El monto escrito. Vacio significa "usa el sugerido": asi cambiar la
   // modalidad o agregar una persona vuelve a calcularlo, y recien cuando
@@ -278,6 +300,11 @@ export default function ReservaForm({
     }
     if (!f.nombre.trim()) return setError('Falta el nombre.');
     if (personas < 1) return setError('Tiene que haber al menos una persona en algún menú.');
+    if (cambioDescuento || (desc.descuento !== null && dElegido === 0)) {
+      if (desc.descuento !== null && dElegido === 0) return setError('Escribe el % del descuento, o elige Sin.');
+      const errores = erroresDescuento(desc);
+      if (errores.length) return setError(errores.join(' '));
+    }
 
     setGuardando(true);
     // Un contacto tapado (`privacidad.ts`) no viaja de vuelta: el servidor
@@ -291,6 +318,9 @@ export default function ReservaForm({
       monto: monto > 0 ? monto : null,
       showAparte: textoShowAparte(showAparte({ cuantos: showCuantos, precio: aMonto(showPrecio) })),
       precios: preciosAGuardar,
+      // El descuento, solo si cambió: volver a guardar no lo vuelve a firmar.
+      ...(puedeDescontar && cambioDescuento
+        ? { descuento: dElegido || null, motivoDescuento: desc.motivo, notaDescuento: desc.nota } : {}),
       // De qué ganado del socio sale, para que deje de aparecer como
       // pendiente y el día no cuente esa gente dos veces.
       ...(desdeCRM ? { eventoCRM: desdeCRM.id } : {}),
@@ -306,7 +336,9 @@ export default function ReservaForm({
             body: JSON.stringify(cuerpo) });
     const d = await res.json();
     setGuardando(false);
-    if (d.error) setError(d.error); else onListo();
+    if (d.error) return setError(d.error);
+    if (d.porAprobar) avisar(`El descuento de ${dElegido}% quedó por aprobar.`, 'atencion');
+    onListo();
   }
 
   // **Lo que dice Shopify, en una línea** (2026-11-25): de dónde viene, la
@@ -494,13 +526,21 @@ export default function ReservaForm({
                       </button>
                     </>
                   ) : sugerido > 0 ? (
-                    <>Calculado: precio {enElLocal ? 'del local' : 'en línea'}</>
+                    <>Calculado: precio {enElLocal ? 'del local' : 'en línea'}{dEnMonto > 0 && <> · con −{dEnMonto}%</>}</>
                   ) : (
                     <>Sin precios en Productos: queda en blanco</>
                   )}
                 </span>
               </FilaCampo>
             </div>
+
+            {/* **🏷 Descuento** (2026-12-05): en *El pago*, bajo el monto que
+                baja. Separado con una línea fina. Ahí hay lugar: en *Menús*
+                la ventana pasaba de una pantalla. */}
+            {puedeDescontar && (
+              <ElegirDescuento className="mt-2 border-t border-hueso/15 pt-2" columna="5.75rem" valor={desc} onCambio={setDesc}
+                estandar={descuentos} puedeAprobar={puedeAprobar} cambiado={cambioDescuento} bloqueo={bloqueoDescuento} />
+            )}
 
             {reserva && deShopify && (
               <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[14px] text-hueso/80">

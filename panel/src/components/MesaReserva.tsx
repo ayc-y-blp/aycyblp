@@ -285,7 +285,7 @@ export function ElegirAgregados({ opciones, valor, onCambio, precios }: {
   );
 }
 
-export default function MesaReserva({ r, opciones, editable, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false, preciosLista, reservadas = 0, fecha, confirmaFudo = false }: {
+export default function MesaReserva({ r, opciones, editable, diaMismo = true, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false, preciosLista, reservadas = 0, fecha, confirmaFudo = false }: {
   /** El día de la reserva: con él, la venta de su mesa en Fudo (2026-12-01, `FudoMesa`). */
   fecha?: string;
   /** Cuántos trae la reserva, sin lo agregado: para decir en cuánto queda la mesa (2026-11-29). */
@@ -307,6 +307,11 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
   opciones: string[];
   /** Si esta cuenta, a esta hora, puede anotar la mesa. */
   editable: boolean;
+  /**
+   * Si el día ya llegó (2026-12-05): sumar gente se prepara desde el lunes de
+   * la semana; el valor final y cobrar la mesa, desde el mismo día.
+   */
+  diaMismo?: boolean;
   /** Si puede escribir en qué mesa va (2026-11-29): también antes de abrir, de hoy en adelante. */
   mesaEditable?: boolean;
   /**
@@ -401,7 +406,7 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
       {/* **La venta de esta mesa en Fudo** (2026-12-01): sin Fudo conectado no dibuja nada. */}
       {fecha && modo === '' && !cobrando && (
         <FudoMesa fecha={fecha} fila={r.fila} id={r.id} numeroMesa={r.numeroMesa} valorFinal={r.valorFinal}
-          editable={editable && confirmaFudo} puedeValor={!r.cobroCerrado} onGuardado={onGuardado}
+          editable={editable && diaMismo && confirmaFudo} puedeValor={!r.cobroCerrado} onGuardado={onGuardado}
           onUsarTotal={(n) => { setValorTexto(String(n)); setModo('valor'); }} />
       )}
 
@@ -413,7 +418,7 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
           </button>
           {/* Cobrada, el valor final queda fijo: cambiarlo descuadraría lo
               cobrado. Para cambiarlo se deshace el cobro primero. */}
-          {!r.cobroCerrado && (
+          {!r.cobroCerrado && diaMismo && (
             <button type="button" className="boton min-h-[44px] !font-semibold"
               onClick={() => { setValorTexto(r.valorFinal != null ? String(r.valorFinal) : ''); setModo('valor'); }}>
               🧾 {r.valorFinal != null ? 'Cambiar el valor final' : 'Anotar el valor final'}
@@ -477,7 +482,7 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
         </div>
       )}
 
-      {editable && modo === 'valor' && (
+      {editable && diaMismo && modo === 'valor' && (
         <div className="mt-2 space-y-2 rounded-xl border-2 border-oro/60 bg-panel p-3">
           <p className="flex items-center gap-2 text-[16px] font-semibold">
             <label htmlFor={`valor-${r.fila}`} className="flex-1">¿Cuánto fue la cuenta de la mesa?</label>
@@ -524,7 +529,7 @@ export default function MesaReserva({ r, opciones, editable, mesaEditable, onGua
 
       {/* **El pago de la mesa** (2026-11-23): con el valor final, o si ya se cobró. */}
       {cobrar && modo === '' && r.estadoPago !== undefined && (r.valorFinal != null || !!r.cobroLocal) && (
-        <CobroMesa r={r as DatosMesa & { estadoPago: string }} editable={editable} revisado={revisado}
+        <CobroMesa r={r as DatosMesa & { estadoPago: string }} editable={editable && diaMismo} revisado={revisado}
           onGuardado={() => { setCobrando(false); onGuardado(); }} onCobrando={setCobrando} />
       )}
     </section>

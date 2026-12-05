@@ -28,8 +28,9 @@
  * - **Avisar al jefe de turno**, con un texto corto, para todo lo demás.
  * - Lo que no puede tocar —personas, menús, pago— no tiene botón: la tarjeta
  *   dice *"Para cambiar la reserva, avisa al jefe de turno"*.
- * - **Antes de la hora de apertura está bloqueada** (`yaAbrio()`), y un día
- *   cerrado también: lo dice arriba y los botones no están.
+ * - **Un día cerrado está bloqueado**: lo dice arriba y los botones no
+ *   están. **Ya no espera la hora de apertura** (2026-12-05, lo pidió el
+ *   cliente: *"se tiene que liberar antes, ellos preplanifican"*).
  *
  * Se vuelve a pedir cada minuto, por si el jefe de turno resolvió un aviso o
  * alguien marcó desde otro lado.
@@ -89,9 +90,13 @@ interface R {
   precios?: string;
   /** **⚠ Ojo: condiciones especiales** (2026-12-04): lo que su cotización cambió de un producto. */
   textoCambiado?: TextoCambiado[];
+  /** **🏷 El descuento** (2026-12-05): para *✎ Editar*. */
+  descuento?: number | null; rectificacion?: string; aprobacion?: string;
 }
 interface Datos {
   fecha: string; apertura: string; abierta: boolean; cerrado: boolean; reservas: R[];
+  /** Los descuentos estándar de Configuración (2026-12-05). */
+  descuentos?: number[];
   /** Si esta cuenta cobra las mesas (`caja`). */
   cobrar?: boolean;
   /** Si anota reservas de hoy desde acá (2026-11-28): la anfitriona y quien ya anota. */
@@ -242,6 +247,7 @@ export default function RecepcionVista() {
       <AvisoOjo reservas={d.ojo ?? []} hoy={d.fecha} enlace={(f) => `/dia/${f}`} className="mt-3" />
       {anotando && (
         <ReservaForm fecha={d.fecha} reserva={null} soloHoy menusConocidos={d.menus ?? []} catalogo={d.catalogo ?? []}
+          descuentos={d.descuentos}
           onCancelar={() => setAnotando(false)}
           onListo={() => { setAnotando(false); avisar('Reserva anotada.'); void cargar(); }} />
       )}
@@ -250,7 +256,7 @@ export default function RecepcionVista() {
         <p className="mt-4 rounded-xl border-2 border-ambar/60 bg-ambar/10 p-4 text-[17px] font-semibold text-ambar-texto">
           {d.cerrado
             ? 'El día ya se cerró. Si algo quedó mal, avísale al jefe de turno.'
-            : `La recepción se abre a las ${d.apertura}. Mientras tanto puedes mirar las reservas.`}
+            : 'Ese día todavía no llega: mientras tanto puedes mirar las reservas.'}
         </p>
       )}
 
@@ -562,6 +568,7 @@ export default function RecepcionVista() {
       {editando && (
         <EditarComprada r={{ ...editando, id: editando.id ?? '' }} manual={!!editando.manual} base={editando.menuBase} reservadas={editando.personasBase}
           opciones={editando.opciones ?? []} preciosLista={preciosDelLocal} pagada={!!editando.pagada} hoy={d.fecha}
+          descuentos={d.descuentos}
           onCerrar={() => setEditando(null)} onGuardado={() => void cargar()} />
       )}
     </div>

@@ -66,7 +66,7 @@ const ANFITRION: Mision[] = [
     // que ya cuentan la primera misión (el círculo) y la segunda (la caja de
     // Fudo al apretar Llegó).
     id: 'mesa', emoji: '🧾', titulo: 'La mesa: quién se sumó y cuánto fue', escena: 'anf-mesa',
-    intro: 'Abre con + una reserva que ya llegó: ahí está su mesa. Lo anotas tú, desde la hora de apertura.',
+    intro: 'Abre con + una reserva que ya llegó: ahí está su mesa. Lo anotas tú, desde la mañana del día.',
     puntos: [
       'Lo que se sumó y el valor final, a la vista.',
       'Agregar a la mesa: alguien que llegó después, con su menú o a la carta.',
