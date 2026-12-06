@@ -1307,6 +1307,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   #465, mergeado el 06-12-2026** con el *"mergea"* del cliente;
   `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "La Recepción,
   en tres bloques".
+- ***Qué preparar · Cómo viene el pago*, a la vista en el computador** (06-12-2026, lo
+  pidió el cliente con una foto: *"esa parte, quítale el plegable, no
+  aporta"*, y *"en el celular puede quedar plegable"*): en el computador el
+  recuadro del encabezado del día ya no se pliega; en el celular, sí, como
+  los demás bloques. **PR #467, mergeado el 06-12-2026.** Ver `panel/CLAUDE.md`, "La página del
+  día, plegada".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

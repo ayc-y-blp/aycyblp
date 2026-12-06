@@ -93,7 +93,8 @@ export const AYUDAS: Record<string, Ayuda> = {
     cuerpo: [
       'Todo lo de una fecha en una pantalla: quiénes reservaron, quién '
       + 'trabaja y qué actividades extras hay contratadas.',
-      'Cada bloque —qué preparar, las mesas, el equipo, las actividades '
+      'En el computador, qué preparar y cómo viene el pago van siempre a la vista. '
+      + 'Cada bloque —qué preparar (en el celular), las mesas, el equipo, las actividades '
       + 'extras, las cotizaciones y las reservas— parte plegado, con lo '
       + 'importante en su fila: cuántos, cuánto y, en ámbar, lo que falta. Un '
       + 'toque en cualquier parte de la fila lo abre (Abrir ▼) y otro toque, en '
