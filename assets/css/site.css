@@ -275,6 +275,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 }
 .nav a.nav-reserva:hover{ background:#DAB02C; border-color:#DAB02C; color:#1A1400; }
 .nav a.nav-reserva[aria-current="page"]{ border-bottom-color: var(--gold); }
+/* Promociones va al lado de Reservar (2026-12-06, lo pidió el cliente): en
+   dorado y negrita, sin relleno, para que Reservar siga siendo el único
+   botón de la barra. */
+.nav a.nav-promo{ color: var(--gold); font-weight:600; }
+.nav a.nav-promo:hover{ color: var(--ink); }
 
 .nav-toggle{ position:absolute; opacity:0; width:1px; height:1px; }
 .nav-burger{ display:none; }
@@ -316,6 +321,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 }
 .hero h1{ font-size: clamp(2rem, 5.2vw, 3.5rem); max-width: 15ch; }
 .hero .lede{ margin-top:16px; color: rgba(244,240,230,0.95); }
+/* El lema de la portada (2026-12-06): "No es un almuerzo, es una tarde
+   regaloneada" pasó de título a antetítulo, y el título dice "Aquí se vive
+   la tradición chilena". Algo más grande que un antetítulo común. */
+.hero .kicker.hero-lema{ font-size: 1.2rem; }
 /* La portada en un notebook (2026-11-23): con 660px fijos, en una pantalla
    de 1280x650 el boton Reservar quedaba cortado al borde. El heroe mide lo
    que deja la pantalla bajo la barra, entre 500 y 660px. */

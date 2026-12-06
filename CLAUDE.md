@@ -723,9 +723,11 @@ sitio y de los landing pages… un diseño más limpio, que transmite la
 experiencia limpia de un restaurante con familia, salir del mundo negro"*.
 Nació como segunda opción y **desde el 2026-11-19 es la que abre** (lo
 decidió el cliente, con el sitio todavía sin publicar en el dominio, que era
-el momento barato: nadie lo visitaba). La barra trae un botón **☀ Diurno /
-☾ Nocturno** en las ocho páginas del español y en las generadas, y la noche
-queda a un toque.
+el momento barato: nadie lo visitaba). La barra trae un botón con el ícono
+del sol o de la luna en las ocho páginas del español y en las generadas, y
+la noche queda a un toque. **Desde el 2026-12-06 es solo el ícono** (ver
+"La portada: la tradición chilena, Promociones en el menú y Nocturno en un
+ícono").
 
 - **Los colores viven en `assets/css/tema.css`**, una sola hoja para el sitio
   público y los dos landings. Funciona porque los tres ya usan las mismas
@@ -749,8 +751,8 @@ queda a un toque.
   dibujo y no hacer parpadear de negro a claro. Se recuerda en
   `localStorage` (`blp-tema`).
 - **El botón nace con `hidden`** y lo muestra el script: si el JS no carga no
-  queda un botón muerto. Bajo 440px queda solo el ícono; el texto se oculta
-  a la vista pero no se borra.
+  queda un botón muerto. Es solo el ícono, en todos los anchos; el texto se
+  oculta a la vista pero no se borra, y `tema.js` lo copia al `title`.
 - **Cómo abre de día** (2026-11-19): `tema.js` pone `data-tema="dia"` salvo
   que la persona haya elegido la noche, que se guarda como `noche`. Fue
   invertir una condición: el CSS no se tocó, sigue escrito como "la noche de
@@ -806,18 +808,20 @@ unos pocos KB; las imágenes se cachean entre páginas.
   las seis (las cinco más `404.html`) **y después corre
   `python3 tools/traducir.py`**, que es lo que propaga el cambio a `en/` y
   `pt/`. Esas carpetas son generadas: no se editan.
-- El menú son 4 ítems: **Reservar** (botón dorado relleno, la acción
-  principal) · Experiencias · Actividades · Eventos. No hay ítem "Inicio":
+- El menú son 5 ítems: **Reservar** (botón dorado relleno, la acción
+  principal) · **Promociones** (en dorado y negrita, sin relleno; desde el
+  2026-12-06) · Experiencias · Actividades · Eventos. No hay ítem "Inicio":
   eso lo hace el logo. **Dice *Reservar*, igual que el botón de la portada**
   (2026-11-22, lo pidió el cliente: *"debe ser lo mismo en ambos y prefiero
   reservar"*); el pie también. En inglés queda *Book now* en los tres, y en
   portugués *Reservar*. El título de la página sigue siendo *Reserva*: es el
   nombre de la página, no un botón.
-- **Socios comerciales, Promociones y el Dossier viven en el pie, no en el
-  menú** (2026-10-15; el dossier, el 2026-11-18), apilados como botones
-  delineados. Son
-  otros públicos, no pasos del recorrido normal: el menú de arriba quedó
-  para quien vino a pasar el día. Las reglas `.nav-socios` se borraron.
+- **Socios comerciales y el Dossier viven en el pie, no en el menú**
+  (2026-10-15; el dossier, el 2026-11-18), apilados como botones
+  delineados. Son otros públicos, no pasos del recorrido normal: el menú de
+  arriba quedó para quien vino a pasar el día. Las reglas `.nav-socios` se
+  borraron. **Promociones está en los dos desde el 2026-12-06**: en el menú,
+  al lado de *Reservar*, y en el pie, como estaba.
 - **Casi sin JavaScript.** El menú de celular es checkbox + label, y las
   tarjetas que giran y los carruseles son CSS. **El selector de idiomas
   tampoco usa JS**: es un `<details>` con enlaces a la misma página en otra
@@ -1357,6 +1361,40 @@ vez de foto.
 - **Comprobado** a 1262×573, 1222×451, 900×700, 770×600 y 393×740, en
   español, inglés y portugués: nada se sale de lado y la sección sigue
   cabiendo en el notebook del cliente.
+
+### La portada: la tradición chilena, Promociones en el menú y Nocturno en un ícono (2026-12-06)
+
+Lo pidió el cliente con una foto de la portada en su notebook: *"incluir
+promociones a menú principal, achicar opción nocturno a ícono chico y poner
+énfasis en la descripción que aquí se vive tradición chilena. hazme
+propuestas"*. Se le mostraron tres maquetas para la frase y dos lugares para
+Promociones, y eligió la frase **como título** y Promociones **al lado de
+Reservar**.
+
+- **La portada**: el título dice ***Aquí se vive la tradición chilena***;
+  *No es un almuerzo, es una tarde regaloneada* pasó de título a antetítulo,
+  en la cursiva dorada, algo más grande que un antetítulo común
+  (`.hero-lema`, 1.2rem); y la bajada suma *huasos y cueca en el show
+  ecuestre de la tarde*, que es lo que el sitio ya dice del show. Se fue el
+  antetítulo *Restaurante campestre y centro de eventos* (sigue en el
+  `<title>` y la vista previa). Traducido: *Here, Chilean tradition comes
+  alive* y *Aqui se vive a tradição chilena*; *huasos* y *cueca*, en
+  español, como en el resto del sitio. La portada mide lo mismo o menos que
+  antes: el título pasó de cuatro renglones a tres.
+- **Promociones, en el menú de las seis páginas**, segunda, después de
+  *Reservar*: en dorado y negrita, sin relleno (`.nav-promo`), para que
+  *Reservar* siga siendo el único botón. En el celular va segunda en el menú
+  ☰. En el pie se queda. Los landings tienen su propia barra y no cambian.
+- **Nocturno, solo el ícono** (`tema.css`), un círculo de 36px (44 en el
+  celular) con la luna de día y el sol de noche. **Es la misma pieza en el
+  sitio y en los tres landings**, así que cambió en todos. La palabra sigue
+  adentro, oculta, como nombre del botón, y `tema.js` la pone en el `title`
+  (*Nocturno* / *Diurno*, traducida). Los PDF no cambian: sus páginas
+  cambiaron solo el `?v=`.
+- **Comprobado** en las seis páginas y los tres landings, en los tres
+  idiomas, de 700 a 1440px (y 1147 y 1010, el notebook del cliente con zoom
+  110 y 125%): nada se sale de lado y el menú va en una fila. La portada, a
+  1262×573 y en nueve tamaños más, con los botones a la vista.
 
 ### El título de los bloques foto + texto, más grande en el computador (2026-11-23)
 
