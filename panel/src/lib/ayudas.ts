@@ -735,6 +735,10 @@ export const AYUDAS: Record<string, Ayuda> = {
     cuerpo: [
       'La pantalla de la entrada: solo las reservas de hoy, en grande, para '
       + 'recibir a la gente con un tablet o el celular en la mano.',
+      'Van en tres bloques: Por llegar, abierto, y Llegaron y No vinieron, '
+      + 'plegados. Cada fila dice lo importante —cuántas personas, cuántas sin '
+      + 'mesa, cuántas sin valor final—, y un toque en la fila abre el bloque; '
+      + 'otro, lo pliega. Al buscar un nombre se abre el bloque donde está.',
       '🍽 Elegir mesa, en cada tarjeta y sin abrirla, abre las mesas del '
       + 'local: se marca la suya y Listo. Se puede hacer antes de que lleguen, '
       + 'también antes de abrir la recepción.',

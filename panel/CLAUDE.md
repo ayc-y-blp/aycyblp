@@ -292,7 +292,7 @@ revisan antes de cada cambio en esta carpeta.
   | Cuánto boletear: bruto, retención y neto | `CajaBoleta` (link personal e informe) |
   | Un número grande con su nombre y su nota: qué preparar, cómo viene el pago, las mesas | `Azulejo` (la página del día y la cara de reservas de la ventana del equipo, con `compacto`) |
   | Una tarjeta de una lista que se abre: el marco, el + / − y el pie *▴ Cerrar* | `marcoTarjeta`, `SignoAbrir`, `PieCerrar` y `LISTA_TARJETAS` de `TarjetaLista` (Informe, Equipo, Extras, Vendedores, Clientes, Productos, Recepción, las reservas del día y las ventanas del equipo y de extras del día) |
-  | Un bloque de una pantalla que se pliega: la fila del título (banda, lo importante en una línea, *Abrir ▼ / Plegar ▲*), *✎ Editar* para quien puede cambiarlo y la acción que no se pliega | `BloquePlegable` y `TeclaPlegar` (la página del día: las mesas, el equipo, las actividades, las cotizaciones, Fudo y las reservas; *Qué preparar* usa `TeclaPlegar`) |
+  | Un bloque de una pantalla que se pliega: la fila del título (banda, lo importante en una línea, *Abrir ▼ / Plegar ▲*), *✎ Editar* para quien puede cambiarlo y la acción que no se pliega | `BloquePlegable` y `TeclaPlegar` (la página del día: las mesas, el equipo, las actividades, las cotizaciones, Fudo y las reservas; *Qué preparar* usa `TeclaPlegar`; la Recepción: *Por llegar*, *Llegaron* y *No vinieron*). Lo que falta, en ámbar, `Pendiente`; varios datos en una línea, `EnUnaLinea` |
   | Un grupo de tarjetas (un puesto en la ventana del equipo, *Actividades del día* en la de extras, la bandeja de lo que hay que aprobar o revisar): **el marco más marcado**, su título y las tarjetas de adentro | `marcoGrupo`, `TITULO_GRUPO` y `marcoTarjeta(…, dentro)` de `TarjetaLista` |
   | Una sección de una ventana con su color —el pago en verde, el contrato en cielo, el seguimiento en rosado— y el próximo paso | `marcoGrupo(tono)` + `TITULO_GRUPO`: `Seccion` e `Hito` de la ventana de cotizar (pasos 2, 4 y 5); en el paso 3, *Menús*, *Extras y arriendo* y *En la cotización* |
   | La mesa —o las mesas— de una reserva | `ElegirMesas`: fichas con ✕ y las teclas con las mesas de Fudo (el formulario de reserva, *La mesa* y *✎ Editar* de la anfitriona); se muestra con `PastillaMesa`. **A un toque, sin abrir la reserva**: `BotonMesa` (*🍽 Elegir mesa* / *🍽 Mesa 11 ✎*) y `PanelMesa` (las teclas bajo la tarjeta o la línea), en la Recepción y la página del día; en el paso *Llegó*, `ElegirMesas` con `siempreAbierto` |
@@ -380,6 +380,41 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## La Recepción, en tres bloques (2026-12-06)
+
+Lo pidió el cliente después de plegar la página del día: *"haz lo mismo en la
+recepción"*. Eligió, con alternativas, **tres bloques con *Por llegar*
+abierto**: es lo que la anfitriona usa en la puerta, y la regla *lo que se usa
+en terreno no esconde nada* manda.
+
+- **Tres `BloquePlegable`** en `RecepcionVista`, cada uno con su color:
+  ***🚪 Por llegar*** (celeste, **abierto al entrar**), ***✓ Llegaron***
+  (verde) y ***✕ No vinieron*** (rosado), los dos últimos **plegados**. Una
+  tarjeta pasa de un bloque a otro al marcar *Llegó* o *No vino* (o al
+  deshacerlo).
+- **Qué dice cada fila plegada** (lo que falta, en ámbar con `Pendiente`):
+  - *Por llegar*: cuántas personas y ***N sin mesa***; vacío, *Ya llegaron
+    todas*.
+  - *Llegaron*: cuántas personas llegaron, *+N en la mesa* y ***N sin valor
+    final***; vacío, *Nadie todavía*.
+  - *No vinieron*: cuántas personas. **Sin nadie, el bloque no se dibuja.**
+- **Lo de arriba no se pliega**: cuánta gente llegó, el buscador, *+ Agregar
+  reserva* y los avisos (*⚠ Ojo*).
+- **Al buscar se abre el bloque donde está la persona**, y solo se ven los
+  bloques con alguien: si no, quien ya llegó quedaría escondida en *Llegaron*.
+- **La tecla, al borde derecho**: la Recepción no tiene botones en la fila de
+  sus bloques, así que no deja el lugar de 14rem de la página del día
+  (`lugarAccion={false}`).
+- **Las columnas**: cada bloque es su propia lista (`data-columnas="recepción ·
+  Por llegar"`…), y adentro las tarjetas siguen de a dos por fila.
+- **Siempre parte igual**: no se recuerda entre visitas.
+- **Pruebas**: `ir()` de `pruebas/ventanas.mjs` abre también los bloques de la
+  Recepción para medir lo de adentro; la pantalla nueva `recepcion-plegado`
+  (`?plegado=1`) la mide como abre. La foto `anf-mesa` abre *Llegaron* primero.
+- **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: el `?` de la
+  Recepción y dos misiones de la anfitriona (*Tu pantalla: la recepción* y *La
+  mesa*), con sus fotos.
 
 ## La página del día, plegada (2026-12-06)
 
