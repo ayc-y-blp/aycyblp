@@ -580,10 +580,15 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
                 pidió el cliente): su resumen, su trato y lo que boletea. */}
             {datos.puedeLinks && (
               <div className="flex flex-wrap items-center gap-2 border-t border-hueso/10 pt-3">
-                <p className="mr-auto text-[15px]">
+                <p className="mr-auto text-[15px] max-lg:basis-full">
                   <span className="text-hueso/70">Link personal: </span>
                   <b>{!datos.ficha.activo ? 'apagado (desactivado)' : ficha?.token ? 'tiene' : 'todavía no'}</b>
                 </p>
+                {/* **En el celular, los botones de a dos** (2026-12-06, lo eligió
+                    el cliente al sumar *Enviar por WhatsApp*, que quedaba solo en
+                    su renglón): *Copiar link · Enviar* y *Renovar · Quitar*. En
+                    el computador este marco no existe (`contents`). */}
+                <div className="contents max-lg:grid max-lg:w-full max-lg:grid-cols-2 max-lg:gap-2 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2">
                 <button type="button" className="boton !min-h-[44px] !text-[15px]" onClick={() => void link('crear')}>🔗 Copiar link</button>
                 {/* **💬 Enviar por WhatsApp, también al vendedor** (2026-12-06, lo
                     pidió el cliente): al teléfono de su firma, con su mensaje. Un
@@ -599,6 +604,7 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
                     <button type="button" className="boton hover:border-rojo-fuerte hover:text-rojo-texto" onClick={() => void link('quitar')}>Quitar</button>
                   </>
                 )}
+                </div>
               </div>
             )}
           </section>

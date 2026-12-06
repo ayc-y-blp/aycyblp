@@ -641,13 +641,13 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
                     <span className="flex items-center whitespace-nowrap">
                       <FichaTitulo tono="morado" ancho="w-[9rem]">Link personal</FichaTitulo><AyudaCorta tema="linkColaborador" />
                     </span>
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3 max-lg:grid max-lg:grid-cols-2 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2">
                     {!c.nombre.trim() || (nombreEscrito[i] !== undefined && nombreEscrito[i].trim() !== c.nombre) ? (
                       <span className="text-[13px] text-ambar-texto/85">Guarda el nombre para administrar su link.</span>
                     ) : (
                       <>
                         <button onClick={() => (c.token ? copiarLink(c.token, c.nombre) : void link(c.nombre, 'crear'))}
-                          className="boton boton-relleno">Copiar link personal</button>
+                          className="boton boton-relleno"><span>Copiar link<span className="max-lg:hidden"> personal</span></span></button>
                         <EnviarLink nombre={c.nombre} telefono={c.telefono ?? ''} token={c.token}
                           crear={() => link(c.nombre, 'crear', true)} />
                         {c.token && (

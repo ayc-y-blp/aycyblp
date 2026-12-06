@@ -1320,7 +1320,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   personal del vendedor se manda al teléfono de su firma, con *…tu resumen y
   tus comisiones…*; un socio no lo tiene (no tiene teléfono). Los tres
   mensajes —trabajador, colaborador y vendedor— suman *Para tenerlo como app
-  en tu celular* con los pasos de Android y iPhone. **PR #468.** Ver
+  en tu celular* con los pasos de Android y iPhone. En el celular, los botones
+  del link van de a dos (*Copiar link · 💬 WhatsApp*, *Renovar · Quitar*) en
+  Vendedores, Equipo y Extras. **PR #468.** Ver
   `panel/CLAUDE.md`, "Mandar el link personal por WhatsApp".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).

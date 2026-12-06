@@ -74,9 +74,12 @@ export default function EnviarLink({ nombre, telefono, token, crear, mensaje = m
     else window.location.href = url;
   }
   return (
-    <button type="button" onClick={() => void enviar()}
+    // **En el celular cede *Enviar por*** (2026-12-06): los botones del link
+    // van de a dos y en media pantalla no cabía; el nombre para el lector de
+    // pantalla sigue entero.
+    <button type="button" onClick={() => void enviar()} aria-label="Enviar por WhatsApp"
       className="tecla boton min-h-[44px] !border-verde-fuerte/60 text-verde-texto">
-      💬 Enviar por WhatsApp
+      <span>💬 <span className="max-lg:hidden">Enviar por </span>WhatsApp</span>
     </button>
   );
 }

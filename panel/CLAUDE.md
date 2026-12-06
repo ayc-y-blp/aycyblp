@@ -1870,6 +1870,14 @@ por whatsapp"*.
   (`manifest`) que hace aparecer *Instalar app* en Android; sin él, Chrome
   deja un ícono que abre ese mismo link, que es lo que se busca. El ícono es el
   del panel (`apple-icon.png`).
+- **En el celular, los botones del link van de a dos** (2026-12-06, lo eligió
+  el cliente con capturas: *Enviar por WhatsApp* quedaba solo en su renglón):
+  *Copiar link · 💬 WhatsApp* y *Renovar · Quitar*, en Vendedores, Equipo y
+  Extras (`max-lg:grid max-lg:grid-cols-2`, y la última sola, a todo el ancho).
+  Para caber en media pantalla **ceden una palabra**: *Enviar por* y
+  *personal* se esconden bajo 1024px (el nombre para el lector de pantalla
+  sigue entero). En Vendedores, *Link personal: tiene* va arriba, en su
+  renglón. **El computador no cambia.**
 - **Ninguna lectura, permiso ni columna nueva.** Ninguna ayuda describe los
   botones del link.
 
