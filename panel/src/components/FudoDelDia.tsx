@@ -6,7 +6,10 @@
  * que no calza con las reservas del panel. Solo lee.
  *
  * - **Plegado**, con lo que falta a la vista en el botón: *2 pendientes* en
- *   rojo si algo no deja cerrar el día.
+ *   rojo si algo no deja cerrar el día. Desde el 2026-12-06 es un
+ *   `BloquePlegable`, como los demás bloques de la página del día: la fila del
+ *   título abre y pliega. **En ámbar**, no en café: el café es de los botones
+ *   (regla del 2026-12-03), y ámbar es *lo que espera*, lo que hay que cuadrar.
  * - **En un día abierto que ya llegó se carga solo** —es el que hay que
  *   cerrar—; en uno ya cerrado, al abrirlo: así mirar días viejos no gasta
  *   lecturas de Google.
@@ -15,7 +18,7 @@
 import { useEffect, useState } from 'react';
 import Azulejo from './Azulejo';
 import AyudaCorta from './AyudaCorta';
-import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
+import BloquePlegable from './BloquePlegable';
 import { motivoSinVenta, type CierreFudo } from '@/lib/fudoCierre';
 
 const pesos = (n: number) => '$' + Math.round(n).toLocaleString('es-CL');
@@ -52,36 +55,37 @@ export default function FudoDelDia({ fecha, cargarSolo, version = 0 }: {
   const frenan = cierre?.frenan ?? 0;
   const avisos = cierre?.cobroMenos.length ?? 0;
   return (
-    <section className={`mt-3 ${marcoGrupo('cafe')} px-3 py-2`} data-fudo-del-dia>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <button type="button" aria-expanded={abierto} className="tecla flex min-h-[44px] flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-left"
-          onClick={() => { if (!abierto && estado === 'sin') cargar(); setAbierto(!abierto); }}>
-          <span className={TITULO_GRUPO}><span aria-hidden>🧾</span> El día en Fudo</span>
+    <BloquePlegable tono="ambar" icono="🧾" titulo="El día en Fudo" className="mt-3"
+      abierto={abierto} onCambio={(v) => { if (v && estado === 'sin') cargar(); setAbierto(v); }}
+      resumen={(
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1" data-fudo-del-dia>
           {cierre && (
-            <span className="text-[14px] text-hueso/75">
+            <span>
               {cierre.ventas} {cierre.ventas === 1 ? 'venta' : 'ventas'} · <strong className="tabular-nums">{pesos(cierre.total)}</strong>
             </span>
           )}
           {frenan > 0 && (
-            <span className="rounded-full bg-rojo-fuerte px-2 text-[13px] font-bold text-white">
+            <span className="rounded-full bg-rojo-fuerte px-2 text-[14px] font-bold text-white">
               {frenan} {frenan === 1 ? 'pendiente' : 'pendientes'} para cerrar
             </span>
           )}
           {frenan === 0 && avisos > 0 && (
-            <span className="rounded-full border-2 border-ambar-fuerte/60 px-2 text-[13px] font-semibold text-ambar-texto">
+            <span className="rounded-full border-2 border-ambar-fuerte/60 px-2 text-[14px] font-semibold text-ambar-texto">
               {avisos} {avisos === 1 ? 'mesa cobró menos' : 'mesas cobraron menos'}
             </span>
           )}
-          {cierre && frenan === 0 && avisos === 0 && <span className="text-[13px] font-semibold text-verde-texto">✓ calza con las reservas</span>}
-          {estado === 'cargando' && <span className="text-[13px] text-hueso/60">Preguntando a Fudo…</span>}
-          <span aria-hidden className="ml-auto text-[13px] opacity-70">{abierto ? '▴' : '▾'}</span>
-        </button>
-        <AyudaCorta tema="fudoDelDia" />
-      </div>
-
-      {abierto && error && <p className="mt-2 text-[14px] font-semibold text-rojo-texto">{error}</p>}
-      {abierto && cierre && (
-        <div className="mt-2 space-y-3">
+          {cierre && frenan === 0 && avisos === 0 && <span className="text-[14px] font-semibold text-verde-texto">✓ calza con las reservas</span>}
+          {estado === 'cargando' && <span className="text-[14px] text-hueso/70">Preguntando a Fudo…</span>}
+          {estado === 'sin' && <span className="text-hueso/70">Ábrelo para preguntar a Fudo</span>}
+        </span>
+      )}>
+      <div className="space-y-3 px-3 py-3">
+        <p className="flex items-center gap-2 text-[14px] text-hueso/75">
+          Lo vendido y cobrado en Fudo, contra las reservas del día. <AyudaCorta tema="fudoDelDia" />
+        </p>
+        {error && <p className="text-[14px] font-semibold text-rojo-texto">{error}</p>}
+        {cierre && (
+          <>
           <div className="flex flex-wrap gap-2">
             <Azulejo n={pesos(cierre.total)} titulo="Vendido en Fudo" color="text-hueso"
               nota={`${cierre.ventas} ${cierre.ventas === 1 ? 'venta' : 'ventas'}`} />
@@ -109,10 +113,11 @@ export default function FudoDelDia({ fecha, cargarSolo, version = 0 }: {
               filas={cierre.cobroMenos.map((c) => ({ clave: c.mesa + c.nombres, quien: `${c.nombres} · ${c.mesa}`,
                 dato: `en Fudo ${pesos(c.enFudo)} · se esperaba ${pesos(c.esperado)} · faltan ${pesos(c.esperado - c.enFudo)}` }))} />
           )}
-          <button type="button" className="boton min-h-[36px] px-3 text-[14px]" onClick={cargar}>↻ Traer de Fudo</button>
-        </div>
-      )}
-    </section>
+          </>
+        )}
+        <button type="button" className="boton min-h-[44px] px-4 text-[15px] max-lg:w-full" onClick={cargar}>↻ Traer de Fudo</button>
+      </div>
+    </BloquePlegable>
   );
 }
 

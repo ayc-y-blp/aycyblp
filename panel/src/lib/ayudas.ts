@@ -93,6 +93,15 @@ export const AYUDAS: Record<string, Ayuda> = {
     cuerpo: [
       'Todo lo de una fecha en una pantalla: quiénes reservaron, quién '
       + 'trabaja y qué actividades extras hay contratadas.',
+      'Cada bloque —qué preparar, las mesas, el equipo, las actividades '
+      + 'extras, las cotizaciones y las reservas— parte plegado, con lo '
+      + 'importante en su fila: cuántos, cuánto y, en ámbar, lo que falta. Un '
+      + 'toque en cualquier parte de la fila lo abre (Abrir ▼) y otro toque, en '
+      + 'la misma fila, lo pliega (Plegar ▲); las reservas tienen además ▴ '
+      + 'Plegar al pie. Quien puede cambiar lo que muestra un bloque tiene ✎ '
+      + 'Editar en su fila, y Agregar reserva se aprieta también con las '
+      + 'reservas plegadas. Un aviso de la recepción o un link a una reserva '
+      + 'abre las reservas solo.',
       'El botón de arriba a la izquierda vuelve a donde venías: ← Mi panel, '
       + '← Turnos, ← Recepción… Si llegaste desde el calendario, ← Calendario, '
       + 'a la misma semana o al mismo mes.',
@@ -155,8 +164,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Con el valor final, la mesa dice Ya pagado y Falta por cobrar: quien '
       + 'cobra elige cómo pagó el resto y aprieta ✓ Pagó todo. Las mesas suma '
       + 'además el Efectivo del día, que entró a la caja chica.',
-      'Equipo y cuentas del día abre la ventana donde se escriben los montos '
-      + 'y la propina.'
+      '✎ Editar equipo —o Planificar equipo, si todavía no hay nadie—, en la '
+      + 'fila del bloque Equipo, abre la ventana donde se escriben los montos '
+      + 'y la propina; ✎ Editar actividades, la de las actividades extras.'
     ],
     ojo: 'El día se cierra en Turnos, no acá.'
   },

@@ -48,7 +48,10 @@ Lo que se puede medir, se mide con una prueba y no con la memoria.
 - **Se juega como un videojuego, y cada sección tiene su color.** *Videojuego*
   es **cómo se usa**, no cómo se ve: agregar, editar y cambiar algo se hace ahí
   mismo, de un toque, con respuesta inmediata y vuelta atrás, sin ventanas ni
-  pasos de más; el estilo del panel no cambia (nada de píxeles ni adornos). Y
+  pasos de más; el estilo del panel no cambia (nada de píxeles ni adornos). La
+  vara es *un juego de la última generación*: lo importante se lee de un
+  vistazo aunque esté plegado, y lo que se aprieta responde al toque —se
+  ilumina, se hunde, se despliega— y dice lo que va a pasar (*Abrir ▼*). Y
   **cada sección de una pantalla lleva un color propio y contraste de verdad**:
   una banda rellena arriba con su ícono, su título y cuántos trae; dos
   secciones vecinas nunca van las dos en gris ni del mismo color. Una sección
@@ -203,7 +206,12 @@ es lo que queda en la bitácora.
   una banda de mes lleva un color propio de la paleta (celeste, añil, morado,
   rosado, verde), nunca el dorado ni el café ni un tono parecido.
 - **Una tarjeta que se despliega se pliega tocando su cabeza** (la línea de la
-  fecha o del nombre); el botón *▴ Plegar* sigue al pie.
+  fecha o del nombre); el botón *▴ Plegar* sigue al pie. Los bloques de una
+  pantalla también se pliegan: la fila del título —su banda, lo importante en
+  una línea y una tecla que dice *Abrir ▼ / Plegar ▲*— abre y pliega.
+- **Donde un bloque despliega información que el rol puede cambiar, ese rol ve
+  *✎ Editar* en la misma fila.** La acción principal (*Agregar reserva*) no se
+  pliega: se aprieta también con el bloque cerrado.
 - **Lo que el cliente pide de cómo se ve se lleva sin preguntar a todas las
   vistas con el mismo patrón**, en el mismo PR.
 

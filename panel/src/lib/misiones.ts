@@ -132,12 +132,13 @@ const VENDEDOR: Mision[] = [
 
 const DIA: Mision = {
   id: 'dia', emoji: '📋', titulo: 'El día: quién viene y qué preparar', escena: 'enc-dia',
-  intro: 'Toca una fecha del calendario y ves todo ese día en una sola pantalla.',
+  intro: 'Toca una fecha del calendario y ves todo ese día en una sola pantalla. Cada bloque parte '
+    + 'plegado, con lo importante en su fila: un toque en la fila lo abre, otro lo pliega.',
   puntos: [
-    'Cuántos de cada menú hay que preparar.',
-    'Cómo viene el pago: cuánta gente ya pagó y a cuánta hay que cobrarle.',
-    'Anota a alguien que llamó o escribió por WhatsApp.',
-    'Cada reserva con su pago; el + la abre.'
+    'Qué preparar y cómo viene el pago, en una línea. Abrir muestra cada número en grande.',
+    'El equipo, abierto: un toque en su fila lo pliega de nuevo.',
+    '✎ Editar equipo: quien puede cambiarlo lo tiene en la misma fila.',
+    'Agregar reserva: anota a alguien que llamó o escribió por WhatsApp.'
   ],
   probar: { texto: 'Abrir el calendario', url: '/reservas' }
 };

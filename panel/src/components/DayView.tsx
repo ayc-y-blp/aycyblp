@@ -12,7 +12,7 @@ import { esCanje } from '@/lib/pagos';
 import { PASO, linkACotizacion } from '@/lib/pasos';
 import { usarAlDia, BarraAlDia } from './AlDia';
 import AyudaCorta from './AyudaCorta';
-import { FichaTitulo, LISTA_TARJETAS, SignoAbrir, marcoGrupo, marcoTarjeta, TITULO_GRUPO, BandaGrupo } from './TarjetaLista';
+import { FichaTitulo, LISTA_TARJETAS, SignoAbrir, marcoGrupo, marcoTarjeta, TITULO_GRUPO } from './TarjetaLista';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CRM_APAGADO } from '@/lib/crm';
 import Ayuda from './Ayuda';
@@ -39,6 +39,7 @@ import { cambioDeBorrarReserva, cambioDeAsistencia, textoDeCambios } from '@/lib
 import PastillaPago from './PastillaPago';
 import Azulejo from './Azulejo';
 import FudoDelDia from './FudoDelDia';
+import BloquePlegable, { TeclaPlegar } from './BloquePlegable';
 import RectificarReserva from './RectificarReserva';
 import { partirAviso } from './AvisosRecepcion';
 import { BotonMias } from './BotonMias';
@@ -107,7 +108,7 @@ function Rotulo({ children, className = '' }: { children: React.ReactNode; class
  * su borde claro. Antes los cuatro tenían 1px claro, igual que los azulejos
  * de adentro, y no se distinguía qué contenía a qué.
  */
-// (2026-12-02) Cada bloque lleva ahora su color y su banda: `marcoGrupo(tono)` con `BandaGrupo lado`.
+// (2026-12-02) Cada bloque lleva su color; desde el 2026-12-06 es un `BloquePlegable` (la fila del título abre y pliega).
 
 /** La acción de un bloque —planificar el equipo, agendar, la propina—: un botón de adentro, con su borde. */
 // **En el celular, al pie y a todo el ancho** (2026-12-03, lo pidió el cliente:
@@ -180,6 +181,27 @@ function PartesSinCortar({ texto, separador }: { texto: string; separador: strin
  * en el mesón es a quién hay que cobrarle.
  */
 type Filtro = 'todas' | 'pagadas' | 'abonadas' | 'sinPagar';
+/** Los bloques de la página del día que se pliegan (2026-12-06, `BloquePlegable`). */
+type BloqueDelDia = 'preparar' | 'mesas' | 'equipo' | 'extras' | 'cotizado' | 'reservas';
+
+/**
+ * **Lo importante de un bloque, en una línea** (2026-12-06): las partes
+ * separadas por *·*, sin las vacías. Lo que falta va con `Pendiente`.
+ */
+function EnUnaLinea({ partes }: { partes: React.ReactNode[] }) {
+  const hay = partes.filter((x) => x !== null && x !== undefined && x !== false && x !== '');
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
+      {hay.map((x, i) => (
+        // El punto va pegado al dato de antes: si el renglón se dobla, queda
+        // al final de la línea y no abriendo la de abajo.
+        <span key={i} className="inline-flex items-center gap-x-1.5">
+          {x}{i < hay.length - 1 && <span aria-hidden className="text-hueso/40">·</span>}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 /**
  * **✓ Vino / ✕ No vino** de una reserva (2026-11-24): el marcado va relleno,
@@ -277,8 +299,22 @@ export default function DayView(
   /** El nombre comercial, para firmar los WhatsApp (`saludoAlCliente()`). */
   const [empresa, setEmpresa] = useState('');
   const [deCotizacionIds, setDeCotizacionIds] = useState<Record<string, string>>({});
+  /**
+   * **Todos los bloques del día parten plegados** (2026-12-06, lo pidió el
+   * cliente con una foto: *"haz todo colapsable"*, *"todos plegados pero que se
+   * note intuitivamente que se puede desplegar"*). Cada uno muestra lo
+   * importante en su fila del título (`BloquePlegable`) y se abre tocándola;
+   * un toque en la misma fila lo pliega. Al entrar de nuevo, plegados otra vez.
+   * Las cotizaciones en curso ya partían cerradas (2026-11-12).
+   */
+  const [abiertos, setAbiertos] = useState<Partial<Record<BloqueDelDia, boolean>>>({});
+  const abierto = (b: BloqueDelDia) => !!abiertos[b];
+  const abrirBloque = (b: BloqueDelDia, v = true) => setAbiertos((a) => ({ ...a, [b]: v }));
   /** La reserva abierta en la lista del día (una a la vez); vacío, ninguna. */
   const [reservaAbierta, setReservaAbierta] = useState('');
+  // Una reserva que se abre desde afuera del bloque —la bandeja, un aviso, el
+  // ancla— abre también *Reservas del día*: si no, quedaría escondida.
+  useEffect(() => { if (reservaAbierta) abrirBloque('reservas'); }, [reservaAbierta]); // eslint-disable-line react-hooks/exhaustive-deps
   /**
    * **La reserva a la que se llegó desde un aviso de la recepción**
    * (2026-11-13): `/dia/<fecha>#reserva-<fila>` la abre, baja hasta ella y
@@ -288,6 +324,7 @@ export default function DayView(
   const [destello, setDestello] = useState(0);
   const yaFueAlAncla = useRef(false);
   function irAReserva(r: Reserva) {
+    abrirBloque('reservas');
     setFiltro('todas'); setSoloMias(false); setDeDonde(''); setReservaAbierta(r.id); setDestello(r.fila);
     setTimeout(() => document.getElementById(`reserva-${r.fila}`)
       ?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
@@ -353,7 +390,8 @@ export default function DayView(
   // tocar un día con el filtro de origen puesto. Una vez, al llegar.
   useEffect(() => {
     const de = new URLSearchParams(window.location.search).get('de');
-    if (de && QUE_RESERVAS.some(([k]) => k === de && k !== 'todo')) setDeDonde(de as Exclude<Tipo, 'todo'>);
+    // Con el filtro puesto se vino a ver esas reservas: su bloque, abierto.
+    if (de && QUE_RESERVAS.some(([k]) => k === de && k !== 'todo')) { setDeDonde(de as Exclude<Tipo, 'todo'>); abrirBloque('reservas'); }
   }, []);
   const [editando, setEditando] = useState<Reserva | null>(null);
   // La de Shopify que edita la anfitriona (2026-11-30, `EditarComprada`).
@@ -404,8 +442,6 @@ export default function DayView(
   const [cotizado, setCotizado] = useState<
     { presupuestos: Presupuesto[]; lineas: LineaPresupuesto[]; hoy: string } | null>(null);
   const pronostico = usePronostico();
-  /** Si la línea de lo cotizado está abierta (2026-11-12: cerrada por defecto). */
-  const [verCotizado, setVerCotizado] = useState(false);
   /**
    * **Las cotizaciones en curso de este día, con quién las gestiona**
    * (2026-12-01, `CotizadoDelDia`): llegan con las reservas, para todos los
@@ -1367,26 +1403,37 @@ export default function DayView(
           alto**: cada grupo es una columna y su fila de azulejos ocupa lo
           que queda, así un azulejo sin nota (*Tradiciones*) queda tan alto
           como uno con nota (*Pagadas · 3 reservas*). */}
-      <div className="lg:flex lg:flex-1 lg:flex-nowrap lg:gap-x-4">
+      {/* **Qué preparar y cómo viene el pago, plegados** (2026-12-06, lo pidió el
+          cliente: *"haz todo colapsable"*). Plegado, los mismos números en dos
+          líneas; un toque en cualquier parte del recuadro abre los azulejos, y
+          otro toque los pliega: los azulejos no se aprietan para otra cosa. */}
+      {(menus.length > 0 || cuentan.length > 0) && (
+      <button type="button" aria-expanded={abierto('preparar')} data-plegar
+        onClick={() => abrirBloque('preparar', !abierto('preparar'))}
+        className="group mt-3 flex w-full items-start gap-3 rounded-xl border-2 border-cielo-fuerte/60 bg-panel/70 p-2.5 text-left
+                   transition-[background-color,transform] duration-150 hover:bg-cielo/[0.12] active:scale-[0.995]
+                   lg:mt-0 lg:w-auto lg:flex-1 lg:self-stretch">
+      {abierto('preparar') ? (
+      <span className="abrir-bloque block flex-1 lg:flex lg:flex-nowrap lg:gap-x-4">
       {menus.length > 0 && (
-        <div className="lg:flex lg:flex-col" style={{ flexGrow: menus.length }}>
-          <Rotulo className="lg:mt-0 lg:whitespace-nowrap">Qué preparar</Rotulo>
-          <div className="mt-1.5 flex flex-wrap gap-2 lg:flex-1 lg:flex-nowrap lg:gap-1.5">
+        <span className="block lg:flex lg:flex-col" style={{ flexGrow: menus.length }}>
+          <Rotulo className="!mt-0 lg:whitespace-nowrap">Qué preparar</Rotulo>
+          <span className="mt-1.5 flex flex-wrap gap-2 lg:flex-1 lg:flex-nowrap lg:gap-1.5">
             {menus.map(({ menu, cantidad }) => (
               <Azulejo estira key={menu} n={cantidad} titulo={menu} />
             ))}
-          </div>
-        </div>
+          </span>
+        </span>
       )}
 
       {/* La segunda fila, en la misma forma: cuánta gente ya pagó y a cuánta
           hay que cobrarle. Es la otra pregunta del mesón, y hasta ahora había
           que leerla fila por fila en la tabla. */}
       {cuentan.length > 0 && (
-        <div className="lg:flex lg:flex-col"
+        <span className="block lg:flex lg:flex-col"
           style={{ flexGrow: 2 + (abonadas.length > 0 ? 1 : 0) + (liberadas.length > 0 ? 1 : 0) }}>
-          <Rotulo className="lg:mt-0 lg:whitespace-nowrap">Cómo viene el pago</Rotulo>
-          <div className="mt-1.5 flex flex-wrap gap-2 lg:flex-1 lg:flex-nowrap lg:gap-1.5">
+          <Rotulo className="!mt-4 lg:!mt-0 lg:whitespace-nowrap">Cómo viene el pago</Rotulo>
+          <span className="mt-1.5 flex flex-wrap gap-2 lg:flex-1 lg:flex-nowrap lg:gap-1.5">
             <Azulejo estira n={gente(pagadas)} titulo="Pagadas" nota={cuantas(pagadas)}
               color="text-verde-texto" borde="border-verde/40" />
             {abonadas.length > 0 && (
@@ -1400,10 +1447,37 @@ export default function DayView(
                 nota={`${cuantas(liberadas)} · liberaron su lugar`}
                 color="text-rojo-texto" borde="border-rojo/30" />
             )}
-          </div>
-        </div>
+          </span>
+        </span>
       )}
-      </div>
+      </span>
+      ) : (
+        /* Plegado: los mismos números, en dos líneas. */
+        <span className="block min-w-0 flex-1 space-y-1.5 text-[15px]" data-resumen-preparar>
+          {menus.length > 0 && (
+            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className={`${TITULO_GRUPO} whitespace-nowrap`}>Qué preparar</span>
+              <EnUnaLinea partes={menus.map(({ menu, cantidad }) => (
+                <span key={menu}><b className="text-[17px] tabular-nums text-oro">{cantidad}</b> {menu}</span>
+              ))} />
+            </span>
+          )}
+          {cuentan.length > 0 && (
+            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className={`${TITULO_GRUPO} whitespace-nowrap`}>Cómo viene el pago</span>
+              <EnUnaLinea partes={[
+                <span key="p"><b className="text-[17px] tabular-nums text-verde-texto">{gente(pagadas)}</b> pagadas</span>,
+                abonadas.length > 0 && <span key="a"><b className="text-[17px] tabular-nums text-verde-texto">{gente(abonadas)}</b> abonadas</span>,
+                <span key="s"><b className="text-[17px] tabular-nums text-ambar-texto">{gente(sinPagar)}</b> sin pagar</span>,
+                liberadas.length > 0 && <span key="l"><b className="text-[17px] tabular-nums text-rojo-texto">{gente(liberadas)}</b> ya no vienen</span>
+              ]} />
+            </span>
+          )}
+        </span>
+      )}
+        <TeclaPlegar abierto={abierto('preparar')} className="self-center" />
+      </button>
+      )}
       </div>
 
       {/* **⚠ Ojo: condiciones especiales** (2026-12-04, lo pidió el cliente):
@@ -1437,9 +1511,15 @@ export default function DayView(
           .sort((a, b) => Number(a.valorFinal != null) - Number(b.valorFinal != null) || a.nombre.localeCompare(b.nombre, 'es'));
         return (
           <>
-            <section className={`mt-3 ${marcoGrupo('verde')} overflow-hidden lg:flex`}>
-              <BandaGrupo lado tono="verde" icono="🍽" titulo="Las mesas" />
-              <div className="min-w-0 flex-1 px-3 py-2">
+            <BloquePlegable tono="verde" icono="🍽" titulo="Las mesas" className="mt-3"
+              abierto={abierto('mesas')} onCambio={(v) => abrirBloque('mesas', v)}
+              resumen={<EnUnaLinea partes={[
+                <span key="v"><b className="tabular-nums">{pesosCL(m.total)}</b> de valor final</span>,
+                <span key="c">{m.conValor} {m.conValor === 1 ? 'mesa anotada' : 'mesas anotadas'}</span>,
+                m.sinValor > 0 && <Pendiente key="f">faltan {m.sinValor}</Pendiente>,
+                m.agregadas > 0 && <span key="a">{m.agregadas} se sumaron</span>
+              ]} />}>
+              <div className="px-3 py-2">
             <div className="mt-1.5 flex flex-wrap gap-2">
               <Azulejo n={pesosCL(m.total)} titulo="Valor final de las mesas"
                 nota={`${m.conValor} ${m.conValor === 1 ? 'mesa anotada' : 'mesas anotadas'}${m.sinValor ? ` · faltan ${m.sinValor}` : ''}`}
@@ -1486,7 +1566,7 @@ export default function DayView(
               </ul>
             </details>
               </div>
-            </section>
+            </BloquePlegable>
           </>
         );
       })()}
@@ -1548,9 +1628,27 @@ export default function DayView(
          tres columnas a todo el ancho, y al pie, en una fila, lo que costó, lo
          que falta, *Equipo y cuentas del día* y la propina. En el celular, el
          mismo orden apilado. */
-      <div className={`mt-3 ${marcoGrupo('morado')} overflow-hidden lg:flex`}>
-        <BandaGrupo lado tono="morado" icono="👥" titulo="Equipo" />
-        <div className="min-w-0 flex-1 px-3 py-2">
+      /* **Plegado, con lo que falta a la vista** (2026-12-06): cuántos, lo que
+         costó, el puesto que falta y la propina. *✎ Editar* abre el
+         planificador del día (antes *Equipo y cuentas del día*, adentro). */
+      <BloquePlegable tono="morado" icono="👥" titulo="Equipo" className="mt-3"
+        abierto={abierto('equipo')} onCambio={(v) => abrirBloque('equipo', v)}
+        editar={{ onClick: () => setPlanificando('equipo'), disabled: !equipo,
+          texto: turnosDelDia.length > 0 ? 'Editar equipo' : 'Planificar equipo' }}
+        resumen={<EnUnaLinea partes={[
+          conGente.length === 0
+            ? <span key="n" className="text-hueso/65">Nadie asignado todavía</span>
+            : <span key="n"><b className="tabular-nums">{conGente.reduce((n, l) => n + l.asignados.length, 0)}</b> en el equipo</span>,
+          turnosDelDia.length > 0 && sinMarcar < turnosDelDia.length
+            && <span key="c"><b className="tabular-nums text-oro">{enPesos(costo)}</b> · {vinieron} vinieron</span>,
+          faltan > 0 && (
+            <Pendiente key="f">{faltan === 1 ? 'Falta' : 'Faltan'} {faltan}: {textoFaltantes(faltantesDe(plan))}</Pendiente>
+          ),
+          turnosDelDia.length > 0 && (propina > 0
+            ? <span key="p">propina <b className="tabular-nums">{enPesos(propina)}</b></span>
+            : <Pendiente key="p">propina sin anotar</Pendiente>)
+        ]} />}>
+        <div className="px-3 py-2">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           {conGente.length === 0 ? (
             <span className="text-sm text-hueso/55">Nadie asignado todavía.</span>
@@ -1606,15 +1704,9 @@ export default function DayView(
               <PartesSinCortar texto={textoFaltantes(faltantesDe(plan))} separador=", " />
             </Pendiente>
           )}
-          {/* **Es un botón, no un enlace de texto en oro** (2026-11-01). Es
-              la acción del bloque y estaba escrita igual que un rótulo:
-              20px de alto, sin borde ni relleno, flotando en el borde
-              derecho. Relleno no va, porque el único de esta pantalla es
-              *Agregar reserva*, que es a lo que se entra. */}
-          <button onClick={() => setPlanificando('equipo')} disabled={!equipo}
-            className={`${ACCION_BLOQUE} text-[14px]`}>
-            {turnosDelDia.length > 0 ? 'Equipo y cuentas del día' : 'Planificar equipo'}
-          </button>
+          {/* El planificador del día se abre con *✎ Editar*, en la fila del
+              título (2026-12-06, lo pidió el cliente: *"el rol correspondiente
+              de editar info en este cuadro debe ver un botón editar"*). */}
 
           {/* La propina, a la vista desde que hay alguien asignado y no solo
               cuando ya se pasó lista: es el dato que se olvida, y a este día
@@ -1646,7 +1738,7 @@ export default function DayView(
           )}
         </div>
         </div>
-      </div>
+      </BloquePlegable>
       )}
 
       {/* Las actividades extras de este día: el jinete, la pintacaritas, el
@@ -1661,9 +1753,20 @@ export default function DayView(
 
           Y, como el equipo, **no existe para quien no tiene su permiso**. */}
       {conExtras && (
-      <div className={`mt-3 ${marcoGrupo('anil')} overflow-hidden lg:flex`}>
-        <BandaGrupo lado tono="anil" icono="🎪" titulo="Actividades extras" />
-        <div className="min-w-0 flex-1 px-3 py-2">
+      <BloquePlegable tono="anil" icono="🎪" titulo="Actividades extras" className="mt-3"
+        abierto={abierto('extras')} onCambio={(v) => abrirBloque('extras', v)}
+        editar={{ onClick: () => setAgendando(true), disabled: !extras,
+          texto: extrasHoy.length === 0 ? 'Agendar actividad' : 'Editar actividades' }}
+        resumen={<EnUnaLinea partes={extrasHoy.length === 0
+          ? [<span key="n" className="text-hueso/65">Ninguna este día</span>]
+          : [
+            ...Object.entries(extrasHoy.reduce<Record<string, number>>((m, e) => {
+              const k = e.actividad || e.colaborador; m[k] = (m[k] ?? 0) + 1; return m;
+            }, {})).map(([a, n]) => <span key={a}>{a}{n > 1 ? <b className="tabular-nums"> ×{n}</b> : null}</span>),
+            extrasSinConfirmar > 0 && <Pendiente key="s">{extrasSinConfirmar} sin confirmar</Pendiente>,
+            costoExtras > 0 && <b key="c" className="tabular-nums text-oro">{enPesos(costoExtras)}</b>
+          ]} />}>
+        <div className="px-3 py-2">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {extrasHoy.length === 0 ? (
             <span className="text-sm text-hueso/55">Ninguna este día.</span>
@@ -1690,10 +1793,7 @@ export default function DayView(
           {extrasSinConfirmar > 0 && (
             <Pendiente>{extrasSinConfirmar} sin confirmar</Pendiente>
           )}
-          <button onClick={() => setAgendando(true)} disabled={!extras}
-            className={ACCION_BLOQUE}>
-            {extrasHoy.length === 0 ? 'Agendar actividad' : 'Editar actividades'}
-          </button>
+          {/* Agendar y editar, con *✎ Editar* en la fila del título (2026-12-06). */}
         </div>
 
         {/* Igual que el equipo: el total aparece cuando alguien confirmó,
@@ -1713,7 +1813,7 @@ export default function DayView(
           </p>
         )}
         </div>
-      </div>
+      </BloquePlegable>
       )}
 
       {/* **Lo que el socio tiene vendido para este día** (2026-11-03). Va
@@ -1741,27 +1841,23 @@ export default function DayView(
         const filas = enCurso.filas;
         const posibles = filas.reduce((n, f) => n + f.personas, 0);
         const clientes = new Set(filas.map((f) => f.cliente || f.id)).size;
+        // **Un bloque más, plegado como los otros** (2026-12-06): la misma fila
+        // del título que los demás, en rosado, el color de lo cotizado. Cada
+        // cotización se abre en Cotizaciones (*Abrir*, en su fila).
         return (
-          <div className="mt-3">
-            <button type="button" onClick={() => setVerCotizado((v) => !v)} aria-expanded={verCotizado}
-              className="tecla flex min-h-[44px] w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-lg
-                         border border-rosa/40 bg-rosa/[0.05] px-3 py-2 text-left text-[14px] hover:bg-rosa/10">
-              <span className="font-semibold text-rosa-texto">
-                {filas.length === 1 ? '1 cotización en curso' : `${filas.length} cotizaciones en curso`}
-              </span>
-              {clientes > 1 && <span className="text-hueso/70">· {clientes} clientes</span>}
-              <span className="text-hueso/70">· hasta {posibles} personas, sin confirmar</span>
-              <span className="flex-1 max-lg:hidden" />
-              {/* En el celular se ve como botón, al pie y a todo el ancho (2026-12-03). */}
-              <span className="text-hueso/70 max-lg:mt-1 max-lg:flex max-lg:min-h-[40px] max-lg:w-full max-lg:items-center max-lg:justify-center
-                               max-lg:rounded-lg max-lg:border-2 max-lg:border-rosa-fuerte/70 max-lg:bg-panel max-lg:font-semibold max-lg:text-rosa-texto">
-                {verCotizado ? 'Cerrar ▴' : 'Ver ▾'}
-              </span>
-            </button>
+          <BloquePlegable tono="rosa" icono="🤝" titulo="Cotizaciones" cuantos={filas.length} className="mt-3"
+            abierto={abierto('cotizado')} onCambio={(v) => abrirBloque('cotizado', v)}
+            resumen={<EnUnaLinea partes={[
+              <span key="e">{filas.length === 1 ? '1 en curso' : `${filas.length} en curso`}</span>,
+              clientes > 1 && <span key="c">{clientes} clientes</span>,
+              <span key="p">hasta <b className="tabular-nums">{posibles}</b> personas, sin confirmar</span>
+            ]} />}>
             {/* La lista, con quién gestiona cada una y lo cotizado (2026-12-01):
                 la misma pieza del calendario de Reservas. */}
-            {verCotizado && <CotizadoDelDia filas={filas} puedeAbrir={enCurso.abre} />}
-          </div>
+            <div className="px-3 pb-3 pt-1">
+              <CotizadoDelDia filas={filas} puedeAbrir={enCurso.abre} />
+            </div>
+          </BloquePlegable>
         );
       })()}
 
@@ -1822,7 +1918,7 @@ export default function DayView(
       {/* Y para pagos, los pagos anotados a mano y los descuentos de este
           día que todavía no revisa (2026-11-13, `plata.ts`). */}
       {(puedeAprobarDescuentos || puede(rol as Rol, 'pagar')) && (
-        <div className="mt-6">
+        <div className="mt-6 empty:hidden">
           <BandejaAprobaciones onCambio={() => void cargar()}
             pendientes={juntarPendientes(puedeAprobarDescuentos ? pendientesDeAprobar(porAprobarHoy) : [],
               puede(rol as Rol, 'pagar') ? pendientesDePago(delDia, deCotizacionIds) : [],
@@ -1832,20 +1928,44 @@ export default function DayView(
         </div>
       )}
 
+      {/* **Reservas del día, un bloque más que se pliega** (2026-12-06, lo pidió
+          el cliente: *"haz todo colapsable"*). En celeste —el dorado es de los
+          botones—, con lo importante en la fila del título: cuántas, cuánta
+          gente y cuánta sin pagar. **Agregar reserva no se pliega**: va en la
+          misma fila y se aprieta también con el bloque cerrado. Un link a una
+          reserva (`?de=`, `#reserva-…`, un aviso de arriba) lo abre solo. */}
+      <BloquePlegable tono="cielo" icono="📋" titulo="Reservas del día" cuantos={enPie.length} className="mt-3" pie
+        abierto={abierto('reservas')} onCambio={(v) => abrirBloque('reservas', v)}
+        resumen={delDia.length === 0 ? 'Ninguna todavía' : <EnUnaLinea partes={[
+          <span key="g"><b className="tabular-nums">{gente(cuentan)}</b> personas</span>,
+          gente(pagadas) > 0 && <span key="p"><b className="tabular-nums text-verde-texto">{gente(pagadas)}</b> pagadas</span>,
+          abonadas.length > 0 && <span key="a"><b className="tabular-nums text-verde-texto">{gente(abonadas)}</b> abonadas</span>,
+          sinPagar.length > 0 && <Pendiente key="s">{gente(sinPagar)} sin pagar</Pendiente>,
+          caidas.length > 0 && <span key="c" className="text-hueso/70">{caidas.length} se {caidas.length === 1 ? 'cayó' : 'cayeron'}</span>
+        ]} />}
+        accion={conAnotar ? (
+          <button onClick={() => { setEditando(null); setCreando(true); }}
+            disabled={diaCerrado && !puedeCorregir}
+            className="boton boton-relleno !min-h-[48px] !px-5 !text-[16px] !font-bold lg:!min-h-[44px]">
+            Agregar reserva
+          </button>
+        ) : conReservas && conPresupuestos && (
+          // El vendedor cotiza este día; la reserva nace al ganarla.
+          <a href={`/presupuestos?cotizar=${fecha}`} className="tecla boton boton-relleno !min-h-[48px] lg:!min-h-[44px]">
+            + Cotizar este día
+          </a>
+        )}>
+        <div className="px-3 pb-2 pt-3">
       {/* El filtro: **el elegido va pintado**, no solo con el borde de otro
           color, así se reconoce sin distinguir el dorado del gris. No va
           relleno entero a propósito: el único relleno de esta pantalla es
           *Agregar reserva*, y dos rellenos es no tener ninguno. */}
-      {/* **Reservas, con su banda** (2026-12-02, regla *cada sección, su color*). */}
-      <BandaGrupo tono="oro" icono="📋" titulo="Reservas del día" cuantos={delDia.length} className="mt-4 rounded-xl" />
       {/* **En el celular, cada nivel en su lugar** (2026-12-03, regla del
-          cliente: *"no puede ser así un bloque de datos que solo te complica
-          la vista"*): *Agregar reserva* arriba, a todo el ancho; los filtros
-          juntos en su marco (`MarcoVer`), cada fila con su nombre y
-          repartiendo el ancho; *Exportar CSV*, que casi no se usa, chico al
-          final. En el computador, la misma fila de siempre. */}
-      <div className="mt-2 flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
-        <MarcoVer titulo="Filtrar" className="order-2 lg:order-none">
+          cliente): los filtros juntos en su marco (`MarcoVer`), cada fila con
+          su nombre y repartiendo el ancho; *Exportar CSV*, que casi no se usa,
+          chico al final. *Agregar reserva* va en la fila del título. */}
+      <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
+        <MarcoVer titulo="Filtrar">
           <span className="px-1 text-[13px] text-hueso/70 lg:hidden">Pago</span>
           <div className="grid grid-cols-4 gap-1.5 lg:contents">
             {(['todas','pagadas','abonadas','sinPagar'] as Filtro[]).map((f) => (
@@ -1870,24 +1990,10 @@ export default function DayView(
             cuentas={Object.fromEntries((['shopify', 'mano', 'cotizacion'] as const).map((k) => [k, delDia.filter((r) => dondeViene(r) === k).length]))}
             elegido={deDonde} onElegir={setDeDonde} />
         </MarcoVer>
-        <span className="hidden flex-1 lg:order-none lg:block" />
-        {/* **Del tamaño de los demás botones de la página, por lo menos**
-            (2026-12-01, lo pidió el cliente con una foto: *Agregar reserva* se
-            veía más chico que *Planificar equipo*): 44px y letra de 15px. En el
-            celular, chico y al final. */}
-        <button onClick={exportar} className="max-lg:w-full boton order-3 self-start lg:order-none lg:!min-h-[44px] lg:!px-4 lg:!text-[15px]">Exportar CSV</button>
-        {conAnotar ? (
-          <button onClick={() => { setEditando(null); setCreando(true); }}
-            disabled={diaCerrado && !puedeCorregir}
-            className="boton boton-relleno order-1 !min-h-[48px] !px-5 !text-[16px] !font-bold lg:order-none lg:!min-h-[44px]">
-            Agregar reserva
-          </button>
-        ) : conReservas && conPresupuestos && (
-          // El vendedor cotiza este día; la reserva nace al ganarla.
-          <a href={`/presupuestos?cotizar=${fecha}`} className="tecla boton boton-relleno order-1 lg:order-none">
-            + Cotizar este día
-          </a>
-        )}
+        <span className="hidden flex-1 lg:block" />
+        {/* *Exportar CSV*, de 44px como los demás botones de la página
+            (2026-12-01); en el celular, a todo el ancho y al final. */}
+        <button onClick={exportar} className="max-lg:w-full boton self-start lg:!min-h-[44px] lg:!px-4 lg:!text-[15px]">Exportar CSV</button>
       </div>
 
       {visibles.length === 0 ? (
@@ -1929,6 +2035,9 @@ export default function DayView(
         )}
         </>
       )}
+
+        </div>
+      </BloquePlegable>
 
       {rectificando && (
         <RectificarReserva r={rectificando} catalogo={catalogo} descuentos={infoDia.descuentos}

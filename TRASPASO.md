@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 05-12-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 06-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1281,6 +1281,18 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   en Fudo lo pone en el precio. Permiso nuevo `descontar` (anfitriona hacia
   arriba). Ninguna columna. Ver `panel/CLAUDE.md`, "La semana se libera el
   lunes a la 01:00…".
+- **La página del día, plegada** (06-12-2026, lo pidió el cliente con una
+  foto: *"haz todo colapsable"*; eligió todo plegado al entrar y todos los
+  bloques): cada bloque —qué preparar, las mesas, el equipo, las actividades,
+  las cotizaciones, Fudo y las reservas— es una fila con su color, lo
+  importante en una línea y la tecla *Abrir ▼ / Plegar ▲*; un toque en la fila
+  abre y otro pliega (`BloquePlegable`). Quien puede cambiar un bloque ve *✎
+  Editar* en su fila (*✎ Editar equipo*, *✎ Editar actividades*), y *Agregar
+  reserva* no se pliega. Los avisos siguen a la vista. Fudo pasó del café al
+  ámbar y las reservas, del dorado al celeste. Dos reglas al día: *la vara es
+  un juego de la última generación* y *donde un bloque despliega información
+  que el rol puede cambiar, ve ✎ Editar*. Ningún permiso, columna ni lectura.
+  PR #461. Ver `panel/CLAUDE.md`, "La página del día, plegada".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

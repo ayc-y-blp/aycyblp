@@ -51,8 +51,16 @@ const descargas = (p) => p.getByRole('group', { name: 'Descargar planilla' }).ge
 /** Una reserva de la recepción: su fila, que se abre con (+). */
 const filaRecepcion = (n) => (p) => p.locator('li > button[aria-expanded]').nth(n);
 
-/** La página del día: el bloque del equipo queda al medio de la foto. */
-const focoDia = (p) => p.getByRole('button', { name: /Equipo y cuentas del día|Planificar equipo/ }).first();
+/**
+ * La página del día: el bloque del equipo queda al medio de la foto. Desde el
+ * 2026-12-06 los bloques parten plegados (`BloquePlegable`): la escena abre el
+ * del equipo con su fila, y la foto muestra los demás plegados.
+ */
+const bloqueEquipo = (p) => p.locator('section[data-plegable]').filter({ has: p.locator('[data-banda-grupo]', { hasText: /^\W*Equipo$/ }) }).first();
+const focoDia = bloqueEquipo;
+const abrirEquipo = clic((p) => bloqueEquipo(p).locator('[data-plegar]'));
+const puntosDia = [texto(/Qué preparar/i), (p) => bloqueEquipo(p).locator('[data-plegar-tecla]:visible').first(),
+  (p) => bloqueEquipo(p).locator('[data-editar-bloque]:visible'), boton(/Agregar reserva/)];
 
 const abrirEnvio = (nombre) => [
   // *Todas* pasó a llamarse *🔎 Buscar* el 2026-11-13, y *📋 Lista* el
@@ -107,8 +115,8 @@ const ESCENAS = {
   // El foco va en el bloque del equipo (2026-11-13): desde que muestra a la
   // gente y la propina, centrar *Cómo viene el pago* dejaba *Agregar reserva*
   // y la primera reserva bajo el borde.
-  'enc-dia': { rol: 'encargado', ruta: '/dia/2026-11-12', alto: 1250, foco: focoDia,
-    puntos: [texto(/Qué preparar/i), texto(/Cómo viene el pago/i), boton(/Agregar reserva/), texto('Familia Soto')] },
+  'enc-dia': { rol: 'encargado', ruta: '/dia/2026-11-12', alto: 1250, foco: focoDia, pasos: [abrirEquipo],
+    puntos: puntosDia },
   'enc-turnos': { rol: 'encargado', ruta: '/turnos', alto: 900, foco: texto(/días por cerrar/),
     puntos: [texto(/días por cerrar/), boton(/11 de noviembre · /), boton(/Mes siguiente/)] },
   'enc-cerrar': { rol: 'encargado', ruta: '/turnos', pasos: [clic(boton(/11 de noviembre · /))], alto: 900,
@@ -116,8 +124,8 @@ const ESCENAS = {
   'enc-recepcion': { rol: 'encargado', ruta: '/recepcion', pasos: [clic(filaRecepcion(0))], foco: texto(/Por pagar · cobra/),
     puntos: [texto(/Por pagar · cobra/), boton(/Llegó/), boton(/Avisar al jefe/)] },
 
-  'ope-dia': { rol: 'gerente', ruta: '/dia/2026-11-12', alto: 1250, foco: focoDia,
-    puntos: [texto(/Qué preparar/i), texto(/Cómo viene el pago/i), boton(/Agregar reserva/), texto('Familia Soto')] },
+  'ope-dia': { rol: 'gerente', ruta: '/dia/2026-11-12', alto: 1250, foco: focoDia, pasos: [abrirEquipo],
+    puntos: puntosDia },
   'ope-turnos': { rol: 'gerente', ruta: '/turnos', alto: 900, foco: texto(/días por cerrar/),
     puntos: [texto(/días por cerrar/), boton(/11 de noviembre · /), boton(/Mes siguiente/)] },
   'ope-corregir': { rol: 'gerente', ruta: '/turnos', pasos: [async (p) => {
