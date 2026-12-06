@@ -67,7 +67,7 @@ export function TeclaPlegar({ abierto, className = '' }: { abierto: boolean; cla
         ? 'border-oro bg-oro text-tinta'
         : 'border-oro bg-panel text-oro [@media(hover:hover)]:group-hover:bg-oro [@media(hover:hover)]:group-hover:text-tinta'} ${className}`}>
       {abierto ? 'Plegar' : 'Abrir'}
-      <span className={`inline-block text-[12px] transition-transform duration-200 ${abierto ? 'rotate-180' : ''}`}>▼</span>
+      <span className={`inline-block text-[13px] transition-transform duration-200 ${abierto ? 'rotate-180' : ''}`}>▼</span>
     </span>
   );
 }
