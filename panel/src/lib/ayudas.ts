@@ -825,8 +825,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'boleta o factura, si trae la retención o el IVA. Eso decide cuánto se le transfiere.',
       '🔗 Copiar link (vendedores y socios) le copia su link personal: sin '
       + 'clave, ve su trato, lo que ganó en el mes (o en una semana), lo que viene, lo que se le '
-      + 'pagó y cuánto poner en la boleta o la factura. Renovar crea uno nuevo; '
-      + 'Quitar lo apaga.'
+      + 'pagó y cuánto poner en la boleta o la factura. 💬 Enviar por WhatsApp se lo '
+      + 'manda al teléfono de su firma, con cómo dejarlo como app en el celular (un socio '
+      + 'no tiene teléfono: se le copia). Renovar crea uno nuevo; Quitar lo apaga.'
     ],
     ojo: 'Un socio que agrega un vendedor desde la cotización nace con el trato '
        + 'de partida y queda por confirmar: lo confirman pagos o la gerencia, '

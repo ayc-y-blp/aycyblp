@@ -870,7 +870,7 @@ export default function EquipoEditor() {
                       <span className="flex items-center whitespace-nowrap">
                         <FichaTitulo tono="morado" ancho="w-[9rem]">Link personal</FichaTitulo><Ayuda tema="link" />
                       </span>
-                      <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3 max-lg:grid max-lg:grid-cols-2 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2">
                       {!t.nombre.trim() ? (
                         <span className="text-[13px] text-hueso/55">
                           Ponle nombre y guarda para poder crearle su link.
@@ -907,7 +907,7 @@ export default function EquipoEditor() {
                             onClick={() => (t.token
                               ? copiar(t.token, t.nombre)
                               : void link(t.nombre, 'crear'))}
-                            className="boton boton-relleno">Copiar link personal</button>
+                            className="boton boton-relleno"><span>Copiar link<span className="max-lg:hidden"> personal</span></span></button>
                           <EnviarLink nombre={t.nombre} telefono={t.telefono ?? ''} token={t.token}
                             crear={() => link(t.nombre, 'crear', true)} />
                           {t.token && (

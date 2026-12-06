@@ -56,6 +56,7 @@ import { tasaEnTexto, type Desglose } from '@/lib/boletas';
 import { faltaParaFacturar, comisionPosibleYGarantizada } from '@/lib/vendedores';
 import { GrupoComision } from './GrupoTarjetas';
 import FirmaCuenta, { FaltaEnFirma, type DatosFirma } from './FirmaCuenta';
+import EnviarLink, { mensajeDelLinkVendedor } from './EnviarLink';
 
 type VentaConFolio = Venta & { folio: string };
 type EnCurso = { id: string; folio: string; cliente: string; fecha: string; estado: string; total: number; comision: number; detalle: string };
@@ -300,19 +301,21 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
     cargar(datos.usuario, periodo);
   };
   /** El link personal del socio o del vendedor: copiar lo crea; renovar y quitar preguntan (regla 7). */
-  const link = async (accion: 'crear' | 'renovar' | 'quitar') => {
-    if (accion === 'renovar' && !confirm(`¿Crear un link nuevo para ${datos.nombre}? El que tiene deja de servir al instante.`)) return;
-    if (accion === 'quitar' && !confirm(`¿Quitarle el acceso a ${datos.nombre}? Su link deja de servir al instante.`)) return;
+  const link = async (accion: 'crear' | 'renovar' | 'quitar', sinCopiar = false): Promise<string> => {
+    if (accion === 'renovar' && !confirm(`¿Crear un link nuevo para ${datos.nombre}? El que tiene deja de servir al instante.`)) return '';
+    if (accion === 'quitar' && !confirm(`¿Quitarle el acceso a ${datos.nombre}? Su link deja de servir al instante.`)) return '';
     const res = await fetch('/api/vendedores/link', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ usuario: datos.usuario, accion })
     });
     const d = await res.json().catch(() => ({}));
-    if (!res.ok || d.error) { avisar(d.error || 'No se pudo.', 'atencion'); return; }
+    if (!res.ok || d.error) { avisar(d.error || 'No se pudo.', 'atencion'); return ''; }
     if (ficha) setFicha({ ...ficha, token: d.token });
     if (accion === 'quitar') avisar(`${datos.nombre} ya no tiene acceso.`);
-    else copiarConAviso(`${window.location.origin}/mi/${d.token}`, `Link de ${datos.nombre} copiado`, `Link de ${datos.nombre}:`);
+    // *💬 Enviar por WhatsApp* lo crea sin copiarlo: lo manda en el mensaje.
+    else if (!sinCopiar) copiarConAviso(`${window.location.origin}/mi/${d.token}`, `Link de ${datos.nombre} copiado`, `Link de ${datos.nombre}:`);
     cargar(datos.usuario, periodo);
+    return String(d.token ?? '');
   };
   /** Lo recién creado en la ventana de agregar: se abre su tarjeta. */
   const creado = (id: string, tipo: 'vendedor' | 'socio') => {
@@ -577,11 +580,23 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
                 pidió el cliente): su resumen, su trato y lo que boletea. */}
             {datos.puedeLinks && (
               <div className="flex flex-wrap items-center gap-2 border-t border-hueso/10 pt-3">
-                <p className="mr-auto text-[15px]">
+                <p className="mr-auto text-[15px] max-lg:basis-full">
                   <span className="text-hueso/70">Link personal: </span>
                   <b>{!datos.ficha.activo ? 'apagado (desactivado)' : ficha?.token ? 'tiene' : 'todavía no'}</b>
                 </p>
+                {/* **En el celular, los botones de a dos** (2026-12-06, lo eligió
+                    el cliente al sumar *Enviar por WhatsApp*, que quedaba solo en
+                    su renglón): *Copiar link · Enviar* y *Renovar · Quitar*. En
+                    el computador este marco no existe (`contents`). */}
+                <div className="contents max-lg:grid max-lg:w-full max-lg:grid-cols-2 max-lg:gap-2 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2">
                 <button type="button" className="boton !min-h-[44px] !text-[15px]" onClick={() => void link('crear')}>🔗 Copiar link</button>
+                {/* **💬 Enviar por WhatsApp, también al vendedor** (2026-12-06, lo
+                    pidió el cliente): al teléfono de su firma, con su mensaje. Un
+                    socio no tiene firma ni teléfono, así que no le sale. */}
+                {datos.ficha.activo && (
+                  <EnviarLink nombre={datos.nombre} telefono={datos.firma?.telefono ?? ''} token={ficha?.token}
+                    mensaje={mensajeDelLinkVendedor} crear={() => link('crear', true)} />
+                )}
                 {ficha?.token && (
                   <>
                     <button type="button" className="boton" onClick={() => void link('renovar')}
@@ -589,6 +604,7 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
                     <button type="button" className="boton hover:border-rojo-fuerte hover:text-rojo-texto" onClick={() => void link('quitar')}>Quitar</button>
                   </>
                 )}
+                </div>
               </div>
             )}
           </section>
