@@ -221,6 +221,12 @@ más abajo; esto es la lista para revisar.
     algo se hace ahí mismo, de un toque, con respuesta inmediata y vuelta atrás
     (*↺ Deshacer*), sin ventanas ni pasos de más. **El aspecto del panel no
     cambia de estilo**: nada de píxeles ni adornos de juego.
+    **La vara es un juego de la última generación** (2026-12-06, el cliente:
+    *"se tiene que sentir todo como un videojuego de la última generación en
+    términos de UI, flujos, qué tan cómodo e intuitivo es todo el uso y
+    captación de información dentro del panel"*): lo importante se lee de un
+    vistazo, aunque esté plegado, y lo que se aprieta responde al toque —se
+    ilumina, se hunde, se despliega— y dice lo que va a pasar (*Abrir ▼*).
   - **Cada sección de una pantalla lleva un color propio y contraste de
     verdad**: una banda rellena arriba con su ícono, su título y cuántos trae
     (`BandaGrupo` con `marcoGrupo(tono)`, en `TarjetaLista`). Dos secciones
@@ -258,6 +264,14 @@ más abajo; esto es la lista para revisar.
   demás de adentro hace lo suyo. Vale para toda tarjeta que se abre en el
   panel: los días del calendario (`onPlegar` de `TarjetaDia` y de `tarjeta()` de
   Cotizaciones) y las tarjetas de una lista (`TarjetaLista`).
+  **Y los bloques de una pantalla también se pliegan, con lo importante a la
+  vista** (2026-12-06, lo pidió el cliente: *"haz todo colapsable… que se note
+  intuitivamente que se puede desplegar"*, y *"un toque a la fila título, lo
+  pliega"*): `BloquePlegable`, la fila del título con su banda, el resumen y la
+  tecla *Abrir ▼ / Plegar ▲*. **Donde un bloque despliega información que el
+  rol puede cambiar, ese rol ve *✎ Editar* en la misma fila** (regla del
+  cliente, el mismo día: *"donde desplegamos información, el rol
+  correspondiente de editar info en este cuadro debe ver un botón editar"*).
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla** (regla del cliente,

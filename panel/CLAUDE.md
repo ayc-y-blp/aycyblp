@@ -71,6 +71,12 @@ revisan antes de cada cambio en esta carpeta.
     algo se hace ahí mismo, de un toque, con respuesta inmediata y vuelta atrás
     (*↺ Deshacer*), sin ventanas ni pasos de más. **El aspecto del panel no
     cambia de estilo**: nada de píxeles ni adornos de juego.
+    **La vara es un juego de la última generación** (2026-12-06, el cliente:
+    *"se tiene que sentir todo como un videojuego de la última generación en
+    términos de UI, flujos, qué tan cómodo e intuitivo es todo el uso y
+    captación de información dentro del panel"*): lo importante se lee de un
+    vistazo, aunque esté plegado, y lo que se aprieta responde al toque —se
+    ilumina, se hunde, se despliega— y dice lo que va a pasar (*Abrir ▼*).
   - **Cada sección de una pantalla lleva un color propio y contraste de
     verdad**: una banda rellena arriba con su ícono, su título y cuántos trae
     (`BandaGrupo` con `marcoGrupo(tono)`, en `TarjetaLista`). Dos secciones
@@ -108,6 +114,14 @@ revisan antes de cada cambio en esta carpeta.
   demás de adentro hace lo suyo. Vale para toda tarjeta que se abre en el
   panel: los días del calendario (`onPlegar` de `TarjetaDia` y de `tarjeta()` de
   Cotizaciones) y las tarjetas de una lista (`TarjetaLista`).
+  **Y los bloques de una pantalla también se pliegan, con lo importante a la
+  vista** (2026-12-06, lo pidió el cliente: *"haz todo colapsable… que se note
+  intuitivamente que se puede desplegar"*, y *"un toque a la fila título, lo
+  pliega"*): `BloquePlegable`, la fila del título con su banda, el resumen y la
+  tecla *Abrir ▼ / Plegar ▲*. **Donde un bloque despliega información que el
+  rol puede cambiar, ese rol ve *✎ Editar* en la misma fila** (regla del
+  cliente, el mismo día: *"donde desplegamos información, el rol
+  correspondiente de editar info en este cuadro debe ver un botón editar"*).
 - **Flujos simples**: pocos pasos, botones a la vista en vez de
   desplegables, una frase que dice qué pasa al seguir.
 - **Una tarjeta abierta cabe en una pantalla** (regla del cliente,
@@ -278,7 +292,8 @@ revisan antes de cada cambio en esta carpeta.
   | Cuánto boletear: bruto, retención y neto | `CajaBoleta` (link personal e informe) |
   | Un número grande con su nombre y su nota: qué preparar, cómo viene el pago, las mesas | `Azulejo` (la página del día y la cara de reservas de la ventana del equipo, con `compacto`) |
   | Una tarjeta de una lista que se abre: el marco, el + / − y el pie *▴ Cerrar* | `marcoTarjeta`, `SignoAbrir`, `PieCerrar` y `LISTA_TARJETAS` de `TarjetaLista` (Informe, Equipo, Extras, Vendedores, Clientes, Productos, Recepción, las reservas del día y las ventanas del equipo y de extras del día) |
-  | Un grupo de tarjetas (un puesto en la ventana del equipo, *Actividades del día* en la de extras, los bloques de la página del día, la bandeja de lo que hay que aprobar o revisar): **el marco más marcado**, su título y las tarjetas de adentro | `marcoGrupo`, `TITULO_GRUPO` y `marcoTarjeta(…, dentro)` de `TarjetaLista`; en la página del día, `BLOQUE` y `ACCION_BLOQUE` |
+  | Un bloque de una pantalla que se pliega: la fila del título (banda, lo importante en una línea, *Abrir ▼ / Plegar ▲*), *✎ Editar* para quien puede cambiarlo y la acción que no se pliega | `BloquePlegable` y `TeclaPlegar` (la página del día: las mesas, el equipo, las actividades, las cotizaciones, Fudo y las reservas; *Qué preparar* usa `TeclaPlegar`) |
+  | Un grupo de tarjetas (un puesto en la ventana del equipo, *Actividades del día* en la de extras, la bandeja de lo que hay que aprobar o revisar): **el marco más marcado**, su título y las tarjetas de adentro | `marcoGrupo`, `TITULO_GRUPO` y `marcoTarjeta(…, dentro)` de `TarjetaLista` |
   | Una sección de una ventana con su color —el pago en verde, el contrato en cielo, el seguimiento en rosado— y el próximo paso | `marcoGrupo(tono)` + `TITULO_GRUPO`: `Seccion` e `Hito` de la ventana de cotizar (pasos 2, 4 y 5); en el paso 3, *Menús*, *Extras y arriendo* y *En la cotización* |
   | La mesa —o las mesas— de una reserva | `ElegirMesas`: fichas con ✕ y las teclas con las mesas de Fudo (el formulario de reserva, *La mesa* y *✎ Editar* de la anfitriona); se muestra con `PastillaMesa`. **A un toque, sin abrir la reserva**: `BotonMesa` (*🍽 Elegir mesa* / *🍽 Mesa 11 ✎*) y `PanelMesa` (las teclas bajo la tarjeta o la línea), en la Recepción y la página del día; en el paso *Llegó*, `ElegirMesas` con `siempreAbierto` |
   | Elegir el puesto habitual de una persona | `ElegirPuesto`: un desplegable con los puestos que existen (la ficha de `/equipo` y la ficha que se abre desde el día) |
@@ -365,6 +380,79 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## La página del día, plegada (2026-12-06)
+
+Lo pidió el cliente con una foto de la página del día (domingo 6 de
+diciembre): *"haz todo colapsable"*. Eligió, con alternativas, **todo plegado
+al entrar** —*"pero que se note intuitivamente que se puede desplegar… que el
+usuario esté guiado a apretar este campo/caja como sea y se despliegue"*— y
+**todos los bloques**. Y sumó: *"un toque a la fila título, lo pliega"*; *"se
+tiene que sentir todo como un videojuego de la última generación en términos
+de UI, flujos, qué tan cómodo e intuitivo es todo el uso y captación de
+información"*; y *"donde desplegamos información, el rol correspondiente de
+editar info en este cuadro debe ver un botón editar"* (las dos últimas
+quedaron en las reglas fijas, arriba).
+
+- **`BloquePlegable`** (`components/BloquePlegable.tsx`), una pieza para todos
+  los bloques: el marco de su color (`marcoGrupo(tono)`) y **una fila del
+  título que es un solo botón** —la banda rellena con su ícono, su título y
+  cuántos trae; al lado, **lo importante en una línea** (`resumen`); y la
+  tecla ***Abrir ▼ / Plegar ▲***, que dice lo que va a pasar—. Un toque en
+  cualquier parte de la fila abre; otro, en la misma fila, pliega. Al pasar el
+  mouse la fila se ilumina en su color y la tecla se rellena; al apretar se
+  hunde un poco; lo de adentro aparece bajando (`abrir-bloque` en
+  `globals.css`, sin animación si el sistema pide menos movimiento). Un bloque
+  largo lleva además ***▴ Plegar · …*** al pie (`pie`).
+- **La tecla, en la misma vertical en todos los bloques**: en el computador, a
+  la derecha queda un lugar de 14rem para el botón del bloque; uno sin botón
+  lo deja vacío (y apretarlo también abre). En el celular, la banda va arriba
+  a todo el ancho y debajo el resumen con la tecla a su derecha (en la banda
+  no cabían *ACTIVIDADES EXTRAS* y la tecla).
+- ***✎ Editar*, en la fila, para quien puede cambiar el bloque** (`editar`):
+  ***✎ Editar equipo*** (o *Planificar equipo*, sin nadie todavía) y ***✎
+  Editar actividades*** (o *Agendar actividad*). Abren lo mismo que los
+  botones de adentro, que se fueron. En el computador se ven también plegados;
+  en el celular, al abrir el bloque, a todo el ancho al pie de su fila.
+- **La acción principal no se pliega** (`accion`): ***Agregar reserva*** (o
+  *+ Cotizar este día* para el vendedor) va en la fila de *Reservas del día* y
+  se aprieta con el bloque cerrado; en el celular, a todo el ancho.
+- **Qué dice cada fila plegada** (lo que falta va en ámbar, `Pendiente`):
+  - ***Qué preparar · Cómo viene el pago*** (el recuadro del encabezado, que no
+    es un `BloquePlegable` sino su propio botón con la misma tecla): *24
+    Tradiciones · 7 Niños…* y *27 pagadas · 8 abonadas · 7 sin pagar*.
+    Abierto, los azulejos de siempre.
+  - ***🍽 Las mesas*** (verde): el valor final del día, cuántas mesas, *faltan
+    N* y cuántos se sumaron.
+  - ***👥 Equipo*** (morado): cuántos, el costo y cuántos vinieron, *Falta N:
+    …* y la propina o *propina sin anotar*.
+  - ***🎪 Actividades extras*** (añil): cada actividad, *N sin confirmar* y lo
+    que cuestan.
+  - ***🤝 Cotizaciones*** (rosado): cuántas en curso, cuántos clientes y hasta
+    cuántas personas. Adentro, la lista de siempre (`CotizadoDelDia`).
+  - ***🧾 El día en Fudo***: las ventas y el total, *N pendientes para
+    cerrar* en rojo, *mesas cobraron menos* o *✓ calza*. **Pasó del café al
+    ámbar**: el café es de los botones (regla del 2026-12-03), y ámbar es lo
+    que hay que cuadrar.
+  - ***📋 Reservas del día*** (**celeste**, antes una banda dorada suelta:
+    el dorado es de los botones): personas, pagadas, abonadas, *N sin pagar* y
+    cuántas se cayeron. Adentro, los filtros, *Exportar CSV* y la lista.
+- **Lo que no se pliega, a propósito**: los avisos —los de la recepción, *⚠
+  Ojo*, el sobrecupo, liberar el día, la bandeja de lo que hay que aprobar y el
+  día cerrado—. Son lo que hay que ver sin buscar.
+- **Un link a una reserva abre las reservas solo**: `?de=`, `#reserva-…`, un
+  aviso de la recepción (`irAReserva`) o una reserva que se abre desde otro
+  lugar (`reservaAbierta`).
+- **Siempre parte plegado**: no se recuerda entre visitas. El estado vive en
+  `DayView` (`abiertos`, `abrirBloque()`), un bloque a la vez o varios.
+- **El punto de una línea va pegado al dato de antes** (`EnUnaLinea`): si el
+  renglón se dobla, queda al final de la línea y no abriendo la de abajo.
+- **Pruebas**: `ir()` de `pruebas/ventanas.mjs` abre los bloques de la página
+  del día uno por uno (`data-plegar`) para medir lo de adentro; la pantalla
+  nueva `dia-plegado` (`?plegado=1`) la mide como abre. Las fotos de la ayuda
+  del día (`enc-dia`, `ope-dia`) abren el equipo.
+- **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: el `?` del día
+  y la misión *El día: quién viene y qué preparar* (texto, foto y puntos).
 
 ## La semana se libera el lunes a la 01:00, y el descuento de la reserva (2026-12-05)
 

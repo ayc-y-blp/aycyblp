@@ -543,8 +543,17 @@ button:active:not(:disabled), .tecla:active:not(:disabled) {
 }
 .destello { animation: destellar .9s ease-in-out 2; }
 
+/* **Lo de adentro de un bloque plegable aparece bajando** (2026-12-06,
+   `BloquePlegable`): como un menú de juego, el toque responde con algo que se
+   mueve, no con un salto seco. */
+@keyframes abrir-bloque {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+.abrir-bloque { animation: abrir-bloque .18s ease-out; }
+
 @media (prefers-reduced-motion: reduce) {
-  .girar, .aviso-flotante, .destello { animation: none; }
+  .girar, .aviso-flotante, .destello, .abrir-bloque { animation: none; }
 }
 
 /**

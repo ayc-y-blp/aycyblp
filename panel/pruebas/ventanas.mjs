@@ -179,7 +179,7 @@ export const PANTALLAS = [
   ['cotizaciones-sin-fecha', '/presupuestos', async (p) => { await p.locator('button:visible', { hasText: /^Sin fecha/ }).first().click(); }],
   ['clientes', '/clientes'], ['vendedores', '/vendedores'], ['firmas', '/firmas'], ['equipo', '/equipo'], ['turnos', '/turnos'],
   ['extras', '/extras'], ['informe', '/informe'], ['estadisticas', '/estadisticas'], ['recepcion', '/recepcion'],
-  ['dia', '/dia/2026-11-14'], ['dia-con-caidas', '/dia/2026-11-22'], ['productos', '/menus'], ['configuracion', '/config'], ['configuracion-abierta', '/config#extras-arriendo'], ['configuracion-mantencion', '/config#mantencion'], ['cuentas', '/usuarios'],
+  ['dia', '/dia/2026-11-14'], ['dia-plegado', '/dia/2026-11-14?plegado=1'], ['dia-con-caidas', '/dia/2026-11-22'], ['productos', '/menus'], ['configuracion', '/config'], ['configuracion-abierta', '/config#extras-arriendo'], ['configuracion-mantencion', '/config#mantencion'], ['cuentas', '/usuarios'],
   ['bitacora', '/bitacora'],
   // La caja chica (2026-11-23, `caja.ts`).
   ['caja', '/caja'],
@@ -215,7 +215,21 @@ p.setDefaultTimeout(8000);
 // Con un `#` (`/config#mantencion`), ir a la misma dirección no recarga: solo
 // mueve el ancla y deja lo que quedó abierto de la escena anterior. Se pasa por
 // una página en blanco para que cada escena parta de cero.
-const ir = async (ruta) => { if (ruta.includes('#')) await p.goto('about:blank'); await p.goto(URL_PANEL + ruta, { waitUntil: 'networkidle', timeout: 120000 }); await p.waitForTimeout(1100); };
+const ir = async (ruta) => {
+  if (ruta.includes('#')) await p.goto('about:blank');
+  await p.goto(URL_PANEL + ruta, { waitUntil: 'networkidle', timeout: 120000 }); await p.waitForTimeout(1100);
+  // **La página del día parte con todo plegado** (2026-12-06, `BloquePlegable`):
+  // para medir lo de adentro, se abren los bloques uno por uno con la fila del
+  // título (`data-plegar`). `?plegado=1` la deja como abre, para medirla así.
+  if (ruta.startsWith('/dia/') && !ruta.includes('plegado')) {
+    for (let i = 0; i < 12; i++) {
+      const cerrado = p.locator('main [data-plegar][aria-expanded="false"]:visible');
+      if (!(await cerrado.count())) break;
+      await cerrado.first().click(); await p.waitForTimeout(250);
+    }
+    await p.waitForLoadState('networkidle').catch(() => {}); await p.waitForTimeout(300);
+  }
+};
 const clic = async (loc, n = 0) => { await loc.nth(n).click(); await p.waitForTimeout(800); };
 const boton = (name, exact = false) => p.getByRole('button', { name, exact });
 const ventana = () => p.locator('[role=dialog]').last();
@@ -230,7 +244,7 @@ const abrirCotizacion = async (nombre) => {
 // Una tarjeta que se abre, no un botón que abre un buscador (*👤 Por
 // vendedor…* lleva `aria-haspopup`, 2026-11-25): si no, la escena abría el
 // buscador de Clientes en vez de la primera ficha.
-const abrirPrimera = () => clic(p.locator('main button[aria-expanded="false"]:not([aria-haspopup])'));
+const abrirPrimera = () => clic(p.locator('main button[aria-expanded="false"]:not([aria-haspopup]):not([data-plegar])'));
 const diaDe = async (ruta, dia) => {
   await ir(ruta);
   await clic(boton(dia), (await boton(dia).count()) - 1);
@@ -442,7 +456,7 @@ export const ESCENAS = {
   },
   'v-ficha-trabajador': async () => { await diaDe('/turnos', /11 de noviembre/); await lineaDelDia(); await clic(ventana().getByRole('button', { name: 'Ficha' })); },
   'v-trabajador-nuevo': async () => { await diaDe('/turnos', /11 de noviembre/); await clic(ventana().getByRole('button', { name: /Nuevo trabajador/ })); },
-  'v-propina': async () => { await ir('/dia/2026-11-14'); await clic(boton(/propina/i)); },
+  'v-propina': async () => { await ir('/dia/2026-11-14'); await clic(boton(/^(Agregar|Editar) propina$/)); },
   'v-extras-del-dia': async () => { await diaDe('/extras', /14 de noviembre/); await lineaDelDia(); },
   'v-ficha-colaborador': async () => { await diaDe('/extras', /14 de noviembre/); await lineaDelDia(); await clic(ventana().getByRole('button', { name: 'Ficha' })); },
   'v-puestos': async () => { await ir('/equipo'); await clic(p.locator('main button', { hasText: /puestos/i })); },
