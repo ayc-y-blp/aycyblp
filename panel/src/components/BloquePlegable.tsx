@@ -37,11 +37,14 @@
 import { useId } from 'react';
 import { COLOR_BANDA, marcoGrupo, type TonoGrupo } from './TarjetaLista';
 
-/** El brillo de la fila al pasar el mouse, en el color de la sección. */
+/**
+ * El brillo de la fila al pasar el mouse, en el color de la sección. Solo con
+ * mouse (`hover:hover`): en el celular, después de tocar, se quedaba pegado.
+ */
 const ILUMINA: Record<TonoGrupo, string> = {
-  neutro: 'hover:bg-hueso/[0.08]', verde: 'hover:bg-verde/[0.12]', cielo: 'hover:bg-cielo/[0.12]',
-  rosa: 'hover:bg-rosa/[0.12]', ambar: 'hover:bg-ambar/[0.12]', morado: 'hover:bg-morado/[0.12]',
-  oro: 'hover:bg-oro/[0.12]', anil: 'hover:bg-anil/[0.12]', cafe: 'hover:bg-cafe/[0.12]'
+  neutro: '[@media(hover:hover)]:hover:bg-hueso/[0.08]', verde: '[@media(hover:hover)]:hover:bg-verde/[0.12]', cielo: '[@media(hover:hover)]:hover:bg-cielo/[0.12]',
+  rosa: '[@media(hover:hover)]:hover:bg-rosa/[0.12]', ambar: '[@media(hover:hover)]:hover:bg-ambar/[0.12]', morado: '[@media(hover:hover)]:hover:bg-morado/[0.12]',
+  oro: '[@media(hover:hover)]:hover:bg-oro/[0.12]', anil: '[@media(hover:hover)]:hover:bg-anil/[0.12]', cafe: '[@media(hover:hover)]:hover:bg-cafe/[0.12]'
 };
 /** La línea que separa la fila del título de lo de adentro. */
 const LINEA: Record<TonoGrupo, string> = {
@@ -62,7 +65,7 @@ export function TeclaPlegar({ abierto, className = '' }: { abierto: boolean; cla
       className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-3
                   text-[14px] font-bold normal-case tracking-normal transition-colors duration-150 max-lg:text-[15px] ${abierto
         ? 'border-oro bg-oro text-tinta'
-        : 'border-oro bg-panel text-oro group-hover:bg-oro group-hover:text-tinta'} ${className}`}>
+        : 'border-oro bg-panel text-oro [@media(hover:hover)]:group-hover:bg-oro [@media(hover:hover)]:group-hover:text-tinta'} ${className}`}>
       {abierto ? 'Plegar' : 'Abrir'}
       <span className={`inline-block text-[12px] transition-transform duration-200 ${abierto ? 'rotate-180' : ''}`}>▼</span>
     </span>

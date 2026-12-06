@@ -1411,7 +1411,7 @@ export default function DayView(
       <button type="button" aria-expanded={abierto('preparar')} data-plegar
         onClick={() => abrirBloque('preparar', !abierto('preparar'))}
         className="group mt-3 flex w-full items-start gap-3 rounded-xl border-2 border-cielo-fuerte/60 bg-panel/70 p-2.5 text-left
-                   transition-[background-color,transform] duration-150 hover:bg-cielo/[0.12] active:scale-[0.995]
+                   transition-[background-color,transform] duration-150 [@media(hover:hover)]:hover:bg-cielo/[0.12] active:scale-[0.995]
                    lg:mt-0 lg:w-auto lg:flex-1 lg:self-stretch">
       {abierto('preparar') ? (
       <span className="abrir-bloque block flex-1 lg:flex lg:flex-nowrap lg:gap-x-4">
