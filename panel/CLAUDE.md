@@ -1851,7 +1851,25 @@ por whatsapp"*.
   sin copiarlo) y abre el chat. La pestaña se abre al apretar, antes de
   esperar: abierta después, el navegador la bloquea.
 - **Sin teléfono no sale.** Lo ve quien ya ve el bloque del link (`enviarLink`).
-- **El vendedor no lo tiene**: su ficha no guarda un teléfono.
+- ~~**El vendedor no lo tiene**: su ficha no guarda un teléfono.~~ **Desde el
+  2026-12-06, también en Vendedores** (lo pidió el cliente: *"agrega enviar
+  por whatsapp en vendedores también"*): al lado de *🔗 Copiar link* de su
+  tarjeta, con **el teléfono de su firma** (el de *Vendedores → Su firma*,
+  columna `Teléfono` de `Usuarios`) y su propio mensaje: *…para ver tu resumen
+  y tus comisiones…* (`mensajeDelLinkVendedor`), porque su link no tiene
+  turnos. Sale con el vendedor activo y con teléfono en su firma. **Un socio
+  comercial no lo tiene**: no tiene cuenta ni firma, y su ficha no guarda un
+  teléfono; se le copia el link.
+- **El mensaje dice cómo dejarlo como app** (2026-12-06, lo pidió el cliente:
+  *"quiero indicarles que lo pueden instalar como app > android o agregar a
+  pantalla inicio > iphone"*; eligió ponerlo en los tres mensajes):
+  *Para tenerlo como app en tu celular: Android, en Chrome, menú ⋮ → Agregar a
+  la pantalla principal; iPhone, en Safari, Compartir → Agregar a pantalla de
+  inicio*, y el link al final (`COMO_APP`). **Dice *Agregar a la pantalla
+  principal* y no *Instalar app* a propósito**: el panel no trae el archivo
+  (`manifest`) que hace aparecer *Instalar app* en Android; sin él, Chrome
+  deja un ícono que abre ese mismo link, que es lo que se busca. El ícono es el
+  del panel (`apple-icon.png`).
 - **Ninguna lectura, permiso ni columna nueva.** Ninguna ayuda describe los
   botones del link.
 

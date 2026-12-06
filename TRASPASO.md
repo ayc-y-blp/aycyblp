@@ -1313,6 +1313,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   recuadro del encabezado del día ya no se pliega; en el celular, sí, como
   los demás bloques. **PR #467, mergeado el 06-12-2026.** Ver `panel/CLAUDE.md`, "La página del
   día, plegada".
+- ***💬 Enviar por WhatsApp* también en Vendedores, y el mensaje dice cómo
+  dejarlo como app** (06-12-2026, lo pidió el cliente: *"agrega enviar por
+  whatsapp en vendedores también"*, y *"quiero indicarles que lo pueden
+  instalar como app > android o agregar a pantalla inicio > iphone"*): el link
+  personal del vendedor se manda al teléfono de su firma, con *…tu resumen y
+  tus comisiones…*; un socio no lo tiene (no tiene teléfono). Los tres
+  mensajes —trabajador, colaborador y vendedor— suman *Para tenerlo como app
+  en tu celular* con los pasos de Android y iPhone. **PR #468.** Ver
+  `panel/CLAUDE.md`, "Mandar el link personal por WhatsApp".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
