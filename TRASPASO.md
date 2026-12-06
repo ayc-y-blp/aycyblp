@@ -1296,7 +1296,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   ámbar y las reservas, del dorado al celeste. Dos reglas al día: *la vara es
   un juego de la última generación* y *donde un bloque despliega información
   que el rol puede cambiar, ve ✎ Editar*. Ningún permiso, columna ni lectura.
-  PR #461. Ver `panel/CLAUDE.md`, "La página del día, plegada".
+  **PR #461, mergeado el 06-12-2026** con el *"mergea"* del cliente;
+  `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "La página del
+  día, plegada".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
