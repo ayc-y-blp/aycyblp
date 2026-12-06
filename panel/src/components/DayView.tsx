@@ -39,7 +39,7 @@ import { cambioDeBorrarReserva, cambioDeAsistencia, textoDeCambios } from '@/lib
 import PastillaPago from './PastillaPago';
 import Azulejo from './Azulejo';
 import FudoDelDia from './FudoDelDia';
-import BloquePlegable, { EnUnaLinea, Pendiente, TeclaPlegar } from './BloquePlegable';
+import BloquePlegable, { EnUnaLinea, Pendiente } from './BloquePlegable';
 import RectificarReserva from './RectificarReserva';
 import { partirAviso } from './AvisosRecepcion';
 import { BotonMias } from './BotonMias';
@@ -165,7 +165,7 @@ function PartesSinCortar({ texto, separador }: { texto: string; separador: strin
  */
 type Filtro = 'todas' | 'pagadas' | 'abonadas' | 'sinPagar';
 /** Los bloques de la página del día que se pliegan (2026-12-06, `BloquePlegable`). */
-type BloqueDelDia = 'preparar' | 'mesas' | 'equipo' | 'extras' | 'cotizado' | 'reservas';
+type BloqueDelDia = 'mesas' | 'equipo' | 'extras' | 'cotizado' | 'reservas';
 
 
 /**
@@ -1368,18 +1368,15 @@ export default function DayView(
           alto**: cada grupo es una columna y su fila de azulejos ocupa lo
           que queda, así un azulejo sin nota (*Tradiciones*) queda tan alto
           como uno con nota (*Pagadas · 3 reservas*). */}
-      {/* **Qué preparar y cómo viene el pago, plegados** (2026-12-06, lo pidió el
-          cliente: *"haz todo colapsable"*). Plegado, los mismos números en dos
-          líneas; un toque en cualquier parte del recuadro abre los azulejos, y
-          otro toque los pliega: los azulejos no se aprietan para otra cosa. */}
+      {/* **Qué preparar y cómo viene el pago, siempre a la vista** (2026-12-06).
+          Se plegó con el resto de la página y el cliente lo devolvió: *"esa parte,
+          quítale el plegable, no aporta"*. Son los números por los que se abre la
+          página, y plegados decían lo mismo en otra forma. Queda el marco celeste. */}
       {(menus.length > 0 || cuentan.length > 0) && (
-      <button type="button" aria-expanded={abierto('preparar')} data-plegar
-        onClick={() => abrirBloque('preparar', !abierto('preparar'))}
-        className="group mt-3 flex w-full items-start gap-3 rounded-xl border-2 border-cielo-fuerte/60 bg-panel/70 p-2.5 text-left
-                   transition-[background-color,transform] duration-150 [@media(hover:hover)]:hover:bg-cielo/[0.12] active:scale-[0.995]
-                   lg:mt-0 lg:w-auto lg:flex-1 lg:self-stretch">
-      {abierto('preparar') ? (
-      <span className="abrir-bloque block flex-1 lg:flex lg:flex-nowrap lg:gap-x-4">
+      <div data-preparar
+        className="mt-3 rounded-xl border-2 border-cielo-fuerte/60 bg-panel/70 p-2.5
+                   lg:mt-0 lg:flex lg:flex-1 lg:self-stretch">
+      <div className="lg:flex lg:flex-1 lg:flex-nowrap lg:gap-x-4">
       {menus.length > 0 && (
         <span className="block lg:flex lg:flex-col" style={{ flexGrow: menus.length }}>
           <Rotulo className="!mt-0 lg:whitespace-nowrap">Qué preparar</Rotulo>
@@ -1415,33 +1412,8 @@ export default function DayView(
           </span>
         </span>
       )}
-      </span>
-      ) : (
-        /* Plegado: los mismos números, en dos líneas. */
-        <span className="block min-w-0 flex-1 space-y-1.5 text-[15px]" data-resumen-preparar>
-          {menus.length > 0 && (
-            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className={`${TITULO_GRUPO} whitespace-nowrap`}>Qué preparar</span>
-              <EnUnaLinea partes={menus.map(({ menu, cantidad }) => (
-                <span key={menu}><b className="text-[17px] tabular-nums text-oro">{cantidad}</b> {menu}</span>
-              ))} />
-            </span>
-          )}
-          {cuentan.length > 0 && (
-            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className={`${TITULO_GRUPO} whitespace-nowrap`}>Cómo viene el pago</span>
-              <EnUnaLinea partes={[
-                <span key="p"><b className="text-[17px] tabular-nums text-verde-texto">{gente(pagadas)}</b> pagadas</span>,
-                abonadas.length > 0 && <span key="a"><b className="text-[17px] tabular-nums text-verde-texto">{gente(abonadas)}</b> abonadas</span>,
-                <span key="s"><b className="text-[17px] tabular-nums text-ambar-texto">{gente(sinPagar)}</b> sin pagar</span>,
-                liberadas.length > 0 && <span key="l"><b className="text-[17px] tabular-nums text-rojo-texto">{gente(liberadas)}</b> ya no vienen</span>
-              ]} />
-            </span>
-          )}
-        </span>
-      )}
-        <TeclaPlegar abierto={abierto('preparar')} className="self-center" />
-      </button>
+      </div>
+      </div>
       )}
       </div>
 

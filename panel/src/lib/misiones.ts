@@ -135,7 +135,7 @@ const DIA: Mision = {
   intro: 'Toca una fecha del calendario y ves todo ese día en una sola pantalla. Cada bloque parte '
     + 'plegado, con lo importante en su fila: un toque en la fila lo abre, otro lo pliega.',
   puntos: [
-    'Qué preparar y cómo viene el pago, en una línea. Abrir muestra cada número en grande.',
+    'Qué preparar y cómo viene el pago, siempre a la vista: cada número en grande.',
     'El equipo, abierto: un toque en su fila lo pliega de nuevo.',
     '✎ Editar equipo: quien puede cambiarlo lo tiene en la misma fila.',
     'Agregar reserva: anota a alguien que llamó o escribió por WhatsApp.'
