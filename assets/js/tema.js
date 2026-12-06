@@ -37,16 +37,25 @@
 
   if (leer() !== 'noche') raiz.setAttribute('data-tema', 'dia');
 
+  // El botón es solo un ícono (2026-12-06): al pasar el mouse dice lo que
+  // hace, con la misma palabra que lleva oculta adentro (ya traducida).
+  function rotular(boton) {
+    var palabra = boton.querySelector(raiz.getAttribute('data-tema') === 'dia' ? '.t-noche' : '.t-dia');
+    if (palabra) boton.title = palabra.textContent;
+  }
+
   function conectar() {
     var botones = document.querySelectorAll('.tema-btn');
     for (var i = 0; i < botones.length; i++) {
       botones[i].hidden = false;
+      rotular(botones[i]);
       botones[i].addEventListener('click', function () {
         var dia = raiz.getAttribute('data-tema') !== 'dia';
         raiz.classList.add('tema-cambiando');
         if (dia) raiz.setAttribute('data-tema', 'dia');
         else raiz.removeAttribute('data-tema');
         guardar(dia ? 'dia' : 'noche');
+        for (var j = 0; j < botones.length; j++) rotular(botones[j]);
         window.setTimeout(function () { raiz.classList.remove('tema-cambiando'); }, 300);
       });
     }

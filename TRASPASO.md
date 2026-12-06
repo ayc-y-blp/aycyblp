@@ -1324,6 +1324,13 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   del link van de a dos (*Copiar link · 💬 WhatsApp*, *Renovar · Quitar*) en
   Vendedores, Equipo y Extras. **PR #468.** Ver
   `panel/CLAUDE.md`, "Mandar el link personal por WhatsApp".
+- **La portada dice *Aquí se vive la tradición chilena*, Promociones va en el
+  menú y Nocturno es un ícono** (06-12-2026, lo pidió el cliente con una foto;
+  eligió entre maquetas): el título nuevo, *No es un almuerzo, es una tarde
+  regaloneada* como antetítulo; *Promociones* al lado de *Reservar*, en
+  dorado, en las seis páginas; y el botón Diurno/Nocturno, solo el ícono, en
+  el sitio y los tres landings. **PR #469.** Ver `CLAUDE.md`, "La portada: la
+  tradición chilena…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

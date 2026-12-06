@@ -19,20 +19,28 @@
    =========================================================== */
 
 /* ---------- el botón (se ve en los dos temas) ---------- */
+/* Desde el 2026-12-06 es solo el ícono, un círculo de 36px (44 en el
+   celular): lo pidió el cliente, "achicar opción nocturno a ícono chico".
+   La palabra (Diurno / Nocturno) sigue adentro, oculta a la vista pero no
+   borrada: es el nombre del botón para un lector de pantalla, y tema.js
+   la copia al title, que se ve al pasar el mouse. */
 .tema-btn{
-  display:inline-flex; align-items:center; gap:6px; flex:none;
-  margin-left:10px; padding:5px 12px; min-height:36px;
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  margin-left:10px; width:36px; height:36px; min-height:36px; padding:0;
   border:1px solid var(--line); border-radius:999px;
   background: rgba(255,255,255,0.03); color: var(--ink-dim);
-  font: 600 0.82rem/1 var(--sans, sans-serif); letter-spacing:0.06em;
-  text-transform:uppercase; cursor:pointer;
+  cursor:pointer;
   transition: color .15s ease, border-color .15s ease, background .15s ease;
 }
 .tema-btn[hidden]{ display:none !important; }
 .tema-btn:hover{ color: var(--ink); border-color: var(--gold); }
 .tema-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
 /* Alto y ancho explícitos: un <svg> inline sin medidas cae a 300x150. */
-.tema-btn svg{ width:14px; height:14px; flex:none; display:block; }
+.tema-btn svg{ width:16px; height:16px; flex:none; display:block; }
+.tema-btn .t-dia, .tema-btn .t-noche{
+  position:absolute; width:1px; height:1px; margin:-1px; padding:0;
+  overflow:hidden; clip-path: inset(50%); white-space:nowrap;
+}
 .tema-btn .ic-luna, .tema-btn .t-noche{ display:none; }
 html[data-tema="dia"] .tema-btn .ic-sol,
 html[data-tema="dia"] .tema-btn .t-dia{ display:none; }
@@ -40,16 +48,7 @@ html[data-tema="dia"] .tema-btn .ic-luna{ display:block; }
 html[data-tema="dia"] .tema-btn .t-noche{ display:inline; }
 
 @media (max-width: 920px){
-  .tema-btn{ min-height:44px; padding:7px 12px; margin-left:0; margin-right:10px; }
-}
-/* En el teléfono más angosto queda el ícono; el texto se oculta a la
-   vista pero no se borra, así que el botón conserva su nombre. */
-@media (max-width: 440px){
-  .tema-btn{ padding:7px 11px; }
-  .tema-btn .t-dia, .tema-btn .t-noche{
-    position:absolute; width:1px; height:1px; margin:-1px; padding:0;
-    overflow:hidden; clip-path: inset(50%); white-space:nowrap;
-  }
+  .tema-btn{ width:44px; height:44px; min-height:44px; margin-left:0; margin-right:10px; }
 }
 
 /* ---------- la paleta diurna ---------- */
