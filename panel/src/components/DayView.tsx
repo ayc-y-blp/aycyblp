@@ -1955,7 +1955,10 @@ export default function DayView(
             + Cotizar este día
           </a>
         )}>
-        <div className="px-3 pb-2 pt-3">
+        {/* En el celular, casi sin margen: los filtros de a cuatro y de a tres
+            necesitan todo el ancho (con el margen de 12px, *Abonadas* y
+            *🤝 Cotización* se salían de su botón). */}
+        <div className="px-0.5 pb-2 pt-2 lg:px-3 lg:pt-3">
       {/* El filtro: **el elegido va pintado**, no solo con el borde de otro
           color, así se reconoce sin distinguir el dorado del gris. No va
           relleno entero a propósito: el único relleno de esta pantalla es
@@ -1965,7 +1968,7 @@ export default function DayView(
           su nombre y repartiendo el ancho; *Exportar CSV*, que casi no se usa,
           chico al final. *Agregar reserva* va en la fila del título. */}
       <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
-        <MarcoVer titulo="Filtrar">
+        <MarcoVer titulo="Filtrar" className="max-lg:border-2 max-lg:p-1.5">
           <span className="px-1 text-[13px] text-hueso/70 lg:hidden">Pago</span>
           <div className="grid grid-cols-4 gap-1.5 lg:contents">
             {(['todas','pagadas','abonadas','sinPagar'] as Filtro[]).map((f) => (
