@@ -1299,6 +1299,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   **PR #461, mergeado el 06-12-2026** con el *"mergea"* del cliente;
   `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "La página del
   día, plegada".
+- **La Recepción, en tres bloques** (06-12-2026, lo pidió el cliente: *"haz lo
+  mismo en la recepción"*; eligió *Por llegar* abierto): *🚪 Por llegar*
+  abierto, *✓ Llegaron* y *✕ No vinieron* plegados, cada fila con lo
+  importante (personas, *N sin mesa*, *N sin valor final*); al buscar se abre
+  el bloque donde está la persona. Ningún permiso, columna ni lectura. PR
+  #465. Ver `panel/CLAUDE.md`, "La Recepción, en tres bloques".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
