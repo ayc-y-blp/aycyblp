@@ -1370,8 +1370,16 @@ madera asomando bajo la panza.
 - **`assets/icono/`**: `favicon.svg` (lo usan los navegadores nuevos),
   `favicon.ico` (16, 32 y 48 px, para los demás) y `apple-touch-icon.png`
   (180 px, el ícono al guardar el sitio en el teléfono).
-- **Negro sobre un azulejo blanco redondeado**, para que se vea igual en una
-  pestaña clara y en una oscura.
+- **Negro sobre un círculo blanco** (2026-12-06, lo pidió el cliente con una
+  captura de la pestaña: *"no quiero que tenga este borde gris interrumpido.
+  círculo blanco y la silueta"*). Hasta ese día era un azulejo blanco
+  redondeado: donde el ícono se muestra recortado en círculo con un aro gris
+  (Google, algunas pestañas), las esquinas del cuadrado y la silueta, pegada
+  al borde, cortaban el aro. Ahora `favicon.svg` es un círculo blanco con la
+  silueta al 80%, adentro y sin tocar el borde, y `favicon.ico` lo mismo con
+  las esquinas transparentes. Se ve igual en una pestaña clara y en una
+  oscura. **`apple-touch-icon.png` sigue cuadrado**: el iPhone pone sus propias
+  esquinas y pinta de negro lo transparente.
 - **Los tres `<link>` van después del `<title>`** en las diez páginas del
   español; `traducir.py` les pone el `../` en `en/` y `pt/`. Como el dossier
   y socios cambiaron en el `<head>`, se rehicieron sus PDF (la guarda lo
