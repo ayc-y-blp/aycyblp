@@ -39,7 +39,7 @@ import { cambioDeBorrarReserva, cambioDeAsistencia, textoDeCambios } from '@/lib
 import PastillaPago from './PastillaPago';
 import Azulejo from './Azulejo';
 import FudoDelDia from './FudoDelDia';
-import BloquePlegable, { TeclaPlegar } from './BloquePlegable';
+import BloquePlegable, { EnUnaLinea, Pendiente, TeclaPlegar } from './BloquePlegable';
 import RectificarReserva from './RectificarReserva';
 import { partirAviso } from './AvisosRecepcion';
 import { BotonMias } from './BotonMias';
@@ -142,23 +142,6 @@ function sinNotaDeCotizacion(r: Reserva, deCot: boolean): Reserva {
   return deCot && /^del? (la )?(cotizaci|presupuesto)/i.test(String(r.notaPago ?? '')) ? { ...r, notaPago: '' } : r;
 }
 
-/** Un aviso corto en ámbar: pastilla con borde, para reconocerlo sin leerlo. */
-/**
- * Una pastilla de algo pendiente. **Puede doblarse en dos renglones**
- * (2026-11-20): antes iba en una sola línea, y con muchos puestos faltantes
- * —*Faltan 12: 5 × Garzón, 3 × Cocina, 2 × Parrilla…*— corría la página de
- * lado en un teléfono. Quien la usa decide por dónde se parte, con
- * `PartesSinCortar`.
- */
-function Pendiente({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="max-w-full rounded-2xl border border-ambar/50 px-2 py-0.5
-                     text-[13px] font-semibold text-ambar-texto">
-      {children}
-    </span>
-  );
-}
-
 /**
  * Un texto que se puede partir solo entre sus partes: *5 × Garzón* no queda
  * con el número en un renglón y el puesto en el otro.
@@ -184,24 +167,6 @@ type Filtro = 'todas' | 'pagadas' | 'abonadas' | 'sinPagar';
 /** Los bloques de la página del día que se pliegan (2026-12-06, `BloquePlegable`). */
 type BloqueDelDia = 'preparar' | 'mesas' | 'equipo' | 'extras' | 'cotizado' | 'reservas';
 
-/**
- * **Lo importante de un bloque, en una línea** (2026-12-06): las partes
- * separadas por *·*, sin las vacías. Lo que falta va con `Pendiente`.
- */
-function EnUnaLinea({ partes }: { partes: React.ReactNode[] }) {
-  const hay = partes.filter((x) => x !== null && x !== undefined && x !== false && x !== '');
-  return (
-    <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
-      {hay.map((x, i) => (
-        // El punto va pegado al dato de antes: si el renglón se dobla, queda
-        // al final de la línea y no abriendo la de abajo.
-        <span key={i} className="inline-flex items-center gap-x-1.5">
-          {x}{i < hay.length - 1 && <span aria-hidden className="text-hueso/40">·</span>}
-        </span>
-      ))}
-    </span>
-  );
-}
 
 /**
  * **✓ Vino / ✕ No vino** de una reserva (2026-11-24): el marcado va relleno,

@@ -92,8 +92,11 @@ const ESCENAS = {
     puntos: [campo(/o varias/), boton(/Sí, las/), (p) => p.getByRole('button', { name: /^Una más de / }).first(),
       (p) => p.getByRole('button', { name: /^Una menos de / }).first()] },
   // **La mesa** (2026-11-17): una reserva que ya llegó, abierta con su (+).
+  // Desde el 2026-12-06 las que llegaron van en *Llegaron*, que parte plegado:
+  // primero se abre ese bloque con su fila del título.
   'anf-mesa': { rol: 'anfitrion', ruta: '/recepcion', alto: 900,
-    pasos: [clic((p) => p.locator('li > button[aria-expanded]').filter({ hasText: 'Valentina Castro' }))],
+    pasos: [clic((p) => p.locator('section[data-plegable]').filter({ has: p.locator('[data-banda-grupo]', { hasText: /Llegaron/ }) }).locator('[data-plegar]')),
+      clic((p) => p.locator('li > button[aria-expanded]').filter({ hasText: 'Valentina Castro' }))],
     foco: (p) => p.locator('section[aria-label="La mesa"]'),
     puntos: [texto(/Sin valor final todavía/), boton(/Agregar a la mesa/), boton(/Anotar el valor final/)] },
   'anf-aviso': { rol: 'anfitrion', ruta: '/recepcion', pasos: [clic(filaRecepcion(0)), clic(boton(/Avisar al jefe/))], foco: texto(/Qué le avisas/),

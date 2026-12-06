@@ -73,7 +73,7 @@ export function TeclaPlegar({ abierto, className = '' }: { abierto: boolean; cla
 }
 
 export default function BloquePlegable({
-  tono, icono, titulo, cuantos, resumen, abierto, onCambio, editar, accion, pie = false, className = '', children
+  tono, icono, titulo, cuantos, resumen, abierto, onCambio, editar, accion, pie = false, lugarAccion = true, className = '', children
 }: {
   tono: TonoGrupo; icono: string; titulo: string;
   /** El número en la ficha de la banda (cuántas reservas, cuántas cotizaciones). */
@@ -88,6 +88,12 @@ export default function BloquePlegable({
   accion?: React.ReactNode;
   /** Un *▴ Plegar* al pie, para un bloque largo. */
   pie?: boolean;
+  /**
+   * Sin botón, deja en el computador el lugar del botón de los otros bloques,
+   * para que la tecla quede en la misma vertical. En una pantalla donde ningún
+   * bloque tiene botón (la Recepción), `false`: la tecla va al borde.
+   */
+  lugarAccion?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -124,7 +130,7 @@ export default function BloquePlegable({
               mismo dato, en la misma columna*): en el computador, un bloque sin
               botón a la derecha deja ese lugar, del ancho del botón de los
               otros. Es parte de la fila: apretarlo también abre. */}
-          {!accion && !editar && <span aria-hidden className="hidden shrink-0 lg:block lg:w-[14rem]" />}
+          {!accion && !editar && lugarAccion && <span aria-hidden className="hidden shrink-0 lg:block lg:w-[14rem]" />}
         </button>
         {(accion || editar) && (
           <div className={`flex shrink-0 flex-wrap items-center gap-2 px-3 pb-3 max-lg:[&>*]:flex-1 lg:w-[14rem] lg:py-2 lg:pl-0
@@ -153,5 +159,40 @@ export default function BloquePlegable({
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * **Una pastilla de algo pendiente**, en ámbar y con borde: se reconoce sin
+ * leerla. **Puede doblarse en dos renglones** (2026-11-20): con muchos puestos
+ * faltantes —*Faltan 12: 5 × Garzón, 3 × Cocina…*— corría la página de lado en
+ * un teléfono. La usan los resúmenes de los bloques (la página del día y la
+ * Recepción).
+ */
+export function Pendiente({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="max-w-full rounded-2xl border border-ambar/50 px-2 py-0.5
+                     text-[13px] font-semibold text-ambar-texto">
+      {children}
+    </span>
+  );
+}
+
+/**
+ * **Lo importante de un bloque, en una línea** (2026-12-06): las partes
+ * separadas por *·*, sin las vacías. Lo que falta va con `Pendiente`.
+ */
+export function EnUnaLinea({ partes }: { partes: React.ReactNode[] }) {
+  const hay = partes.filter((x) => x !== null && x !== undefined && x !== false && x !== '');
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
+      {hay.map((x, i) => (
+        // El punto va pegado al dato de antes: si el renglón se dobla, queda
+        // al final de la línea y no abriendo la de abajo.
+        <span key={i} className="inline-flex items-center gap-x-1.5">
+          {x}{i < hay.length - 1 && <span aria-hidden className="text-hueso/40">·</span>}
+        </span>
+      ))}
+    </span>
   );
 }

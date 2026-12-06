@@ -41,7 +41,7 @@ export interface Mision {
 const ANFITRION: Mision[] = [
   {
     id: 'recepcion', emoji: '🚪', titulo: 'Tu pantalla: la recepción', escena: 'anf-recepcion',
-    intro: 'Las reservas de hoy, en grande, para recibir a la gente con el teléfono o un tablet en la mano. Para preparar otro día, abre Reservas en el menú.',
+    intro: 'Las reservas de hoy, en grande, para recibir a la gente con el teléfono o un tablet en la mano. Por llegar va abierto; Llegaron y No vinieron, plegados: un toque en su fila los abre. Para preparar otro día, abre Reservas en el menú.',
     puntos: [
       'Cuánta gente llegó de la que se espera hoy. Se pone al día solo cada minuto.',
       'Busca a quien llega por su nombre: no hace falta bajar por toda la lista.',
@@ -66,7 +66,7 @@ const ANFITRION: Mision[] = [
     // que ya cuentan la primera misión (el círculo) y la segunda (la caja de
     // Fudo al apretar Llegó).
     id: 'mesa', emoji: '🧾', titulo: 'La mesa: quién se sumó y cuánto fue', escena: 'anf-mesa',
-    intro: 'Abre con + una reserva que ya llegó: ahí está su mesa. Lo anotas tú, desde la mañana del día.',
+    intro: 'En Llegaron (un toque en su fila lo abre), abre con + una reserva: ahí está su mesa. Lo anotas tú, desde la mañana del día.',
     puntos: [
       'Lo que se sumó y el valor final, a la vista.',
       'Agregar a la mesa: alguien que llegó después, con su menú o a la carta.',

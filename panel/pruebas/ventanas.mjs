@@ -179,6 +179,7 @@ export const PANTALLAS = [
   ['cotizaciones-sin-fecha', '/presupuestos', async (p) => { await p.locator('button:visible', { hasText: /^Sin fecha/ }).first().click(); }],
   ['clientes', '/clientes'], ['vendedores', '/vendedores'], ['firmas', '/firmas'], ['equipo', '/equipo'], ['turnos', '/turnos'],
   ['extras', '/extras'], ['informe', '/informe'], ['estadisticas', '/estadisticas'], ['recepcion', '/recepcion'],
+  ['recepcion-plegado', '/recepcion?plegado=1'],
   ['dia', '/dia/2026-11-14'], ['dia-plegado', '/dia/2026-11-14?plegado=1'], ['dia-con-caidas', '/dia/2026-11-22'], ['productos', '/menus'], ['configuracion', '/config'], ['configuracion-abierta', '/config#extras-arriendo'], ['configuracion-mantencion', '/config#mantencion'], ['cuentas', '/usuarios'],
   ['bitacora', '/bitacora'],
   // La caja chica (2026-11-23, `caja.ts`).
@@ -221,7 +222,9 @@ const ir = async (ruta) => {
   // **La página del día parte con todo plegado** (2026-12-06, `BloquePlegable`):
   // para medir lo de adentro, se abren los bloques uno por uno con la fila del
   // título (`data-plegar`). `?plegado=1` la deja como abre, para medirla así.
-  if (ruta.startsWith('/dia/') && !ruta.includes('plegado')) {
+  // **La Recepción, igual** (el mismo día): *Por llegar* abre y *Llegaron* y
+  // *No vinieron* parten plegados.
+  if ((ruta.startsWith('/dia/') || ruta.startsWith('/recepcion')) && !ruta.includes('plegado')) {
     for (let i = 0; i < 12; i++) {
       const cerrado = p.locator('main [data-plegar][aria-expanded="false"]:visible');
       if (!(await cerrado.count())) break;
