@@ -1281,6 +1281,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   en Fudo lo pone en el precio. Permiso nuevo `descontar` (anfitriona hacia
   arriba). Ninguna columna. Ver `panel/CLAUDE.md`, "La semana se libera el
   lunes a la 01:00…".
+- **El ícono del sitio, un círculo blanco con la silueta** (06-12-2026, lo
+  pidió el cliente con una captura del aro gris cortado en la pestaña): PR
+  #462, mergeado con su *"a"* (mergear). El iPhone y el panel no cambian. Ver
+  `CLAUDE.md`, "El ícono de la pestaña".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
