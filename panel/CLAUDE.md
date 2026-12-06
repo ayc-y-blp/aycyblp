@@ -292,7 +292,7 @@ revisan antes de cada cambio en esta carpeta.
   | Cuánto boletear: bruto, retención y neto | `CajaBoleta` (link personal e informe) |
   | Un número grande con su nombre y su nota: qué preparar, cómo viene el pago, las mesas | `Azulejo` (la página del día y la cara de reservas de la ventana del equipo, con `compacto`) |
   | Una tarjeta de una lista que se abre: el marco, el + / − y el pie *▴ Cerrar* | `marcoTarjeta`, `SignoAbrir`, `PieCerrar` y `LISTA_TARJETAS` de `TarjetaLista` (Informe, Equipo, Extras, Vendedores, Clientes, Productos, Recepción, las reservas del día y las ventanas del equipo y de extras del día) |
-  | Un bloque de una pantalla que se pliega: la fila del título (banda, lo importante en una línea, *Abrir ▼ / Plegar ▲*), *✎ Editar* para quien puede cambiarlo y la acción que no se pliega | `BloquePlegable` y `TeclaPlegar` (la página del día: las mesas, el equipo, las actividades, las cotizaciones, Fudo y las reservas —*Qué preparar* no se pliega—; la Recepción: *Por llegar*, *Llegaron* y *No vinieron*). Lo que falta, en ámbar, `Pendiente`; varios datos en una línea, `EnUnaLinea` |
+  | Un bloque de una pantalla que se pliega: la fila del título (banda, lo importante en una línea, *Abrir ▼ / Plegar ▲*), *✎ Editar* para quien puede cambiarlo y la acción que no se pliega | `BloquePlegable` y `TeclaPlegar` (la página del día: las mesas, el equipo, las actividades, las cotizaciones, Fudo y las reservas; *Qué preparar* usa `TeclaPlegar`, solo en el celular; la Recepción: *Por llegar*, *Llegaron* y *No vinieron*). Lo que falta, en ámbar, `Pendiente`; varios datos en una línea, `EnUnaLinea` |
   | Un grupo de tarjetas (un puesto en la ventana del equipo, *Actividades del día* en la de extras, la bandeja de lo que hay que aprobar o revisar): **el marco más marcado**, su título y las tarjetas de adentro | `marcoGrupo`, `TITULO_GRUPO` y `marcoTarjeta(…, dentro)` de `TarjetaLista` |
   | Una sección de una ventana con su color —el pago en verde, el contrato en cielo, el seguimiento en rosado— y el próximo paso | `marcoGrupo(tono)` + `TITULO_GRUPO`: `Seccion` e `Hito` de la ventana de cotizar (pasos 2, 4 y 5); en el paso 3, *Menús*, *Extras y arriendo* y *En la cotización* |
   | La mesa —o las mesas— de una reserva | `ElegirMesas`: fichas con ✕ y las teclas con las mesas de Fudo (el formulario de reserva, *La mesa* y *✎ Editar* de la anfitriona); se muestra con `PastillaMesa`. **A un toque, sin abrir la reserva**: `BotonMesa` (*🍽 Elegir mesa* / *🍽 Mesa 11 ✎*) y `PanelMesa` (las teclas bajo la tarjeta o la línea), en la Recepción y la página del día; en el paso *Llegó*, `ElegirMesas` con `siempreAbierto` |
@@ -453,11 +453,16 @@ quedaron en las reglas fijas, arriba).
   *+ Cotizar este día* para el vendedor) va en la fila de *Reservas del día* y
   se aprieta con el bloque cerrado; en el celular, a todo el ancho.
 - **Qué dice cada fila plegada** (lo que falta va en ámbar, `Pendiente`):
-  - ***Qué preparar · Cómo viene el pago*** (el recuadro del encabezado) **ya
-    no se pliega** (2026-12-06, el mismo día, lo pidió el cliente con una foto:
-    *"esa parte, quítale el plegable, no aporta"*): son los números por los que
-    se abre la página, y plegados decían lo mismo en otra forma. Los azulejos
-    van siempre a la vista, en su marco celeste (`data-preparar`).
+  - ***Qué preparar · Cómo viene el pago*** (el recuadro del encabezado):
+    **en el computador ya no se pliega; en el celular, sí** (2026-12-06, el
+    mismo día, lo pidió el cliente con una foto: *"esa parte, quítale el
+    plegable, no aporta"*, y después: *"en el celular puede quedar
+    plegable"*). En el computador caben en una línea al lado del día y
+    plegados decían lo mismo en otra forma; en el celular los azulejos son
+    media pantalla. **Van dos veces**: el botón que pliega, solo en el celular
+    (`lg:hidden`), con *24 Tradiciones · 7 Niños…* y *27 pagadas · 8 abonadas
+    · 7 sin pagar* y la tecla; y el recuadro fijo, solo en el computador. Los
+    dos llevan `data-preparar` y los mismos grupos (`gruposPreparar`).
   - ***🍽 Las mesas*** (verde): el valor final del día, cuántas mesas, *faltan
     N* y cuántos se sumaron.
   - ***👥 Equipo*** (morado): cuántos, el costo y cuántos vinieron, *Falta N:

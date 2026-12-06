@@ -39,7 +39,7 @@ import { cambioDeBorrarReserva, cambioDeAsistencia, textoDeCambios } from '@/lib
 import PastillaPago from './PastillaPago';
 import Azulejo from './Azulejo';
 import FudoDelDia from './FudoDelDia';
-import BloquePlegable, { EnUnaLinea, Pendiente } from './BloquePlegable';
+import BloquePlegable, { EnUnaLinea, Pendiente, TeclaPlegar } from './BloquePlegable';
 import RectificarReserva from './RectificarReserva';
 import { partirAviso } from './AvisosRecepcion';
 import { BotonMias } from './BotonMias';
@@ -165,7 +165,10 @@ function PartesSinCortar({ texto, separador }: { texto: string; separador: strin
  */
 type Filtro = 'todas' | 'pagadas' | 'abonadas' | 'sinPagar';
 /** Los bloques de la página del día que se pliegan (2026-12-06, `BloquePlegable`). */
-type BloqueDelDia = 'mesas' | 'equipo' | 'extras' | 'cotizado' | 'reservas';
+/** El marco celeste de *Qué preparar* (el botón del celular y el recuadro del computador). */
+const MARCO_PREPARAR = 'rounded-xl border-2 border-cielo-fuerte/60 bg-panel/70 p-2.5 lg:mt-0';
+
+type BloqueDelDia = 'preparar' | 'mesas' | 'equipo' | 'extras' | 'cotizado' | 'reservas';
 
 
 /**
@@ -1278,6 +1281,49 @@ export default function DayView(
     );
   };
 
+  // **Los grupos de *Qué preparar* y *Cómo viene el pago***, una sola vez:
+  // se dibujan en el botón plegable del celular y en el recuadro fijo del
+  // computador (2026-12-06).
+  const gruposPreparar = (
+    <>
+      {menus.length > 0 && (
+        <span className="block lg:flex lg:flex-col" style={{ flexGrow: menus.length }}>
+          <Rotulo className="!mt-0 lg:whitespace-nowrap">Qué preparar</Rotulo>
+          <span className="mt-1.5 flex flex-wrap gap-2 lg:flex-1 lg:flex-nowrap lg:gap-1.5">
+            {menus.map(({ menu, cantidad }) => (
+              <Azulejo estira key={menu} n={cantidad} titulo={menu} />
+            ))}
+          </span>
+        </span>
+      )}
+
+      {/* La segunda fila, en la misma forma: cuánta gente ya pagó y a cuánta
+          hay que cobrarle. Es la otra pregunta del mesón, y hasta ahora había
+          que leerla fila por fila en la tabla. */}
+      {cuentan.length > 0 && (
+        <span className="block lg:flex lg:flex-col"
+          style={{ flexGrow: 2 + (abonadas.length > 0 ? 1 : 0) + (liberadas.length > 0 ? 1 : 0) }}>
+          <Rotulo className="!mt-4 lg:!mt-0 lg:whitespace-nowrap">Cómo viene el pago</Rotulo>
+          <span className="mt-1.5 flex flex-wrap gap-2 lg:flex-1 lg:flex-nowrap lg:gap-1.5">
+            <Azulejo estira n={gente(pagadas)} titulo="Pagadas" nota={cuantas(pagadas)}
+              color="text-verde-texto" borde="border-verde/40" />
+            {abonadas.length > 0 && (
+              <Azulejo estira n={gente(abonadas)} titulo="Abonadas" nota={`${cuantas(abonadas)} · falta el resto`}
+                color="text-verde-texto" borde="border-verde/40 border-dashed" />
+            )}
+            <Azulejo estira n={gente(sinPagar)} titulo="Sin pagar" nota={cuantas(sinPagar)}
+              color="text-ambar-texto" borde="border-ambar/40" />
+            {liberadas.length > 0 && (
+              <Azulejo estira n={gente(liberadas)} titulo="Ya no vienen"
+                nota={`${cuantas(liberadas)} · liberaron su lugar`}
+                color="text-rojo-texto" borde="border-rojo/30" />
+            )}
+          </span>
+        </span>
+      )}
+    </>
+  );
+
   return (
     <FirmaWhatsApp value={{ quien: usuario, empresa }}>
       {/* **En el computador, el encabezado del día es un solo campo**
@@ -1368,53 +1414,54 @@ export default function DayView(
           alto**: cada grupo es una columna y su fila de azulejos ocupa lo
           que queda, así un azulejo sin nota (*Tradiciones*) queda tan alto
           como uno con nota (*Pagadas · 3 reservas*). */}
-      {/* **Qué preparar y cómo viene el pago, siempre a la vista** (2026-12-06).
-          Se plegó con el resto de la página y el cliente lo devolvió: *"esa parte,
-          quítale el plegable, no aporta"*. Son los números por los que se abre la
-          página, y plegados decían lo mismo en otra forma. Queda el marco celeste. */}
-      {(menus.length > 0 || cuentan.length > 0) && (
-      <div data-preparar
-        className="mt-3 rounded-xl border-2 border-cielo-fuerte/60 bg-panel/70 p-2.5
-                   lg:mt-0 lg:flex lg:flex-1 lg:self-stretch">
-      <div className="lg:flex lg:flex-1 lg:flex-nowrap lg:gap-x-4">
-      {menus.length > 0 && (
-        <span className="block lg:flex lg:flex-col" style={{ flexGrow: menus.length }}>
-          <Rotulo className="!mt-0 lg:whitespace-nowrap">Qué preparar</Rotulo>
-          <span className="mt-1.5 flex flex-wrap gap-2 lg:flex-1 lg:flex-nowrap lg:gap-1.5">
-            {menus.map(({ menu, cantidad }) => (
-              <Azulejo estira key={menu} n={cantidad} titulo={menu} />
-            ))}
-          </span>
+      {/* **Qué preparar y cómo viene el pago: en el computador, siempre a la
+          vista; en el celular, plegados** (2026-12-06). Se plegaron con el resto
+          de la página (*"haz todo colapsable"*) y el cliente los devolvió en el
+          computador con una foto: *"esa parte, quítale el plegable, no aporta"*;
+          y después: *"en el celular puede quedar plegable"*. En el computador
+          caben en una línea al lado del día y plegados decían lo mismo en otra
+          forma; en el celular son media pantalla de azulejos. Por eso van dos
+          veces: el botón que pliega, solo en el celular (`lg:hidden`), y el
+          recuadro fijo, solo en el computador. Los grupos son los mismos
+          (`gruposPreparar`). */}
+      {(menus.length > 0 || cuentan.length > 0) && (<>
+      <button type="button" aria-expanded={abierto('preparar')} data-plegar data-preparar
+        onClick={() => abrirBloque('preparar', !abierto('preparar'))}
+        className={`group mt-3 flex w-full items-start gap-3 text-left ${MARCO_PREPARAR}
+                   transition-[background-color,transform] duration-150 [@media(hover:hover)]:hover:bg-cielo/[0.12] active:scale-[0.995]
+                   lg:hidden`}>
+      {abierto('preparar') ? (
+        <span className="abrir-bloque block flex-1">{gruposPreparar}</span>
+      ) : (
+        /* Plegado: los mismos números, en dos líneas. */
+        <span className="block min-w-0 flex-1 space-y-1.5 text-[15px]" data-resumen-preparar>
+          {menus.length > 0 && (
+            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className={`${TITULO_GRUPO} whitespace-nowrap`}>Qué preparar</span>
+              <EnUnaLinea partes={menus.map(({ menu, cantidad }) => (
+                <span key={menu}><b className="text-[17px] tabular-nums text-oro">{cantidad}</b> {menu}</span>
+              ))} />
+            </span>
+          )}
+          {cuentan.length > 0 && (
+            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className={`${TITULO_GRUPO} whitespace-nowrap`}>Cómo viene el pago</span>
+              <EnUnaLinea partes={[
+                <span key="p"><b className="text-[17px] tabular-nums text-verde-texto">{gente(pagadas)}</b> pagadas</span>,
+                abonadas.length > 0 && <span key="a"><b className="text-[17px] tabular-nums text-verde-texto">{gente(abonadas)}</b> abonadas</span>,
+                <span key="s"><b className="text-[17px] tabular-nums text-ambar-texto">{gente(sinPagar)}</b> sin pagar</span>,
+                liberadas.length > 0 && <span key="l"><b className="text-[17px] tabular-nums text-rojo-texto">{gente(liberadas)}</b> ya no vienen</span>
+              ]} />
+            </span>
+          )}
         </span>
       )}
-
-      {/* La segunda fila, en la misma forma: cuánta gente ya pagó y a cuánta
-          hay que cobrarle. Es la otra pregunta del mesón, y hasta ahora había
-          que leerla fila por fila en la tabla. */}
-      {cuentan.length > 0 && (
-        <span className="block lg:flex lg:flex-col"
-          style={{ flexGrow: 2 + (abonadas.length > 0 ? 1 : 0) + (liberadas.length > 0 ? 1 : 0) }}>
-          <Rotulo className="!mt-4 lg:!mt-0 lg:whitespace-nowrap">Cómo viene el pago</Rotulo>
-          <span className="mt-1.5 flex flex-wrap gap-2 lg:flex-1 lg:flex-nowrap lg:gap-1.5">
-            <Azulejo estira n={gente(pagadas)} titulo="Pagadas" nota={cuantas(pagadas)}
-              color="text-verde-texto" borde="border-verde/40" />
-            {abonadas.length > 0 && (
-              <Azulejo estira n={gente(abonadas)} titulo="Abonadas" nota={`${cuantas(abonadas)} · falta el resto`}
-                color="text-verde-texto" borde="border-verde/40 border-dashed" />
-            )}
-            <Azulejo estira n={gente(sinPagar)} titulo="Sin pagar" nota={cuantas(sinPagar)}
-              color="text-ambar-texto" borde="border-ambar/40" />
-            {liberadas.length > 0 && (
-              <Azulejo estira n={gente(liberadas)} titulo="Ya no vienen"
-                nota={`${cuantas(liberadas)} · liberaron su lugar`}
-                color="text-rojo-texto" borde="border-rojo/30" />
-            )}
-          </span>
-        </span>
-      )}
+        <TeclaPlegar abierto={abierto('preparar')} className="self-center" />
+      </button>
+      <div data-preparar className={`hidden ${MARCO_PREPARAR} lg:flex lg:flex-1 lg:self-stretch`}>
+        <div className="lg:flex lg:flex-1 lg:flex-nowrap lg:gap-x-4">{gruposPreparar}</div>
       </div>
-      </div>
-      )}
+      </>)}
       </div>
 
       {/* **⚠ Ojo: condiciones especiales** (2026-12-04, lo pidió el cliente):
