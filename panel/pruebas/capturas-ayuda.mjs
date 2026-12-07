@@ -104,7 +104,9 @@ const ESCENAS = {
 
   // Más alta desde el 2026-11-28: los avisos de *Mi panel* y el marco del
   // periodo dejaban el botón *Reservas* de la tarjeta bajo el borde de 1000.
+  // Desde el 2026-12-03 el celular abre con los días plegados: se abre hoy.
   'ven-calendario': { rol: 'vendedor', ruta: '/reservas', alto: 1300,
+    pasos: [clic((p) => p.locator('main button.tecla[aria-expanded="false"]:visible').filter({ hasText: /hoy/i }).first())],
     puntos: [toque(/Cotizar una reserva/), texto('personas', 0), (p) => p.locator('main a, main button').filter({ hasText: /^\W*Reservas$/ }).first()] },
   // Más alto desde el 2026-11-22: la lista de clientes va en su marco de grupo,
   // con su título, y el botón *Ir al paso 2* quedaba fuera de la foto.
@@ -169,13 +171,14 @@ const ESCENAS = {
     ];
   })),
 
+  // *Ver como* vive en el ☰ Menú desde el 2026-12-03.
   'adm-cuentas': { rol: 'admin', ruta: '/usuarios', alto: 900,
-    puntos: [boton(/Ver como/), (p) => p.locator('select').first(), boton(/Vista gerencia/)] },
+    puntos: [toque(/Menú/), (p) => p.locator('select').first(), boton(/Vista gerencia/)] },
   'adm-config': { rol: 'admin', ruta: '/config#sitio', alto: 1000, foco: toque(/^Mantención$/),
     puntos: [toque(/^Reservas del sitio$/), texto(/Días que se abre/), toque(/^Mantención$/)] },
   'adm-bitacora': { rol: 'admin', ruta: '/bitacora',
     puntos: [texto(/^Cuándo$/i), texto(/^Quién$/i), texto(/^Acción$/i)] },
-  'adm-vercomo': { rol: 'admin', ruta: '/usuarios', pasos: [clic(boton(/Ver como/))],
+  'adm-vercomo': { rol: 'admin', ruta: '/usuarios', pasos: [clic(toque(/Menú/)), clic(boton(/Ver como/))],
     puntos: [texto('Gerencia general'), texto('Encargado de operaciones'), texto(/Es para revisar/)] }
 };
 

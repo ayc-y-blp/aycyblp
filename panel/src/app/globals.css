@@ -669,7 +669,10 @@ header[data-marco='panel'] ~ main { --aire: .8; }
  * siendo un panel encima, sin animación.
  */
 @media (max-width: 1023px) {
-  .menu-baja { transform-origin: top left; animation: menu-baja 220ms ease-out both; }
+  /* `backwards` y no `both` (2026-12-07): con `both` la transformación queda
+     puesta al terminar, y una ventana que se abre desde el menú (*Ver como*)
+     quedaba encerrada dentro de él en vez de ir encima de la pantalla. */
+  .menu-baja { transform-origin: top left; animation: menu-baja 220ms ease-out backwards; }
 }
 @keyframes menu-baja {
   from { opacity: 0; transform: scale(0.92, 0.4); }

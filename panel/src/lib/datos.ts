@@ -1032,6 +1032,14 @@ export async function reabrirDia(fecha: Fecha): Promise<void> {
   await borrarFilas(HOJA_CIERRES, previas);
 }
 
+/** Reabre varios días de una vez: una lectura y un borrado (la revisión de Mantención). */
+export async function reabrirDias(fechas: Fecha[]): Promise<void> {
+  const cuales = new Set(fechas);
+  const filas = await asegurarEncabezado(HOJA_CIERRES, ENCABEZADO_CIERRES);
+  const previas = leerCierresDe(filas).filter((c) => cuales.has(c.fecha)).map((c) => c.fila);
+  if (previas.length) await borrarFilas(HOJA_CIERRES, previas);
+}
+
 /* ---------- La propina del día, en dos partes (2026-12-01) ---------- */
 
 export async function leerPropinas(): Promise<PartesPropina[]> {
@@ -1051,20 +1059,30 @@ export async function leerPropinas(): Promise<PartesPropina[]> {
  * los cierres. Sin nada, la fila se va.
  */
 export async function guardarPropinaDelDia(p: PartesPropina, quien: string): Promise<void> {
-  const vacia = !p.fudo && !p.aparte && !p.nota;
+  // **Con *Propina cerrada* la fila se queda, aunque sea de $0** (2026-12-07):
+  // un día sin propina también se cierra. `cerrada` sin dar (lo que manda la
+  // ventana del equipo al guardar) deja la marca si el total no cambió y la
+  // borra si cambió: una propina distinta se vuelve a cerrar.
   let filas: string[][];
   try {
-    filas = vacia ? await leerHoja(HOJA_PROPINAS, true) : await asegurarEncabezado(HOJA_PROPINAS, ENCABEZADO_PROPINAS);
+    filas = await leerHoja(HOJA_PROPINAS, true);
   } catch (e) {
-    if (vacia && esPestanaQueNoExiste(e)) return;
-    throw e;
+    if (!esPestanaQueNoExiste(e)) throw e;
+    filas = [];
   }
   const previas = leerPropinasDe(filas).filter((x) => x.fecha === p.fecha);
+  const antes = previas[0];
+  const cerrada = p.cerrada !== undefined ? p.cerrada
+    : antes && antes.fudo + antes.aparte === p.fudo + p.aparte ? (antes.cerrada ?? '') : '';
+  const vacia = !p.fudo && !p.aparte && !p.nota && !cerrada;
   if (vacia && !previas.length) return;
-  if (previas.length === 1 && previas[0].fudo === p.fudo && previas[0].aparte === p.aparte && previas[0].nota === p.nota) return;
+  if (previas.length === 1 && antes.fudo === p.fudo && antes.aparte === p.aparte && antes.nota === p.nota
+      && (antes.cerrada ?? '') === cerrada) return;
+  if (!filas.length) filas = await asegurarEncabezado(HOJA_PROPINAS, ENCABEZADO_PROPINAS);
+  let enc = filas[0] ?? ENCABEZADO_PROPINAS;
+  if (cerrada) enc = await asegurarColumna(HOJA_PROPINAS, enc, COL_PROPINAS.cerrada);
   await borrarFilas(HOJA_PROPINAS, previas.map((x) => x.fila!));
   if (vacia) return;
-  const enc = filas[0] ?? ENCABEZADO_PROPINAS;
   const i = (nombre: string) => enc.findIndex((c) => String(c).trim().toLowerCase() === nombre.toLowerCase());
   const fila = new Array(Math.max(enc.length, ENCABEZADO_PROPINAS.length)).fill('');
   const poner = (k: number, v: string) => { if (k !== -1) fila[k] = v; };
@@ -1074,6 +1092,7 @@ export async function guardarPropinaDelDia(p: PartesPropina, quien: string): Pro
   poner(i(COL_PROPINAS.nota), p.nota);
   poner(i(COL_PROPINAS.quien), quien);
   poner(i(COL_PROPINAS.cuando), ahoraEnChile());
+  poner(i(COL_PROPINAS.cerrada), cerrada);
   await agregarFilas(HOJA_PROPINAS, [fila]);
 }
 

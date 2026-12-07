@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 06-12-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 07-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1331,6 +1331,22 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   dorado, en las seis páginas; y el botón Diurno/Nocturno, solo el ícono, en
   el sitio y los tres landings. **PR #469.** Ver `CLAUDE.md`, "La portada: la
   tradición chilena…".
+- **Las filas más bajas y el día que se cierra solo con todo resuelto**
+  (07-12-2026, PR #470, lo pidió el cliente). **Las filas**: un paso del CSS
+  (`postcss-aire.cjs`) baja el aire vertical del panel —0,7 en el computador y
+  0,8 en el celular— sin achicar botones ni letra; las pantallas bajan entre 9 y
+  14% en el computador y 4 a 9% en el celular. **El cierre**: el día ya no se
+  cierra con reservas sin *Llegó / No vino*, mesas sin valor final o con algo
+  por cobrar, actividades extras sin confirmar ni la propina sin cerrar
+  (*🔒 Cerrar la propina*, también en $0); *¿Cerrar el día?* lo dice en rojo
+  con dónde se arregla. Un descuento por aprobar no frena. Columna nueva al
+  final de `Propinas`: `Propina cerrada`. Y ***🔒 Revisar los días cerrados…***
+  en Configuración → Mantención lista los días ya cerrados que no cumplen y los
+  reabre al confirmar. **Pendiente del cliente**: usar esa revisión en
+  producción con las instrucciones que se le mandaron. De paso, *Ver como*
+  abierto desde el ☰ Menú del celular quedaba atrapado dentro del menú
+  (arreglado en `globals.css`). Ver `panel/CLAUDE.md`, "El día se cierra solo
+  con todo resuelto" y "Las filas, más bajas".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

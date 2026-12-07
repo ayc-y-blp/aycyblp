@@ -381,6 +381,127 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## El día se cierra solo con todo resuelto, y *Propina cerrada* (2026-12-07)
+
+Lo marcó el cliente: *"¿la encargada de turno puede cerrar el turno antes de que
+se cierren todas las reservas? no está bien eso"*, y *"tiene que haber un filtro
+que evita que encargado turno cierre el día con reservas y variables sin
+resolver (p.e. propina final)"*. Y lo dejó como regla: *"es importante este paso
+de cerrar el día, nadie puede poder cerrar el día sin que se resuelven las
+variables en reservas (cotizaciones), trabajadores, extras con el fin de que se
+despliegue la info correcta en todos lugares"*. Eligió, con alternativas, qué
+frena; y de la propina: *"por lo menos que haya un botón, propina cerrada. Y si
+no está puesto… no se puede cerrar tampoco el día. Las extras también deberían
+confirmarse, sí. Y el cobro también. No, la aprobación del día pendiente con el
+descuento, eso no"*.
+
+- **Qué frena** (`pendientesParaCerrar()` en `lib/cierreDelDia.ts`, pura y con
+  pruebas). Hasta ese día solo frenaba el equipo sin marcar; la propina y los
+  extras se avisaban. Ahora:
+  - **el equipo**: nadie asignado, o alguien sin marcar si vino;
+  - **las actividades extras** sin confirmar;
+  - **las reservas** sin *Llegó* o *No vino* (las que ocupan lugar: una que se
+    cayó, se canceló o se soltó no cuenta);
+  - **las que llegaron sin su valor final**;
+  - **el cobro pendiente** de una mesa que llegó: lo que falta cobrar
+    (`faltaPorCobrar()`), salvo un canje o con el cobro cerrado;
+  - **la propina sin cerrar**, si alguien del equipo vino.
+- **Qué no frena**: un descuento o algo por aprobar (es de pagos o de la
+  gerencia, y el encargado no lo puede resolver), y las mesas de Fudo, que
+  siguen con su propia regla (`porQueNoCierra()`).
+- **El servidor frena** (`PUT /api/equipo/cierre`): responde 400 con la frase
+  y la lista (`porQueNoSeCierra()`). **`GET /api/equipo/cierre?fecha=`**
+  devuelve la lista; una tanda de lecturas (Turnos, Actividades, Reservas,
+  Propinas y Cierres).
+- ***¿Cerrar el día?* lo dice en rojo** (`ConfirmarCierre`): al apretar *Cerrar
+  el día*, la ventana guarda lo que quede en el reloj, pregunta al servidor y
+  pone arriba ***Falta resolver para cerrar***, cada cosa con ✕, a quién se
+  refiere y dónde se resuelve (*Ir a la página del día →*, *Ir a Extras →*, o la
+  propina y el equipo en la misma ventana). Lo que ya está va en una línea
+  verde debajo, y *Sí, cerrar el día* queda apagado y dice *Falta resolver N
+  cosas*. Mide 559px a 1280×650. Sin nada pendiente, la ventana es la de
+  siempre.
+- ***🔒 Cerrar la propina*** (`PUT /api/equipo/propina`), en la caja de la
+  propina del día de la ventana del equipo —en las tres pantallas que la abren:
+  Reservas, Turnos y la página del día—, desde que llega el día y mientras no
+  esté cerrado. Dice que ese monto es el final, **también si fue $0**
+  (*Cerrar la propina · sin propina*). Cerrada, *🔒 Propina cerrada · quién* y
+  *Reabrir*. **Si después cambia el monto, dice *La propina cambió: ciérrala de
+  nuevo*** y el día no se cierra hasta volver a apretarla
+  (`propinaCerrada()`: lo cerrado tiene que ser lo repartido en los turnos).
+  Lo aprieta quien arma el equipo (`equipo`). Si el total que manda la ventana
+  no es lo repartido ya guardado, responde 409 (*todavía se está guardando*).
+  Queda en la bitácora con el monto.
+- **Columna nueva al final de `Propinas`: `Propina cerrada`** (*"2026-12-07
+  19:10 · Fernanda"*), que se agrega sola la primera vez. Cerrar la propina de
+  un día sin fila la crea (sin Fudo, todo el total va a *Aparte*). Guardar el
+  equipo después **deja la marca si el total no cambió y la borra si cambió**
+  (`guardarPropinaDelDia()`).
+- **Corregir un día ya cerrado no cambia**: no pasa por esta lista.
+- **Lecturas de Google**: cerrar el día, la tanda de arriba (antes leía Turnos y
+  Actividades); abrir *¿Cerrar el día?*, una tanda más; cerrar la propina, una
+  tanda. **Permisos**: ninguno nuevo. **Ayuda**: el `?` de Turnos,
+  `asistencia`, `propinaDia` y la misión *Marcar quién vino y cerrar el día*.
+
+### Revisar los días ya cerrados, y reabrir los que no cumplen
+
+El cliente pidió además: *"y reabre los días que no cumplen con estos
+requisitos, avísame antes con instrucciones exactas"*.
+
+- ***🔒 Revisar los días cerrados…***, en Configuración → Mantención, solo el
+  administrador (`mantencion`, `RevisarDiasCerrados`). Lista cada día cerrado
+  que no cumple, con quién lo cerró y qué le falta, **sin tocar nada**; cada
+  uno con *✓ Reabrir* (todos elegidos de partida) y, abajo, *Revisé la lista* y
+  ***🔓 Reabrir N días***. Arriba dice cuál planilla es (`CualBase`).
+- **Para esos días basta con la propina anotada** (`propinaAnotada`): se
+  cerraron antes de que existiera *Propina cerrada*; con la regla nueva, todos
+  los días con gente saldrían en la lista.
+- **`/api/mantencion/dias-cerrados`**: `GET` revisa (una tanda: Cierres,
+  Turnos, Actividades, Reservas, Propinas); `POST` con `confirmado` **vuelve a
+  revisar con la planilla de ese momento** y reabre solo los elegidos que siguen
+  cerrados y sin cumplir (`reabrirDias()`: una lectura y un borrado). La
+  bitácora dice *Reabrió días cerrados que no cumplían* con cada día y lo que le
+  faltaba.
+- **Reabrir no borra nada**: el día vuelve a estar abierto con todo lo anotado,
+  se resuelve lo que falta y se cierra de nuevo desde Turnos.
+- **Ventanas**: `v-dias-cerrados`.
+
+## Las filas, más bajas: menos aire, no botones más chicos (2026-12-07)
+
+Lo pidió el cliente: *"juega en todo el sitio con un -15% en la altura de las
+filas… sin perder la esencia de playstation o videojuego"*, y *"revisa el efecto
+entre compu y cel, puede tener distintos resultados"*, *"-15% es mucho en
+algunos casos, -10% es poco en otros casos"*, *"sin perder info que ya se
+despliegue"*. Se le mostraron capturas y eligió **a la medida en el computador**
+y **suave en el celular** (−5 a −11%). *Todo el sitio* se leyó como el panel (la
+foto era del panel); el sitio público no cambia.
+
+- **`postcss-aire.cjs`**, un paso más del CSS después de Tailwind
+  (`postcss.config.mjs`): multiplica todo el aire vertical —relleno y márgenes
+  de arriba y abajo, y la separación entre filas (`row-gap`)— por la variable
+  `--aire`. No toca los anchos, la letra ni los altos mínimos, ni medidas de
+  menos de 4px.
+- **`--aire`** (`globals.css`): 1 en todo; **0,8 en el `<main>` del panel en el
+  celular y 0,7 desde 1024px** (`header[data-marco='panel'] ~ main`). El link
+  personal, la cotización, el contrato y la entrada no tienen esa barra y quedan
+  igual. Las ventanas no salen del `<main>`, así que también bajan.
+- **A la medida, donde mandaba un alto fijo**: la fila de un `BloquePlegable`
+  (66 → 56px en el computador), *Llegó / No vino* de la Recepción (52 → 44px
+  solo en el computador), el piso de las celdas de Turnos y Extras
+  (`lg:min-h-[80px]`) y el de la tarjeta del calendario (`ALTO_COMPUTADOR`, 222
+  y 182px).
+- **Lo que bajó cada pantalla** (el largo de la página): en el computador
+  (1262×573), Reservas −10%, Cotizaciones −11%, Recepción −12%, Equipo −13%,
+  Turnos −10%, Extras −14%, Informe −9%, Mi panel −10%; en el celular (393×740),
+  entre −4 y −9%. Revisado en 18 pantallas: ningún botón bajo 36px en el
+  computador ni bajo 40px en el celular, y nada se sale de lado.
+- **Una medida nueva en el CSS baja sola**, también una clase de Tailwind nueva
+  (`py-3`, `mt-4`, `gap-2`). Si algo tiene que quedar con su aire entero, va en
+  un `style` en la misma etiqueta, que no pasa por este paso; o con un valor que
+  ya traiga `var(--aire…)`, que el paso no vuelve a multiplicar.
+- **Las fotos de la ayuda se rehicieron**: se sacan a 400px de ancho, donde el
+  aire también bajó.
+
 ## La Recepción, en tres bloques (2026-12-06)
 
 Lo pidió el cliente después de plegar la página del día: *"haz lo mismo en la
@@ -834,6 +955,12 @@ la vista.
   Un toque en una página lleva;
   la actual va rellena con ✓. **Se cierra** con ✕ *Cerrar*, con el mismo
   botón, con Escape o tocando fuera.
+- **La animación de bajar va con `backwards`, no con `both`** (2026-12-07):
+  con `both` el `transform` final se quedaba puesto, y un elemento con
+  `transform` encierra a los `position:fixed` de adentro. ***Ver como*, abierto
+  desde el menú del celular, quedaba atrapado dentro del menú** en vez de
+  cubrir la pantalla. Lo encontró la foto de la ayuda `adm-vercomo`. Una
+  animación nueva en algo que contiene ventanas no deja un `transform` puesto.
 - **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: ninguna
   describe la barra.
 

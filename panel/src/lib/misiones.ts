@@ -89,7 +89,7 @@ const ANFITRION: Mision[] = [
 const VENDEDOR: Mision[] = [
   {
     id: 'calendario', emoji: '📅', titulo: 'El calendario: qué hay para vender', escena: 'ven-calendario',
-    intro: 'Cada día dice cuánta gente lleva y cuánto cupo le queda, para saber qué ofrecer.',
+    intro: 'Cada día dice cuánta gente lleva y cuánto cupo le queda, para saber qué ofrecer. En el celular, un toque en el día lo abre.',
     puntos: [
       'Tus reservas nacen de una cotización ganada: se parte cotizando.',
       'La gente reservada sobre el cupo del día. La barra dice cuánto queda.',
@@ -159,8 +159,9 @@ const ENCARGADO: Mision[] = [
   TURNOS,
   {
     id: 'cerrar', emoji: '🔒', titulo: 'Marcar quién vino y cerrar el día', escena: 'enc-cerrar',
-    intro: 'En la ventana del día marcas Vino o No vino de cada persona y anotas la propina. Al final, '
-      + 'Cerrar el día pregunta antes y muestra lo que declaras. Si después algo quedó mal, abre el día y '
+    intro: 'En la ventana del día marcas Vino o No vino de cada persona, anotas la propina y la cierras con 🔒 Cerrar la propina. Al final, '
+      + 'Cerrar el día pregunta antes y muestra lo que declaras; si falta algo —una reserva sin marcar, una mesa sin valor final o por cobrar, '
+      + 'una actividad extra sin confirmar—, lo dice en rojo y no deja cerrar. Si después algo quedó mal, abre el día y '
       + 'aprieta Corregir este día: la lista de lo que cambia queda en la bitácora, con tu nombre.',
     puntos: [
       'Las dos caras del día: quién trabaja y quién reservó.',
@@ -255,7 +256,7 @@ const ADMIN: Mision[] = [
     id: 'cuentas', emoji: '🔑', titulo: 'Las cuentas de cada uno', escena: 'adm-cuentas',
     intro: 'Una cuenta por persona, con su rol. Así la bitácora dice quién hizo qué.',
     puntos: [
-      'Ver como…: mira el panel como cualquier rol.',
+      'En el ☰ Menú, Ver como…: mira el panel como cualquier rol.',
       'El rol de la cuenta. Su ? explica qué puede y qué no.',
       'La vista gerencia deja mirar todo y editar solo lo de su rol.'
     ],

@@ -198,9 +198,16 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'mérito, feriado): el monto va sin signo, el motivo con un botón y '
       + 'cómo se pagó, en efectivo o por transferencia, y se anota con ✓ '
       + 'Guardar. Guardado queda en una fila; tocarla lo vuelve a abrir.',
-      'Cerrar el día pregunta antes y muestra lo que estás declarando: '
-      + 'quién vino, la propina, las actividades extras. Queda anotado con tu '
-      + 'nombre y la hora, y desde ahí el día queda en solo lectura.',
+      'Antes de cerrar, cierra la propina: el botón 🔒 Cerrar la propina, al '
+      + 'lado de la propina del día, dice que ese monto es el final (también '
+      + 'si fue $0). Si después cambia el monto, se cierra de nuevo.',
+      'Cerrar el día pregunta antes y muestra lo que estás declarando. No '
+      + 'deja cerrar con algo sin resolver, y lo dice en rojo con dónde se '
+      + 'arregla: alguien del equipo sin marcar, una actividad extra sin '
+      + 'confirmar, una reserva sin Llegó o No vino, una mesa que llegó sin su '
+      + 'valor final o con algo por cobrar, y la propina sin cerrar. Queda '
+      + 'anotado con tu nombre y la hora, y desde ahí el día queda en solo '
+      + 'lectura.',
       'Si un día cerrado tiene un error, el administrador o quien hace los '
       + 'pagos aprieta Corregir este día y arregla lo que haga falta. Abajo '
       + 'va apareciendo la lista de lo que cambió: se marca la casilla '
@@ -843,7 +850,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'volver a "no sé todavía".'
     ],
     ojo: 'Un día no se puede cerrar mientras quede alguien sin marcar, '
-       + 'porque el total quedaría mal.'
+       + 'porque el total quedaría mal. Tampoco con reservas, mesas, cobros, '
+       + 'actividades extras o la propina sin resolver.'
   }
 };
 
@@ -2012,6 +2020,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       + 'cada vez que se abre esta ventana, mientras el día esté abierto. Aparte: lo que llegó por fuera de Fudo, como '
       + 'una transferencia días después, con una nota de qué es. El total es la suma de las dos.',
       'En un día ya cerrado nada cambia solo: si Fudo dice otro monto se avisa, y se toma corrigiendo el día.',
+      'Cuando el monto es el final, aprieta 🔒 Cerrar la propina (también si fue $0): sin eso el día no se cierra. '
+      + 'Si después cambia, dice que hay que cerrarla de nuevo; Reabrir la deja abierta otra vez.',
       'No suma al costo del equipo: es plata que pasa por el negocio, no que sale de él.'
     ]
   },
