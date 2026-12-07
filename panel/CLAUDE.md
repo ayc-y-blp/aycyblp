@@ -451,6 +451,28 @@ cerrar va aparte, por confirmar**, y **un día que no abre dice *No abre***.
   `EstadoPago` de `ResumenVendedor`) y que una tarifa por confirmar se vea
   fuera de pagos.
 
+## Con el valor final puesto, Fudo ya no frena el cierre (2026-12-07)
+
+Lo marcó el cliente con una foto de la ventana del equipo del día (*Todavía no
+se puede cerrar: 1 reserva que llegó no tiene venta en Fudo*): *"sí agregamos
+mesas en la reserva, se ha puesto el valor, y entonces en este caso debería
+poder cerrar el día"*. Eligió, entre tres, ***deja cerrar y avisa***.
+
+- **Por qué frenaba**: `cierreFudo()` miraba solo si cada mesa escrita tenía
+  una venta en Fudo ese día. Una reserva con su mesa y su valor final, pero
+  cuya venta en Fudo está en otra mesa, en otro día o no existe (un evento en
+  una sola cuenta, un canje), trababa el cierre sin salida.
+- **Ahora**: una reserva que llegó, sin venta en Fudo, **con su valor final
+  puesto** (también $0) va a `sinVentaConValor`: sale en ámbar en *El día en
+  Fudo* (*Con valor final, sin venta en Fudo*, con el monto y el porqué) y **no
+  frena**. Sin valor final sigue frenando, y ya la frenaba antes la regla del
+  cierre (*llegaron sin su valor final*).
+- **Una mesa que sigue abierta en Fudo sigue frenando**, igual que antes.
+- **El mensaje dice la mesa y el porqué** de cada reserva (*Francisca: no hay
+  una venta en Fudo para la mesa 12*), no solo el nombre.
+- Toca `lib/fudoCierre.ts` (con pruebas), `FudoDelDia.tsx` y la ayuda
+  `fudoDelDia`. Ninguna lectura de Google más, ningún permiso ni columna.
+
 ## El día se cierra solo con todo resuelto, y *Propina cerrada* (2026-12-07)
 
 Lo marcó el cliente: *"¿la encargada de turno puede cerrar el turno antes de que

@@ -9106,6 +9106,16 @@ console.log('\nA quién falta pagarle (2026-12-01)');
   ok(c.frenan === 3 && FC.porQueNoCierra(c).includes('1 mesa sigue abierta') && FC.porQueNoCierra(c).includes('2 reservas que llegaron no tienen'),
      'frenan el cierre las mesas abiertas y las reservas sin venta');
   ok(FC.porQueNoCierra({ abiertas: [], sinVenta: [] }) === '', 'sin nada pendiente, se puede cerrar');
+  ok(FC.porQueNoCierra(c).includes('Paz: no hay una venta en Fudo para la mesa 33'), 'el mensaje dice la mesa y el porqué de cada una');
+  // **Con el valor final puesto, no frena** (2026-12-07).
+  const conValor = FC.cierreFudo([
+    res({ id: 'MANUAL-8', nombre: 'Fran', numeroMesa: '33', valorFinal: 150000 }),
+    res({ id: 'MANUAL-9', nombre: 'Sin mesa', numeroMesa: '', valorFinal: 0 }),
+    res({ id: 'MANUAL-10', nombre: 'Falta', numeroMesa: '34' })
+  ], ventasF.slice(0, 2), menusF, { presupuestos: [], lineas: [] });
+  ok(conValor.sinVentaConValor.length === 2 && conValor.sinVentaConValor[0].valorFinal === 150000
+     && conValor.sinVenta.length === 1 && conValor.sinVenta[0].nombre === 'Falta' && conValor.frenan === 1,
+     'una que llegó sin venta en Fudo pero con su valor final se avisa y no frena; sin valor final, frena');
   const dos = FC.cierreFudo([res({ id: 'MANUAL-1', nombre: 'Ana', numeroMesa: '12' }), res({ id: 'MANUAL-6', nombre: 'Eva', numeroMesa: 'mesa 12' })],
     ventasF.slice(0, 1), menusF, { presupuestos: [], lineas: [] });
   ok(dos.cobroMenos.length === 1 && dos.cobroMenos[0].esperado === 196000 && dos.cobroMenos[0].nombres === 'Ana, Eva',

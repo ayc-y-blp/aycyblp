@@ -1366,6 +1366,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   marcó el cliente con una foto): flota entera sobre las pestañas. PR #472. Ver
   `panel/CLAUDE.md`, "En el celular, la acción de cada bloque va al pie" y "Mi
   panel en tres pestañas".
+- **Con el valor final puesto, Fudo ya no frena el cierre del día**
+  (07-12-2026, lo marcó el cliente con una foto: la encargada no podía cerrar
+  por una reserva con mesa y valor final sin venta en Fudo; eligió *deja cerrar
+  y avisa*): sale en ámbar en *El día en Fudo* y no frena; una mesa abierta en
+  Fudo sigue frenando, y el mensaje dice la mesa y el porqué. PR #473. Ver
+  `panel/CLAUDE.md`, "Con el valor final puesto, Fudo ya no frena el cierre".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

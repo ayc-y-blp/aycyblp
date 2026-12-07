@@ -2013,7 +2013,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'Lo que Fudo vendió y cobró ese día, por medio de pago, y la propina. El panel solo lo lee: no cambia nada en Fudo.',
       'Abajo, lo que no calza con las reservas. En rojo, lo que no deja cerrar el día: una mesa que sigue abierta en '
-      + 'Fudo, o una reserva que llegó y no tiene venta (falta elegir su mesa, o el número no es el de Fudo). Con varias mesas, cada una tiene que tener la suya.',
+      + 'Fudo, o una reserva que llegó y no tiene venta ni valor final (falta elegir su mesa, o el número no es el de Fudo). Con varias mesas, cada una tiene que tener la suya.',
+      'Si la reserva ya tiene su valor final puesto, no frena aunque Fudo no muestre la venta de esa mesa: sale en ámbar, para revisarla.',
       'En ámbar, las mesas donde Fudo cobró menos que lo esperado por su reserva: se avisa para revisarlas y no frena. '
       + 'Que una mesa cobre más es normal, y no se marca.',
       'Sin reserva es lo vendido a quien llegó sin reservar. Fudo no avisa los cambios: ↻ Traer de Fudo vuelve a preguntar.'

@@ -8,7 +8,8 @@
  * arriba**; una mesa se marca **solo si Fudo cobró menos** que lo esperado
  * (una mesa casi siempre consume más que su reserva, y eso es normal); y **el
  * día no se cierra** con una mesa abierta en Fudo o una reserva que llegó sin
- * venta.
+ * venta. **Desde el 2026-12-07, una que llegó sin venta pero con su valor
+ * final puesto ya no frena**: se avisa.
  *
  * Puro: recibe las reservas del día y las ventas de Fudo ya leídas.
  */
@@ -19,7 +20,7 @@ import { ASISTENCIA } from './columnas.ts';
 import { ocupaLugar } from './ocupacion.ts';
 import { itemsParaFudo, ventasDeLaReserva, resumenVenta, type VentaFudo } from './fudoVentas.ts';
 
-type ReservaDelDia = Parameters<typeof itemsParaFudo>[0] & Pick<Reserva, 'nombre' | 'asistencia' | 'fila'> & { numeroMesa?: string };
+type ReservaDelDia = Parameters<typeof itemsParaFudo>[0] & Pick<Reserva, 'nombre' | 'asistencia' | 'fila' | 'valorFinal'> & { numeroMesa?: string };
 
 export interface CierreFudo {
   /** Las ventas del día, sin las anuladas. */
@@ -32,6 +33,13 @@ export interface CierreFudo {
   abiertas: { mesa: string; total: number }[];
   /** Reservas que llegaron y no tienen venta en Fudo: **no dejan cerrar el día**. */
   sinVenta: { id: string; fila: number; nombre: string; mesa: string; motivo: 'mesa' | 'venta' | 'ambigua' }[];
+  /**
+   * **Llegaron, sin venta en Fudo, pero con su valor final puesto**
+   * (2026-12-07, lo pidió el cliente: *"sí agregamos mesas en la reserva, se
+   * ha puesto el valor… debería poder cerrar el día"*). Se avisa; no frena:
+   * la mesa ya está cerrada en el panel, con un monto a nombre de alguien.
+   */
+  sinVentaConValor: { id: string; fila: number; nombre: string; mesa: string; motivo: 'mesa' | 'venta' | 'ambigua'; valorFinal: number }[];
   /** Mesas donde Fudo cobró menos que lo esperado por sus reservas. Se avisa; no frena. */
   cobroMenos: { mesa: string; nombres: string; esperado: number; enFudo: number }[];
   /** Lo vendido a quien llegó sin reserva. */
@@ -50,6 +58,7 @@ export function cierreFudo(
 
   const llegaron = reservas.filter((r) => ocupaLugar(r as unknown as Reserva) && r.asistencia === ASISTENCIA.vino);
   const sinVenta: CierreFudo['sinVenta'] = [];
+  const sinVentaConValor: CierreFudo['sinVentaConValor'] = [];
   // **Lo esperado se compara por grupo de ventas**: una reserva repartida en
   // varias mesas suma sus ventas, y dos reservas que comparten mesa suman lo
   // esperado. Los grupos que se tocan se juntan.
@@ -58,8 +67,13 @@ export function cierreFudo(
   for (const r of llegaron) {
     const e = ventasDeLaReserva(r.numeroMesa, vivas);
     // Cada mesa escrita tiene que tener su venta: la que falta, se dice cuál.
+    // **Con el valor final puesto, no frena**: alguien ya cerró esa mesa en
+    // el panel con su monto. Queda como aviso, para que pagos lo mire.
+    const conValor = r.valorFinal !== null && r.valorFinal !== undefined;
     for (const f of e.faltan) {
-      sinVenta.push({ id: r.id, fila: r.fila, nombre: r.nombre, mesa: f.mesa, motivo: f.motivo });
+      const fila = { id: r.id, fila: r.fila, nombre: r.nombre, mesa: f.mesa, motivo: f.motivo };
+      if (conValor) sinVentaConValor.push({ ...fila, valorFinal: Math.round(r.valorFinal as number) });
+      else sinVenta.push(fila);
     }
     if (!e.ventas.length) continue;
     const p = cotizaciones.presupuestos.find((x) => x.idReserva === r.id);
@@ -88,7 +102,7 @@ export function cierreFudo(
     total: Math.round(vivas.reduce((n, v) => n + v.total, 0)),
     pagos: [...porMedio].map(([medio, monto]) => ({ medio, monto: Math.round(monto) })).sort((a, b) => b.monto - a.monto),
     propina: Math.round(vivas.reduce((n, v) => n + v.propina, 0)),
-    abiertas, sinVenta, cobroMenos,
+    abiertas, sinVenta, sinVentaConValor, cobroMenos,
     sinReserva: { mesas: sueltas.length, total: Math.round(sueltas.reduce((n, v) => n + v.total, 0)) },
     frenan: abiertas.length + sinVenta.length
   };
@@ -97,7 +111,7 @@ export function cierreFudo(
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 /** Por qué una reserva que llegó no tiene venta, en palabras. */
-export function motivoSinVenta(m: CierreFudo['sinVenta'][number]): string {
+export function motivoSinVenta(m: Pick<CierreFudo['sinVenta'][number], 'mesa' | 'motivo'>): string {
   if (m.motivo === 'mesa') return m.mesa ? `"${m.mesa}" no es una mesa de Fudo` : 'falta elegir en qué mesa se sentó';
   if (m.motivo === 'ambigua') return `hay más de un salón con la mesa ${m.mesa}: escribe también el salón`;
   return `no hay una venta en Fudo para la mesa ${m.mesa}`;
@@ -107,6 +121,8 @@ export function motivoSinVenta(m: CierreFudo['sinVenta'][number]): string {
 export function porQueNoCierra(c: Pick<CierreFudo, 'abiertas' | 'sinVenta'>): string {
   const partes: string[] = [];
   if (c.abiertas.length) partes.push(`${plural(c.abiertas.length, 'mesa sigue abierta', 'mesas siguen abiertas')} en Fudo (${c.abiertas.map((a) => a.mesa).join(', ')})`);
-  if (c.sinVenta.length) partes.push(`${plural(c.sinVenta.length, 'reserva que llegó no tiene', 'reservas que llegaron no tienen')} venta en Fudo (${c.sinVenta.map((s) => s.nombre).join(', ')})`);
+  // Dice la mesa y el porqué de cada una: *"Francisca: no hay una venta en
+  // Fudo para la mesa 12"* se arregla; *"no tiene venta"* a secas, no.
+  if (c.sinVenta.length) partes.push(`${plural(c.sinVenta.length, 'reserva que llegó no tiene', 'reservas que llegaron no tienen')} venta en Fudo ni valor final (${c.sinVenta.map((s) => `${s.nombre}: ${motivoSinVenta(s)}`).join('; ')})`);
   return partes.join(' y ');
 }
