@@ -246,10 +246,13 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
           // a media altura, distinto en cada celda según cuántas líneas trajera.
           // Con `flex-col` y `justify-start` queda siempre en la primera línea y
           // lo demás se va acumulando debajo.
+          //
+          // **El piso baja a 80px en el computador** (2026-12-07, las filas más
+          // bajas): un día vacío ya no reserva 104px; uno con datos mide lo suyo.
           return (
             <button key={f} data-tarjeta onClick={() => setPlanificando(f)} disabled={!equipo}
               title={`${enPalabras(f)} · planificar el equipo`}
-              className={`flex min-h-[104px] flex-col items-stretch justify-start
+              className={`flex min-h-[104px] flex-col items-stretch justify-start lg:min-h-[80px]
                           overflow-hidden rounded border p-2
                           text-left align-top
                           text-[13px] leading-snug transition

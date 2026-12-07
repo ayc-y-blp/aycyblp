@@ -382,7 +382,8 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
             // del botón, no del CSS de la página—, así que el número del día quedaba
             // a media altura, distinto en cada celda según cuántas líneas trajera.
             // Con `flex-col` y `justify-start` queda siempre en la primera línea y
-            // lo demás se va acumulando debajo.
+            // lo demás se va acumulando debajo. El piso baja a 80px en el
+            // computador (2026-12-07, las filas más bajas), como en Turnos.
             //
             // **La celda la pinta el estado del día**, como en Turnos: antes
             // un día con actividades se pintaba dorado y perdía el color que
@@ -390,7 +391,7 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
             return (
               <button key={f} data-tarjeta onClick={() => setEditando(f)}
                 title={`${enPalabras(f)} · actividades extras`}
-                className={`flex min-h-[104px] flex-col items-stretch justify-start
+                className={`flex min-h-[104px] flex-col items-stretch justify-start lg:min-h-[80px]
                             overflow-hidden rounded border p-2
                             text-left align-top text-[13px] leading-snug transition
                             hover:border-oro ${f === hoy() ? MARCO_HOY : ''}

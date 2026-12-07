@@ -148,7 +148,11 @@ const ALTO_ESTANDAR = 'min-h-[15.125rem]';
  * —el vendedor— tiene el pie en una fila, y su piso es 192px: con el de 236
  * le quedaba un hueco en el medio de cada tarjeta.
  */
-const ALTO_COMPUTADOR = { conEquipo: 'lg:min-h-[14.75rem]', sinEquipo: 'lg:min-h-[12rem]' };
+//
+// **Y a 222 y 182px el 2026-12-07** (las filas más bajas, `--aire`): con menos
+// aire el frente con gente mide 221px y el del vendedor 181px, medidos sin piso
+// en las caras de la página a 1024, 1262 y 1440px.
+const ALTO_COMPUTADOR = { conEquipo: 'lg:min-h-[13.875rem]', sinEquipo: 'lg:min-h-[11.375rem]' };
 
 /** El tramo de las abonadas: el verde de las pagadas, rayado (falta el resto). */
 const RAYAS = 'repeating-linear-gradient(135deg, rgb(var(--verde-fuerte)) 0 4px, rgb(var(--verde-fuerte) / 0.4) 4px 7px)';

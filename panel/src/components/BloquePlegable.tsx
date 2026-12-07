@@ -100,16 +100,21 @@ export default function BloquePlegable({
   const cuerpo = useId();
   return (
     <section className={`${marcoGrupo(tono)} overflow-hidden ${className}`} data-plegable={abierto ? 'abierto' : 'plegado'}>
+      {/* **La fila, más baja** (2026-12-07, lo pidió el cliente: *"-15% en la
+          altura de las filas"*). En el computador mide 56px con su marco (antes
+          66): el resumen y el botón llevan 3px arriba y abajo, y la banda no
+          impone alto. En el celular la banda pasa de 44 a 38px. La tecla y
+          *✎ Editar* siguen en 36 y 44px. */}
       <div className="flex max-lg:flex-col lg:items-stretch">
         <button type="button" aria-expanded={abierto} aria-controls={cuerpo} data-plegar
           onClick={() => onCambio(!abierto)}
-          className={`group flex min-h-[52px] min-w-0 flex-1 text-left transition-[background-color,transform] duration-150
+          className={`group flex min-h-[52px] min-w-0 flex-1 lg:min-h-[44px] text-left transition-[background-color,transform] duration-150
                       active:scale-[0.995] max-lg:flex-col lg:items-stretch ${ILUMINA[tono]}`}>
           {/* La banda: el color de la sección, en un renglón. En el celular va
               arriba a todo el ancho, con la tecla; en el computador, a la
               izquierda, del mismo ancho en todos los bloques. */}
           <span data-banda-grupo={tono}
-            className={`flex min-h-[44px] items-center gap-2 whitespace-nowrap px-3 py-1.5 text-[16px] font-extrabold uppercase
+            className={`flex min-h-[38px] items-center gap-2 whitespace-nowrap px-3 py-1.5 text-[16px] lg:min-h-0 font-extrabold uppercase
                         leading-tight tracking-wide text-tinta ${COLOR_BANDA[tono]} lg:w-[15.5rem] lg:shrink-0 lg:text-[15px]`}>
             <span aria-hidden className="text-[18px]">{icono}</span>
             <span className="min-w-0 flex-1">{titulo}</span>
@@ -122,7 +127,7 @@ export default function BloquePlegable({
           {/* El resumen y la tecla: en el celular, el renglón de abajo, con la
               tecla a la derecha (en la banda no cabían *ACTIVIDADES EXTRAS* y
               la tecla); en el computador, al lado de la banda. */}
-          <span className={`flex min-w-0 flex-1 items-center gap-3 px-3 py-2 ${resumen ? '' : 'max-lg:hidden'}`}>
+          <span className={`flex min-w-0 flex-1 items-center gap-3 px-3 py-1.5 lg:py-[3px] ${resumen ? '' : 'max-lg:hidden'}`}>
             <span className="min-w-0 flex-1 text-[15px] leading-snug text-hueso/90">{resumen}</span>
             <TeclaPlegar abierto={abierto} />
           </span>
@@ -133,7 +138,7 @@ export default function BloquePlegable({
           {!accion && !editar && lugarAccion && <span aria-hidden className="hidden shrink-0 lg:block lg:w-[14rem]" />}
         </button>
         {(accion || editar) && (
-          <div className={`flex shrink-0 flex-wrap items-center gap-2 px-3 pb-3 max-lg:[&>*]:flex-1 lg:w-[14rem] lg:py-2 lg:pl-0
+          <div className={`flex shrink-0 flex-wrap items-center gap-2 px-3 pb-3 max-lg:[&>*]:flex-1 lg:w-[14rem] lg:py-[3px] lg:pl-0
                            lg:[&>*]:w-full ${
             !accion && !abierto ? 'max-lg:hidden' : ''}`}>
             {editar && (
