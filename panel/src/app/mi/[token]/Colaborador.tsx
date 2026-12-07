@@ -44,9 +44,13 @@ function Pestana({ href, elegida, children }: { href: string; elegida: boolean; 
   );
 }
 
-/** Cómo quedó ese día, por forma y no solo por color. */
+/**
+ * Cómo quedó ese día, por forma y no solo por color. **Dice *vino*, no
+ * *confirmado*** (2026-12-07): al lado de *○ Por cerrar* y de *por confirmar*
+ * (la plata del día) se leía al revés.
+ */
 function Estado({ e }: { e: Pick<Extra, 'estado'> }) {
-  const [icono, texto, clase] = e.estado === VINO.si ? ['✓', 'confirmado', 'border-verde-fuerte/60 bg-verde/10 text-verde-texto']
+  const [icono, texto, clase] = e.estado === VINO.si ? ['✓', 'vino', 'border-verde-fuerte/60 bg-verde/10 text-verde-texto']
     : e.estado === VINO.no ? ['✕', 'no vino', 'border-rojo-fuerte/60 bg-rojo/10 text-rojo-texto']
     : ['○', 'sin confirmar', 'border-ambar-fuerte/60 bg-ambar/10 text-ambar-texto'];
   return (

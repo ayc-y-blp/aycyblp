@@ -114,7 +114,7 @@ export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPaga
           <span className="text-hueso/80">
             <b className="text-ambar-texto">{enPesos(sinCerrar.monto)} por confirmar</b>
             {' '}en {sinCerrar.dias.length === 1 ? 'un día' : `${sinCerrar.dias.length} días`} que nadie cerró
-            {' '}({sinCerrar.dias.slice(0, 4).map((f) => enCorto(f)).join(', ')}{sinCerrar.dias.length > 4 ? '…' : ''}): no se paga hasta cerrarlo.
+            {' '}({sinCerrar.dias.slice(0, 4).map((f) => enCorto(f)).join(', ')}{sinCerrar.dias.length > 4 ? '…' : ''}): no se paga hasta {sinCerrar.dias.length === 1 ? 'cerrarlo' : 'cerrarlos'}.
           </span>
           <a href="/turnos" className="font-semibold text-oro hover:underline">Ir a Turnos →</a>
         </p>

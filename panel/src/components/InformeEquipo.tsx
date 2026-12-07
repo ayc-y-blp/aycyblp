@@ -528,7 +528,9 @@ function LineaPersona({
             </span>
             {faltaCuenta && <Pastilla tipo="falta">falta su cuenta</Pastilla>}
             {porCerrar && porCerrar.dias > 0 && (
-              <MarcaDia estado="porCerrar">
+              // En el celular la columna del nombre es angosta: la pastilla se
+              // dobla dentro de ella en vez de salirse de la tarjeta.
+              <MarcaDia estado="porCerrar" className="max-w-full !whitespace-normal">
                 {enPesos(porCerrar.monto)} por confirmar · {porCerrar.dias} {porCerrar.dias === 1 ? 'día' : 'días'} sin cerrar
               </MarcaDia>
             )}
