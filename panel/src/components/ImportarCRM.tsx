@@ -196,7 +196,7 @@ export default function ImportarCRM() {
               </p>
               {hecho.ganadas > 0 && (
                 <p className="mt-2 text-[15px] font-semibold text-ambar-texto">
-                  ⚠ Las ganadas ya están en el calendario, por pagar. Anota el anticipo de cada una en su
+                  ⚠ Las ganadas ya están en el calendario, sin pagar. Anota el anticipo de cada una en su
                   cotización, con su comprobante: hasta entonces el sitio sigue ofreciendo ese día a quien paga ahora.
                 </p>
               )}
@@ -312,9 +312,9 @@ export default function ImportarCRM() {
                       <p className="text-[15px] font-bold">Días que toman cupo</p>
                       <AyudaCorta titulo="Días que toman cupo">
                         Una cotización ganada en el CRM entra ganada acá: nace su reserva y ocupa su lugar en el día.
-                        Entra por pagar, porque el CRM no dice qué pagó cada cliente: el anticipo se anota en la
+                        Entra sin pagar, porque el CRM no dice qué pagó cada cliente: el anticipo se anota en la
                         cotización, con su comprobante, y ahí pasa a abonada. Las reservas del sitio viejo entran como
-                        anotadas a mano, pagadas o por pagar según el pedido. Si un día queda sobre su cupo, el panel lo
+                        anotadas a mano, pagadas o sin pagar según el pedido. Si un día queda sobre su cupo, el panel lo
                         muestra como sobrecupo y en la página del día se amplía. Un día que no estaba en el calendario se
                         abre privado: el sitio no lo ofrece; si quieres seguir vendiéndolo, pásalo a público desde el
                         calendario. Si una fecha o la gente no son las correctas, corrígelas en la planilla antes de importar.
@@ -338,7 +338,7 @@ export default function ImportarCRM() {
                     {vista.ganadas > 0 && (
                       // Es un aviso de estado, no una explicación: por eso va a la vista.
                       <p className="mt-2 border-t border-hueso/10 pt-2 text-[14px] font-semibold text-ambar-texto">
-                        ⚠ Las ganadas entran por pagar. Hasta anotar su anticipo en la cotización, el sitio sigue
+                        ⚠ Las ganadas entran sin pagar. Hasta anotar su anticipo en la cotización, el sitio sigue
                         ofreciendo ese día a quien paga ahora.
                       </p>
                     )}

@@ -1395,6 +1395,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   precio de lista con una línea *Pagando ahora −$15.000* antes de *Pagar
   ahora*. Solo en Reservas; lo que se cobra no cambia. PR #476. Ver
   `CLAUDE.md`, "El precio de lista en las filas de la reserva".
+- **Lo confirmado y lo por confirmar, etapa 2: el pago de las reservas**
+  (07-12-2026, eligió *Sin pagar* y la abonada en verde punteado): una reserva
+  que no pagó dice *Sin pagar* en todas partes (la pastilla, el ícono del día,
+  la caja de Fudo, el formulario); *por pagar* queda para lo que se le debe al
+  equipo. La abonada es verde punteado también en la pastilla, la caja de Fudo
+  y el formulario (era celeste), y el ícono copiado de la línea del día pasó a
+  la pieza compartida (`IconoPago`). El importador entiende *Sin pagar* y *Por
+  pagar*. Ninguna columna, permiso ni lectura. PR #477. Ver `panel/CLAUDE.md`,
+  "Lo confirmado y lo por confirmar: el pago de las reservas".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

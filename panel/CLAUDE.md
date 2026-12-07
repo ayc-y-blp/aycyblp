@@ -281,7 +281,7 @@ revisan antes de cada cambio en esta carpeta.
   | Quién gestiona una cotización o una reserva | `Gestiona` (*👤 Jorge*): se ve donde sea que se muestre una |
   | En las celdas de Turnos y Extras: las reservas (👤, `reservas`), el equipo del día y lo que cuesta en una pastilla (👥, dorado; el costo también arriba de la ventana del día), lo que falta (`alerta`) y las actividades y su costo en una pastilla (🎠, añil), cada dato en su renglón fijo | `Pastilla` tipo `reservas` / `equipo` / `alerta` / `extras`, dentro de `Renglon` (`CeldaMes.tsx`); el mes, `BandaMes` |
   | Lo que le falta a una ficha para poder pagarle: *falta su cuenta*, *falta su factura* | `Pastilla` tipo `falta`: un aviso fino, nunca con forma de botón (Informe, Vendedores, Equipo y Extras) |
-  | Cómo va el pago de una reserva | `PastillaPago`; la pastilla sola, para ponerla en una línea de texto, `EstadoDelPago` (la bandeja de lo que revisa pagos) |
+  | Cómo va el pago de una reserva: ✓ Pagada (verde) · ½ Abonada (**verde punteado**) · ○ Sin pagar (ámbar) · 🤝 Canje · ✕ ya no viene | `PastillaPago`; la pastilla sola, para ponerla en una línea de texto, `EstadoDelPago` (la bandeja de lo que revisa pagos); el ícono redondo de la línea del día, `IconoPago`. La cuenta, `comoVaElPago()`; los colores, `CLASE_PAGO` (`lib/pagos.ts`), que usa también la caja de Fudo |
   | Lo de la cuenta y lo de todos | `BotonMias` / `BotonTodos` |
   | Lo que hay que trabajar en una pantalla: un botón plegable con su número | `BotonPendientes` (*🔔 Pendientes N*): Reservas y Cotizaciones; en *Mi panel*, los accesos a cada uno |
   | A quién falta pagarle y lo que revisa el encargado de pagos, en casilleros | `CasillerosPagos`, con `porPagarDe()` de `lib/porPagar.ts` |
@@ -382,6 +382,47 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Lo confirmado y lo por confirmar: el pago de las reservas (2026-12-07)
+
+La etapa 2 de lo que pidió el cliente (*"claridad y coherencia entre lo que se
+ingresó / lo que se confirmó / lo que se pagó / lo que falta a pagar siempre,
+en cada vista del panel independiente con qué rol se revisa"*). Eligió, con
+alternativas, **una sola palabra para la reserva que no pagó** y que **la
+abonada sea verde punteado en todas partes** (la recomendación era celeste;
+eligió el verde punteado del calendario).
+
+- **Una reserva que no pagó dice *Sin pagar*** (`PAGO_PALABRA`, `COMO_VIENE`):
+  la pastilla, el ícono de la línea del día (al pasar el mouse), los títulos de
+  la caja de Fudo (*Sin pagar · cobra el precio sin descuento*), el botón del
+  formulario, la lista de cambios de un día cerrado y la ventana del
+  importador. Hasta ese día era *Por pagar* ahí y *sin pagar* en los azulejos,
+  el filtro, la barra del calendario y la bandeja del sobrecupo.
+- **Las palabras, una por cosa**: ***sin pagar***, la reserva que no ha puesto
+  plata; ***por cobrar***, lo que falta que entre de un cliente; ***por
+  pagar***, lo que el negocio le debe a su gente (el filtro del Informe, los
+  casilleros de pagos), que no cambió.
+- **La abonada, verde punteado** (`CLASE_PAGO.abonada`): la pastilla, el ícono
+  de la línea del día, la caja *En Fudo* (tono `abonada`, antes `cielo`) y su
+  círculo en la Recepción, y el botón *Abonada* del formulario. La barra del
+  calendario y los azulejos del día ya eran así. Se distingue de la pagada por
+  el ½ y por el borde punteado, no solo por el color.
+- **Una pieza en vez de dos**: la línea cerrada de la página del día tenía su
+  propia copia del ícono (`iconoPago`), que decía la abonada en celeste. Ahora
+  usa `IconoPago` de `PastillaPago`, con la misma cuenta que la pastilla
+  (`comoVaElPago()`), así una reserva que se cayó dice *Se cayó* también al
+  pasar el mouse.
+- **El importador entiende las dos**: *Sin pagar* y *Por pagar* (los Excel que
+  ya se armaron la traen) en la pestaña `Importar reservas`.
+- **La pastilla cabe en su recuadro**: en el celular, *½ Abonada · $150.000*
+  no cabía en el azulejo del pago de la reserva abierta y se cortaba por la
+  derecha (ya pasaba antes). Ahora el monto baja a un segundo renglón dentro de
+  la pastilla.
+- **En la planilla no cambia nada**: se guarda el código de Shopify
+  (`pending`), como siempre.
+- **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: el `?` de la
+  Recepción, `pagoShopify`, `pagosReserva` y la ventana del importador; las
+  fotos de la ayuda de la Recepción y del día.
+
 ## Lo confirmado y lo por confirmar: los días cerrados (2026-12-07)
 
 Lo pidió el cliente después de la regla del cierre: *"es importante este paso
@@ -446,10 +487,10 @@ cerrar va aparte, por confirmar**, y **un día que no abre dice *No abre***.
   personal también (ninguna lectura más). **Permisos y columnas**: nada.
   **Ayuda**: el `?` del Informe, el de *Mi panel* y *Días por cerrar*.
 - **Lo que queda para las etapas siguientes** (de la revisión de ese día):
-  unificar *sin pagar / por pagar* y el color de *abonada*, que *anotado sin
-  revisar* se vea fuera de pagos, las piezas copiadas (`iconoPago`,
-  `EstadoPago` de `ResumenVendedor`) y que una tarifa por confirmar se vea
-  fuera de pagos.
+  ~~unificar *sin pagar / por pagar* y el color de *abonada*~~ y ~~el
+  `iconoPago` copiado~~ (etapa 2, abajo); que *anotado sin revisar* se vea
+  fuera de pagos, `EstadoPago` de `ResumenVendedor` y que una tarifa por
+  confirmar se vea fuera de pagos.
 
 ## Reservas también muestra los días de preparación (2026-12-07)
 

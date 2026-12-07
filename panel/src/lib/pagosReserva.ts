@@ -10,7 +10,7 @@
  *
  * Una reserva a mano guarda sus pagos en la pestaña `Cobros`, con su `ID
  * Reserva` (`COL_COBROS.reserva`), igual que los de una cotización. Su estado
- * —*Pagada*, *Abonada* con lo pagado, *Por pagar*— sale de sumarlos
+ * —*Pagada*, *Abonada* con lo pagado, *Sin pagar*— sale de sumarlos
  * (`actualizarPagoDeReservaAMano()` en `datos.ts`).
  *
  * Puro: sin `googleapis`, para probarlo sin red.

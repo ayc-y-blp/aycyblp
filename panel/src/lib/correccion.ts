@@ -152,7 +152,7 @@ export type ReservaEnCorreccion = {
 const quienDe = (r: { nombre: string }) => r.nombre.trim() || 'sin nombre';
 const montoEnPalabras = (n: number | null | undefined) => (n ? pesos(n) : 'sin monto');
 const gente = (n: number) => `${n} ${n === 1 ? 'persona' : 'personas'}`;
-/** *4 personas · 2 × Tradiciones + 2 × Niños · $126.000 · Por pagar*. */
+/** *4 personas · 2 × Tradiciones + 2 × Niños · $126.000 · Sin pagar*. */
 const reservaEnPalabras = (r: ReservaEnCorreccion) => [
   gente(r.personas), r.menu.trim(), r.monto ? pesos(r.monto) : '', pagoEnEspanol(r.estadoPago)
 ].filter(Boolean).join(' · ');

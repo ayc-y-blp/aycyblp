@@ -126,8 +126,8 @@ const ESCENAS = {
     puntos: [texto(/días por cerrar/), boton(/11 de noviembre · /), boton(/Mes siguiente/)] },
   'enc-cerrar': { rol: 'encargado', ruta: '/turnos', pasos: [clic(boton(/11 de noviembre · /))], alto: 900,
     puntos: [enVentana(/Trabajadores/), enVentana(/^\W*Vino$/), enVentana(/Agregar/)] },
-  'enc-recepcion': { rol: 'encargado', ruta: '/recepcion', pasos: [clic(filaRecepcion(0))], foco: texto(/Por pagar · cobra/),
-    puntos: [texto(/Por pagar · cobra/), boton(/Llegó/), boton(/Avisar al jefe/)] },
+  'enc-recepcion': { rol: 'encargado', ruta: '/recepcion', pasos: [clic(filaRecepcion(0))], foco: texto(/Sin pagar · cobra/),
+    puntos: [texto(/Sin pagar · cobra/), boton(/Llegó/), boton(/Avisar al jefe/)] },
 
   'ope-dia': { rol: 'gerente', ruta: '/dia/2026-11-12', alto: 1250, foco: focoDia, pasos: [abrirEquipo],
     puntos: puntosDia },

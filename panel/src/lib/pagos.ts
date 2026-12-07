@@ -20,11 +20,22 @@
  */
 import { ESTADO_PAGO } from './columnas.ts';
 
-/** La palabra que se muestra, una sola por estado. */
+/**
+ * La palabra que se muestra, una sola por estado.
+ *
+ * **Una reserva que no pagó dice *Sin pagar*** (2026-12-07, lo pidió el
+ * cliente: *"claridad y coherencia entre lo que se ingresó / lo que se
+ * confirmó / lo que se pagó / lo que falta a pagar siempre, en cada vista"*).
+ * Hasta ese día la misma reserva era *Por pagar* en la pastilla, en la caja de
+ * Fudo y en el formulario, y *sin pagar* en los azulejos, el filtro y el
+ * calendario. **Por pagar** queda solo para lo que el negocio le debe a su
+ * gente (el Informe, los casilleros de pagos); **por cobrar**, para lo que
+ * falta que entre de un cliente.
+ */
 export const PAGO_PALABRA: Record<string, string> = {
   [ESTADO_PAGO.pagado]: 'Pagada',
   [ESTADO_PAGO.abonado]: 'Abonada',
-  [ESTADO_PAGO.pendiente]: 'Por pagar',
+  [ESTADO_PAGO.pendiente]: 'Sin pagar',
   [ESTADO_PAGO.reembolsado]: 'Reembolsada',
   [ESTADO_PAGO.anulado]: 'Anulada',
   [ESTADO_PAGO.cancelado]: 'Cancelada'
@@ -70,13 +81,30 @@ export const ESTADOS_QUE_VIENEN: string[] = [
  */
 export const COMO_VIENE = [
   { estado: ESTADO_PAGO.pagado, icono: '✓', palabra: 'Pagada', glosa: 'ya pagó todo', tono: 'verde' },
-  { estado: ESTADO_PAGO.abonado, icono: '½', palabra: 'Abonada', glosa: 'pagó una parte', tono: 'cielo' },
-  { estado: ESTADO_PAGO.pendiente, icono: '○', palabra: 'Por pagar', glosa: 'paga cuando llegue', tono: 'ambar' }
+  { estado: ESTADO_PAGO.abonado, icono: '½', palabra: 'Abonada', glosa: 'pagó una parte', tono: 'abonada' },
+  { estado: ESTADO_PAGO.pendiente, icono: '○', palabra: 'Sin pagar', glosa: 'paga cuando llegue', tono: 'ambar' }
 ] as const;
 
 /**
+ * **El color de cada estado del pago, en un solo lugar** (2026-12-07): verde
+ * la pagada, **verde punteado la abonada** —pagó, pero no todo; lo eligió el
+ * cliente, igual que la barra del calendario y los azulejos del día, que ya
+ * eran así—, ámbar la que no pagó, morado el canje y rojo la que ya no viene.
+ * Lo usan la pastilla (`EstadoDelPago`), el ícono de la línea del día
+ * (`IconoPago`) y la caja de Fudo. Hasta ese día la abonada era celeste en la
+ * pastilla y en Fudo, y verde punteado en el calendario.
+ */
+export const CLASE_PAGO = {
+  pagada: 'border-verde-fuerte/60 bg-verde/10 text-verde-texto',
+  abonada: 'border-dashed border-verde-fuerte/70 bg-verde/5 text-verde-texto',
+  sinPagar: 'border-ambar-fuerte/60 bg-ambar/10 text-ambar-texto',
+  canje: 'border-morado-fuerte/60 bg-morado/10 text-morado-texto',
+  yaNoViene: 'border-rojo-fuerte/60 bg-rojo/10 text-rojo-texto'
+} as const;
+
+/**
  * El estado del pago que dicen los cobros de una cotización: todo cubierto
- * es *Pagada*, algo es *Abonada* —con lo que entró—, nada es *Por pagar*.
+ * es *Pagada*, algo es *Abonada* —con lo que entró—, nada es *Sin pagar*.
  * Sin total no hay qué dar por pagado.
  */
 export function pagoPorCobros(total: number, pagado: number): { estado: string; abonado: number | null } {
@@ -93,13 +121,13 @@ export function liberaCupo(estado: string | null | undefined): boolean {
   return ESTADOS_QUE_LIBERAN.includes(String(estado || '').trim().toLowerCase());
 }
 
-/** `pending` -> "Por pagar". Lo que no conozca, lo devuelve tal cual. */
+/** `pending` -> "Sin pagar". Lo que no conozca, lo devuelve tal cual. */
 export function pagoEnEspanol(estado: string | null | undefined): string {
   const e = String(estado || '').trim();
   return PAGO_PALABRA[e.toLowerCase()] || e;
 }
 
-/** "Por pagar — paga cuando llegue", para las opciones del formulario. */
+/** "Sin pagar — paga cuando llegue", para las opciones del formulario. */
 export function pagoConGlosa(estado: string): string {
   const glosa = PAGO_GLOSA[estado];
   return glosa ? `${pagoEnEspanol(estado)} — ${glosa}` : pagoEnEspanol(estado);

@@ -36,7 +36,7 @@ import ReservaForm from './ReservaForm';
 import Dialogo from './Dialogo';
 import { PieCorreccion } from './Correccion';
 import { cambioDeBorrarReserva, cambioDeAsistencia, textoDeCambios } from '@/lib/correccion';
-import PastillaPago from './PastillaPago';
+import PastillaPago, { IconoPago } from './PastillaPago';
 import Azulejo from './Azulejo';
 import FudoDelDia from './FudoDelDia';
 import BloquePlegable, { EnUnaLinea, Pendiente, TeclaPlegar } from './BloquePlegable';
@@ -126,16 +126,9 @@ function lineasDeMenu(menu: string): string[] {
   return partes.length ? partes : ['—'];
 }
 
-/** En la línea cerrada, el pago va como un ícono: ✓ pagada · ½ abonada · ○ por pagar · ✕ ya no viene. */
-function iconoPago(r: Reserva): { icono: string; palabra: string; clase: string } {
-  const e = String(r.estadoPago || '').trim().toLowerCase();
-  if (!ocupaLugar(r)) return { icono: '✕', palabra: 'Ya no viene', clase: 'border-rojo-fuerte/60 bg-rojo/10 text-rojo-texto' };
-  // Canje (2026-11-28, `esCanje()`): pagada sin monto, con su propia marca.
-  if (esCanje(r)) return { icono: '🤝', palabra: 'Canje', clase: 'border-morado-fuerte/60 bg-morado/10 text-morado-texto' };
-  if (e === ESTADO_PAGO.pagado) return { icono: '✓', palabra: 'Pagada', clase: 'border-verde-fuerte/60 bg-verde/10 text-verde-texto' };
-  if (e === ESTADO_PAGO.abonado) return { icono: '½', palabra: 'Abonada', clase: 'border-cielo-fuerte/60 bg-cielo/10 text-cielo-texto' };
-  return { icono: '○', palabra: 'Por pagar', clase: 'border-ambar-fuerte/60 bg-ambar/10 text-ambar-texto' };
-}
+/* En la línea cerrada, el pago va como un ícono: `IconoPago` (`PastillaPago`),
+   la misma cuenta y el mismo color de la pastilla (2026-12-07; hasta ese día
+   había una copia acá que decía la abonada en celeste). */
 
 /** Una reserva de cotización no repite "De la cotización N° …": ya lo dice su línea. */
 function sinNotaDeCotizacion(r: Reserva, deCot: boolean): Reserva {
@@ -867,7 +860,6 @@ export default function DayView(
     const folio = origen.folio[r.id] || (deCotizacion ? folioDe(deCotizacion) : '');
     const abierta = reservaAbierta === r.id;
     const libera = !ocupaLugar(r);
-    const pago = iconoPago(r);
     const aviso = (r.avisoRecepcion ?? '').trim();
     // La mesa se elige en la línea: no a una que se cayó ni a una que no vino.
     const mesaFila = mesaEnLinea && !libera && r.asistencia !== ASISTENCIA.noVino;
@@ -973,9 +965,7 @@ export default function DayView(
           </span>
           <span className="contents lg:hidden">{marcasLinea}</span>
           {!mesaEnLinea && <PastillaMesa mesa={r.numeroMesa} />}
-          <span title={pago.palabra} aria-label={pago.palabra}
-            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2
-                        text-[14px] font-bold ${pago.clase}`}>{pago.icono}</span>
+          <IconoPago r={r} />
           <span className="w-[4.5rem] shrink-0 text-right text-[18px] font-bold tabular-nums">
             {personasEnLaMesa(r)}
             <span className="ml-1 text-[13px] font-normal text-hueso/65">pers.</span>
