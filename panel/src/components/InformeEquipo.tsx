@@ -51,7 +51,7 @@ import { enPesos } from '@/lib/ocupacion';
 import { normalizar } from '@/lib/columnas';
 import { mesEnPalabras, rangoEnPalabras, enPalabras, enCorto, sumarDias, sumarMeses, semanaDe, hoy } from '@/lib/fechas';
 import { aCSV } from '@/lib/csv';
-import { totalAjustes, motivosDe, diasQueNoSuman, diasParaAjustar, pagoDelTurno, type TipoAjuste } from '@/lib/equipo';
+import { totalAjustes, motivosDe, diasQueNoSuman, diasParaAjustar, pagoDelTurno, VINO, type TipoAjuste } from '@/lib/equipo';
 import { bancoVacio, sePuedeTransferir, titularDe,
          type Banco } from '@/lib/banco';
 import { aTransferirDe, desglosePago, CONCEPTO, pideBoleta, pagosEnPeriodo,
@@ -362,7 +362,7 @@ function LineaPersona({
    * por confirmar"*): no está en lo que se transfiere; se ve al lado, con la
    * marca *Por cerrar*, y entra cuando el día se cierra.
    */
-  porCerrar?: { monto: number; dias: number };
+  porCerrar?: { monto: number; dias: number; fechas?: string[] };
 }) {
   const pendientes = partes.filter((o) => o.parte.falta > 0);
   /** Hay algo que transferirle y no hay a dónde: se dice con la pastilla *falta su cuenta*. */
@@ -391,6 +391,30 @@ function LineaPersona({
     const id = requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
     return () => cancelAnimationFrame(id);
   }, [abierta]);
+  /**
+   * **Lo de días sin cerrar** (2026-12-07): vino, pero nadie cerró el día; se
+   * paga cuando se cierre. Cada botón lleva a su día. Va en la columna de los
+   * pagos: es lo que todavía no se paga, y ahí sobra espacio.
+   */
+  const bloquePorCerrar = porCerrar && porCerrar.dias > 0 ? (
+                  <div className="rounded-xl border-2 border-ambar-fuerte/60 bg-ambar/[0.07] p-3
+                                  lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-x-3 lg:px-3 lg:py-2" data-por-confirmar>
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-bold text-ambar-texto lg:text-[14px]">
+                      <MarcaDia estado="porCerrar" className="max-w-full !whitespace-normal">{enPesos(porCerrar.monto)} por confirmar</MarcaDia>
+                      {porCerrar.dias} {porCerrar.dias === 1 ? 'día' : 'días'} sin cerrar
+                    </p>
+                    {(porCerrar.fechas ?? []).length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:justify-end">
+                        {(porCerrar.fechas ?? []).map((f) => (
+                          <a key={f} href={`${marcarEn}?dia=${f}`}
+                            className="tecla boton min-h-[40px] border-2 border-ambar/60 font-semibold lg:whitespace-nowrap">
+                            Cerrar el {enCorto(f)} →
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+  ) : null;
   const estadoPill = (e: EstadoPago, falta: number) => (
     <span className={`whitespace-nowrap rounded-full border-2 px-2 py-0.5 text-[13px] font-bold ${
       e === 'pagado' ? 'border-verde/60 text-verde-texto'
@@ -686,8 +710,10 @@ function LineaPersona({
               <div className="space-y-3 lg:space-y-2">
                 {fuera.sinMarcar.length > 0 && (
                   // En el computador, el botón al lado del texto: una fila menos.
+                  // El texto con un ancho mínimo (2026-12-07): con cinco botones
+                  // al lado quedaba de una palabra por renglón.
                   <div className="rounded-xl border-2 border-ambar/60 bg-ambar/[0.07] p-3
-                                  lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-x-3 lg:px-3 lg:py-2">
+                                  lg:grid lg:grid-cols-[minmax(9.5rem,1fr)_auto] lg:items-center lg:gap-x-3 lg:px-3 lg:py-2">
                     <p className="text-[15px] font-bold text-ambar-texto lg:text-[14px]">
                       ○ Todavía no suma: {fuera.sinMarcar.length} {fuera.sinMarcar.length === 1 ? 'día' : 'días'} {palabraSinMarcar}
                     </p>
@@ -848,6 +874,7 @@ function LineaPersona({
             </div>
           ))}
           </div>
+          {bloquePorCerrar}
 
           {/* **Con todo pagado esta tarjeta no tenía ningún botón**, que es
               justo el caso en que alguien necesita volver: el cliente apretó
@@ -1182,6 +1209,16 @@ export default function InformeEquipo() {
   /** Lo de días sin cerrar: aparte, por confirmar (2026-12-07). */
   const porCerrarEquipo = lineas.reduce((s, l) => s + (l.porConfirmar ?? 0), 0);
   const porCerrarExtras = lineasExtras.reduce((s, l) => s + (l.porConfirmar ?? 0), 0);
+  /** Qué días tiene cada persona por cerrar en el periodo, para ir a cerrarlos. */
+  const fechasPorCerrar = useMemo(() => {
+    const m = new Map<string, Set<string>>();
+    const sumar = (nombre: string, f: string) => {
+      const k = normalizar(nombre); if (!m.has(k)) m.set(k, new Set()); m.get(k)!.add(f);
+    };
+    for (const t of turnos ?? []) if (!t.suelto && t.asistencia === VINO.si && t.fecha >= desde && t.fecha <= hasta && !cerrado(t.fecha)) sumar(t.trabajador, t.fecha);
+    for (const e of extras) if (e.estado === VINO.si && e.fecha >= desde && e.fecha <= hasta && !cerrado(e.fecha)) sumar(e.colaborador, e.fecha);
+    return (nombre: string) => [...(m.get(normalizar(nombre)) ?? [])].sort();
+  }, [turnos, extras, desde, hasta, cerrado]);
   const sinConfirmar = lineasExtras.reduce((s, l) => s + l.sinConfirmar, 0);
   const cuentaDe = (nombre: string): Banco =>
     cuentas[normalizar(nombre)] ?? bancoVacio();
@@ -2098,7 +2135,7 @@ export default function InformeEquipo() {
                       cuentan={l.dias}
                       fuera={fueraEquipo.get(normalizar(l.trabajador)) ?? SIN_FUERA}
                       marcarEn="/turnos" palabraSinMarcar="sin marcar"
-                      porCerrar={{ monto: l.porConfirmar ?? 0, dias: l.diasPorConfirmar ?? 0 }}
+                      porCerrar={{ monto: l.porConfirmar ?? 0, dias: l.diasPorConfirmar ?? 0, fechas: fechasPorCerrar(l.trabajador) }}
                       nota={esContratado(l.modalidad)
                         ? (l.contrato ? 'Contratado: su sueldo de contrato entra a fin de mes, más sus horas extra y ajustes. Va en su liquidación.'
                           : 'Contratado: sus jornadas van en su sueldo; acá suman solo horas extra y ajustes. Su sueldo de contrato se escribe en su ficha de Equipo.')
@@ -2192,7 +2229,7 @@ export default function InformeEquipo() {
                       cuentan={l.dias}
                       fuera={fueraExtras.get(normalizar(l.colaborador)) ?? SIN_FUERA}
                       marcarEn="/extras" palabraSinMarcar="sin confirmar"
-                      porCerrar={{ monto: l.porConfirmar ?? 0, dias: l.diasPorConfirmar ?? 0 }}
+                      porCerrar={{ monto: l.porConfirmar ?? 0, dias: l.diasPorConfirmar ?? 0, fechas: fechasPorCerrar(l.colaborador) }}
                       aTransferir={pago.aTransferir} estado={pago.estado}
                       partes={partesDe(l.colaborador, l.total, 0, true)}
                       datos={[

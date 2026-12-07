@@ -410,7 +410,10 @@ cerrar va aparte, por confirmar**, y **un día que no abre dice *No abre***.
   con texto propio, el mismo ícono y forma (*○ $45.000 por confirmar*).
 - **Dónde se ve**:
   - **Informe**: en la línea de cada persona, *○ $X por confirmar · N días sin
-    cerrar*, bajo el nombre (no cambia el ancho de la fila); quien solo tiene
+    cerrar*, bajo el nombre (no cambia el ancho de la fila; en el celular se
+    dobla); abierta, el mismo bloque con ***Cerrar el dom 8 nov →*** por cada
+    día, en la columna de los pagos (ahí sobraba espacio: la tarjeta de Luis
+    del ejemplo mide 587px a 1280×650); quien solo tiene
     eso va en el grupo *○ Falta marcar si vino o cerrar el día*; el pie de
     cada sección suma *○ $X por confirmar*, y *Costo del periodo* lo dice
     aparte. La boleta cuenta los días cerrados.
@@ -433,6 +436,10 @@ cerrar va aparte, por confirmar**, y **un día que no abre dice *No abre***.
   estado sigue siendo `Cerrada`.
 - **Si no se pueden leer los cierres**, el link personal muestra todo por
   confirmar: nunca se promete como confirmado algo que no se sabe.
+- **De paso**: en la tarjeta abierta del Informe, *○ Todavía no suma: N días
+  sin marcar* tiene un ancho mínimo; con cinco botones al lado quedaba de una
+  palabra por renglón. En el link del colaborador un día que vino dice *✓ vino*
+  y no *confirmado*.
 - **Lo que cambia para el cliente**: un día pasado que nadie cerró **deja de
   contar como por pagar** hasta que se cierre (se le avisó antes de hacerlo).
 - **Lecturas de Google**: `/api/informe` suma `Cierres` a su tanda y el link
