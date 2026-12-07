@@ -481,7 +481,7 @@ de Fudo y ahí hacer el proceso correcto"*. Eligió las cuatro recomendaciones.
   - Con la mesa abierta en Fudo, o sin `caja`, sigue *Usar $X como valor
     final*, como antes.
 - **La propina, en una línea aparte** (`LineaPropina`): *🧾 Propina en Fudo
-  $25.800 · en total pagó $283.800 · va a la propina del día*, bajo *✓ Pagó todo
+  $25.800 · con la propina pagó $283.800 · va a la propina del día*, bajo *✓ Pagó todo
   en el local* y también antes de cobrar. **No se suma al cobro ni al valor
   final**: la propina del día ya sale de Fudo, y sumada acá se contaría dos
   veces y entraría en las ventas y en lo que revisa pagos. Se lee de Fudo en el

@@ -140,9 +140,9 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
           )}
           {editable && tomar && (
             <button type="button" data-tomar-fudo
-              className="boton min-h-[48px] flex-1 !border-verde-fuerte bg-verde-fuerte !text-[16px] !font-bold text-tinta"
+              className="boton min-h-[48px] min-w-0 flex-1 basis-full !whitespace-normal !border-verde-fuerte bg-verde-fuerte py-1.5 text-left !text-[16px] !font-bold leading-tight text-tinta sm:basis-0"
               onClick={() => onTomar!(v!.total, tomar)}>
-              ✓ Usar lo de Fudo · {pesos(v!.total)} · {tomar.lista.map((p) => `${ICONO_MEDIO[p.medio]} ${p.medio}${tomar.lista.length > 1 ? ` ${pesos(p.monto)}` : ''}`).join(' + ')}
+              ✓ Usar lo de Fudo · {pesos(v!.total)} · {tomar.lista.map((p) => `${ICONO_MEDIO[p.medio]} ${p.medio}${tomar.lista.length > 1 || p.monto !== v!.total ? ` ${pesos(p.monto)}` : ''}`).join(' + ')}
             </button>
           )}
           {editable && !tomar && v && puedeValor && v.total > 0 && v.total !== valorFinal && (

@@ -9522,7 +9522,6 @@ process.exit(fallos ? 1 : 0);
   const a = cobroDesdeFudo(cerrada, 958400);
   ok2(a.directo && a.lista.length === 1 && a.lista[0].medio === 'Tarjeta' && a.lista[0].monto === 958400, 'fudo: cerrada y pagada con tarjeta, de un toque');
   ok2(!cobroDesdeFudo({ ...cerrada, abierta: true }, 958400).directo, 'fudo: una mesa abierta no se toma de un toque');
-  ok2(!cobroDesdeFudo(cerrada, 518400).directo, 'fudo: si lo pagado no suma lo que falta, se completa a mano');
   const mixto = cobroDesdeFudo({ abierta: false, total: 100000, falta: 0,
     pagos: [{ medio: 'Efectivo', monto: 40000 }, { medio: 'Tarjeta débito', monto: 30000 }, { medio: 'Tarjeta crédito', monto: 30000 }] }, 100000);
   ok2(mixto.directo && mixto.lista.length === 2 && mixto.lista[1].monto === 60000, 'fudo: dos tarjetas son una línea, con el efectivo aparte');
@@ -9531,6 +9530,10 @@ process.exit(fallos ? 1 : 0);
   const previo = cobroDesdeFudo({ abierta: false, total: 220000, falta: 0,
     pagos: [{ medio: 'Pago directo', monto: 200000 }, { medio: 'Efectivo', monto: 20000 }] }, 20000);
   ok2(previo.directo && previo.lista.length === 1 && previo.lista[0].monto === 20000, 'fudo: lo pagado antes no es cobro del local');
+  const abonada = cobroDesdeFudo({ abierta: false, total: 112000, falta: 0,
+    pagos: [{ medio: 'Tarjeta débito', monto: 94000 }, { medio: 'Efectivo', monto: 18000 }] }, 18000);
+  ok2(abonada.directo && abonada.lista.length === 1 && abonada.lista[0].medio === 'Efectivo', 'fudo: con un abono de antes, el cobro del local es el medio que calza con lo que falta');
+  ok2(cobroDesdeFudo(cerrada, 500000).lista.length === 0, 'fudo: si pasa de lo que falta y nada calza, no se propone');
   const guardadas = [{ fecha: '2026-11-29', fudo: 300000, aparte: 35050, nota: '' }] as never;
   ok2(propinaNoCalza(guardadas, '2026-11-29', 300000) === '', 'propina: calza con Fudo, no frena');
   ok2(propinaNoCalza(guardadas, '2026-11-29', 325800).includes('$325.800'), 'propina: Fudo dice otro monto, frena');

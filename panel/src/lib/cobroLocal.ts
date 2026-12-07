@@ -211,7 +211,15 @@ export function cobroDesdeFudo(venta: { abierta: boolean; total: number; falta: 
     const monto = Math.round(Number(p.monto) || 0);
     if (m && monto > 0) porMedio.set(m, (porMedio.get(m) ?? 0) + monto);
   }
-  const lista = MEDIOS_LOCAL.filter((m) => porMedio.has(m)).map((m) => ({ medio: m, monto: porMedio.get(m)! }));
+  let lista = MEDIOS_LOCAL.filter((m) => porMedio.has(m)).map((m) => ({ medio: m, monto: porMedio.get(m)! }));
+  // **Fudo trae toda la cuenta, también lo que se pagó antes** (en línea, un
+  // abono), anotado allá con algún medio. Si lo de Fudo pasa de lo que falta
+  // y un solo medio es justo lo que falta, ese es el cobro del local; si no
+  // se puede saber, no se propone nada y se elige a mano.
+  if (sumaCobro(lista) > falta) {
+    const justo = lista.filter((p) => p.monto === falta);
+    lista = justo.length === 1 ? justo : [];
+  }
   const suma = sumaCobro(lista);
   const directo = !venta.abierta && venta.falta === 0 && falta > 0 && suma === falta && !llevaTransferencia(lista);
   return { lista, directo };

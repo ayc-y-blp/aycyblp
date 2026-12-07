@@ -254,7 +254,7 @@ function CobroMesa({ r, editable, revisado, onGuardado, onCobrando, inicio, prop
 function LineaPropina({ propina, cobrado }: { propina: number; cobrado: number }) {
   return (
     <p data-propina-mesa className="mt-0.5 text-[14px] font-semibold text-morado-texto">
-      🧾 Propina en Fudo {pesosCL(propina)} · en total pagó {pesosCL(cobrado + propina)}
+      🧾 Propina en Fudo {pesosCL(propina)} · con la propina pagó {pesosCL(cobrado + propina)}
       <span className="font-normal text-hueso/65"> · va a la propina del día</span>
     </p>
   );
