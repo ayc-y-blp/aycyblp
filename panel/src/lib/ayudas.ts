@@ -1046,7 +1046,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
   diasPorCerrar: {
     titulo: 'Días por cerrar',
     texto: [
-      'Un día cerrado es uno donde alguien ya confirmó quién vino, anotó la propina y revisó los montos.',
+      'Un día cerrado es uno donde alguien ya confirmó quién vino, cerró la propina y revisó los montos.',
+      'Para cerrarlo no puede quedar nada sin resolver: el equipo y las actividades extras marcados, cada reserva con Llegó o No vino, las mesas con su valor final y lo cobrado, y la propina cerrada. Al apretar Cerrar el día, la ventana dice qué falta y dónde se arregla.',
       'Mientras no se cierre, el informe de ese periodo está incompleto.',
       'Después de cerrarlo se puede corregir —el encargado de turno, el de operaciones, quien hace los pagos o la gerencia—: el panel muestra la lista de lo que cambia, se confirma con una casilla y queda en la bitácora.'
     ]

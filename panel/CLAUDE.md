@@ -438,6 +438,11 @@ descuento, eso no"*.
   equipo después **deja la marca si el total no cambió y la borra si cambió**
   (`guardarPropinaDelDia()`).
 - **Corregir un día ya cerrado no cambia**: no pasa por esta lista.
+- **Turnos no dice *listo para cerrar***: la celda de un día pasado sin cerrar
+  dice *N por marcar*, *N extras por confirmar*, ***propina sin cerrar*** o
+  ***revisa y cierra*** (las reservas, las mesas y los cobros no se ven desde
+  ahí), y el aviso de arriba nombra *propina sin cerrar* en ámbar. Así la celda
+  no dice *listo* mientras la ventana dice *Falta resolver*.
 - **Lecturas de Google**: cerrar el día, la tanda de arriba (antes leía Turnos y
   Actividades); abrir *¿Cerrar el día?*, una tanda más; cerrar la propina, una
   tanda. **Permisos**: ninguno nuevo. **Ayuda**: el `?` de Turnos,

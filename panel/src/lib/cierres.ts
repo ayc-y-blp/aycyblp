@@ -74,15 +74,11 @@ export const cierreDe = (cierres: Cierre[], fecha: Fecha) =>
 /**
  * Lo que falta para poder cerrar un día.
  *
- * **Lo único que bloquea es la asistencia sin marcar**, porque es lo que
- * decide si una jornada se paga o no: un turno sin marcar no suma nada, así
- * que cerrar con turnos a medias sería cerrar con el total mal.
- *
- * La propina y las actividades extras **se avisan pero no bloquean**. Un
- * día sin propina existe —no todos los días dejan—, y una actividad sin
- * confirmar es plata de otro bolsillo que se arregla en su propia página.
- * Bloquear por ellas obligaría a inventar un cero para poder cerrar, y un
- * cero inventado es peor que un aviso.
+ * Solo mira el equipo y las actividades extras. **Lo que de verdad frena el
+ * cierre desde el 2026-12-07 está en `pendientesParaCerrar()`
+ * (`lib/cierreDelDia.ts`)**: también las reservas sin marcar, las mesas sin
+ * valor final o con algo por cobrar, las extras sin confirmar y la propina
+ * sin cerrar (*🔒 Cerrar la propina*, también en $0).
  */
 export function faltaParaCerrar(
   turnos: Turno[], extras: Extra[], fecha: Fecha
