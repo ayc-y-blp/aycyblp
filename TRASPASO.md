@@ -1383,6 +1383,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   jornada normal. Ninguna columna, permiso ni lectura. PR #474. Ver
   `panel/CLAUDE.md`, "Cerrar la mesa con lo de Fudo, en un toque" y "La jornada
   sigue al estado del día".
+- **Reservas también muestra los días de preparación** (07-12-2026, lo pidió
+  el cliente, urgente: *"no está el día vie 11"*): un día con equipo asignado y
+  sin abrir sale en el calendario de Reservas como *🟤 preparación*, con su
+  equipo. Turnos y Extras no cambian. Ninguna llamada más a Google, ningún
+  permiso ni columna. PR #475. Ver `panel/CLAUDE.md`, "Reservas también muestra
+  los días de preparación".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

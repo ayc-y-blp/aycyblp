@@ -279,7 +279,7 @@ export default function TarjetaDia({
                 de más cambia el alto de la tarjeta — o sea que los días de
                 una misma semana dejaban de medir lo mismo según su estado.
                 Acá el aire ya estaba. */}
-            <PuntoDia d={d} enLinea />
+            <PuntoDia d={d} preparacion={!!d.preparacion} enLinea />
           </div>
 
           {sinConfigurar(d) ? (
@@ -301,7 +301,9 @@ export default function TarjetaDia({
                   vendedor no abre ni cierra días: mandarlo a apretar
                   *Editar* sería mandarlo a buscar algo que no existe. */}
               <p className="mt-3 text-[13px] leading-snug text-hueso/70">
-                {conDias
+                {d.preparacion
+                  ? <>Día de preparación: tiene equipo asignado y no recibe público.</>
+                  : conDias
                   ? <>Sin cupo definido. Apreta <strong className="text-hueso">Editar</strong>{' '}
                      para abrir este día o dejarlo privado.</>
                   : <>Sin cupo definido: este día existe porque tiene reservas, pero
