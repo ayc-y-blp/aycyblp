@@ -608,6 +608,26 @@ fieldset:disabled :is(button, .tecla):active { transform: none; }
 }
 
 /*
+ * **Las filas, más bajas: el aire del panel en un número** (2026-12-07, lo
+ * pidió el cliente: *"juega en todo el sitio con un -15% en la altura de las
+ * filas… sin perder la esencia de playstation"*, *"revisa el efecto entre
+ * compu y cel"* y *"sin perder info que ya se despliegue"*). Eligió, con
+ * capturas, **a la medida en el computador y suave en el celular**.
+ *
+ * `postcss-aire.cjs` multiplica todo el aire vertical del CSS —relleno y
+ * márgenes de arriba y abajo, la separación entre filas— por `--aire`. Acá se
+ * pone: **0,8 en el celular y 0,7 desde 1024px**, solo dentro del `<main>` de
+ * las pantallas del panel (las que llevan la barra con `data-marco="panel"`).
+ * El link personal, la cotización, el contrato y la entrada siguen en 1.
+ * La letra, los anchos y el alto mínimo de los botones no cambian.
+ */
+:root { --aire: 1; }
+header[data-marco='panel'] ~ main { --aire: .8; }
+@media (min-width: 1024px) {
+  header[data-marco='panel'] ~ main { --aire: .7; }
+}
+
+/*
  * **En el celular, letra de juego en línea** (2026-12-03, lo pidió el cliente:
  * *"el cambio es muy tímido… veo mucha superficie beige blanca e informaciones
  * escritas en tipografías muy chicas… en el celular se tiene que ver como se
@@ -649,7 +669,10 @@ fieldset:disabled :is(button, .tecla):active { transform: none; }
  * siendo un panel encima, sin animación.
  */
 @media (max-width: 1023px) {
-  .menu-baja { transform-origin: top left; animation: menu-baja 220ms ease-out both; }
+  /* `backwards` y no `both` (2026-12-07): con `both` la transformación queda
+     puesta al terminar, y una ventana que se abre desde el menú (*Ver como*)
+     quedaba encerrada dentro de él en vez de ir encima de la pantalla. */
+  .menu-baja { transform-origin: top left; animation: menu-baja 220ms ease-out backwards; }
 }
 @keyframes menu-baja {
   from { opacity: 0; transform: scale(0.92, 0.4); }

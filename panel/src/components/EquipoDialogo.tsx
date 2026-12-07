@@ -44,6 +44,7 @@ import { AvisoCierre, PieCorreccion } from './Correccion';
 import { cambioDeReserva, cambiosDelEquipo, textoDeCambios } from '@/lib/correccion';
 import { usarAutoguardado } from './usarAutoguardado';
 import { partesDelDia, propinaDeFudo, queHacerConFudo, tomarDeFudo, type PartesPropina } from '@/lib/propinas';
+import { cierreDePropina, type PendienteDeCierre } from '@/lib/cierreDelDia';
 import { usarSoloMira, AvisoSoloMira } from './SesionCliente';
 
 
@@ -190,6 +191,16 @@ export default function EquipoDialogo({
   const aparte = Math.max(0, propina - deFudo);
   /** Con Fudo conectado, o con algo ya anotado en partes, la propina va en sus dos partes. */
   const conPartes = !!fudoAhora || deFudo > 0 || hayFilaPropina;
+  /**
+   * **Propina cerrada** (2026-12-07, lo pidió el cliente: *"por lo menos que
+   * haya un botón, propina cerrada. Y si no está puesto… no se puede cerrar
+   * tampoco el día"*): el total que se cerró y quién, o `null`. Si después
+   * cambia el monto, hay que cerrarla de nuevo.
+   */
+  const [propCerrada, setPropCerrada] = useState(() => cierreDePropina(propinas, fecha));
+  const [cerrandoPropina, setCerrandoPropina] = useState(false);
+  /** Lo que falta para cerrar el día, del servidor; `null` mientras pregunta. */
+  const [pendCierre, setPendCierre] = useState<PendienteDeCierre[] | null>(null);
 
   /**
    * **Un día cerrado está en solo lectura, y se corrige, no se reabre**
@@ -342,11 +353,14 @@ export default function EquipoDialogo({
       que: 'Equipo',
       valor: `${vinieron} ${vinieron === 1 ? 'vino' : 'vinieron'}`
         + (faltaron ? ` · ${faltaron} no ${faltaron === 1 ? 'llegó' : 'llegaron'}` : ''),
-      bien: true
+      bien: true,
+      clave: 'equipo'
     }, {
       que: 'Propina del día',
-      valor: propina > 0 ? enPesos(propina) : 'Sin propina anotada',
-      bien: propina > 0 || vinieron === 0
+      valor: (propina > 0 ? enPesos(propina) : 'Sin propina')
+        + (propinaLista ? ' · cerrada' : ''),
+      bien: propinaLista || vinieron === 0,
+      clave: 'propina'
     }];
     // **Lo ve también el encargado** (2026-11-05, lo pidió el cliente):
     // cuánto costó el equipo de un día es algo que conviene que todos
@@ -370,7 +384,8 @@ export default function EquipoDialogo({
         valor: falta.extrasSinConfirmar
           ? `${falta.extrasSinConfirmar} sin confirmar`
           : 'Todas confirmadas',
-        bien: !falta.extrasSinConfirmar
+        bien: !falta.extrasSinConfirmar,
+        clave: 'extras'
       });
     }
     return p;
@@ -396,6 +411,13 @@ export default function EquipoDialogo({
   // `listo` sigue valiendo para corregir; esto es solo para cerrar.
   const llego = yaLlego(fecha, hoy());
   const listoParaCerrar = listo && llego;
+  /** La propina cerrada y con el mismo total de ahora. */
+  const propinaLista = !!propCerrada && propCerrada.total === propina;
+  /**
+   * *Cerrar la propina* va donde se escribe la propina, en las tres pantallas
+   * que abren esta ventana: desde que llega el día, mientras no esté cerrado.
+   */
+  const puedeCerrarPropina = llego && !cerrado && !soloMira && !corrigiendo && plan.length > 0;
 
   /**
    * **Lo que se escribe se guarda solo** (2026-10-30). Antes había que
@@ -473,6 +495,48 @@ export default function EquipoDialogo({
    * que no se corrigen solas: sin el botón de guardar al lado, esta es la
    * única de la ventana que declara algo.
    */
+  /**
+   * Cierra la propina del día, o la reabre (`/api/equipo/propina`). Primero
+   * se guarda lo que quede en el reloj: el servidor comprueba que el total
+   * sea lo repartido en los turnos.
+   */
+  async function cambiarPropina(cerrar: boolean) {
+    setCerrandoPropina(true);
+    setError('');
+    try {
+      await guardado.forzar();
+      const r = await fetch('/api/equipo/propina', {
+        method: 'PUT', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ fecha, cerrar, total: propina, fudo: Math.min(deFudo, propina), nota: notaPropina })
+      });
+      const d = await r.json();
+      if (d.error) { setError(d.error); return; }
+      setPropCerrada(d.cerrada ?? null);
+      if (d.cerrada) setHayFilaPropina(true);
+    } catch (e) {
+      setError(String(e));
+    } finally { setCerrandoPropina(false); }
+  }
+
+  /**
+   * Abre *¿Cerrar el día?* con lo que el servidor dice que falta
+   * (2026-12-07): las reservas, las mesas, los cobros, los extras y la
+   * propina. Se guarda antes, para que pregunte por lo último escrito.
+   */
+  async function abrirConfirmar() {
+    setPendCierre(null);
+    setConfirmando(true);
+    try {
+      await guardado.forzar();
+      const r = await fetch(`/api/equipo/cierre?fecha=${fecha}`);
+      const d = await r.json();
+      setPendCierre(Array.isArray(d.pendientes) ? d.pendientes : []);
+    } catch {
+      // Sin respuesta se muestra igual: el servidor lo vuelve a mirar al cerrar.
+      setPendCierre([]);
+    }
+  }
+
   async function cambiarCierre(cerrar: boolean) {
     // Cerrar ya preguntó en su propia ventana (`ConfirmarCierre`), con la
     // lista de lo que se declara; reabrir sigue con la pregunta corta.
@@ -487,6 +551,8 @@ export default function EquipoDialogo({
         body: JSON.stringify({ fecha, cerrar })
       });
       const dc = await c.json();
+      // Si falta algo, se queda en *¿Cerrar el día?* con la lista al día.
+      if (Array.isArray(dc.pendientes) && dc.pendientes.length) { setPendCierre(dc.pendientes); return false; }
       if (dc.error) { setError(dc.error); return; }
       onListo();
     } catch (e) {
@@ -596,6 +662,8 @@ export default function EquipoDialogo({
     </label>
   );
   const enPartes = !!fudoAhora || deFudo > 0;
+  /** En dos partes, o con *Cerrar la propina*, la caja va en su propia fila en el computador. */
+  const propinaEnSuFila = enPartes || puedeCerrarPropina;
   const cajaPropina = (clase: string) => (
     <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded border border-hueso/15 bg-panel px-3 py-2 ${clase}`}>
       {!enPartes ? campoPropina('Propina del día', propina, setPropina, 'Propina del día, en total') : (
@@ -621,6 +689,34 @@ export default function EquipoDialogo({
       {propina > 0 && (
         <span className="text-[13px] text-hueso/60">
           se reparte entre {reciben} {reciben === 1 ? 'persona' : 'personas'}, en partes iguales
+        </span>
+      )}
+      {/* **Propina cerrada** (2026-12-07): la propina del día es la final,
+          también si fue $0. Sin esto el día no se cierra. Si cambia el monto,
+          se cierra de nuevo. */}
+      {puedeCerrarPropina && (
+        <span className="flex flex-wrap items-center gap-2 lg:ml-auto" data-propina-cierre>
+          {propinaLista ? (
+            <>
+              <Pastilla tipo="ganada" title={`Cerrada: ${propCerrada!.marca}`}>
+                <span aria-hidden>🔒</span> Propina cerrada
+              </Pastilla>
+              <span className="text-[13px] text-hueso/60">{propCerrada!.marca.split(' · ').slice(1).join(' · ')}</span>
+              <button type="button" className="boton min-h-[36px] px-3 text-[14px]" disabled={cerrandoPropina}
+                onClick={() => void cambiarPropina(false)}>Reabrir</button>
+            </>
+          ) : (
+            <>
+              {propCerrada && (
+                <span className="text-[14px] font-semibold text-ambar-texto">La propina cambió: ciérrala de nuevo</span>
+              )}
+              <button type="button" disabled={cerrandoPropina}
+                className="boton min-h-[40px] border-oro px-3 text-[15px] font-semibold"
+                onClick={() => void cambiarPropina(true)}>
+                {cerrandoPropina ? 'Cerrando…' : <><span aria-hidden>🔒</span> Cerrar la propina · {propina > 0 ? enPesos(propina) : 'sin propina'}</>}
+              </button>
+            </>
+          )}
         </span>
       )}
       {/* **Fudo dice otra cosa que lo guardado** (2026-12-01): en un día
@@ -1132,7 +1228,7 @@ export default function EquipoDialogo({
       )}
       {/* **En dos partes, la propina va en su propia fila** (2026-12-01): con
           lo de Fudo, lo aparte y su nota no cabe al lado de los botones. */}
-      {!corrigiendo && enPartes && cara === 'equipo' && plan.length > 0 && (
+      {!corrigiendo && propinaEnSuFila && cara === 'equipo' && plan.length > 0 && (
         <div className="mt-2 hidden lg:block">{cajaPropina('lg:py-1')}</div>
       )}
       {corrigiendo ? (
@@ -1156,7 +1252,7 @@ export default function EquipoDialogo({
       <div className="mt-3 flex flex-nowrap items-center gap-2 lg:mt-2 lg:gap-3">
         {/* En el computador, la propina del día y el resumen van acá, en la
             fila de los botones: tres filas menos. */}
-        {cara === 'equipo' && plan.length > 0 && !enPartes && <div className="hidden shrink-0 lg:block">{cajaPropina('lg:py-1')}</div>}
+        {cara === 'equipo' && plan.length > 0 && !propinaEnSuFila && <div className="hidden shrink-0 lg:block">{cajaPropina('lg:py-1')}</div>}
         {cara === 'equipo' && <div className="hidden min-w-0 lg:block">{avisosDeCierre(false)}{cuantosVinieron('')}</div>}
         {!cerrado && !soloMira && (
           <AvisoGuardado estado={guardado.estado} error={guardado.error}
@@ -1174,7 +1270,7 @@ export default function EquipoDialogo({
 
             **No aparece en el calendario de la portada**: ver `conCierre`. */}
         {conCierre && puedeCerrar && !cerrado && !soloMira && (
-          <button onClick={() => setConfirmando(true)}
+          <button onClick={() => void abrirConfirmar()}
             disabled={cerrando || !listoParaCerrar}
             className="boton boton-relleno boton-hito whitespace-nowrap disabled:opacity-40"
             title={listoParaCerrar
@@ -1191,10 +1287,11 @@ export default function EquipoDialogo({
       )}
 
       {confirmando && (
-        <ConfirmarCierre fecha={enPalabras(fecha)} puntos={puntosDeCierre()}
+        <ConfirmarCierre fecha={enPalabras(fecha)} dia={fecha} puntos={puntosDeCierre()}
+          pendientes={pendCierre}
           cerrando={cerrando}
           onVolver={() => setConfirmando(false)}
-          onCerrar={() => { void cambiarCierre(true).finally(() => setConfirmando(false)); }} />
+          onCerrar={() => { void cambiarCierre(true).then((r) => { if (r !== false) setConfirmando(false); }); }} />
       )}
     </Dialogo>
   );

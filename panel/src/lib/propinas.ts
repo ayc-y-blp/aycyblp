@@ -18,11 +18,14 @@ import type { VentaFudo } from './fudoVentas.ts';
 
 export const HOJA_PROPINAS = 'Propinas';
 export const COL_PROPINAS = {
-  fecha: 'Fecha', fudo: 'De Fudo', aparte: 'Aparte', nota: 'Nota', quien: 'Anotado por', cuando: 'Cuándo'
+  fecha: 'Fecha', fudo: 'De Fudo', aparte: 'Aparte', nota: 'Nota', quien: 'Anotado por', cuando: 'Cuándo',
+  // **Propina cerrada** (2026-12-07): quién y cuándo dijo que la propina del
+  // día es la final. Sin esto, el día no se cierra (`lib/cierreDelDia.ts`).
+  cerrada: 'Propina cerrada'
 } as const;
 export const ENCABEZADO_PROPINAS: string[] = Object.values(COL_PROPINAS);
 
-export interface PartesPropina { fecha: string; fudo: number; aparte: number; nota: string; fila?: number }
+export interface PartesPropina { fecha: string; fudo: number; aparte: number; nota: string; fila?: number; cerrada?: string }
 
 const llano = (s: unknown) => String(s ?? '').trim().toLowerCase();
 const entero = (v: unknown) => {
@@ -34,10 +37,11 @@ export function leerPropinasDe(filas: string[][]): PartesPropina[] {
   const enc = (filas[0] ?? []).map(llano);
   const col = (n: string) => enc.indexOf(llano(n));
   const iF = col(COL_PROPINAS.fecha), iU = col(COL_PROPINAS.fudo), iA = col(COL_PROPINAS.aparte), iN = col(COL_PROPINAS.nota);
+  const iC = col(COL_PROPINAS.cerrada);
   if (iF === -1) return [];
   return filas.slice(1).map((f, n) => ({
     fecha: String(f[iF] ?? '').trim(), fudo: entero(f[iU]), aparte: entero(f[iA]),
-    nota: String(f[iN] ?? '').trim(), fila: n + 2
+    nota: String(f[iN] ?? '').trim(), fila: n + 2, cerrada: iC === -1 ? '' : String(f[iC] ?? '').trim()
   })).filter((p) => p.fecha);
 }
 

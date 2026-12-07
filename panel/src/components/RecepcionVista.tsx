@@ -500,7 +500,7 @@ export default function RecepcionVista() {
                 // Lo reservado, con lo ya agregado si se vuelve a contar.
                 agregados: leerAgregados([r.menuBase ?? r.menu, r.agregados].filter(Boolean).join(' + ')),
                 precios: leerPrecios(r.precios), mesa: r.numeroMesa ?? '', verMesas: false }); }}
-              className={`tecla min-h-[52px] rounded-xl border-2 text-[18px] font-bold ${vino
+              className={`tecla min-h-[52px] rounded-xl border-2 text-[18px] font-bold lg:min-h-[44px] ${vino
                 ? 'border-verde-fuerte bg-verde-fuerte text-tinta'
                 : 'border-verde-fuerte text-verde-texto hover:bg-verde/10'}`}>
               ✓ Llegó
@@ -508,7 +508,7 @@ export default function RecepcionVista() {
             <button type="button" disabled={!!guardando}
               onClick={() => { setAbierta(0); void guardar(r, { asistencia: noVino ? '' : ASISTENCIA.noVino, llegaron: null },
                 noVino ? `${r.nombre}: sin marcar` : `${r.nombre}: no vino`); }}
-              className={`tecla min-h-[52px] rounded-xl border-2 text-[18px] font-bold ${noVino
+              className={`tecla min-h-[52px] rounded-xl border-2 text-[18px] font-bold lg:min-h-[44px] ${noVino
                 ? 'border-rojo-fuerte bg-rojo-fuerte text-white'
                 : 'border-rojo-fuerte/70 text-rojo-texto hover:bg-rojo/10'}`}>
               ✕ No vino

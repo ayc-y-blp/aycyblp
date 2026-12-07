@@ -16,6 +16,7 @@ import Ayuda from './Ayuda';
 import PasoAProduccion from './PasoAProduccion';
 import ImportarCRM from './ImportarCRM';
 import ImportarColaboradores from './ImportarColaboradores';
+import RevisarDiasCerrados from './RevisarDiasCerrados';
 import TraerProduccion from './TraerProduccion';
 import TraerComentarios from './TraerComentarios';
 import { SignoAbrir, marcoGrupo, COLOR_BANDA, type TonoGrupo } from './TarjetaLista';
@@ -524,6 +525,7 @@ export default function ConfigEditor() {
           </div>
           <ImportarCRM />
           <ImportarColaboradores />
+          <RevisarDiasCerrados />
           <TraerProduccion />
           <TraerComentarios />
           <PasoAProduccion />

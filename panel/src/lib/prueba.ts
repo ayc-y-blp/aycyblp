@@ -9382,5 +9382,72 @@ console.log('\nTexto cambiado en una cotización');
      'Fudo: uno de rectificar se avisa para ponerlo en la cuenta');
 }
 
+/* ---------- el día se cierra solo con todo resuelto (2026-12-07) ---------- */
+{
+  const CD = await import('./cierreDelDia.ts');
+  const F = '2026-12-05';
+  const turno = (x: object) => ({ fecha: F, trabajador: 'Ana', puesto: 'Garzón', asistencia: 'Sí', modalidad: 'por turno',
+    pagoJornada: 40000, horasExtra: 0, valorHora: 0, ajustes: [], propina: 0, fila: 2, ...x }) as never;
+  const reserva = (x: object) => ({ id: 'MANUAL-1', fecha: F, nombre: 'Familia Muñoz', email: '', telefono: '', menu: '4 × Tradiciones',
+    personas: 4, monto: 176000, tipoPago: '', estadoPago: 'paid', creada: '', asistencia: 'Sí', notaPago: '', valorFinal: 176000, ...x }) as never;
+  const propinaCerrada = { fecha: F, fudo: 30000, aparte: 10000, nota: '', cerrada: '2026-12-05 19:10 · Fernanda' };
+  const todoBien = {
+    fecha: F,
+    turnos: [turno({ propina: 20000 }), turno({ trabajador: 'Beto', propina: 20000 })],
+    extras: [{ fecha: F, colaborador: 'Jinete', actividad: 'Show', estado: 'Sí', monto: 30000 }] as never[],
+    reservas: [reserva({})],
+    propinas: [propinaCerrada]
+  };
+  ok(CD.pendientesParaCerrar(todoBien).length === 0, 'cierre: con todo resuelto, no falta nada');
+  const sinNadie = CD.pendientesParaCerrar({ ...todoBien, turnos: [] });
+  ok(sinNadie.some((p) => p.que === 'equipo'), 'cierre: sin nadie asignado no se cierra');
+  ok(CD.pendientesParaCerrar({ ...todoBien, turnos: [turno({ propina: 40000 }), turno({ trabajador: 'Beto', asistencia: '' })] })
+       .find((p) => p.que === 'equipo')?.nombres.join() === 'Beto', 'cierre: nombra a quien falta marcar');
+  ok(CD.pendientesParaCerrar({ ...todoBien, extras: [{ fecha: F, colaborador: 'Jinete', actividad: 'Show', estado: '', monto: 0 }] as never[] })
+       .some((p) => p.que === 'extras'), 'cierre: una actividad extra sin confirmar frena');
+  ok(CD.pendientesParaCerrar({ ...todoBien, reservas: [reserva({ asistencia: '' })] }).some((p) => p.que === 'reservas'),
+     'cierre: una reserva sin Llegó / No vino frena');
+  ok(!CD.pendientesParaCerrar({ ...todoBien, reservas: [reserva({ asistencia: '', cayo: 'Cambió de fecha · Vero · hoy' })] }).length,
+     'cierre: una que se cayó no cuenta');
+  ok(!CD.pendientesParaCerrar({ ...todoBien, reservas: [reserva({ asistencia: 'No', valorFinal: null })] }).length,
+     'cierre: una que no vino no pide valor final');
+  ok(CD.pendientesParaCerrar({ ...todoBien, reservas: [reserva({ valorFinal: null })] }).some((p) => p.que === 'valorFinal'),
+     'cierre: una que llegó sin valor final frena');
+  const porCobrar = CD.pendientesParaCerrar({ ...todoBien, reservas: [reserva({ estadoPago: 'pending', valorFinal: 180000 })] });
+  ok(porCobrar.some((p) => p.que === 'cobro' && p.detalle.includes('$180.000')), 'cierre: lo que falta cobrar de una mesa frena, con el monto');
+  ok(!CD.pendientesParaCerrar({ ...todoBien, reservas: [reserva({ estadoPago: 'pending', valorFinal: 180000,
+       cobroCerrado: '2026-12-05 18:00 · Fernanda' })] }).length, 'cierre: con el cobro cerrado, no');
+  ok(!CD.pendientesParaCerrar({ ...todoBien, reservas: [reserva({ notaPago: 'Canje con la radio', valorFinal: 50000 })] }).length,
+     'cierre: un canje no pide cobro');
+  ok(CD.pendientesParaCerrar({ ...todoBien, propinas: [] }).some((p) => p.que === 'propina'),
+     'cierre: sin Propina cerrada, no se cierra');
+  ok(CD.pendientesParaCerrar({ ...todoBien, propinas: [{ ...propinaCerrada, aparte: 0 }] }).some((p) => p.que === 'propina'),
+     'cierre: si la propina cambió después de cerrarla, hay que cerrarla de nuevo');
+  ok(!CD.pendientesParaCerrar({ ...todoBien, turnos: [turno({}), turno({ trabajador: 'Beto' })],
+       propinas: [{ fecha: F, fudo: 0, aparte: 0, nota: '', cerrada: '2026-12-05 19:10 · Fernanda' }] }).length,
+     'cierre: un día sin propina se cierra con Propina cerrada en $0');
+  ok(!CD.pendientesParaCerrar({ ...todoBien, turnos: [turno({ asistencia: 'No' })], propinas: [] }).length,
+     'cierre: si nadie del equipo vino, la propina no hace falta');
+  ok(!CD.pendientesParaCerrar({ ...todoBien, propinas: [], propinaAnotada: true }).length,
+     'revisión de días cerrados: basta la propina anotada en los turnos');
+  ok(CD.pendientesParaCerrar({ ...todoBien, turnos: [turno({}), turno({ trabajador: 'Beto' })], propinas: [], propinaAnotada: true })
+       .some((p) => p.que === 'propina'), 'revisión de días cerrados: sin propina anotada, se nombra');
+  ok(CD.porQueNoSeCierra([]) === '' && CD.porQueNoSeCierra(sinNadie).startsWith('Para cerrar el día falta resolver'),
+     'cierre: la frase del servidor');
+  ok(CD.marcaPropina('2026-12-05 19:10', 'Fernanda') === '2026-12-05 19:10 · Fernanda', 'cierre: la marca de la propina');
+  const P = await import('./propinas.ts');
+  const conCol = P.leerPropinasDe([[...P.ENCABEZADO_PROPINAS], [F, '30000', '10000', '', 'vero', '2026-12-05 19:10', '2026-12-05 19:10 · Fernanda']]);
+  const sinCol = P.leerPropinasDe([P.ENCABEZADO_PROPINAS.slice(0, 6), [F, '30000', '10000', '', 'vero', '2026-12-05 19:10']]);
+  ok(conCol[0].cerrada === '2026-12-05 19:10 · Fernanda' && sinCol[0].cerrada === '', 'propina: se lee Propina cerrada, y sin la columna queda en blanco');
+  ok(CD.cierreDePropina(conCol, F)?.total === 40000 && CD.cierreDePropina(sinCol, F) === null, 'propina: lo que se cerró y cuánto');
+  const cierres = [{ fecha: F, quien: 'vero', cuando: '', fila: 2 }, { fecha: '2026-12-06', quien: 'vero', cuando: '', fila: 3 },
+    { fecha: F, quien: 'vero', cuando: '', fila: 4 }];
+  const malos = CD.diasCerradosQueNoCumplen({ ...todoBien, cierres, propinas: [],
+    reservas: [reserva({}), reserva({ fecha: '2026-12-06', asistencia: '' })],
+    turnos: [...todoBien.turnos, turno({ fecha: '2026-12-06', propina: 10000 })] });
+  ok(malos.length === 1 && malos[0].fecha === '2026-12-06' && malos[0].pendientes[0].que === 'reservas',
+     'revisión: solo el día cerrado que no cumple, una vez, con lo que le falta');
+}
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

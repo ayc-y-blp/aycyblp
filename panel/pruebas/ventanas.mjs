@@ -59,21 +59,21 @@ export const NO_CABEN = {
   // bajo *En Fudo*, al lado de la mesa (era 1020px a todo el ancho), y el resto
   // del formulario aparece recién al poner un monto. Cada pago es su renglón y
   // sus botones de 36px: sin bajarlos, no cabe.
-  'ficha-reserva-pagos': 787,
+  'ficha-reserva-pagos': 707,
   // **El cotizador en su marco** (2026-11-25, lo pidió el cliente: *"en un marco
   // y en un campo bien visible, que aquí estoy dentro de un configurador"*), y el
   // link en su propia fila: 629 → 677px. Sin juntar el link con otra cosa —lo que
   // pidió separar— no cabe. **677 → 721** (2026-12-02): el catálogo de ejemplo
   // ganó un quinto menú de adultos (el *Combate de Parrillas*, solo en
   // promociones) y los menús ocupan tres filas. El diseño es el mismo.
-  'ficha-promocion': 714,
+  'ficha-promocion': 664,
   // **Una promoción por precio** (2026-12-02): la de arriba, con la tabla de
   // tres tramos —cabecera y una fila por tramo— en vez de dos de descuento.
-  'ficha-promocion-precio': 776,
+  'ficha-promocion-precio': 723,
   // El formulario de un ajuste abierto dentro de la línea de una persona.
-  'v-equipo-del-dia-con-ajuste': 839,
+  'v-equipo-del-dia-con-ajuste': 822,
   // La cara de reservas es una lista: crece con las reservas del día.
-  'v-equipo-del-dia-reservas': 851,
+  'v-equipo-del-dia-reservas': 771,
   // **La cabecera de cotizar en dos filas** (2026-11-24, lo pidió el cliente:
   // *"los pasos tienen que llegar en una fila y ahí comprometer un poco la
   // eficiencia del espacio y poner las alternativas en una segunda fila abajo…
@@ -81,14 +81,10 @@ export const NO_CABEN = {
   // 50px; en el paso 3, además, *Fuera del local* le quita ancho a los extras.
   // Con el 📝 de cada línea (2026-11-24, qué incluye en esta cotización), la
   // del show, que solo tenía su pastilla, crece 2px: 700.
-  'v-cotizar-3-productos': 700,
-  // ***👁 Ver la cotización* y *📤 Mandar de nuevo*, a la vista** (2026-12-02,
-  // lo pidió el cliente: *"muy visible el botón ver cotización"*): dos botones
-  // de 44px donde había un rótulo con un botón chico, 665 → 675px.
-  'v-cotizar-4-envio': 675,
-  'v-cotizar-4-envio-vendedor': 675,
-  'v-cotizar-5-contrato': 678,
-  'v-cotizar-5-contrato-vendedor': 678
+  'v-cotizar-3-productos': 644
+  // **Las filas, más bajas** (2026-12-07): con el aire vertical a 0,7 en el
+  // computador, los pasos 4 y 5 de cotizar ya caben (623px) y salieron de la
+  // lista; las demás bajaron entre 17 y 80px.
 };
 
 /** Hallazgos de alineación que se aceptan, con el porqué. */
@@ -640,6 +636,11 @@ export const ESCENAS = {
     await ir('/config#mantencion'); await clic(boton(/Importar colaboradores…/));
     await ventana().locator('input[type=file]').setInputFiles(new URL('./ejemplo/colaboradores-ejemplo.xlsx', import.meta.url).pathname);
     await ventana().getByText('Entran nuevos').waitFor({ timeout: 15000 });
+  },
+  // Revisar los días cerrados (2026-12-07): los que no cumplen las reglas de hoy.
+  'v-dias-cerrados': async () => {
+    await ir('/config#mantencion'); await clic(boton(/Revisar los días cerrados…/));
+    await ventana().getByText(/No cumplen|cumplen/).first().waitFor({ timeout: 15000 });
   },
   'v-comentar': async () => { await ir('/reservas'); await clic(boton(/Coméntame/)); }
 };

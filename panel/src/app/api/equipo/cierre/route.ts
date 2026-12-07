@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
 import { exigir, quienEs } from '@/lib/permisos';
-import { cerrarDia, reabrirDia, leerTurnos, leerExtras, anotar } from '@/lib/datos';
-import { sePuedeCerrar, yaLlego } from '@/lib/cierres';
+import { cerrarDia, reabrirDia, leerTurnos, leerExtras, leerReservas, leerPropinas, anotar } from '@/lib/datos';
+import { yaLlego, HOJA_CIERRES } from '@/lib/cierres';
+import { HOJA_TURNOS } from '@/lib/equipo';
+import { HOJA_ACTIVIDADES } from '@/lib/extras';
+import { HOJA_RESERVAS } from '@/lib/columnas';
+import { HOJA_PROPINAS } from '@/lib/propinas';
+import { pendientesParaCerrar, porQueNoSeCierra } from '@/lib/cierreDelDia';
 import { esFecha, hoy } from '@/lib/fechas';
 import { fudoEncendido } from '@/lib/fudoApi';
 import { empresaActual, laCasa } from '@/lib/empresa';
@@ -17,16 +22,42 @@ export const dynamic = 'force-dynamic';
  * **Cerrar es una declaración, no un cálculo**: alguien revisó el día y
  * dice que está todo anotado. Por eso queda con su nombre y su hora.
  *
- * Lo único que el servidor exige para dejar cerrar es que **no falte nadie
- * por marcar**: un turno sin marcar no suma, así que cerrar con turnos a
- * medias sería cerrar con el total mal. La propina y las actividades
- * extras se avisan en la pantalla pero no bloquean — un día sin propina
- * existe, y una actividad sin confirmar es plata de otro bolsillo.
+ * **Se cierra solo con todo resuelto** (2026-12-07, lo pidió el cliente:
+ * *"nadie puede poder cerrar el día sin que se resuelven las variables en
+ * reservas (cotizaciones), trabajadores, extras"*): el equipo marcado, las
+ * actividades extras confirmadas, cada reserva con *Llegó* o *No vino*, las
+ * que llegaron con su valor final y lo suyo cobrado, y la propina cerrada.
+ * Hasta ese día solo frenaba el equipo sin marcar; la propina y los extras se
+ * avisaban. La lista vive en `pendientesParaCerrar()`, y `GET` la devuelve
+ * para que la ventana del equipo diga qué falta antes de cerrar.
  *
  * Y se comprueba acá y no solo en la interfaz, porque una llamada directa
  * a la API tiene que obedecer la misma regla.
  */
-export const PUT = conLecturas([], async function PUT(req: Request) {
+const TANDA = [HOJA_TURNOS, HOJA_ACTIVIDADES, HOJA_RESERVAS, HOJA_PROPINAS, HOJA_CIERRES];
+
+/** Lo que falta resolver de un día, leído de la planilla. */
+async function pendientesDe(fecha: string) {
+  const [turnos, extras, reservas, propinas] = await Promise.all([leerTurnos(), leerExtras(), leerReservas(), leerPropinas()]);
+  return pendientesParaCerrar({ fecha, turnos, extras, reservas, propinas });
+}
+
+/** `?fecha=`: lo que falta para cerrar ese día. Una tanda de lecturas. */
+export const GET = conLecturas(TANDA, async function GET(req: Request) {
+  const no = await exigir(req, 'equipo');
+  if (no) return no;
+  try {
+    const fecha = new URL(req.url).searchParams.get('fecha') ?? '';
+    if (!esFecha(fecha)) {
+      return NextResponse.json({ error: 'Falta la fecha, o no tiene el formato AAAA-MM-DD.' }, { status: 400 });
+    }
+    return NextResponse.json({ pendientes: await pendientesDe(fecha) });
+  } catch (e) {
+    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+  }
+});
+
+export const PUT = conLecturas(TANDA, async function PUT(req: Request) {
   const no = await exigir(req, 'equipo');
   if (no) return no;
   try {
@@ -65,12 +96,9 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
       );
     }
 
-    const [turnos, extras] = await Promise.all([leerTurnos(), leerExtras()]);
-    if (!sePuedeCerrar(turnos, extras, fecha)) {
-      return NextResponse.json(
-        { error: 'Para cerrar el día no puede quedar nadie sin marcar si vino o no.' },
-        { status: 400 }
-      );
+    const pendientes = await pendientesDe(fecha);
+    if (pendientes.length) {
+      return NextResponse.json({ error: porQueNoSeCierra(pendientes), pendientes }, { status: 400 });
     }
 
     // **Con algo pendiente en Fudo, el día no se cierra** (2026-12-01, lo

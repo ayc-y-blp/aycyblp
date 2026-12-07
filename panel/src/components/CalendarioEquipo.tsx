@@ -42,6 +42,7 @@ import { resumenEquipo, esPreparacion,
          type Puesto, type Trabajador, type Turno } from '@/lib/equipo';
 import type { Ocupacion } from '@/lib/tipos';
 import { estaCerrado, cierreDe, faltaParaCerrar, diasPorCerrar, type Cierre } from '@/lib/cierres';
+import { propinaCerrada } from '@/lib/cierreDelDia';
 import type { Extra } from '@/lib/extras';
 import { diasDelMes, sumarMeses, mesDe, mesEnPalabras, diaSemana, hoy,
          enPalabras } from '@/lib/fechas';
@@ -108,6 +109,11 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
   const extras = equipo?.extras ?? [];
   const cerrado = (f: string) => estaCerrado(cierres, f);
   const falta = (f: string) => faltaParaCerrar(turnos, extras, f);
+  // **La propina cerrada también frena el cierre** (2026-12-07): la celda y el
+  // aviso de arriba lo dicen, para que no digan *listo* mientras la ventana
+  // dice *Falta resolver*.
+  const propinas = equipo?.propinas ?? [];
+  const sinCerrarPropina = (f: string) => !propinaCerrada(propinas, turnos, f);
 
   const personasDe = (f: string) => porFecha.get(f)?.tomadas ?? 0;
   const resumenDe = (f: string) => resumenEquipo(turnos, puestos, f, personasDe(f));
@@ -193,7 +199,7 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
                       {' '}· {x.extrasSinConfirmar} extra{x.extrasSinConfirmar === 1 ? '' : 's'}
                     </span>
                   )}
-                  {x.sinPropina && <span className="text-hueso/50"> · sin propina</span>}
+                  {sinCerrarPropina(f) && <span className="text-ambar-texto"> · propina sin cerrar</span>}
                 </button>
               );
             })}
@@ -246,10 +252,13 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
           // a media altura, distinto en cada celda según cuántas líneas trajera.
           // Con `flex-col` y `justify-start` queda siempre en la primera línea y
           // lo demás se va acumulando debajo.
+          //
+          // **El piso baja a 80px en el computador** (2026-12-07, las filas más
+          // bajas): un día vacío ya no reserva 104px; uno con datos mide lo suyo.
           return (
             <button key={f} data-tarjeta onClick={() => setPlanificando(f)} disabled={!equipo}
               title={`${enPalabras(f)} · planificar el equipo`}
-              className={`flex min-h-[104px] flex-col items-stretch justify-start
+              className={`flex min-h-[104px] flex-col items-stretch justify-start lg:min-h-[80px]
                           overflow-hidden rounded border p-2
                           text-left align-top
                           text-[13px] leading-snug transition
@@ -365,7 +374,12 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
                   ? `${x.sinMarcar} por marcar`
                   : x.extrasSinConfirmar > 0
                     ? `${x.extrasSinConfirmar} extra${x.extrasSinConfirmar === 1 ? '' : 's'} por confirmar`
-                    : 'listo para cerrar';
+                    : sinCerrarPropina(f)
+                      ? 'propina sin cerrar'
+                      // **No dice *listo*** (2026-12-07): las reservas, las
+                      // mesas y los cobros no se ven desde acá, y también
+                      // frenan. Al abrirlo, *¿Cerrar el día?* dice qué falta.
+                      : 'revisa y cierra';
                 return (
                   <>
                     <span className="mt-1 block text-[13px] font-semibold text-ambar-texto">{pendiente}</span>
