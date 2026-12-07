@@ -21,6 +21,7 @@ import AyudaCorta from './AyudaCorta';
 import { avisar } from './AvisoFlotante';
 import { ventasDeLaReserva, resumenVenta, resumenVentas, type VentaFudo, type ResumenVenta } from '@/lib/fudoVentas';
 import { FichaTitulo } from './TarjetaLista';
+import { cobroDesdeFudo, ICONO_MEDIO, type PagoLocal } from '@/lib/cobroLocal';
 
 const pesos = (n: number) => '$' + Math.round(n).toLocaleString('es-CL');
 
@@ -41,13 +42,23 @@ interface Plan {
   items: { nombre: string; cantidad: number; precio: number }[];
 }
 
-export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, editable, puedeValor, onUsarTotal, onGuardado }: {
+export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, editable, puedeValor, onUsarTotal, onGuardado, faltaCon, onTomar, onVenta }: {
   fecha: string; fila: number; id?: string; numeroMesa?: string; valorFinal?: number | null;
   /** Si esta cuenta, a esta hora, puede tocar la mesa: cargar y usar el total. */
   editable: boolean;
   /** Si el valor final se puede cambiar (no se cobró todavía). */
   puedeValor: boolean;
   onUsarTotal: (total: number) => void;
+  /**
+   * **Tomar todo lo de Fudo** (2026-12-07, lo eligió el cliente: *un botón
+   * toma todo*). `faltaCon(total)` dice cuánto faltaría por cobrar con ese
+   * valor final; `onTomar` deja el valor final y el cobro con los medios de
+   * Fudo. Solo para quien cobra la mesa; sin ellos, el botón de siempre.
+   */
+  faltaCon?: (total: number) => number;
+  onTomar?: (total: number, cobro: { lista: PagoLocal[]; directo: boolean }) => void;
+  /** La venta leída, para que el cobro de la mesa diga la propina. */
+  onVenta?: (v: ResumenVenta | null) => void;
   onGuardado: () => void;
 }) {
   const [dia, setDia] = useState<DelDia | null>(null);
@@ -55,16 +66,22 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
   const [ocupado, setOcupado] = useState(false);
 
   useEffect(() => { let vivo = true; void ventasDe(fecha).then((d) => vivo && setDia(d)); return () => { vivo = false; }; }, [fecha]);
-  if (!dia?.encendido) return null;
-
   const traer = () => { setPlan(null); void ventasDe(fecha, true).then(setDia); };
   // **Una reserva puede tener varias mesas** (2026-12-01): su venta es la suma
   // de las ventas de cada una; la que no tiene venta se dice con su porqué.
-  const encontrada = dia.ventas ? ventasDeLaReserva(numeroMesa, dia.ventas) : null;
+  const encontrada = dia?.ventas ? ventasDeLaReserva(numeroMesa, dia.ventas) : null;
   const sinMesa = !encontrada || encontrada.faltan.some((f) => f.motivo === 'mesa');
   const partes = encontrada?.ventas.map((x) => resumenVenta(x, id)) ?? [];
   const v = partes.length ? resumenVentas(encontrada!.ventas, id) : null;
   const faltan = sinMesa ? [] : encontrada!.faltan;
+  const huella = v ? `${v.total}|${v.propina}|${v.abierta}|${v.pagos.map((p) => p.medio + p.monto).join(',')}` : '';
+  useEffect(() => { onVenta?.(v); }, [huella]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Cerrada y pagada en Fudo, y acá todavía falta cobrarla: un botón toma todo.
+  const cobro = v && faltaCon && onTomar && puedeValor && !v.abierta && v.falta === 0 && v.total > 0
+    ? cobroDesdeFudo(v, faltaCon(v.total)) : null;
+  const tomar = cobro && cobro.lista.length > 0 && faltaCon!(v!.total) > 0 ? cobro : null;
+
+  if (!dia?.encendido) return null;
 
   async function cargar(confirmar: boolean) {
     setOcupado(true);
@@ -121,7 +138,14 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
               {ocupado ? 'Mirando…' : '📤 Cargar la reserva en Fudo…'}
             </button>
           )}
-          {editable && v && puedeValor && v.total > 0 && v.total !== valorFinal && (
+          {editable && tomar && (
+            <button type="button" data-tomar-fudo
+              className="boton min-h-[48px] min-w-0 flex-1 basis-full !whitespace-normal !border-verde-fuerte bg-verde-fuerte py-1.5 text-left !text-[16px] !font-bold leading-tight text-tinta sm:basis-0"
+              onClick={() => onTomar!(v!.total, tomar)}>
+              ✓ Usar lo de Fudo · {pesos(v!.total)} · {tomar.lista.map((p) => `${ICONO_MEDIO[p.medio]} ${p.medio}${tomar.lista.length > 1 || p.monto !== v!.total ? ` ${pesos(p.monto)}` : ''}`).join(' + ')}
+            </button>
+          )}
+          {editable && !tomar && v && puedeValor && v.total > 0 && v.total !== valorFinal && (
             <button type="button" className="boton min-h-[44px] !font-semibold" onClick={() => onUsarTotal(v.total)}>
               🧾 Usar {pesos(v.total)} como valor final
             </button>

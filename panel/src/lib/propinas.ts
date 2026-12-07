@@ -91,3 +91,16 @@ export function tomarDeFudo(o: { fudo: number; aparte: number; hayFila: boolean 
   if (o.hayFila) return { fudo: fudoAhora, aparte: o.aparte };
   return { fudo: fudoAhora, aparte: Math.max(0, o.aparte - fudoAhora) };
 }
+
+/**
+ * **Para cerrar el día, la propina guardada tiene que calzar con la de Fudo**
+ * (2026-12-07, lo decidió el cliente: *frena hasta tomarla*). Devuelve la
+ * frase de lo que no calza, o vacío. Lo guardado es la parte *De Fudo* de la
+ * fila del día; sin fila, cero.
+ */
+export function propinaNoCalza(guardadas: PartesPropina[], fecha: string, fudoAhora: number): string {
+  const guardado = guardadas.find((p) => p.fecha === fecha)?.fudo ?? 0;
+  if (Math.round(fudoAhora) === Math.round(guardado)) return '';
+  const pesos = (n: number) => '$' + Math.round(n).toLocaleString('es-CL');
+  return `Fudo dice ${pesos(fudoAhora)} de propina y en el panel hay ${pesos(guardado)} de Fudo`;
+}

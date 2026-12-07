@@ -1372,6 +1372,17 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   y avisa*): sale en ámbar en *El día en Fudo* y no frena; una mesa abierta en
   Fudo sigue frenando, y el mensaje dice la mesa y el porqué. PR #473. Ver
   `panel/CLAUDE.md`, "Con el valor final puesto, Fudo ya no frena el cierre".
+- **Cerrar la mesa con lo de Fudo, en un toque, y la jornada que sigue al
+  estado del día** (07-12-2026, lo pidió el cliente con fotos; eligió las
+  cuatro recomendaciones): *✓ Usar lo de Fudo* deja el valor final y la mesa
+  cobrada con los medios de Fudo; la propina de la mesa va en una línea aparte
+  (no se suma al cobro); en una reserva a mano con valor final, *Los pagos* ya
+  no pide plata (una sola cuenta, en *La mesa*); y el día no se cierra si la
+  propina guardada no calza con la de Fudo. Además, al abrir el equipo de un
+  día que dejó de ser de preparación, los montos de preparación pasan a la
+  jornada normal. Ninguna columna, permiso ni lectura. PR #474. Ver
+  `panel/CLAUDE.md`, "Cerrar la mesa con lo de Fudo, en un toque" y "La jornada
+  sigue al estado del día".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
