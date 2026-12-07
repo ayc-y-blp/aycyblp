@@ -160,6 +160,13 @@ export interface Ocupacion {
   semaforo: Semaforo;
   bloqueada: boolean;
   notas: string;
+  /**
+   * **Un día de preparación** (2026-12-07, lo pidió el cliente: *"en reservas
+   * también se deberían ver los días de preparación"*): tiene equipo
+   * asignado, no recibe público y no tiene reservas. Solo viene cuando la
+   * pantalla lo pide (`/api/ocupacion?preparacion=1`).
+   */
+  preparacion?: boolean;
 }
 
 export type Semaforo = 'verde' | 'amarillo' | 'rojo';

@@ -451,6 +451,127 @@ cerrar va aparte, por confirmar**, y **un día que no abre dice *No abre***.
   `EstadoPago` de `ResumenVendedor`) y que una tarifa por confirmar se vea
   fuera de pagos.
 
+## Reservas también muestra los días de preparación (2026-12-07)
+
+Lo pidió el cliente, urgente, con una foto del calendario: *"en reservas
+también se deberían ver los días de preparación… no está el día vie 11"*. El
+calendario de Reservas dibujaba los días de la regla, los de la hoja, los que
+tienen reservas y los que tienen algo cotizado; un viernes con equipo asignado
+y sin abrir no salía, y había que ir a Turnos para verlo.
+
+- **`/api/ocupacion?preparacion=1`** suma los días que tienen equipo asignado
+  (`Turnos`, en la misma tanda: ninguna llamada más a Google) y marca
+  `preparacion` en el que además no recibe público ni tiene reservas
+  (`esPreparacion()`, la regla de siempre). Un día *no abre* con equipo
+  tampoco se esconde.
+- **Solo con ese parámetro, que manda el calendario de Reservas.** Turnos y
+  Extras deducen la preparación de que el día **no** venga en la ocupación:
+  mandárselo siempre les habría cambiado la cuenta.
+- **La tarjeta** dice *🟤 preparación* (`PuntoDia`, la misma pieza y el mismo
+  café de Turnos) y *Día de preparación: tiene equipo asignado y no recibe
+  público*; el botón *Equipo* muestra su gente, y *Abrir* sigue ahí si se
+  decide abrirlo. Plegada en el celular, lo mismo (`DiaCompacto`). En el
+  pasado también se ve.
+- Campo nuevo, opcional, en `Ocupacion`: `preparacion`. **Al sitio no llega**
+  (`paraElSitio()` sigue mandando sus campos). Ningún permiso ni columna.
+
+## Cerrar la mesa con lo de Fudo, en un toque (2026-12-07)
+
+Lo pidió el cliente con cuatro fotos, después de cerrar el domingo 29: *"traes
+correctamente de Fudo el monto de la mesa, también el método de pago y también
+sale la propina, pero… en el pagó todo en el local no se respeta la propina"*,
+y de una reserva a mano de 10 menús a la que se sumó gente: *"en la casilla los
+pagos solo pides cobrar 440, lo que es el valor inicial… los pagos con los 440
+ya es nulo en esta constelación. Solo debería mostrar la otra caja donde viene
+de Fudo y ahí hacer el proceso correcto"*. Eligió las cuatro recomendaciones.
+
+- ***✓ Usar lo de Fudo · $958.400 · 💳 Tarjeta*** (`FudoMesa`, relleno verde):
+  sale cuando la venta de la mesa está **cerrada y pagada** en Fudo, la mesa
+  todavía no se cobró acá y la cuenta cobra (`caja`) y confirma lo de Fudo
+  (encargada de turno hacia arriba). **Un toque** deja el valor final con el
+  total de Fudo y la mesa cobrada con los medios de Fudo
+  (`tomarDeFudo()` en `MesaReserva`: el `PATCH` del valor final y el `POST` del
+  cobro de siempre, así el efectivo entra a la caja chica, le llega a pagos y
+  queda en la bitácora igual que a mano). El botón dice lo que va a pasar: es
+  la confirmación.
+  - **Los medios de Fudo se leen por su nombre** (`medioDeFudo()`,
+    `lib/cobroLocal.ts`): efectivo, transferencia o tarjeta (*Tarj. bancaria*,
+    débito, crédito…). Otro medio —un pago directo, un canje— no es plata
+    cobrada en el local y no entra.
+  - **De un toque solo si calza** (`cobroDesdeFudo()`, pura y con pruebas): lo
+    leído suma justo lo que falta por cobrar y no hay transferencia. **Si no**
+    —una transferencia pide su foto, o no suma—, guarda el valor final y deja
+    el cobro **lleno con los medios de Fudo** para completarlo a mano.
+  - Con la mesa abierta en Fudo, o sin `caja`, sigue *Usar $X como valor
+    final*, como antes.
+- **La propina, en una línea aparte** (`LineaPropina`): *🧾 Propina en Fudo
+  $25.800 · con la propina pagó $283.800 · va a la propina del día*, bajo *✓ Pagó todo
+  en el local* y también antes de cobrar. **No se suma al cobro ni al valor
+  final**: la propina del día ya sale de Fudo, y sumada acá se contaría dos
+  veces y entraría en las ventas y en lo que revisa pagos. Se lee de Fudo en el
+  momento; no se guarda en la reserva.
+- **Una sola cuenta en la reserva anotada a mano**: con el valor final puesto
+  (o la mesa cobrada), *💵 Los pagos* ya no pide plata: muestra los pagos de
+  antes y dice *lo que falta se cobra en La mesa, contra el valor final*
+  (`enLaMesa` en `PagosEnEtapas`); sin pagos de antes, la caja no sale. Sin
+  valor final sigue como siempre, para los anticipos. De paso: una mesa cobrada
+  mostraba *Anotado antes* con todo el monto de la reserva, porque leía el
+  estado de después del cobro; ahora lee el de antes (`partesMarcaCobro()`).
+- **Para cerrar el día, la propina guardada calza con la de Fudo**
+  (`propinaNoCalza()`, en `PUT /api/equipo/cierre`): si la parte *De Fudo*
+  guardada no es la que Fudo dice en ese momento, el cierre no pasa y dice los
+  dos montos y dónde se toma (*Propina del día*, que la toma sola o con *Usar
+  la de Fudo*). Si Fudo no contesta, no frena. **Revisado el camino de la
+  propina**: es la suma de las propinas de todas las ventas del día sin las
+  anuladas (`propinaDeFudo()`), se guarda en `Propinas` y se reparte en los
+  turnos, que es lo que lee el Informe; lo que faltaba era que nada obligaba a
+  volver a mirar Fudo antes de cerrar.
+- **Lecturas de Google**: ninguna más (el cierre ya leía `Propinas` y las
+  ventas de Fudo). **Ningún permiso ni columna.** Ayudas: `fudoMesa`,
+  `cobroMesa`, `pagosReserva`, `propinaDia`.
+
+## La jornada sigue al estado del día (2026-12-07)
+
+Lo pidió el cliente con una foto del equipo del jueves 3: *"se inició como un
+día de preparación… luego se decidió abrir porque llegaron reservas y yo lo
+cambié a privado. Ahora… trae los valores de día de preparación, no los valores
+del estado actual del día. Agregar lógica para controlar el estado del día en
+este momento, no tomar el valor inicial nomás"*. El monto se escribía en el
+turno al sumar a la persona y no se volvía a mirar.
+
+- **Al abrir el equipo de un día que ya no es de preparación**, cada turno que
+  tiene justo el monto de preparación de su ficha pasa a la jornada de siempre
+  (`jornadaSegunElDia()` en `lib/equipo.ts`, pura y con pruebas), se guarda
+  solo y avisa *El día ya no es de preparación: N personas pasaron a la jornada
+  normal*.
+- **No se toca**: un monto escrito a mano (distinto del de preparación), un
+  contratado, un día cerrado (se corrige como siempre), ni quien solo mira.
+  **Al revés tampoco**: un día que pasa a preparación no baja solo lo que ya
+  estaba.
+- Ninguna lectura, permiso ni columna. Ayuda: `jornadaPreparacion`.
+
+## Con el valor final puesto, Fudo ya no frena el cierre (2026-12-07)
+
+Lo marcó el cliente con una foto de la ventana del equipo del día (*Todavía no
+se puede cerrar: 1 reserva que llegó no tiene venta en Fudo*): *"sí agregamos
+mesas en la reserva, se ha puesto el valor, y entonces en este caso debería
+poder cerrar el día"*. Eligió, entre tres, ***deja cerrar y avisa***.
+
+- **Por qué frenaba**: `cierreFudo()` miraba solo si cada mesa escrita tenía
+  una venta en Fudo ese día. Una reserva con su mesa y su valor final, pero
+  cuya venta en Fudo está en otra mesa, en otro día o no existe (un evento en
+  una sola cuenta, un canje), trababa el cierre sin salida.
+- **Ahora**: una reserva que llegó, sin venta en Fudo, **con su valor final
+  puesto** (también $0) va a `sinVentaConValor`: sale en ámbar en *El día en
+  Fudo* (*Con valor final, sin venta en Fudo*, con el monto y el porqué) y **no
+  frena**. Sin valor final sigue frenando, y ya la frenaba antes la regla del
+  cierre (*llegaron sin su valor final*).
+- **Una mesa que sigue abierta en Fudo sigue frenando**, igual que antes.
+- **El mensaje dice la mesa y el porqué** de cada reserva (*Francisca: no hay
+  una venta en Fudo para la mesa 12*), no solo el nombre.
+- Toca `lib/fudoCierre.ts` (con pruebas), `FudoDelDia.tsx` y la ayuda
+  `fudoDelDia`. Ninguna lectura de Google más, ningún permiso ni columna.
+
 ## El día se cierra solo con todo resuelto, y *Propina cerrada* (2026-12-07)
 
 Lo marcó el cliente: *"¿la encargada de turno puede cerrar el turno antes de que

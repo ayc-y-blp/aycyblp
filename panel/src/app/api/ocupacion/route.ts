@@ -7,14 +7,14 @@ import { cotizadoPorDia } from '@/lib/cotizadoDelDia';
 import { avisosDelSitio } from '@/lib/promociones';
 import { avisosSinConfirmar } from '@/lib/envio';
 import { HOJA_CLIENTES } from '@/lib/clientes';
-import { HOJA_TRABAJADORES } from '@/lib/equipo';
+import { HOJA_TRABAJADORES, HOJA_TURNOS, esPreparacion } from '@/lib/equipo';
 import { HOJA_COLABORADORES } from '@/lib/extras';
 import { exigir, exigirVer, quienEs } from '@/lib/permisos';
 import { leerReservas, leerFechas, leerConfig, posiblesDeLosDias, leerPresupuestos, leerClientes, leerLineasPresupuesto,
   leerTrabajadores, leerColaboradores, leerVendedores } from '@/lib/datos';
 import { HOJA_VENDEDORES } from '@/lib/vendedores';
 import { HOJA_CAJA } from '@/lib/caja';
-import { leerCaja } from '@/lib/datos';
+import { leerCaja, leerTurnos } from '@/lib/datos';
 import { puede, type Rol } from '@/lib/auth';
 import { pendientesDeExclusivo, pendientesDeCuenta, pendientesDeCondiciones, pendientesDeAcuerdos,
   pendientesDeCaja } from '@/lib/aprobaciones';
@@ -61,7 +61,7 @@ export const dynamic = 'force-dynamic';
  * personas. Lo notó el cliente mirando octubre.
  */
 export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_CLIENTES,
-  HOJA_TRABAJADORES, HOJA_COLABORADORES, HOJA_VENDEDORES, HOJA_CAJA], async function GET(req: Request) {
+  HOJA_TRABAJADORES, HOJA_COLABORADORES, HOJA_VENDEDORES, HOJA_CAJA, HOJA_TURNOS], async function GET(req: Request) {
   const no = await exigirVer(req, 'ver');
   if (no) return no;
   try {
@@ -102,8 +102,18 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PR
     // Reservas, Turnos ni Extras aunque Cotizaciones lo mostrara. Sale sin
     // cupo, como cualquier día que no está en la hoja: no se abre solo.
     const conCotizacion = [...posibles.keys()].filter(enLaVentana);
+    // **Y los días con equipo asignado, si la pantalla los pide**
+    // (2026-12-07, lo pidió el cliente: *"en reservas también se deberían ver
+    // los días de preparación"*; un viernes con equipo y sin abrir no salía).
+    // Solo con `?preparacion=1`, que manda el calendario de Reservas: Turnos
+    // y Extras deducen la preparación de que el día NO venga acá, y
+    // mandárselo les cambiaría la cuenta. `Turnos` va en la tanda: ninguna
+    // llamada más a Google.
+    const pidePreparacion = q.get('preparacion') === '1';
+    const conEquipo = new Set(pidePreparacion
+      ? (await leerTurnos().catch(() => [])).map((t) => t.fecha).filter(enLaVentana) : []);
 
-    const dias: FechaHabil[] = [...new Set([...porRegla, ...aMano, ...conReservas, ...conCotizacion])]
+    const dias: FechaHabil[] = [...new Set([...porRegla, ...aMano, ...conReservas, ...conCotizacion, ...conEquipo])]
       .sort().map(
       (f) => porFecha.get(f) ?? {
         // Capacidad 0 a propósito, no el cupo normal: un día que todavía no
@@ -129,7 +139,11 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PR
       // **O que tenga algo cotizado.** Mismo motivo que las reservas: si
       // alguien cotizó un día que después se cerró, esconderlo escondería
       // una conversación abierta con un cliente.
-      .filter((o) => !o.bloqueada || o.tomadas > 0 || o.presupuestos > 0);
+      // **O equipo asignado** (2026-12-07): es un día de preparación, y se
+      // marca como tal si además no recibe público ni tiene reservas.
+      .map((o) => (conEquipo.has(o.fecha) && esPreparacion({ conEquipo: true,
+        abierto: !o.bloqueada && o.capacidad > 0, personas: o.tomadas }) ? { ...o, preparacion: true } : o))
+      .filter((o) => !o.bloqueada || o.tomadas > 0 || o.presupuestos > 0 || conEquipo.has(o.fecha));
 
     // La firma de lo que se leyó (2026-11-12): con ella la pantalla sabe, al
     // revisar `/api/cambios`, si lo que tiene sigue al día. Sale de las

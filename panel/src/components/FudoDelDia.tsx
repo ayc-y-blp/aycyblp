@@ -53,7 +53,7 @@ export default function FudoDelDia({ fecha, cargarSolo, version = 0 }: {
   // Un día cerrado, sin abrir el bloque, todavía no preguntó: el botón igual
   // se ofrece. Si Fudo resulta apagado, desaparece al primer intento.
   const frenan = cierre?.frenan ?? 0;
-  const avisos = cierre?.cobroMenos.length ?? 0;
+  const avisos = (cierre?.cobroMenos.length ?? 0) + (cierre?.sinVentaConValor?.length ?? 0);
   return (
     <BloquePlegable tono="ambar" icono="🧾" titulo="El día en Fudo" className="mt-3"
       abierto={abierto} onCambio={(v) => { if (v && estado === 'sin') cargar(); setAbierto(v); }}
@@ -103,9 +103,14 @@ export default function FudoDelDia({ fecha, cargarSolo, version = 0 }: {
               filas={cierre.abiertas.map((a) => ({ clave: a.mesa, quien: a.mesa, dato: pesos(a.total) }))} />
           )}
           {cierre.sinVenta.length > 0 && (
-            <Lista titulo={`Llegaron y no tienen venta en Fudo · ${cierre.sinVenta.length}`} tono="rojo"
-              nota="Escribe o corrige la mesa en la reserva: con una de estas el día no se puede cerrar."
-              filas={cierre.sinVenta.map((s) => ({ clave: s.id, quien: s.nombre, dato: motivoSinVenta(s) }))} />
+            <Lista titulo={`Llegaron y no tienen venta en Fudo ni valor final · ${cierre.sinVenta.length}`} tono="rojo"
+              nota="Corrige la mesa en la reserva o ponle su valor final: con una de estas el día no se puede cerrar."
+              filas={cierre.sinVenta.map((s) => ({ clave: s.id + s.mesa, quien: s.nombre, dato: motivoSinVenta(s) }))} />
+          )}
+          {(cierre.sinVentaConValor?.length ?? 0) > 0 && (
+            <Lista titulo={`Con valor final, sin venta en Fudo · ${cierre.sinVentaConValor.length}`} tono="ambar"
+              nota="Tienen su valor final puesto en el panel, pero Fudo no muestra esa venta. Revísalas. No frena el cierre."
+              filas={cierre.sinVentaConValor.map((s) => ({ clave: s.id + s.mesa, quien: s.nombre, dato: `${pesos(s.valorFinal)} · ${motivoSinVenta(s)}` }))} />
           )}
           {cierre.cobroMenos.length > 0 && (
             <Lista titulo={`Fudo cobró menos que lo esperado · ${cierre.cobroMenos.length}`} tono="ambar"

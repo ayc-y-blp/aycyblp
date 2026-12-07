@@ -115,7 +115,7 @@ import { leerPuestosDe, aFilasPuestos, leerTrabajadoresDe, aFilasTrabajadores,
          totalAjustes, motivosDe, leerAjustes, escribirAjustes,
          partesDeMotivo, motivoDePartes, tipoDeAjuste, montoConSigno, ajusteDelCuerpo, diasParaAjustar,
          comoTurno, pagoDelTurno, leerAjustesSueltosDe, filaAjusteSuelto, ENCABEZADO_AJUSTES_SUELTOS,
-         POR_DEFECTO_PUESTOS, esPreparacion, jornadaPropuesta,
+         POR_DEFECTO_PUESTOS, esPreparacion, jornadaPropuesta, jornadaSegunElDia,
          type Puesto, type Trabajador, type Turno } from './equipo.ts';
 import { leerColaboradoresDe, aFilasColaboradores, actividadesConocidas,
          leerExtrasDe, filaExtra, normalizarExtras, extrasDelDia,
@@ -1776,6 +1776,15 @@ ok(JSON.stringify(leerTrabajadoresDe(aFilasTrabajadores(gente))) === JSON.string
      'y su columna va al final, con el sueldo de contrato detrás: una planilla vieja se lee igual');
   ok(leerTrabajadoresDe(aFilasTrabajadores(gente))[0].pagoPreparacion === 0,
      'sin ese monto se lee en cero, que es la jornada de siempre');
+  // La jornada sigue al estado del día de ahora (2026-12-07).
+  ok(jornadaSegunElDia(25000, { pagoJornada: 35000, pagoPreparacion: 25000 }, false) === 35000,
+    'jornada: el día ya no es de preparación, el monto de preparación pasa al normal');
+  ok(jornadaSegunElDia(25000, { pagoJornada: 35000, pagoPreparacion: 25000 }, true) === 25000,
+    'jornada: en un día de preparación no se toca');
+  ok(jornadaSegunElDia(40000, { pagoJornada: 35000, pagoPreparacion: 25000 }, false) === 40000,
+    'jornada: un monto escrito a mano no se toca');
+  ok(jornadaSegunElDia(25000, { pagoJornada: 35000, pagoPreparacion: 0 }, false) === 25000
+    && jornadaSegunElDia(25000, null, false) === 25000, 'jornada: sin monto de preparación o sin ficha, nada');
   ok(jornadaPropuesta({ pagoJornada: 35000, pagoPreparacion: 25000 }, true) === 25000,
      'en un día de preparación se propone la jornada de preparación');
   ok(jornadaPropuesta({ pagoJornada: 35000, pagoPreparacion: 25000 }, false) === 35000,
@@ -9106,6 +9115,16 @@ console.log('\nA quién falta pagarle (2026-12-01)');
   ok(c.frenan === 3 && FC.porQueNoCierra(c).includes('1 mesa sigue abierta') && FC.porQueNoCierra(c).includes('2 reservas que llegaron no tienen'),
      'frenan el cierre las mesas abiertas y las reservas sin venta');
   ok(FC.porQueNoCierra({ abiertas: [], sinVenta: [] }) === '', 'sin nada pendiente, se puede cerrar');
+  ok(FC.porQueNoCierra(c).includes('Paz: no hay una venta en Fudo para la mesa 33'), 'el mensaje dice la mesa y el porqué de cada una');
+  // **Con el valor final puesto, no frena** (2026-12-07).
+  const conValor = FC.cierreFudo([
+    res({ id: 'MANUAL-8', nombre: 'Fran', numeroMesa: '33', valorFinal: 150000 }),
+    res({ id: 'MANUAL-9', nombre: 'Sin mesa', numeroMesa: '', valorFinal: 0 }),
+    res({ id: 'MANUAL-10', nombre: 'Falta', numeroMesa: '34' })
+  ], ventasF.slice(0, 2), menusF, { presupuestos: [], lineas: [] });
+  ok(conValor.sinVentaConValor.length === 2 && conValor.sinVentaConValor[0].valorFinal === 150000
+     && conValor.sinVenta.length === 1 && conValor.sinVenta[0].nombre === 'Falta' && conValor.frenan === 1,
+     'una que llegó sin venta en Fudo pero con su valor final se avisa y no frena; sin valor final, frena');
   const dos = FC.cierreFudo([res({ id: 'MANUAL-1', nombre: 'Ana', numeroMesa: '12' }), res({ id: 'MANUAL-6', nombre: 'Eva', numeroMesa: 'mesa 12' })],
     ventasF.slice(0, 1), menusF, { presupuestos: [], lineas: [] });
   ok(dos.cobroMenos.length === 1 && dos.cobroMenos[0].esperado === 196000 && dos.cobroMenos[0].nombres === 'Ana, Eva',
@@ -9491,3 +9510,32 @@ console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)
 
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);
+
+// **El cobro armado con lo de Fudo y la propina que frena el cierre** (2026-12-07).
+{
+  const { cobroDesdeFudo, medioDeFudo } = await import('./cobroLocal.ts');
+  const { propinaNoCalza } = await import('./propinas.ts');
+  const ok2 = (c: boolean, m: string) => { if (!c) { console.error('FALLA: ' + m); process.exitCode = 1; } };
+  ok2(medioDeFudo('Tarj. bancaria') === 'Tarjeta' && medioDeFudo('Efectivo') === 'Efectivo'
+    && medioDeFudo('Transferencia') === 'Transferencia' && medioDeFudo('Pago directo') === '', 'fudo: los medios se leen por su nombre');
+  const cerrada = { abierta: false, total: 958400, falta: 0, pagos: [{ medio: 'Tarj. bancaria', monto: 958400 }] };
+  const a = cobroDesdeFudo(cerrada, 958400);
+  ok2(a.directo && a.lista.length === 1 && a.lista[0].medio === 'Tarjeta' && a.lista[0].monto === 958400, 'fudo: cerrada y pagada con tarjeta, de un toque');
+  ok2(!cobroDesdeFudo({ ...cerrada, abierta: true }, 958400).directo, 'fudo: una mesa abierta no se toma de un toque');
+  const mixto = cobroDesdeFudo({ abierta: false, total: 100000, falta: 0,
+    pagos: [{ medio: 'Efectivo', monto: 40000 }, { medio: 'Tarjeta débito', monto: 30000 }, { medio: 'Tarjeta crédito', monto: 30000 }] }, 100000);
+  ok2(mixto.directo && mixto.lista.length === 2 && mixto.lista[1].monto === 60000, 'fudo: dos tarjetas son una línea, con el efectivo aparte');
+  ok2(!cobroDesdeFudo({ abierta: false, total: 50000, falta: 0, pagos: [{ medio: 'Transferencia', monto: 50000 }] }, 50000).directo,
+    'fudo: una transferencia pide su foto, no va de un toque');
+  const previo = cobroDesdeFudo({ abierta: false, total: 220000, falta: 0,
+    pagos: [{ medio: 'Pago directo', monto: 200000 }, { medio: 'Efectivo', monto: 20000 }] }, 20000);
+  ok2(previo.directo && previo.lista.length === 1 && previo.lista[0].monto === 20000, 'fudo: lo pagado antes no es cobro del local');
+  const abonada = cobroDesdeFudo({ abierta: false, total: 112000, falta: 0,
+    pagos: [{ medio: 'Tarjeta débito', monto: 94000 }, { medio: 'Efectivo', monto: 18000 }] }, 18000);
+  ok2(abonada.directo && abonada.lista.length === 1 && abonada.lista[0].medio === 'Efectivo', 'fudo: con un abono de antes, el cobro del local es el medio que calza con lo que falta');
+  ok2(cobroDesdeFudo(cerrada, 500000).lista.length === 0, 'fudo: si pasa de lo que falta y nada calza, no se propone');
+  const guardadas = [{ fecha: '2026-11-29', fudo: 300000, aparte: 35050, nota: '' }] as never;
+  ok2(propinaNoCalza(guardadas, '2026-11-29', 300000) === '', 'propina: calza con Fudo, no frena');
+  ok2(propinaNoCalza(guardadas, '2026-11-29', 325800).includes('$325.800'), 'propina: Fudo dice otro monto, frena');
+  ok2(propinaNoCalza(guardadas, '2026-11-30', 0) === '' && propinaNoCalza(guardadas, '2026-11-30', 5000) !== '', 'propina: sin fila cuenta como cero');
+}

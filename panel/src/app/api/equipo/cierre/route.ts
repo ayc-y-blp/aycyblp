@@ -6,12 +6,12 @@ import { yaLlego, HOJA_CIERRES } from '@/lib/cierres';
 import { HOJA_TURNOS } from '@/lib/equipo';
 import { HOJA_ACTIVIDADES } from '@/lib/extras';
 import { HOJA_RESERVAS } from '@/lib/columnas';
-import { HOJA_PROPINAS } from '@/lib/propinas';
+import { HOJA_PROPINAS, propinaNoCalza } from '@/lib/propinas';
 import { pendientesParaCerrar, porQueNoSeCierra } from '@/lib/cierreDelDia';
 import { esFecha, hoy } from '@/lib/fechas';
 import { fudoEncendido } from '@/lib/fudoApi';
 import { empresaActual, laCasa } from '@/lib/empresa';
-import { cierreFudoDelDia } from '@/lib/fudoCierreDelDia';
+import { cierreYPropinaDelDia } from '@/lib/fudoCierreDelDia';
 import { porQueNoCierra } from '@/lib/fudoCierre';
 
 export const dynamic = 'force-dynamic';
@@ -107,10 +107,22 @@ export const PUT = conLecturas(TANDA, async function PUT(req: Request) {
     // no puede depender de que la caja esté arriba.
     if (fudoEncendido() && empresaActual().id === laCasa().id) {
       let pendiente = '';
-      try { pendiente = porQueNoCierra(await cierreFudoDelDia(fecha)); } catch { /* Fudo no contestó */ }
+      let propina = '';
+      try {
+        const f = await cierreYPropinaDelDia(fecha);
+        pendiente = porQueNoCierra(f.cierre);
+        // **Y la propina guardada calza con la de Fudo** (2026-12-07, lo
+        // decidió el cliente: *frena hasta tomarla*): si no, a alguien del
+        // equipo le llegaría de menos o de más en el informe.
+        propina = propinaNoCalza(await leerPropinas(), fecha, f.propina);
+      } catch { /* Fudo no contestó */ }
       if (pendiente) {
         return NextResponse.json({ error:
           `Todavía no se puede cerrar: ${pendiente}. Míralo en "El día en Fudo", en la página del día.` }, { status: 400 });
+      }
+      if (propina) {
+        return NextResponse.json({ error:
+          `Todavía no se puede cerrar: ${propina}. Abre "Propina del día" en el equipo del día: se toma sola, o con "Usar la de Fudo".` }, { status: 400 });
       }
     }
 

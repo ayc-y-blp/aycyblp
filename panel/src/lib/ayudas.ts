@@ -1023,7 +1023,9 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'El panel busca en Fudo la venta de la mesa que dice la reserva, ese día: el total, lo pagado por cada medio y la propina.',
       'Si la reserva tiene varias mesas, suma las ventas de todas y debajo dice cuánto lleva cada una. Una mesa sin venta se nombra.',
       'La anfitriona elige las mesas y ve la venta. Pasarla al panel —usar su total como valor final, o cargar la reserva— es de la encargada de turno hacia arriba.',
-      '«Usar como valor final» copia el total de Fudo al valor final de la reserva; se guarda con su botón.',
+      '«✓ Usar lo de Fudo» aparece cuando la mesa está cerrada y pagada en Fudo: en un toque deja el valor final con el total de Fudo y la mesa cobrada con los medios que Fudo dice. El efectivo entra a la caja chica y pagos lo revisa. Si hubo una transferencia o los medios no suman lo que falta, guarda el valor final y deja el cobro lleno para completarlo.',
+      'La propina de Fudo no entra en el valor final ni en el cobro: va a la propina del día, y en el cobro se dice aparte.',
+      '«Usar como valor final» copia solo el total de Fudo al valor final de la reserva; se guarda con su botón.',
       '«Cargar la reserva en Fudo» agrega a la mesa abierta los menús de la reserva con el precio que corresponde: el acordado, el anotado o el del local, y $0 si ya pagó. Primero muestra la lista y se confirma. La mesa la abre el garzón en Fudo, como siempre: el panel no puede abrirla. Una reserva se carga una sola vez.',
       'Si un producto se llama distinto en Fudo, su nombre de allá se escribe en Productos, en «En Fudo».'
     ]
@@ -1045,6 +1047,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Ya pagado es lo que entró antes: en línea, un abono o los cobros de su cotización. Falta por cobrar es el valor final menos eso.',
       'Elige cómo pagó el resto. Si pagó con dos medios, aprieta + Otro medio y reparte el monto. Una transferencia va con la foto del comprobante.',
       '✓ Pagó todo deja la reserva pagada. A Shopify no se le cambia nada. El efectivo entra a la caja chica, y pagos lo revisa en su bandeja.',
+      'Si Fudo trae propina de esta mesa, se dice aparte: no es parte del cobro, va a la propina del día.',
       'Si te equivocaste, Deshacer lo borra mientras pagos no lo haya revisado.'
     ]
   },
@@ -1334,6 +1337,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'Una reserva anotada a mano se puede pagar en varias partes: cada pago se anota aparte, con su fecha, cómo pagó y su comprobante. Se nombran solos —1º anticipo, 2º anticipo… y Pago final— y el nombre se puede cambiar.',
       'Pagada, Abonada o Por pagar sale de sumar los pagos contra el monto de la reserva. Si cambia el monto, se vuelve a sacar.',
+      'Cuando la mesa ya tiene su valor final, acá no se anota más: quedan los pagos de antes, y lo que falta se cobra en La mesa, contra el valor final.',
       'Sin comprobante se anota igual y queda marcado: falta comprobante. Si paga de más, se anota y se avisa.',
       'Cada pago le llega a quien hace los pagos para revisarlo. Uno que ya revisó lo deshace solo pagos.'
     ]
@@ -1989,6 +1993,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'Lo que gana en un día de preparación: un día con equipo, sin público y sin reservas (montaje, limpieza, preparar un evento).',
       'Al sumarlo a ese día se propone este monto; en un día público o con evento, la jornada de siempre. En blanco, también la de siempre.',
+      'Si el día deja de ser de preparación —se abre o le llegan reservas—, al abrir su equipo los montos de preparación pasan solos a la jornada de siempre. Un monto escrito a mano no se toca.',
       'Lo de un día se puede cambiar en su turno.'
     ]
   },
@@ -2013,7 +2018,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'Lo que Fudo vendió y cobró ese día, por medio de pago, y la propina. El panel solo lo lee: no cambia nada en Fudo.',
       'Abajo, lo que no calza con las reservas. En rojo, lo que no deja cerrar el día: una mesa que sigue abierta en '
-      + 'Fudo, o una reserva que llegó y no tiene venta (falta elegir su mesa, o el número no es el de Fudo). Con varias mesas, cada una tiene que tener la suya.',
+      + 'Fudo, o una reserva que llegó y no tiene venta ni valor final (falta elegir su mesa, o el número no es el de Fudo). Con varias mesas, cada una tiene que tener la suya.',
+      'Si la reserva ya tiene su valor final puesto, no frena aunque Fudo no muestre la venta de esa mesa: sale en ámbar, para revisarla.',
       'En ámbar, las mesas donde Fudo cobró menos que lo esperado por su reserva: se avisa para revisarlas y no frena. '
       + 'Que una mesa cobre más es normal, y no se marca.',
       'Sin reserva es lo vendido a quien llegó sin reservar. Fudo no avisa los cambios: ↻ Traer de Fudo vuelve a preguntar.'
@@ -2029,7 +2035,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'En un día ya cerrado nada cambia solo: si Fudo dice otro monto se avisa, y se toma corrigiendo el día.',
       'Cuando el monto es el final, aprieta 🔒 Cerrar la propina (también si fue $0): sin eso el día no se cierra. '
       + 'Si después cambia, dice que hay que cerrarla de nuevo; Reabrir la deja abierta otra vez.',
-      'No suma al costo del equipo: es plata que pasa por el negocio, no que sale de él.'
+      'No suma al costo del equipo: es plata que pasa por el negocio, no que sale de él.',
+      'Para cerrar el día, lo guardado de Fudo tiene que calzar con lo que Fudo dice en ese momento: si no, el cierre avisa y se toma acá.'
     ]
   },
 

@@ -44,9 +44,9 @@ export default function DiaCompacto({ d, onAbrir, cambio, titulo = 'Ampliar la s
           en el mismo renglón, y la barra a todo el ancho debajo. */}
       <span className="flex w-full items-center justify-between gap-2">
         <FechaDia fecha={d.fecha} chica />
-        <span className="hidden lg:contents"><PuntoDia d={d} enLinea /></span>
+        <span className="hidden lg:contents"><PuntoDia d={d} preparacion={!!d.preparacion} enLinea /></span>
         <span className="flex items-center gap-3 lg:hidden">
-          <PuntoDia d={d} enLinea="siempre" />
+          <PuntoDia d={d} preparacion={!!d.preparacion} enLinea="siempre" />
           <Gente d={d} conCupo={conCupo} />
         </span>
       </span>

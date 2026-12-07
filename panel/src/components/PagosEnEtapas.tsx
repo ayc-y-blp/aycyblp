@@ -49,8 +49,14 @@ async function leer(r: Response): Promise<{ error?: string; id?: string; cobros?
 
 export default function PagosEnEtapas({
   pagos, total, pagadoAntes = 0, anticipo = 0, para, puedeAnotar, puedeRevisar = false, onRevisar,
-  revisando = '', onPagos, onCambio, cerrado = false, dosColumnas = false
+  revisando = '', onPagos, onCambio, cerrado = false, dosColumnas = false, enLaMesa = false
 }: {
+  /**
+   * **La mesa ya tiene su valor final** (2026-12-07, lo eligió el cliente: *una
+   * sola cuenta*): acá quedan solo los pagos ya anotados; lo que falta se cobra
+   * en *La mesa*, contra el valor final. No dice *Falta* ni anota otro.
+   */
+  enLaMesa?: boolean;
   /** Los pagos de esta cotización o reserva, del más antiguo al más nuevo. */
   pagos: Pago[];
   /** Cuánto hay que pagar en total. 0 si todavía no tiene precio. */
@@ -193,13 +199,14 @@ export default function PagosEnEtapas({
       <div className="min-w-0">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px]">
         <span>Pagado <strong className="tabular-nums">{enPesos(pagado)}</strong>
-          {total > 0 && <> de <span className="tabular-nums">{enPesos(total)}</span></>}</span>
-        {falta > 0 && <span>· Falta <strong className="tabular-nums">{enPesos(falta)}</strong></span>}
-        {completo && !deMas && (
+          {total > 0 && !enLaMesa && <> de <span className="tabular-nums">{enPesos(total)}</span></>}</span>
+        {enLaMesa && <span className="text-hueso/70">· lo que falta se cobra en La mesa, contra el valor final</span>}
+        {falta > 0 && !enLaMesa && <span>· Falta <strong className="tabular-nums">{enPesos(falta)}</strong></span>}
+        {completo && !deMas && !enLaMesa && (
           <span className="rounded-full border border-verde/50 px-2 py-0.5 text-[13px] font-semibold text-verde-texto">
             ✓ Pagado completo</span>
         )}
-        {deMas > 0 && (
+        {deMas > 0 && !enLaMesa && (
           <span className="rounded-full border-2 border-ambar px-2 py-0.5 text-[13px] font-semibold text-ambar-texto">
             ⚠ Pagó {enPesos(deMas)} de más</span>
         )}

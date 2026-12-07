@@ -23,7 +23,7 @@ import Dialogo from './Dialogo';
 import { AjustesDelDia, BotonNuevaPersona, BotonesDeLaLinea, CampoAlLado, COLUMNA_ROTULO, ENTRADA_DIA, ROTULO_LADO, TotalDelDia } from './LineaDelDia';
 import ConfirmarCierre, { type PuntoDeCierre } from './ConfirmarCierre';
 import { Pastilla } from './Pastilla';
-import { planDelDia, VINO, MODALIDAD, pagoDe, esContratado, jornadaPropuesta, costoPlanificado,
+import { planDelDia, VINO, MODALIDAD, pagoDe, esContratado, jornadaPropuesta, jornadaSegunElDia, costoPlanificado,
          repartirPropina, propinaDelDia, porNombre, faltantesDe,
          type Puesto, type Trabajador, type Turno } from '@/lib/equipo';
 import { faltaParaCerrar, type Cierre, yaLlego } from '@/lib/cierres';
@@ -34,6 +34,7 @@ const ENTRADA =
   'w-full rounded border border-hueso/20 bg-tinta px-2 py-1 text-sm ' +
   'focus:border-oro focus:outline-none';
 import { normalizar } from '@/lib/columnas';
+import { avisar } from './AvisoFlotante';
 import { enPalabras, hoy } from '@/lib/fechas';
 import FichaTrabajador from './FichaTrabajador';
 import Asistencia from './Asistencia';
@@ -225,6 +226,24 @@ export default function EquipoDialogo({
   /** Vista gerencia sin el permiso del equipo: se mira y no se toca. */
   const soloMira = usarSoloMira('equipo');
   const bloqueado = (cerrado && !corrigiendo) || soloMira;
+  // **El día ya no es de preparación: los montos de preparación pasan a la
+  // jornada de siempre** (2026-12-07, `jornadaSegunElDia()`). Una vez, al
+  // abrir; se guarda solo con lo demás. En un día cerrado no se toca nada.
+  useEffect(() => {
+    if (cerrado || soloMira || preparacion) return;
+    const fichas = new Map(trabajadores.map((t) => [normalizar(t.nombre), t]));
+    const cambiados: string[] = [];
+    const nuevo = plan.map((t) => {
+      if (esContratado(t.modalidad)) return t;
+      const pago = jornadaSegunElDia(t.pagoJornada ?? 0, fichas.get(normalizar(t.trabajador)), false);
+      if (pago === (t.pagoJornada ?? 0)) return t;
+      cambiados.push(t.trabajador);
+      return { ...t, pagoJornada: pago };
+    });
+    if (!cambiados.length) return;
+    setPlan(nuevo);
+    avisar(`El día ya no es de preparación: ${cambiados.length === 1 ? `${cambiados[0]} pasó` : `${cambiados.length} personas pasaron`} a la jornada normal`);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // **Lo que Fudo dice de la propina de este día** (2026-12-01): se pregunta
   // al abrir la ventana —Fudo no avisa cuando algo cambia—. Apagado, o si no
