@@ -14,6 +14,7 @@
  * - *hecho* —una ganada—: el borde y un relleno suave.
  * - *alerta* —esperando respuesta—: borde grueso.
  * - *propio* —tus candidatos y borradores sin mandar—: borde cortado.
+ *   En Reservas, `PastillaSinMandar`: el borrador así y el candidato en celeste.
  *
  * **La pastilla rosada cuenta solo lo mandado** (2026-11-13): un candidato
  * o un borrador no es gente posible todavía. Ver `CotizacionesVista`.
@@ -129,6 +130,44 @@ export function PastillaCotizado({ cotizaciones = 0, posibles = 0, corta = false
       {texto}
     </span>
   );
+}
+
+/**
+ * **✎ N borradores · ○ N candidatos**, lo que sigue sin mandar (2026-12-07,
+ * en el calendario de Reservas; lo pidió el cliente: *"deberían ver en
+ * reservas también los días con borradores, candidatos"*, y eligió *una
+ * pastilla por estado*). El borrador va con el borde cortado de lo propio
+ * (`propio`, como *✎ N tuyas sin mandar* de Cotizaciones) y el candidato con
+ * el borde celeste de `candidato`: los dos sin relleno, porque no son gente
+ * posible todavía. Con `onAbrir` se aprietan y abren la lista del día, igual
+ * que `PastillaCotizado`.
+ */
+export function PastillaSinMandar({ que, n, tuyas = false, abierta, onAbrir, sinNumero = false }: {
+  que: 'borrador' | 'candidato'; n: number;
+  /** Solo la palabra (*✎ borrador*), para el estado de una fila de la lista. */
+  sinNumero?: boolean;
+  /** El vendedor ve solo lo suyo: el `title` lo dice. */
+  tuyas?: boolean;
+  abierta?: boolean; onAbrir?: () => void;
+}) {
+  if (!n) return null;
+  const clase = que === 'borrador' ? PASTILLA.propio : PASTILLA.candidato;
+  const icono = que === 'borrador' ? '✎' : '○';
+  const palabra = que === 'borrador' ? (n === 1 ? 'borrador' : 'borradores') : (n === 1 ? 'candidato' : 'candidatos');
+  const texto = sinNumero ? <><span aria-hidden>{icono}</span> {palabra}</>
+    : <><span aria-hidden>{icono}</span> <b className="font-bold tabular-nums">{n}</b> {palabra}</>;
+  const title = `${n === 1 ? 'Un' : n} ${palabra} sin mandar${tuyas ? ', tuyos' : ''}: no cuenta${n === 1 ? '' : 'n'} como gente posible`;
+  if (onAbrir) {
+    return (
+      <button type="button" onClick={onAbrir} aria-expanded={!!abierta} title={`${title}. Ver las cotizaciones de este día`}
+        className="tecla -my-1.5 inline-flex min-h-[36px] items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-oro">
+        <span className={`${clase} ${abierta ? 'bg-hueso/10' : 'hover:bg-hueso/5'}`}>
+          {texto} <span aria-hidden className="ml-1 text-[13px]">{abierta ? '▴' : '▾'}</span>
+        </span>
+      </button>
+    );
+  }
+  return <span className={clase} title={title}>{texto}</span>;
 }
 
 /**

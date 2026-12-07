@@ -4366,7 +4366,7 @@ console.log('\nEventos del CRM');
     reservas: [], grupoGrande: 30, faltanEquipo: { [sab]: 1 },
     crm: { [sab]: { confirmados: [], tentativos: [], personasConfirmadas: 58, personasTentativas: 0 } } });
   ok(resto.avisos.map((a) => a.texto).join(' | ')
-       === 'Falta equipo el sáb | 58 del CRM el sáb | 1 presupuesto · 20 posibles',
+       === 'Falta equipo el sáb | 58 del CRM el sáb | 1 cotización · 20 posibles',
      'falta equipo, lo ganado en el CRM y los presupuestos, en ese orden y diciendo CRM');
   ok(lineaDeSemana({ dias: [dia(sab, { quedan: 0, semaforo: 'rojo', tomadas: 120 })],
        reservas: [], grupoGrande: 30 }).avisos[0]?.texto === 'Sáb lleno',
@@ -4501,6 +4501,29 @@ console.log('\nCotizaciones, fase 2');
     ok(c['2026-12-05'][0].productos === '75 × Tradiciones · Show ecuestre' && c['2026-12-06'][0].vendedor === ''
        && productosEnCorto([]) === '',
        'los productos van en un renglón corto, y una sin vendedor lo dice');
+
+    // **Y los borradores y candidatos, para quien los ve** (2026-12-07, en el
+    // calendario de Reservas): con `sinMandar`, entran con `mandada: false` y
+    // van después de lo mandado; lo mandado y su cuenta no cambian.
+    const { cuentaDelDia } = await import('./cotizadoDelDia.ts');
+    const conMas = [...lista,
+      { ...base, id: 'P5', grupo: '', creadoPor: 'Jorge', cliente: 'Eva', estado: ESTADO_PRESUPUESTO.candidato },
+      { ...base, id: 'P6', grupo: '', creadoPor: 'Carmen', cliente: 'Rita', estado: ESTADO_PRESUPUESTO.borrador },
+      { ...base, id: 'P7', grupo: '', creadoPor: 'Jorge', cliente: 'Perdida', estado: ESTADO_PRESUPUESTO.rechazado }];
+    const todo = cotizadoPorDia(conMas as never, ls as never, '2026-12-01', () => true);
+    const deJorge = cotizadoPorDia(conMas as never, ls as never, '2026-12-01', (p) => p.creadoPor === 'Jorge');
+    const d5 = todo['2026-12-05'];
+    ok(d5.length === 4 && d5[0].id === 'P2' && d5[0].mandada === true
+       && d5.slice(1).map((f) => f.id).sort().join() === 'P3,P5,P6' && d5.slice(1).every((f) => f.mandada === false),
+       'con sinMandar: lo mandado primero, después los borradores y candidatos; una perdida no entra');
+    ok(deJorge['2026-12-05'].map((f) => f.id).sort().join() === 'P2,P3,P5',
+       'el vendedor ve lo mandado de todos y, sin mandar, solo lo suyo');
+    const cd = cuentaDelDia(d5);
+    ok(cd.cotizaciones === 1 && cd.posibles === 75 && cd.borradores === 2 && cd.candidatos === 1
+       && cd.cotizaciones === pos.get('2026-12-05')?.presupuestos && cd.posibles === pos.get('2026-12-05')?.personas,
+       'la tarjeta cuenta lo mandado igual que la pastilla, y aparte los borradores y los candidatos');
+    ok(JSON.stringify(cotizadoPorDia(conMas as never, ls as never, '2026-12-01')) === JSON.stringify(c),
+       'sin sinMandar, lo de siempre: solo lo mandado');
   }
 
   // **Sin IVA** (2026-11-30): cada precio vale lo escrito, también el "+ IVA",

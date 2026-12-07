@@ -261,7 +261,10 @@ export default function CotizacionesVista() {
     if (p) setAbierta({ p, paso, preguntar });
     else if (cliente) setAbierta({ p: null, cliente });
     else if (esFecha(cotizar)) setAbierta({ p: null, fecha: cotizar });
-    if (p || cliente || esFecha(cotizar)) window.history.replaceState(null, '', '/presupuestos');
+    // `?cotizar=nueva`: una cotización nueva sin día, desde *+ Agregar
+    // cotización* del calendario de Reservas (2026-12-07).
+    else if (cotizar === 'nueva') setAbierta({ p: null });
+    if (p || cliente || esFecha(cotizar) || cotizar === 'nueva') window.history.replaceState(null, '', '/presupuestos');
   }, [datos]);
 
   const porDia = useMemo(() => {

@@ -28,7 +28,7 @@
  *   el teclado. `backface-visibility` oculta el dibujo pero deja los enlaces
  *   alcanzables, así que sin esto se podría tabular hacia botones invisibles.
  */
-import { PastillaCotizado } from './Pastilla';
+import { PastillaCotizado, PastillaSinMandar } from './Pastilla';
 import { MarcaCambio } from './AlDia';
 import { useState, type CSSProperties, type MouseEvent, type KeyboardEvent } from 'react';
 import { LineaCRM } from './EventosCRM';
@@ -179,7 +179,7 @@ const BOTON = 'tecla boton boton-angosto';
 
 export default function TarjetaDia({
   d, resumen, clima, delSocio, conEquipo = true, conDias = true,
-  onEditar, onPlanificar, cambio, de = '', cotizadoAbierto, onCotizado, onPlegar
+  onEditar, onPlanificar, cambio, de = '', cotizadoAbierto, onCotizado, onPlegar, sinMandar
 }: {
   d: Ocupacion;
   /**
@@ -211,6 +211,12 @@ export default function TarjetaDia({
   onPlanificar: () => void;
   /** Abrir las cotizaciones de este día bajo la semana (2026-12-01): la pastilla pasa a ser un botón. */
   cotizadoAbierto?: boolean; onCotizado?: () => void;
+  /**
+   * **Los borradores y candidatos de este día** (2026-12-07): solo a quien
+   * cotiza (el vendedor, lo suyo, con `tuyas`; operaciones hacia arriba,
+   * todo). Una pastilla por estado al lado de lo mandado.
+   */
+  sinMandar?: { borradores: number; candidatos: number; tuyas?: boolean };
   /**
    * **Plegar con un toque arriba** (2026-12-03, regla del cliente: *"la carta
    * desplegable se debería cerrar nuevamente al apretar a la parte más arriba
@@ -442,9 +448,14 @@ export default function TarjetaDia({
               Es la misma pastilla de Cotizaciones y Turnos (`Pastilla.tsx`,
               2026-11-13). */}
           <div className="mt-auto">
-          {d.presupuestos > 0 && (
+          {(d.presupuestos > 0 || !!sinMandar?.borradores || !!sinMandar?.candidatos) && (
             <p data-pareja="cotizado" className="mt-2 flex flex-wrap gap-2">
               <PastillaCotizado cotizaciones={d.presupuestos} posibles={d.presupuestadas}
+                abierta={cotizadoAbierto} onAbrir={onCotizado} />
+              {/* Lo que sigue sin mandar, una pastilla por estado (2026-12-07). */}
+              <PastillaSinMandar que="borrador" n={sinMandar?.borradores ?? 0} tuyas={sinMandar?.tuyas}
+                abierta={cotizadoAbierto} onAbrir={onCotizado} />
+              <PastillaSinMandar que="candidato" n={sinMandar?.candidatos ?? 0} tuyas={sinMandar?.tuyas}
                 abierta={cotizadoAbierto} onAbrir={onCotizado} />
             </p>
           )}

@@ -26,6 +26,7 @@ import AyudaCorta from './AyudaCorta';
 import { enPesos } from '@/lib/ocupacion';
 import { linkACotizacion } from '@/lib/pasos';
 import type { FilaCotizada } from '@/lib/cotizadoDelDia';
+import { PastillaSinMandar } from './Pastilla';
 
 /** **👤 Quién gestiona** una cotización o una reserva: la misma forma en todas partes. */
 export function Gestiona({ nombre, className = '' }: { nombre?: string; className?: string }) {
@@ -69,7 +70,13 @@ export default function CotizadoDelDia({ filas, puedeAbrir, titulo, onCerrar }: 
                   ? <>{f.alternativas} alternativas, <span className="whitespace-nowrap">de {enPesos(f.min)}</span> <span className="whitespace-nowrap">a {enPesos(f.max)}</span></>
                   : <b className="font-semibold">{enPesos(f.max)}</b>}
               </span>
-              <span data-columna="estado" className="whitespace-nowrap text-hueso/70">{f.estado.toLowerCase()}</span>
+              {/* Lo que sigue sin mandar, con la forma de su pastilla
+                  (2026-12-07, `PastillaSinMandar`): no es gente posible. */}
+              <span data-columna="estado" className="whitespace-nowrap text-hueso/70">
+                {f.mandada === false
+                  ? <PastillaSinMandar que={/candidato/i.test(f.estado) ? 'candidato' : 'borrador'} n={1} sinNumero />
+                  : f.estado.toLowerCase()}
+              </span>
               <span data-columna="vendedor" className="min-w-0">
                 {f.vendedor ? <Gestiona nombre={f.vendedor} className="!whitespace-normal" />
                   : <span className="text-[14px] text-hueso/60">sin vendedor</span>}

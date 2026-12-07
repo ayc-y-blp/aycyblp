@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { conLecturas } from '@/lib/sheets';
 import { HOJA_FECHAS, HOJA_RESERVAS } from '@/lib/columnas';
 import { HOJA_CONFIG } from '@/lib/config';
-import { HOJA_LINEAS, HOJA_PRESUPUESTOS, folioDe } from '@/lib/presupuestos';
+import { HOJA_LINEAS, HOJA_PRESUPUESTOS, folioDe, cuentaComoPosible, estaMandada, estadoNormal, ESTADO_PRESUPUESTO,
+         type Presupuesto } from '@/lib/presupuestos';
 import { cotizadoPorDia } from '@/lib/cotizadoDelDia';
 import { avisosDelSitio } from '@/lib/promociones';
 import { avisosSinConfirmar } from '@/lib/envio';
@@ -15,7 +16,8 @@ import { leerReservas, leerFechas, leerConfig, posiblesDeLosDias, leerPresupuest
 import { HOJA_VENDEDORES } from '@/lib/vendedores';
 import { HOJA_CAJA } from '@/lib/caja';
 import { leerCaja, leerTurnos } from '@/lib/datos';
-import { puede, type Rol } from '@/lib/auth';
+import { puede, esSuya, type Rol } from '@/lib/auth';
+import { veElEquipo } from '@/lib/listaCotizaciones';
 import { pendientesDeExclusivo, pendientesDeCuenta, pendientesDeCondiciones, pendientesDeAcuerdos,
   pendientesDeCaja } from '@/lib/aprobaciones';
 import { topesDe } from '@/lib/condiciones';
@@ -112,8 +114,26 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PR
     const pidePreparacion = q.get('preparacion') === '1';
     const conEquipo = new Set(pidePreparacion
       ? (await leerTurnos().catch(() => [])).map((t) => t.fecha).filter(enLaVentana) : []);
+    // **Y los días con un candidato o un borrador que esta cuenta ve**
+    // (2026-12-07, lo pidió el cliente: *"los vendedores, encargados de
+    // operaciones para arriba deberían ver en reservas también los días con
+    // borradores, candidatos"*; eligió *igual que Cotizaciones*). Solo con
+    // `?sinMandar=1`, que manda el calendario de Reservas, y solo a quien
+    // cotiza: el vendedor ve lo suyo; operaciones, pagos, la gerencia y el
+    // administrador, todo (`veElEquipo()`). `Presupuestos` ya venía en la
+    // tanda: ninguna lectura más.
+    const { rol, usuario } = await quienEs(req);
+    const veSinMandar = q.get('sinMandar') === '1' && puede(rol as Rol, 'presupuestos');
+    const sinMandarDe = (p: Presupuesto) => veElEquipo(rol) || esSuya(usuario, p.creadoPor);
+    const conSinMandar = new Set(veSinMandar
+      ? (await leerPresupuestos().catch(() => [] as Presupuesto[]))
+        .filter((p) => esFecha(p.fecha) && enLaVentana(p.fecha) && !estaMandada(p.estado) && cuentaComoPosible(p, hoy())
+          && ([ESTADO_PRESUPUESTO.candidato, ESTADO_PRESUPUESTO.borrador] as string[]).includes(estadoNormal(p.estado))
+          && sinMandarDe(p))
+        .map((p) => p.fecha)
+      : []);
 
-    const dias: FechaHabil[] = [...new Set([...porRegla, ...aMano, ...conReservas, ...conCotizacion, ...conEquipo])]
+    const dias: FechaHabil[] = [...new Set([...porRegla, ...aMano, ...conReservas, ...conCotizacion, ...conEquipo, ...conSinMandar])]
       .sort().map(
       (f) => porFecha.get(f) ?? {
         // Capacidad 0 a propósito, no el cupo normal: un día que todavía no
@@ -143,7 +163,7 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PR
       // marca como tal si además no recibe público ni tiene reservas.
       .map((o) => (conEquipo.has(o.fecha) && esPreparacion({ conEquipo: true,
         abierto: !o.bloqueada && o.capacidad > 0, personas: o.tomadas }) ? { ...o, preparacion: true } : o))
-      .filter((o) => !o.bloqueada || o.tomadas > 0 || o.presupuestos > 0 || conEquipo.has(o.fecha));
+      .filter((o) => !o.bloqueada || o.tomadas > 0 || o.presupuestos > 0 || conEquipo.has(o.fecha) || conSinMandar.has(o.fecha));
 
     // La firma de lo que se leyó (2026-11-12): con ella la pantalla sabe, al
     // revisar `/api/cambios`, si lo que tiene sigue al día. Sale de las
@@ -152,7 +172,6 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PR
     // para la bandeja de quien decide (`exclusividad`). Salen de la misma
     // tanda: `Presupuestos` ya venía por lo cotizado, y `Clientes` se sumó a
     // la precarga para el nombre. Ninguna lectura más.
-    const { rol, usuario } = await quienEs(req);
     let exclusivos: ReturnType<typeof pendientesDeExclusivo> = [];
     let condiciones: ReturnType<typeof pendientesDeCondiciones> = [];
     let acuerdos: ReturnType<typeof pendientesDeAcuerdos> = [];
@@ -210,7 +229,7 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PR
     // `Clientes` ya venían en la tanda: ninguna lectura más.
     const cotizado = await (async () => {
       const [pres, clientes, lineas] = await Promise.all([leerPresupuestos(), leerClientes(), leerLineasPresupuesto()]);
-      return cotizadoPorDia(pres.map((p) => conCliente(p, clientes)), lineas, hoy());
+      return cotizadoPorDia(pres.map((p) => conCliente(p, clientes)), lineas, hoy(), veSinMandar ? sinMandarDe : undefined);
     })().catch(() => ({}));
     return NextResponse.json({ ocupacion, config: cfg, firma: firmaDe(reservas, fechas), exclusivos, cuentas, condiciones, acuerdos, caja, delSitio, sinConfirmar,
       cotizado, abreCotizaciones: puede(rol as Rol, 'presupuestos') });

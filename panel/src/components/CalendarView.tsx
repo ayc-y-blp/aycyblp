@@ -23,7 +23,10 @@ import FiltroOrigen from './FiltroOrigen';
 import MarcoVer from './MarcoVer';
 import DiaCompacto from './DiaCompacto';
 import CotizadoDelDia from './CotizadoDelDia';
-import type { FilaCotizada } from '@/lib/cotizadoDelDia';
+import { cuentaDelDia, type FilaCotizada } from '@/lib/cotizadoDelDia';
+import { BotonMias, BotonTodos } from './BotonMias';
+import BotonPorVendedor from './BotonPorVendedor';
+import { veElEquipo } from '@/lib/listaCotizaciones';
 import { usePronostico } from './Clima';
 import EquipoDialogo from './EquipoDialogo';
 import { estaCerrado, cierreDe, type Cierre } from '@/lib/cierres';
@@ -32,7 +35,7 @@ import { menusConocidos } from '@/lib/shopify';
 import { POR_DEFECTO_MENUS, paraReservar, type Menu } from '@/lib/menus';
 import { resumenEquipo, esPreparacion, type Puesto, type Trabajador, type Turno } from '@/lib/equipo';
 import { lineaDeSemana, type Tono } from '@/lib/semana';
-import { puede, puedeVer, type Rol } from '@/lib/auth';
+import { puede, puedeVer, esSuya, type Rol } from '@/lib/auth';
 import { enPalabras, mesDe, mesEnPalabras, semanaDe, rangoEnPalabras, hoy, esFecha } from '@/lib/fechas';
 import ElegirPeriodo from './ElegirPeriodo';
 import {
@@ -126,6 +129,16 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
    * (`QUE_RESERVAS`): se aprieta para filtrar y otra vez para soltar.
    */
   const [deDonde, setDeDonde] = useState<Exclude<Tipo, 'todo'> | ''>('');
+  /**
+   * **De quién es lo cotizado** (2026-12-07, lo pidió el cliente: *"que
+   * tengan un filtro, todas, mías, hacia arriba hasta por vendedor… los
+   * filtros estándar"*; eligió que filtre **solo lo cotizado**): *Todas ·
+   * Mías* para quien cotiza y *👤 Por vendedor…* de operaciones hacia arriba
+   * (`veElEquipo()`). El cupo, la barra y las reservas siguen siendo de todos.
+   */
+  const cotiza = puede(rol as Rol, 'presupuestos');
+  const [deQuien, setDeQuien] = useState<'todas' | 'mias'>('todas');
+  const [vendedor, setVendedor] = useState('');
   const pronostico = usePronostico();
   const [error, setError] = useState('');
   const [creando, setCreando] = useState(false);
@@ -284,7 +297,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
     // planilla. Una semana o un mes, con sus fechas.
     const rango = rangoDe(periodoActual.current);
     const pedido = ++ultimoPedido.current;
-    const ocupacion = fetch(rango ? `/api/ocupacion?desde=${rango.desde}&hasta=${rango.hasta}&preparacion=1` : '/api/ocupacion?preparacion=1')
+    const ocupacion = fetch(rango ? `/api/ocupacion?desde=${rango.desde}&hasta=${rango.hasta}&preparacion=1&sinMandar=1` : '/api/ocupacion?preparacion=1&sinMandar=1')
       .then((r) => r.json())
       .then((d) => {
         if (pedido !== ultimoPedido.current) return;
@@ -380,7 +393,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
     ++ultimoPedido.current;
     const rango = rangoDe(p);
     const pedido = ultimoPedido.current;
-    fetch(rango ? `/api/ocupacion?desde=${rango.desde}&hasta=${rango.hasta}&preparacion=1` : '/api/ocupacion?preparacion=1')
+    fetch(rango ? `/api/ocupacion?desde=${rango.desde}&hasta=${rango.hasta}&preparacion=1&sinMandar=1` : '/api/ocupacion?preparacion=1&sinMandar=1')
       .then((r) => r.json())
       .then((d) => {
         if (pedido !== ultimoPedido.current) return;
@@ -450,10 +463,44 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
    * que tuvo reservas o algo cotizado. Uno de la regla que nunca se abrió es
    * ruido. Lo que viene se ve como siempre.
    */
+  /**
+   * **Lo cotizado que se ve, con el filtro de *De quién*** (2026-12-07):
+   * *Mías* deja lo que creó esta cuenta (`esSuya()`, como en Cotizaciones) y
+   * un vendedor, lo suyo. Sin filtro, todo lo que llegó: lo mandado de todos
+   * y, a quien cotiza, los borradores y candidatos que puede ver.
+   */
+  const filtraCotizado = deQuien === 'mias' || !!vendedor;
+  const cotizadoVisto = useMemo(() => {
+    if (!filtraCotizado) return cotizado;
+    const salida: Record<string, FilaCotizada[]> = {};
+    for (const [f, filas] of Object.entries(cotizado)) {
+      const quedan = filas.filter((x) => (vendedor ? x.vendedor === vendedor : esSuya(usuario, x.vendedor)));
+      if (quedan.length) salida[f] = quedan;
+    }
+    return salida;
+  }, [cotizado, filtraCotizado, vendedor, usuario]);
+  /** Las filas de lo cotizado en los días que se ven, para contar en los botones. */
+  const filasVistas = useMemo(() => {
+    const fechas = new Set((dias ?? []).map((d) => d.fecha));
+    return Object.entries(cotizado).filter(([f]) => fechas.has(f)).flatMap(([, x]) => x);
+  }, [cotizado, dias]);
+  const vendedoresVistos = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const x of filasVistas) if (x.vendedor) m.set(x.vendedor, (m.get(x.vendedor) ?? 0) + 1);
+    return [...m].sort((a, b) => a[0].localeCompare(b[0], 'es'))
+      .map(([v, n]) => ({ id: v, nombre: v, detalle: `${n} ${n === 1 ? 'cotización' : 'cotizaciones'}` }));
+  }, [filasVistas]);
   const diasVisibles = useMemo(() => {
     const hoyChile = hoy();
-    return (dias ?? []).filter((d) => d.fecha >= hoyChile || d.tomadas > 0 || d.presupuestos > 0 || d.capacidad > 0 || !!d.preparacion);
-  }, [dias]);
+    return (dias ?? []).filter((d) => {
+      const hay = (cotizadoVisto[d.fecha]?.length ?? 0) > 0;
+      // **Con *Mías* o un vendedor, un día que solo estaba por lo cotizado
+      // —sin cupo, sin reservas y sin equipo— sale si le queda algo**, como
+      // en Cotizaciones: si no, quedaba una tarjeta vacía.
+      if (filtraCotizado && !hay && d.capacidad <= 0 && d.tomadas <= 0 && !d.preparacion) return false;
+      return d.fecha >= hoyChile || d.tomadas > 0 || d.presupuestos > 0 || hay || d.capacidad > 0 || !!d.preparacion;
+    });
+  }, [dias, cotizadoVisto, filtraCotizado]);
   const semanas = useMemo(() => {
     const grupos: { semana: string; dias: Ocupacion[] }[] = [];
     for (const d of diasVisibles) {
@@ -479,8 +526,27 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
    * pago salen solo de las reservas de ese origen (`soloDeEsas()`); el cupo,
    * el estado y el color siguen siendo los del día. Sin filtro, el de siempre.
    */
-  const verDia = (d: Ocupacion): Ocupacion => !deDonde ? d
-    : soloDeEsas(d, reservas.filter((r) => r.fecha === d.fecha && dondeViene(r) === deDonde), deDonde === 'cotizacion');
+  const verDia = (d: Ocupacion): Ocupacion => {
+    const base = !deDonde ? d
+      : soloDeEsas(d, reservas.filter((r) => r.fecha === d.fecha && dondeViene(r) === deDonde), deDonde === 'cotizacion');
+    // Con *Mías* o un vendedor, lo mandado se cuenta de las filas filtradas.
+    if (!filtraCotizado || (deDonde && deDonde !== 'cotizacion')) return base;
+    const c = cuentaDelDia(cotizadoVisto[d.fecha] ?? []);
+    return { ...base, presupuestos: c.cotizaciones, presupuestadas: c.posibles };
+  };
+  /**
+   * **Los borradores y candidatos del día**, para quien cotiza (2026-12-07).
+   * Con el filtro de Shopify o *A mano* no salen, como lo mandado
+   * (`soloDeEsas()`): son del mundo de las cotizaciones.
+   */
+  const sinMandarDe = (fecha: string) => {
+    if (!cotiza || (deDonde && deDonde !== 'cotizacion')) return undefined;
+    const c = cuentaDelDia(cotizadoVisto[fecha] ?? []);
+    return c.borradores || c.candidatos ? { borradores: c.borradores, candidatos: c.candidatos, tuyas: !veElEquipo(rol) } : undefined;
+  };
+  /** Abrir la lista del día: solo si le queda algo con el filtro puesto. */
+  const abreCotizado = (fecha: string) => (cotizadoVisto[fecha]?.length && !(deDonde && deDonde !== 'cotizacion')
+    ? () => setVerCotizado((v) => (v === fecha ? '' : fecha)) : undefined);
 
   if (error) return <Aviso error={error} />;
   if (!dias) return <p className="text-hueso/50">Cargando…</p>;
@@ -561,17 +627,31 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             className="boton boton-relleno min-h-[48px] text-[15px] lg:min-h-[44px]">
             Agregar reserva
           </button>
-        ) : puede(rol as Rol, 'presupuestos') && (
+        ) : cotiza && (
           // **El vendedor no anota directo** (2026-11-12, lo pidió el
           // cliente): su reserva pasa por Cotizaciones y nace al ganarla.
+          // **El botón abre una cotización nueva** (2026-12-07,
+          // `?cotizar=nueva`), no la lista.
           <span className="flex flex-wrap items-center gap-3">
-            <a href="/presupuestos" className="tecla boton boton-relleno min-h-[48px] text-[15px] lg:min-h-[44px]">
-              + Cotizar una reserva
+            <a href="/presupuestos?cotizar=nueva" className="tecla boton boton-relleno min-h-[48px] text-[15px] lg:min-h-[44px]">
+              + Agregar cotización
             </a>
             <span className="text-[14px] text-hueso/75">
               Tus reservas nacen de una cotización ganada.
             </span>
           </span>
+        )}
+        {/* **+ Agregar cotización, también de operaciones hacia arriba**
+            (2026-12-07, lo pidió el cliente: *"los vendedores y encargados de
+            operaciones para arriba también deberían tener en esta vista de
+            reservas el botón agregar cotización"*). Delineado: el relleno es
+            *Agregar reserva* (un solo botón relleno por vista). En el
+            celular, a todo el ancho bajo *Agregar reserva*. */}
+        {puede(rol as Rol, 'anotar') && cotiza && (
+          <a href="/presupuestos?cotizar=nueva"
+            className="tecla boton max-lg:w-full min-h-[44px] !border-rosa-fuerte/70 !font-semibold text-rosa-texto">
+            + Agregar cotización
+          </a>
         )}
         {/* En el celular, *Agregar fecha* y *Estadísticas* van abajo, en la
             línea de información (regla *cada nivel en su lugar*). */}
@@ -604,6 +684,26 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             <ElegirPeriodo modos={MODOS_CALENDARIO} modo={periodo.modo} onModo={elegirModo}
               titulo={tituloPeriodo} onMover={moverPeriodo} />
             <FiltroOrigen cuentas={porOrigen} elegido={deDonde} onElegir={setDeDonde} />
+            {/* **De quién es lo cotizado** (2026-12-07): los mismos botones de
+                Cotizaciones. Con su nombre, *Cotizado*, para no leerse como
+                las reservas de la cuenta: filtra solo lo cotizado. */}
+            {cotiza && (
+              <span role="group" aria-label="De quién es lo cotizado"
+                className="grid w-full grid-cols-2 items-center gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:gap-2 [&>button]:w-full sm:[&>button]:w-auto">
+                <span className="col-span-2 px-1 text-[13px] font-bold text-rosa-texto sm:col-span-1 sm:px-0">Cotizado:</span>
+                <BotonTodos texto="Todas" cuantas={filasVistas.length} elegido={!filtraCotizado}
+                  onClick={() => { setDeQuien('todas'); setVendedor(''); }} />
+                <BotonMias cuantas={filasVistas.filter((x) => esSuya(usuario, x.vendedor)).length}
+                  elegido={deQuien === 'mias' && !vendedor} onClick={() => { setDeQuien('mias'); setVendedor(''); }} />
+                {veElEquipo(rol) && (
+                  <span className="col-span-2 sm:col-span-1 [&>*]:w-full [&>*>button]:w-full sm:[&>*]:w-auto sm:[&>*>button]:w-auto">
+                    <BotonPorVendedor vendedor={vendedor} opciones={vendedoresVistos}
+                      onElegir={(id) => { setVendedor(id); setDeQuien('todas'); }} onSoltar={() => setVendedor('')}
+                      vacia="Nadie cotizó en estos días." />
+                  </span>
+                )}
+              </span>
+            )}
           </MarcoVer>
           <span className="hidden flex-1 lg:block" />
           {/* Solo en el computador: el rango y *Al día*, a la derecha de los filtros. */}
@@ -725,7 +825,11 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
       <div className={moviendo ? 'opacity-50 transition-opacity' : undefined} aria-busy={moviendo}>
       {semanas.map(({ semana, dias: deLaSemana }, i) => {
         const resumen = lineaDeSemana({
-          dias: deLaSemana, reservas, grupoGrande: cfg.grupoGrande, crm: delSocio,
+          // Con *Mías* o un vendedor, lo cotizado de la banda sigue el filtro.
+          dias: filtraCotizado ? deLaSemana.map((d) => {
+            const c = cuentaDelDia(cotizadoVisto[d.fecha] ?? []);
+            return { ...d, presupuestos: c.cotizaciones, presupuestadas: c.posibles };
+          }) : deLaSemana, reservas, grupoGrande: cfg.grupoGrande, crm: delSocio,
           faltanEquipo: equipo ? Object.fromEntries(deLaSemana.map((d) => [d.fecha,
             resumenEquipo(equipo.turnos, equipo.puestos, d.fecha, d.tomadas).faltan])) : {}
         });
@@ -823,7 +927,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
                         ? resumenEquipo(equipo.turnos, equipo.puestos, d.fecha, d.tomadas)
                         : null}
                       cotizadoAbierto={verCotizado === d.fecha}
-                      onCotizado={cotizado[d.fecha]?.length ? () => setVerCotizado((v) => (v === d.fecha ? '' : d.fecha)) : undefined}
+                      onCotizado={abreCotizado(d.fecha)} sinMandar={sinMandarDe(d.fecha)}
                       onEditar={() => setEditando(d)}
                       onPlanificar={() => setPlanificando({ fecha: d.fecha, personas: d.tomadas,
                         preparacion: esPreparacion({ conEquipo: true, abierto: !d.bloqueada, personas: d.tomadas }) })}
@@ -856,7 +960,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
                   ? resumenEquipo(equipo.turnos, equipo.puestos, d.fecha, d.tomadas)
                   : null}
                 cotizadoAbierto={verCotizado === d.fecha}
-                onCotizado={cotizado[d.fecha]?.length ? () => setVerCotizado((v) => (v === d.fecha ? '' : d.fecha)) : undefined}
+                onCotizado={abreCotizado(d.fecha)} sinMandar={sinMandarDe(d.fecha)}
                 onEditar={() => setEditando(d)}
                 onPlanificar={() => setPlanificando({ fecha: d.fecha, personas: d.tomadas,
                   preparacion: esPreparacion({ conEquipo: true, abierto: !d.bloqueada, personas: d.tomadas }) })} />
@@ -866,7 +970,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             {/* **Las cotizaciones del día apretado, bajo su semana** (2026-12-01,
                 `CotizadoDelDia`): con quién las gestiona, para todos. */}
             {!chica && deLaSemana.some((d) => d.fecha === verCotizado && (!celular || diasAbiertos.has(d.fecha))) && (
-              <CotizadoDelDia filas={cotizado[verCotizado] ?? []} puedeAbrir={abreCotizaciones}
+              <CotizadoDelDia filas={cotizadoVisto[verCotizado] ?? []} puedeAbrir={abreCotizaciones}
                 titulo={`Cotizaciones del ${enPalabras(verCotizado)}`} onCerrar={() => setVerCotizado('')} />
             )}
           </div>
