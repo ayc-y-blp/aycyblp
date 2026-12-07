@@ -1370,7 +1370,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   cliente con una foto: *"aquí se debe ver el precio sin descuento al lado del
   menú (49000)"*): las filas dicen $49.000, $24.000 y $9.000, y el paso 3 suma a
   precio de lista con una línea *Pagando ahora −$15.000* antes de *Pagar
-  ahora*. Solo en Reservas; lo que se cobra no cambia. PR #NUM. Ver
+  ahora*. Solo en Reservas; lo que se cobra no cambia. PR #476. Ver
   `CLAUDE.md`, "El precio de lista en las filas de la reserva".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
