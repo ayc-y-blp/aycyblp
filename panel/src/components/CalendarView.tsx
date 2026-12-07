@@ -284,7 +284,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
     // planilla. Una semana o un mes, con sus fechas.
     const rango = rangoDe(periodoActual.current);
     const pedido = ++ultimoPedido.current;
-    const ocupacion = fetch(rango ? `/api/ocupacion?desde=${rango.desde}&hasta=${rango.hasta}` : '/api/ocupacion')
+    const ocupacion = fetch(rango ? `/api/ocupacion?desde=${rango.desde}&hasta=${rango.hasta}&preparacion=1` : '/api/ocupacion?preparacion=1')
       .then((r) => r.json())
       .then((d) => {
         if (pedido !== ultimoPedido.current) return;
@@ -380,7 +380,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
     ++ultimoPedido.current;
     const rango = rangoDe(p);
     const pedido = ultimoPedido.current;
-    fetch(rango ? `/api/ocupacion?desde=${rango.desde}&hasta=${rango.hasta}` : '/api/ocupacion')
+    fetch(rango ? `/api/ocupacion?desde=${rango.desde}&hasta=${rango.hasta}&preparacion=1` : '/api/ocupacion?preparacion=1')
       .then((r) => r.json())
       .then((d) => {
         if (pedido !== ultimoPedido.current) return;
@@ -452,7 +452,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
    */
   const diasVisibles = useMemo(() => {
     const hoyChile = hoy();
-    return (dias ?? []).filter((d) => d.fecha >= hoyChile || d.tomadas > 0 || d.presupuestos > 0 || d.capacidad > 0);
+    return (dias ?? []).filter((d) => d.fecha >= hoyChile || d.tomadas > 0 || d.presupuestos > 0 || d.capacidad > 0 || !!d.preparacion);
   }, [dias]);
   const semanas = useMemo(() => {
     const grupos: { semana: string; dias: Ocupacion[] }[] = [];

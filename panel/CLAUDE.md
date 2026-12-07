@@ -451,6 +451,30 @@ cerrar va aparte, por confirmar**, y **un día que no abre dice *No abre***.
   `EstadoPago` de `ResumenVendedor`) y que una tarifa por confirmar se vea
   fuera de pagos.
 
+## Reservas también muestra los días de preparación (2026-12-07)
+
+Lo pidió el cliente, urgente, con una foto del calendario: *"en reservas
+también se deberían ver los días de preparación… no está el día vie 11"*. El
+calendario de Reservas dibujaba los días de la regla, los de la hoja, los que
+tienen reservas y los que tienen algo cotizado; un viernes con equipo asignado
+y sin abrir no salía, y había que ir a Turnos para verlo.
+
+- **`/api/ocupacion?preparacion=1`** suma los días que tienen equipo asignado
+  (`Turnos`, en la misma tanda: ninguna llamada más a Google) y marca
+  `preparacion` en el que además no recibe público ni tiene reservas
+  (`esPreparacion()`, la regla de siempre). Un día *no abre* con equipo
+  tampoco se esconde.
+- **Solo con ese parámetro, que manda el calendario de Reservas.** Turnos y
+  Extras deducen la preparación de que el día **no** venga en la ocupación:
+  mandárselo siempre les habría cambiado la cuenta.
+- **La tarjeta** dice *🟤 preparación* (`PuntoDia`, la misma pieza y el mismo
+  café de Turnos) y *Día de preparación: tiene equipo asignado y no recibe
+  público*; el botón *Equipo* muestra su gente, y *Abrir* sigue ahí si se
+  decide abrirlo. Plegada en el celular, lo mismo (`DiaCompacto`). En el
+  pasado también se ve.
+- Campo nuevo, opcional, en `Ocupacion`: `preparacion`. **Al sitio no llega**
+  (`paraElSitio()` sigue mandando sus campos). Ningún permiso ni columna.
+
 ## Cerrar la mesa con lo de Fudo, en un toque (2026-12-07)
 
 Lo pidió el cliente con cuatro fotos, después de cerrar el domingo 29: *"traes
