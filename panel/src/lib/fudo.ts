@@ -7,7 +7,7 @@
  *
  * - **Ya pagó** (pago directo en Shopify, o una reserva marcada Pagada): se
  *   ingresa como *pago directo*. No se le cobra el menú.
- * - **Solo reserva / por pagar**: se cobra **el precio sin descuento**, el de
+ * - **Solo reserva / sin pagar**: se cobra **el precio sin descuento**, el de
  *   pagar en el local —Tradiciones a $49.000, no a $44.000—.
  * - **Abonada**: ya dejó una parte; se cobra el resto.
  * - **De una cotización**: el precio es el acordado, no el de la carta.
@@ -67,7 +67,8 @@ export interface Acordado {
 
 export interface Ingreso {
   /** verde ya pagó · ámbar se cobra · cielo abonó una parte · rojo ojo. */
-  tono: 'verde' | 'ambar' | 'cielo' | 'rojo';
+  /** `abonada` es verde punteado (2026-12-07, `CLASE_PAGO`); antes, celeste. */
+  tono: 'verde' | 'ambar' | 'abonada' | 'rojo';
   titulo: string;
   /** Una línea por menú, y lo que haga falta decir debajo. */
   lineas: string[];
@@ -301,7 +302,7 @@ export function comoIngresar(
     const abonado = r.abonado ?? 0;
     const resto = total > 0 && abonado > 0 ? Math.max(0, total - abonado) : 0;
     return {
-      tono: 'cielo',
+      tono: 'abonada',
       titulo: abonado > 0 ? `Abonó ${pesos(abonado)} · cobra el resto` : 'Abonó una parte · cobra el resto',
       ...extra,
       lineas: [
@@ -317,10 +318,11 @@ export function comoIngresar(
 
   return {
     tono: 'ambar',
-    titulo: deCotizacion ? 'Por pagar · precio de la cotización'
+    // *Sin pagar*, la palabra de la pastilla (2026-12-07, `PAGO_PALABRA`).
+    titulo: deCotizacion ? 'Sin pagar · precio de la cotización'
       : deShopify ? (conPrecio.some((p) => p.anotado) ? 'Solo reserva · cobra el precio anotado' : 'Solo reserva · cobra el precio sin descuento')
-      : conPrecio.some((p) => p.anotado) ? 'Por pagar · cobra el precio anotado'
-      : 'Por pagar · cobra el precio sin descuento',
+      : conPrecio.some((p) => p.anotado) ? 'Sin pagar · cobra el precio anotado'
+      : 'Sin pagar · cobra el precio sin descuento',
     ...extra,
     lineas: [
       ...lineasMenu,

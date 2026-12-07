@@ -11,7 +11,7 @@ import { semaforo, ocupacionDe, ocupacionDeTodos, ocupaLugar, faltaCobrar,
 import { enRiesgo, sugerirSoltar, cupoAmpliado, marcaLiberada, mensajeCaida,
          diasConSobrecupo, avisoParaAdministracion } from './sobrecupo.ts';
 import { pagoEnEspanol, pagoConGlosa, ESTADOS_QUE_LIBERAN, pagoPorCobros,
-         ESTADOS_QUE_VIENEN } from './pagos.ts';
+         ESTADOS_QUE_VIENEN, CLASE_PAGO, COMO_VIENE } from './pagos.ts';
 import { aCSV } from './csv.ts';
 import { proximosFinesDeSemana, diaSemana, sumarDias, enPalabras, fechaEnZona,
          diasAbiertosEntre, mesDe, mesEnPalabras, semanaDe, diasDelMes, sumarMeses,
@@ -1380,7 +1380,7 @@ ok(pagoPorCobros(100000, 100000).estado === 'paid' && pagoPorCobros(100000, 1000
 ok(pagoPorCobros(100000, 30000).estado === 'partially_paid' && pagoPorCobros(100000, 30000).abonado === 30000,
    'cobros que cubren una parte: Abonada, con lo que entró');
 ok(pagoPorCobros(100000, 0).estado === 'pending' && pagoPorCobros(0, 0).estado === 'pending',
-   'sin cobros, o sin total: Por pagar');
+   'sin cobros, o sin total: Sin pagar');
 ok(!faltaCobrar(r({ estadoPago: 'refunded' })), 'una reembolsada no: ni viene ni paga');
 ok(!faltaCobrar(r({ estadoPago: 'cancelled' })), 'ni una cancelada');
 
@@ -3574,15 +3574,21 @@ ok(urlPronostico().includes('lat=-33.67') && !/\.\d{5}/.test(urlPronostico()),
 // Lo que se GUARDA sigue siendo el codigo de Shopify; lo que se MUESTRA es
 // espanol. La prueba fija las dos mitades, porque cambiar lo guardado
 // rompe el webhook y cambiar lo mostrado vuelve a mezclar los idiomas.
-ok(pagoEnEspanol('pending') === 'Por pagar', 'pending se lee "Por pagar"');
+ok(pagoEnEspanol('pending') === 'Sin pagar', 'pending se lee "Sin pagar" (2026-12-07: "Por pagar" es lo que se le debe al equipo)');
 ok(pagoEnEspanol('paid') === 'Pagada' && pagoEnEspanol('cancelled') === 'Cancelada',
    'y los otros cuatro tambien tienen su palabra');
 ok(pagoEnEspanol('PAID') === 'Pagada', 'da lo mismo como venga escrito');
 ok(pagoEnEspanol('algo_nuevo') === 'algo_nuevo',
    'un codigo que el panel no conoce se muestra tal cual: mejor eso que una celda vacia');
 ok(pagoEnEspanol('') === '', 'y uno vacio se queda vacio');
-ok(pagoConGlosa('pending') === 'Por pagar — paga cuando llegue',
+ok(pagoConGlosa('pending') === 'Sin pagar — paga cuando llegue',
    'en el formulario va la palabra y lo que significa, sin el codigo en ingles');
+// **La abonada, verde punteado en todas partes** (2026-12-07): la pastilla, el
+// ícono del día, la caja de Fudo y el formulario salen de la misma tabla.
+ok(CLASE_PAGO.abonada.includes('border-dashed') && CLASE_PAGO.abonada.includes('verde')
+   && !Object.values(CLASE_PAGO).some((c) => c.includes('cielo'))
+   && COMO_VIENE.map((o) => `${o.palabra}:${o.tono}`).join() === 'Pagada:verde,Abonada:abonada,Sin pagar:ambar',
+   'el pago de una reserva: Pagada verde, Abonada verde punteado, Sin pagar ámbar; ninguna en celeste');
 ok(ESTADOS_QUE_LIBERAN.length === 3 && ESTADOS_QUE_VIENEN.length === 3,
    'seis estados, repartidos en los dos grupos que ofrece el formulario');
 ok(ESTADOS_QUE_LIBERAN.every((e) => !ocupaLugar(r({ estadoPago: e }))),
@@ -5555,7 +5561,7 @@ console.log('\nCómo se ingresa en Fudo');
   const manual = comoIngresar({ ...base, id: 'MANUAL-1', tipoPago: '', estadoPago: 'paid' }, carta);
   ok(manual?.tono === 'verde', 'una reserva a mano pagada también va como pago directo');
   const abonada = comoIngresar({ ...base, id: 'MANUAL-2', tipoPago: '', estadoPago: 'partially_paid', abonado: 71000 }, carta);
-  ok(abonada?.tono === 'cielo' && abonada.lineas.includes('Falta por cobrar: $100.000'),
+  ok(abonada?.tono === 'abonada' && abonada.lineas.includes('Falta por cobrar: $100.000'),
      'abonada: dice cuánto abonó y cobra el resto de la carta');
   const cot = comoIngresar({ ...base, id: 'MANUAL-3', tipoPago: '', estadoPago: 'pending', monto: 2000000 }, carta, true);
   ok(!!cot?.lineas.includes('Total a cobrar: $2.000.000') && !!cot && !cot.lineas.some((l) => l.includes('49.000')),
@@ -6543,7 +6549,7 @@ console.log('\nImportar del CRM');
       ['LP1005', '2026-12-05', 'Sin Pago', '', '', '2 × Tradiciones', '2', '', 'Abonada', '', ''],
       ['', '2026-12-05', 'Sin Ref', '', '', '2 × Tradiciones', '2', '', 'Pagada', '', ''],
       ['LP1007', '2026-12-05', 'Sin Gente', '', '', '', '', '', 'Pagada', '', ''],
-      ['LP1008', '2026-12-05', 'Descuadrada', '', '', '4 × Tradiciones + 1 × Pequeños', '4', '182000', 'Por pagar', '', '']],
+      ['LP1008', '2026-12-05', 'Descuadrada', '', '', '4 × Tradiciones + 1 × Pequeños', '4', '182000', 'Sin pagar', '', '']],
     fechas: [{ fecha: '2026-11-28', estado: 'Abierta', capacidad: 20 }],
     reservas: [res({ fecha: '2026-11-28', personas: 5 }), res({ fecha: '2026-12-12', personas: 3, notaPago: 'Pedido del sitio viejo (LP1009)' })] };
   const pr = I.planDeImportacion(conReservas);
@@ -6555,12 +6561,12 @@ console.log('\nImportar del CRM');
      'la reserva: su día, su menú con los nombres del catálogo, su monto, pagada, sin modalidad, y el número del pedido en la nota');
   ok(!!r1.pagoAnotado && r1.pagoAnotado.includes('admin') && !r1.pagoRevisado && !r2.pagoAnotado,
      'una pagada queda anotada a nombre de quien importa y SIN revisar: le llega a pagos. Una por pagar no lleva marca');
-  ok(r2.estadoPago === 'pending' && r2.personas === 6 && r3.menu === '' && r3.personas === 2 && r8.personas === 5,
-     'la gente sale de los menús; sin menús, de la columna Personas');
+  ok(r2.estadoPago === 'pending' && r2.personas === 6 && r3.menu === '' && r3.personas === 2 && r8.personas === 5 && r8.estadoPago === 'pending',
+     'la gente sale de los menús; sin menús, de la columna Personas. "Sin pagar" y "Por pagar" (la palabra de antes) se entienden igual');
   ok(pr.problemas.some((x) => x.includes('Importar reservas, fila 5') && x.includes('ya pasó')) && pr.problemas.some((x) => x.includes('fila 6') && x.includes('"Abonada"'))
      && pr.problemas.some((x) => x.includes('fila 7') && x.includes('Ref')) && pr.problemas.some((x) => x.includes('fila 8') && x.includes('cuánta gente'))
      && pr.problemas.some((x) => x.includes('fila 9') && x.includes('suman 5')) && !pr.problemas.some((x) => /Prueba|ejemplo\.cl|5111/.test(x)),
-     'no entran una fecha pasada, un pago que no es Pagada o Por pagar, una sin número de pedido ni una sin gente; una descuadrada entra y se avisa. Sin datos del cliente');
+     'no entran una fecha pasada, un pago que no es Pagada o Sin pagar, una sin número de pedido ni una sin gente; una descuadrada entra y se avisa. Sin datos del cliente');
   ok(pr.dias.length === 3 && pr.dias[0].fecha === '2026-11-28' && pr.dias[0].reservas === 2 && pr.dias[0].personas === 16 && pr.dias[0].libres === 15 && pr.dias[0].sobre === 1
      && pr.dias[1].fecha === '2026-12-04' && pr.dias[1].dia === 'crea' && pr.dias[1].sobre === 0,
      'cada día dice cuánta gente toma, lo que tenía libre y si queda sobre el cupo; uno que no existe se crea privado');
@@ -7073,7 +7079,7 @@ console.log('\nLas estadísticas del equipo');
        estadoPago: 'paid', notaPago: 'Transferencia', telefono: '+56 9 3333 4444' }).join(' / ') === [
     'Reserva de Gonzalo Contreras: menús de 2 × Tradiciones a 3 × Tradiciones + 1 × Niños (de 2 personas a 4 personas)',
     'Reserva de Gonzalo Contreras: monto de $98.000 a $151.000',
-    'Reserva de Gonzalo Contreras: pago de Por pagar a Pagada',
+    'Reserva de Gonzalo Contreras: pago de Sin pagar a Pagada',
     'Reserva de Gonzalo Contreras: nota de pago: Transferencia',
     'Reserva de Gonzalo Contreras: cambió el teléfono'
   ].join(' / '), 'corrección de una reserva: los menús con su gente, el monto, el pago y su nota; el teléfono, sin su valor');
@@ -7081,13 +7087,13 @@ console.log('\nLas estadísticas del equipo');
        .join(' / ') === [
     'Reserva de Gonzalo Contreras: el nombre pasa a Gonzalo Contreras Soto',
     'Reserva de Gonzalo Contreras: se mueve del sábado 7 de noviembre al domingo 8 de noviembre',
-    'Reserva de Gonzalo Contreras: pago de Por pagar a Abonada',
+    'Reserva de Gonzalo Contreras: pago de Sin pagar a Abonada',
     'Reserva de Gonzalo Contreras: abono de sin monto a $30.000'
   ].join(' / '), 'corrección de una reserva: el nombre, el día y el abono');
-  ok(C.cambiosDeLaReserva(null, r0).join() === 'Se agrega la reserva de Gonzalo Contreras: 2 personas · 2 × Tradiciones · $98.000 · Por pagar',
+  ok(C.cambiosDeLaReserva(null, r0).join() === 'Se agrega la reserva de Gonzalo Contreras: 2 personas · 2 × Tradiciones · $98.000 · Sin pagar',
      'corrección: anotar una reserva en un día cerrado es un solo cambio, con lo que es');
   ok(C.cambioDeBorrarReserva({ ...r0, nombre: ' ', monto: null, personas: 1, menu: '1 × Niños' })
-       === 'Se borra la reserva de sin nombre: 1 persona · 1 × Niños · Por pagar',
+       === 'Se borra la reserva de sin nombre: 1 persona · 1 × Niños · Sin pagar',
      'corrección: borrar una reserva dice lo que era, también sin nombre ni monto');
   // Marcar quién vino en un día cerrado, desde la página del día (2026-11-24).
   ok(C.cambioDeAsistencia({ nombre: 'Tomás Gutiérrez' }, '', 'Sí') === 'Reserva de Tomás Gutiérrez: asistencia de sin marcar a vino'

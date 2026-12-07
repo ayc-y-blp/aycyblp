@@ -95,7 +95,7 @@ export default function ReservaForm({
   onSeCayo?: () => void;
   /**
    * **Los pagos en etapas de esta reserva** (2026-12-02, `PagosEnEtapas`). Si
-   * tiene, *Pagada / Abonada / Por pagar* lo dicen ellos: el formulario lo
+   * tiene, *Pagada / Abonada / Sin pagar* lo dicen ellos: el formulario lo
    * muestra y se cambia anotando o deshaciendo un pago, en la reserva.
    */
   pagos?: { monto: number }[];
@@ -506,7 +506,7 @@ export default function ReservaForm({
           {/* **El pago**: el monto y cómo viene. En una de Shopify lo pone la
               tienda —de dónde viene, la modalidad, cuándo compró y la pastilla
               del resto del panel, con el porqué en su `?`—; en una anotada a
-              mano se elige con Pagada · Abonada · Por pagar (2026-11-11). Que
+              mano se elige con Pagada · Abonada · Sin pagar (2026-11-11). Que
               se cayó ya no se marca acá: es *✕ Se cayó…*, al pie (`lib/caida.ts`). */}
           <section className={`${marcoGrupo('verde')} p-3`}>
             <p><span data-banda-grupo="verde" className={fichaTitulo('verde')}>💵 El pago</span></p>
@@ -574,7 +574,8 @@ export default function ReservaForm({
                 {COMO_VIENE.map((o) => {
                   const elegido = f.estadoPago === o.estado && !canje;
                   const tono = o.tono === 'verde' ? ['border-verde-fuerte', 'bg-verde-fuerte text-tinta', 'text-verde-texto']
-                    : o.tono === 'cielo' ? ['border-cielo-fuerte', 'bg-cielo-fuerte text-tinta', 'text-cielo-texto']
+                    // La abonada, verde punteado (2026-12-07, `CLASE_PAGO`): como la pastilla y la barra del calendario.
+                    : o.tono === 'abonada' ? ['border-dashed border-verde-fuerte', 'bg-verde-fuerte/60 text-tinta', 'text-verde-texto']
                     : ['border-ambar-fuerte', 'bg-ambar-fuerte text-tinta', 'text-ambar-texto'];
                   return (
                     <button key={o.estado} type="button" aria-pressed={elegido} title={o.glosa}

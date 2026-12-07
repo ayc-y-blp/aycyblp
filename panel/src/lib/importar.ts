@@ -47,7 +47,7 @@
  * vendido: la gente viene, y el día tiene que saberlo.
  *
  * - **Necesita su día exacto** y gente: sin eso no hay dónde poner la reserva.
- * - **Su reserva nace por pagar**: el CRM no dice qué pagó cada cliente. El
+ * - **Su reserva nace sin pagar**: el CRM no dice qué pagó cada cliente. El
  *   anticipo se anota en la cotización, con su comprobante, y ahí pasa a
  *   abonada y gana la preferencia de quien pagó.
  * - **Si el día queda sobre su cupo, entra igual y se avisa antes de
@@ -71,7 +71,7 @@
  * una vez** en lugar de uno por uno, que es lo mismo sin los errores de tipeo.
  *
  * - Entran como **reservas anotadas a mano** (`MANUAL-…`), con su día, su
- *   gente, su monto y *Pagada* o *Por pagar*. El número del pedido queda en
+ *   gente, su monto y *Pagada* o *Sin pagar*. El número del pedido queda en
  *   la nota (`(LP1234)`) y es lo que evita anotarlo dos veces.
  * - **Las pagadas le llegan a pagos para revisar**, como toda reserva
  *   marcada pagada a mano: importar en lote no es haber mirado cada pago.
@@ -133,9 +133,13 @@ export const COL_IMPORTAR_RESERVAS = {
   menu: 'Menú', personas: 'Personas', monto: 'Monto', pago: 'Pago', nota: 'Nota de pago'
 } as const;
 
-/** Cómo se dice el pago de una reserva importada: solo estas dos. */
+/**
+ * Cómo se dice el pago de una reserva importada: pagada o sin pagar. **Se
+ * entiende también *Por pagar***, la palabra de antes del 2026-12-07: los
+ * Excel que ya se armaron la traen.
+ */
 const PAGO_DE_LA_CELDA: Record<string, string> = {
-  pagada: ESTADO_PAGO.pagado, 'por pagar': ESTADO_PAGO.pendiente
+  pagada: ESTADO_PAGO.pagado, 'sin pagar': ESTADO_PAGO.pendiente, 'por pagar': ESTADO_PAGO.pendiente
 };
 
 /** Una reserva lista para escribirse: le faltan el id y cuándo se creó. */
@@ -489,7 +493,7 @@ export function planDeImportacion(e: {
     if (fecha < e.hoy) { problemas.push(`${donde}: la fecha ya pasó. No entra.`); continue; }
     if (!f.nombre) { problemas.push(`${donde}: le falta el nombre. No entra.`); continue; }
     const estadoPago = PAGO_DE_LA_CELDA[normalizar(f.pago)];
-    if (!estadoPago) { problemas.push(`${donde}: el pago "${f.pago}" no se entiende. Va Pagada o Por pagar. No entra.`); continue; }
+    if (!estadoPago) { problemas.push(`${donde}: el pago "${f.pago}" no se entiende. Va Pagada o Sin pagar. No entra.`); continue; }
     // El menú con los nombres del catálogo, y la gente que suma: es lo que manda.
     const platos = desglosarMenu(f.menu, e.menus);
     const cuenta = Object.fromEntries(platos.map((x) => [x.menu, x.cantidad]));

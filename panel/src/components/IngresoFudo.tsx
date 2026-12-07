@@ -12,7 +12,8 @@ import { FichaTitulo } from './TarjetaLista';
 const ESTILO: Record<Ingreso['tono'], { caja: string; texto: string; icono: string }> = {
   verde: { caja: 'border-verde-fuerte/60 bg-verde/10', texto: 'text-verde-texto', icono: '✓' },
   ambar: { caja: 'border-ambar-fuerte/60 bg-ambar/10', texto: 'text-ambar-texto', icono: '$' },
-  cielo: { caja: 'border-cielo-fuerte/60 bg-cielo/10', texto: 'text-cielo-texto', icono: '½' },
+  // Abonó una parte: verde punteado, como la pastilla del pago (2026-12-07, `CLASE_PAGO`).
+  abonada: { caja: 'border-dashed border-verde-fuerte/70 bg-verde/5', texto: 'text-verde-texto', icono: '½' },
   rojo: { caja: 'border-rojo-fuerte/70 bg-rojo/10', texto: 'text-rojo-texto', icono: '!' }
 };
 

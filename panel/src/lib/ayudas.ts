@@ -672,7 +672,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       'También en Mantención, «Importar del CRM» trae de una vez lo del sistema anterior, desde un '
       + 'Excel que se sube ahí mismo: las fichas de los clientes; lo que viene a futuro —quien '
       + 'preguntó entra como candidato, lo cotizado como borrador y lo ganado como ganada, con su reserva—; '
-      + 'y los pedidos del sitio viejo, como reservas pagadas o por pagar. Antes de escribir nada muestra '
+      + 'y los pedidos del sitio viejo, como reservas pagadas o sin pagar. Antes de escribir nada muestra '
       + 'cuánto entra, a nombre de qué cuenta queda, qué filas no entran y cómo queda el cupo de cada día. '
       + 'Se puede apretar dos veces: lo que ya entró no se duplica.',
       'Al lado, «Importar colaboradores» trae a Actividades extras a quienes vienen en un Excel, con su '
@@ -766,7 +766,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       '✎ Editar, en la reserva abierta con +, cambia el nombre, el teléfono, el día, la mesa, la nota y quiénes vienen. En una de Shopify lo comprado va con candado; una de cotización se cambia en su cotización.',
       '⚠ Ojo: condiciones especiales, arriba y en rojo: una reserva de hoy o de mañana cuya cotización cambió lo que incluye un producto o sus bebestibles. La tarjeta lleva ⚠ Ojo, y abierta con + dice lo cambiado, para avisarle a la cocina y a la barra.',
       'El ✎ de cada menú cambia su precio en esa reserva, y Fudo cobra ese, '
-      + 'también en una de Shopify por pagar. Una ya pagada no se toca.',
+      + 'también en una de Shopify sin pagar. Una ya pagada no se toca.',
       '+ Agregar reserva anota a quien llega sin reserva, para hoy, con el '
       + 'formulario de siempre: los menús o A la carta (sin precio), cómo viene el '
       + 'pago y la Mesa en que se sentó. Con gente a la carta, la casilla 🐎 Ven el '
@@ -944,7 +944,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
   pagoShopify: {
     titulo: 'El pago de una reserva de Shopify',
     texto: [
-      'Lo pone la tienda: pagada, por pagar, devuelta o cancelada. Acá no se cambia.',
+      'Lo pone la tienda: pagada, sin pagar, devuelta o cancelada. Acá no se cambia.',
       'Lo que sí cambies acá —la fecha, los menús, el contacto, el monto— se queda: la tienda ya no lo reescribe.',
       'Si no viene, "✕ Se cayó…", al pie de la ventana.'
     ]
@@ -1336,7 +1336,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Los pagos de la reserva',
     texto: [
       'Una reserva anotada a mano se puede pagar en varias partes: cada pago se anota aparte, con su fecha, cómo pagó y su comprobante. Se nombran solos —1º anticipo, 2º anticipo… y Pago final— y el nombre se puede cambiar.',
-      'Pagada, Abonada o Por pagar sale de sumar los pagos contra el monto de la reserva. Si cambia el monto, se vuelve a sacar.',
+      'Pagada, Abonada o Sin pagar sale de sumar los pagos contra el monto de la reserva. Si cambia el monto, se vuelve a sacar.',
       'Cuando la mesa ya tiene su valor final, acá no se anota más: quedan los pagos de antes, y lo que falta se cobra en La mesa, contra el valor final.',
       'Sin comprobante se anota igual y queda marcado: falta comprobante. Si paga de más, se anota y se avisa.',
       'Cada pago le llega a quien hace los pagos para revisarlo. Uno que ya revisó lo deshace solo pagos.'
