@@ -1363,7 +1363,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   del borde derecho desde el 03-12; ahora van bajo *Elegir mesa*, de a dos, y el
   número del pedido ya no se monta sobre el ícono del pago. En el mismo PR, **la
   lista de *👤 Otra persona…* de *Mi panel → Escribir* ya no se corta** (lo
-  marcó el cliente con una foto): flota entera sobre las pestañas. PR #NUM. Ver
+  marcó el cliente con una foto): flota entera sobre las pestañas. PR #472. Ver
   `panel/CLAUDE.md`, "En el celular, la acción de cada bloque va al pie" y "Mi
   panel en tres pestañas".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
