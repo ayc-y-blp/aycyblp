@@ -166,7 +166,8 @@
       // Los dos de abajo calzan con el diccionario: "Fecha por elegir" es
       // el texto que el HTML trae escrito para cuando no corre el JS.
       fechaPorElegir: 'Fecha por elegir',
-      ahorras: 'Ahorras {m}'
+      ahorras: 'Ahorras {m}',
+      pagandoAhora: 'Pagando ahora'
     },
     en: {
       queIncluye: 'What\u2019s included', cerrarDetalle: 'Close the details',
@@ -192,7 +193,8 @@
       vistaPrevia: 'Preview: payment connects once the store provides the token.',
       tiendaPrueba: 'Test store: nothing is charged here.',
       fechaPorElegir: 'Date to be chosen',
-      ahorras: 'You save {m}'
+      ahorras: 'You save {m}',
+      pagandoAhora: 'Paying now'
     },
     pt: {
       queIncluye: 'O que inclui', cerrarDetalle: 'Fechar o detalhe',
@@ -218,7 +220,8 @@
       vistaPrevia: 'Previa: o pagamento se conecta quando a loja entregar o token.',
       tiendaPrueba: 'Loja de teste: aqui nada é cobrado.',
       fechaPorElegir: 'Data a escolher',
-      ahorras: 'Você economiza {m}'
+      ahorras: 'Você economiza {m}',
+      pagandoAhora: 'Pagando agora'
     }
   };
 
@@ -827,10 +830,13 @@
       if (op.nombre && op.varianteAlta) {
         op.nombre.textContent = subido() ? T.menuAlto : T.menuBase;
       }
-      // El precio de la fila es siempre el de pagar en linea, que es el que
-      // anuncia el resto del sitio. El recargo del local sale de restar los
-      // dos totales de los botones.
-      if (op.valor) op.valor.textContent = pesos(precioDe(op, 'directo'));
+      // El precio de la fila es el de lista, sin el descuento de pagar ahora
+      // (2026-12-07, lo pidio el cliente: "aqui se debe ver el precio sin
+      // descuento al lado del menu (49000) y luego se aplica el descuento
+      // por pagar ahora"). El descuento se ve en el paso 3: el detalle y
+      // "Pagar ahora" van con el precio de pagar en linea, y "Ahorras $…"
+      // sale de restar los dos totales.
+      if (op.valor) op.valor.textContent = pesos(precioDe(op, 'local'));
     }
 
     if (salPersonas) salPersonas.textContent = personas();
@@ -878,7 +884,10 @@
     }
   }
 
-  /** El detalle del pedido: "2 × Menú Tradiciones   $88.000". */
+  /** El detalle del pedido: "2 × Menú Tradiciones   $98.000", a precio de
+      lista como las filas, y debajo "Pagando ahora   −$15.000" (2026-12-07,
+      lo eligio el cliente: la suma calza con "Solo reservar" y el descuento
+      se ve aparte, en vez de lineas que no calzaban con las filas). */
   function nombreDe(op) {
     if (op.nombre) return op.nombre.textContent;
     var t = op.titulo ? op.titulo.firstChild : null;
@@ -894,9 +903,22 @@
       var q = document.createElement('span');
       q.textContent = n + ' \u00d7 ' + nombreDe(opciones[i]);
       var m = document.createElement('b');
-      m.textContent = pesos(n * precioDe(opciones[i], 'directo'));
+      m.textContent = pesos(n * precioDe(opciones[i], 'local'));
       li.appendChild(q); li.appendChild(m);
       salLineas.appendChild(li);
+    }
+    // El descuento de pagar ahora: la resta de los dos totales, como el
+    // "Ahorras $…" del boton. Sin pedido o sin diferencia, no va.
+    var descuento = totalDe('local') - totalDe('directo');
+    if (descuento > 0 && personas()) {
+      var ld = document.createElement('li');
+      ld.className = 'descuento';
+      var qd = document.createElement('span');
+      qd.textContent = T.pagandoAhora;
+      var md = document.createElement('b');
+      md.textContent = '\u2212' + pesos(descuento);
+      ld.appendChild(qd); ld.appendChild(md);
+      salLineas.appendChild(ld);
     }
   }
 
