@@ -27,10 +27,11 @@
 import type { Fecha } from './fechas.ts';
 import { normalizar } from './columnas.ts';
 import { semanaDe, sumarDias } from './fechas.ts';
-import { informeDelPeriodo, sumarSueldosDeContrato, type Turno, type Trabajador } from './equipo.ts';
+import { informeDelPeriodo, sumarSueldosDeContrato, VINO, type Turno, type Trabajador } from './equipo.ts';
 import { informeDeExtras, type Extra } from './extras.ts';
 import { resumenDelPeriodo, type Venta, type FichaVendedor } from './vendedores.ts';
 import { aTransferirDe, pagadoDe, type PagoEquipo } from './remuneraciones.ts';
+import { cerradoEn } from './cierres.ts';
 import { desgloseDocumento, retencionDelAno, fechaDeEmision } from './boletas.ts';
 
 /** El domingo de la semana pasada: hasta ahí se cuenta lo que falta pagar. */
@@ -47,12 +48,20 @@ export interface PorPagar {
   atrasado: boolean;
   /** Sus nombres, de la que más se le debe a la que menos. */
   quienes: { nombre: string; falta: number }[];
+  /**
+   * **Lo de días que nadie cerró** (2026-12-07, lo eligió el cliente: *"aparte,
+   * por confirmar"*): no entra en `monto`, se paga cuando el día se cierra.
+   * Solo con `cierres` en los datos; sin eso, cero.
+   */
+  porConfirmar: number;
 }
 
 export interface DatosDelInforme {
   turnos: Turno[];
   extras: Extra[];
   pagos: PagoEquipo[];
+  /** Los días cerrados: lo de un día sin cerrar va a `porConfirmar`. */
+  cierres?: { fecha: Fecha }[];
   contratos?: Pick<Trabajador, 'nombre' | 'modalidad' | 'sueldoContrato' | 'activo'>[];
   vendedores?: {
     nombre: string; tipo: 'vendedor' | 'socio'; ventas: Venta[];
@@ -73,7 +82,8 @@ function resumir(lista: { nombre: string; debe: number; debeAntes: number }[], p
     if (l.debeAntes - pagado > 0) atrasado = true;
   }
   quienes.sort((a, b) => b.falta - a.falta || a.nombre.localeCompare(b.nombre, 'es'));
-  return { personas: quienes.length, monto: quienes.reduce((s, q) => s + q.falta, 0), atrasado, quienes };
+  return { personas: quienes.length, monto: quienes.reduce((s, q) => s + q.falta, 0), atrasado, quienes,
+           porConfirmar: 0 };
 }
 
 /**
@@ -81,7 +91,7 @@ function resumir(lista: { nombre: string; debe: number; debeAntes: number }[], p
  * `desde` es el día más antiguo con algo sin pagar a la vista: con él se abre
  * el Informe en el mismo periodo.
  */
-export function porPagarDe(d: DatosDelInforme, hoy: Fecha): Record<Seccion, PorPagar> & { desde: Fecha; hasta: Fecha } {
+export function porPagarDe(d: DatosDelInforme, hoy: Fecha): Record<Seccion, PorPagar> & { desde: Fecha; hasta: Fecha; diasSinCerrar: Fecha[] } {
   const hasta = corteDePago(hoy);
   // Antes de la semana pasada: hasta el domingo anterior.
   const antes = sumarDias(hasta, -7);
@@ -99,11 +109,24 @@ export function porPagarDe(d: DatosDelInforme, hoy: Fecha): Record<Seccion, PorP
   const INICIO: Fecha = pagos.filter((p) => !!p.desde && !!p.hasta && p.hasta >= primera && p.hasta <= hasta)
     .reduce((m, p) => (p.desde < m ? p.desde : m), primera);
 
-  const equipoEn = (h: Fecha) => new Map(
-    sumarSueldosDeContrato(informeDelPeriodo(turnos, INICIO, h), d.contratos ?? [], turnos, INICIO, h)
+  // **Solo lo de los días cerrados es por pagar** (2026-12-07): lo de un día
+  // abierto se suma aparte, en `porConfirmar`.
+  const cerrado = d.cierres ? cerradoEn(d.cierres) : undefined;
+  const lineasEquipo = (h: Fecha) =>
+    sumarSueldosDeContrato(informeDelPeriodo(turnos, INICIO, h, cerrado), d.contratos ?? [], turnos, INICIO, h);
+  const lineasExtras = (h: Fecha) => informeDeExtras(extras, INICIO, h, undefined, cerrado);
+  const equipoEn = (h: Fecha) => new Map(lineasEquipo(h)
       .map((l) => [normalizar(l.trabajador), { nombre: l.trabajador, debe: aTransferirDe(l.total, l.propina) }]));
   const extrasEn = (h: Fecha) => new Map(
-    informeDeExtras(extras, INICIO, h).map((l) => [normalizar(l.colaborador), { nombre: l.colaborador, debe: aTransferirDe(l.total, 0) }]));
+    lineasExtras(h).map((l) => [normalizar(l.colaborador), { nombre: l.colaborador, debe: aTransferirDe(l.total, 0) }]));
+  const sinCerrar = (lista: { porConfirmar?: number }[]) => ({
+    porConfirmar: lista.reduce((s, l) => s + (l.porConfirmar ?? 0), 0),
+  });
+  // Los días (no persona-días) con alguien que vino y que nadie cerró.
+  const diasSinCerrar = cerrado ? [...new Set([
+    ...turnos.filter((t) => !t.suelto && t.asistencia === VINO.si).map((t) => t.fecha),
+    ...extras.filter((e) => e.estado === VINO.si).map((e) => e.fecha),
+  ])].filter((f) => f >= INICIO && f <= hasta && !cerrado(f)).sort() : [];
   const vendedoresEn = (h: Fecha) => new Map((d.vendedores ?? []).map((v) => {
     const r = resumenDelPeriodo(v.ficha, v.ventas, INICIO, h);
     const como = { documento: (v.ficha.documento ?? (v.tipo === 'socio' ? 'factura' : 'boleta')) as 'boleta' | 'factura' | 'liquidacion',
@@ -116,9 +139,9 @@ export function porPagarDe(d: DatosDelInforme, hoy: Fecha): Record<Seccion, PorP
     resumir([...ahora.entries()].map(([k, l]) => ({ ...l, debeAntes: previo.get(k)?.debe ?? 0 })), pagos, INICIO, hasta);
 
   return {
-    equipo: armar(equipoEn(hasta), equipoEn(antes)),
-    extras: armar(extrasEn(hasta), extrasEn(antes)),
+    equipo: { ...armar(equipoEn(hasta), equipoEn(antes)), ...sinCerrar(lineasEquipo(hasta)) },
+    extras: { ...armar(extrasEn(hasta), extrasEn(antes)), ...sinCerrar(lineasExtras(hasta)) },
     vendedores: armar(vendedoresEn(hasta), vendedoresEn(antes)),
-    desde: INICIO, hasta,
+    desde: INICIO, hasta, diasSinCerrar,
   };
 }

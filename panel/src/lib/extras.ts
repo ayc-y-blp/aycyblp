@@ -332,6 +332,12 @@ export interface LineaExtra {
   total: number;
   /** Dónde pagarle. Sale de la ficha, no de los días. */
   banco: Banco;
+  /**
+   * **Lo por confirmar** (2026-12-07): lo de los días en que vino y que nadie
+   * ha cerrado. No entra en `total`. Ver `LineaInforme.porConfirmar`.
+   */
+  porConfirmar?: number;
+  diasPorConfirmar?: number;
 }
 
 /**
@@ -346,7 +352,9 @@ export interface LineaExtra {
  * la línea del día porque no son un hecho de ese día.
  */
 export function informeDeExtras(
-  lista: Extra[], desde: Fecha, hasta: Fecha, cuentas = new Map<string, Banco>()
+  lista: Extra[], desde: Fecha, hasta: Fecha, cuentas = new Map<string, Banco>(),
+  /** Si el día está cerrado (2026-12-07): sin cerrar, va a `porConfirmar`. */
+  cerrado?: (fecha: Fecha) => boolean
 ): LineaExtra[] {
   const porNombre = new Map<string, LineaExtra>();
 
@@ -360,7 +368,7 @@ export function informeDeExtras(
       l = {
         colaborador: e.colaborador, actividad: e.actividad,
         dias: 0, noVino: 0, sinConfirmar: 0,
-        montos: 0, ajustes: 0, total: 0,
+        montos: 0, ajustes: 0, total: 0, porConfirmar: 0, diasPorConfirmar: 0,
         banco: cuentas.get(clave) ?? bancoVacio()
       };
       porNombre.set(clave, l);
@@ -369,6 +377,11 @@ export function informeDeExtras(
 
     if (e.estado === VINO.no) { l.noVino++; continue; }
     if (e.estado !== VINO.si) { l.sinConfirmar++; continue; }
+    if (cerrado && !cerrado(e.fecha)) {
+      l.porConfirmar = (l.porConfirmar ?? 0) + costoDeExtra(e);
+      l.diasPorConfirmar = (l.diasPorConfirmar ?? 0) + 1;
+      continue;
+    }
 
     l.dias++;
     l.montos += e.monto || 0;

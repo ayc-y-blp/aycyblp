@@ -16,6 +16,7 @@ import ElegirPeriodoLink from './Periodo';
 import { pagosEnPeriodo, faltaDe, type PagoEquipo, type Boleta } from '@/lib/remuneraciones';
 import { cuentaBoleta, montosDeExtras } from '@/lib/boletas';
 import CajaBoleta from '@/components/CajaBoleta';
+import MarcaDia from '@/components/MarcaDia';
 import { enPesos } from '@/lib/ocupacion';
 import { normalizar } from '@/lib/columnas';
 import { enPalabras, mesEnPalabras, rangoEnPalabras, hoy } from '@/lib/fechas';
@@ -55,7 +56,7 @@ function Estado({ e }: { e: Pick<Extra, 'estado'> }) {
   );
 }
 
-export default function VistaColaborador({ quien, extras, pagos, boletas, token, p, v, apertura, libreta }: {
+export default function VistaColaborador({ quien, extras, pagos, boletas, token, p, v, apertura, libreta, cerrado }: {
   quien: Colaborador;
   extras: Extra[];
   pagos: PagoEquipo[];
@@ -68,6 +69,11 @@ export default function VistaColaborador({ quien, extras, pagos, boletas, token,
   apertura: (fecha: string) => string;
   /** La libreta (2026-12-02, etapa 3): lo que le mandaron, ya dibujado. */
   libreta?: React.ReactNode;
+  /**
+   * **Si el día se cerró** (2026-12-07): lo de un día por cerrar va aparte,
+   * por confirmar, igual que en el Informe de quien paga.
+   */
+  cerrado: (fecha: string) => boolean;
 }) {
   const ahora = hoy();
   const suyos = extras.filter((e) => normalizar(e.colaborador) === normalizar(quien.nombre));
@@ -84,7 +90,8 @@ export default function VistaColaborador({ quien, extras, pagos, boletas, token,
   const vista = v === 'viene' ? 'viene' : 'gane';
 
   // Las mismas cuentas que el informe de quien paga.
-  const l = informeDeExtras(pasados, desde, hasta)[0];
+  const l = informeDeExtras(pasados, desde, hasta, undefined, cerrado)[0];
+  const porCerrar = { monto: l?.porConfirmar ?? 0, dias: l?.diasPorConfirmar ?? 0 };
   const total = l?.total ?? 0;
   const recibidos = pagosEnPeriodo(pagos, quien.nombre, desde, hasta);
   const pagado = recibidos.reduce((s, x) => s + x.monto, 0);
@@ -92,7 +99,8 @@ export default function VistaColaborador({ quien, extras, pagos, boletas, token,
   const delPeriodo = pasados.filter((e) => e.fecha >= desde && e.fecha <= hasta).sort((a, b) => b.fecha.localeCompare(a.fecha));
   // **La boleta del periodo** (2026-11-20): la misma caja que el link del
   // trabajador, con lo confirmado y sin restar un adelanto.
-  const boleta = cuentaBoleta(montosDeExtras(pasados, quien.nombre), boletas, quien.nombre, desde, hasta, ahora);
+  const boleta = cuentaBoleta(montosDeExtras(pasados.filter((e) => cerrado(e.fecha)), quien.nombre),
+    boletas, quien.nombre, desde, hasta, ahora);
   const mesesDeLaSemana = [...new Set([desde.slice(0, 7), hasta.slice(0, 7)])];
 
   return (
@@ -138,12 +146,25 @@ export default function VistaColaborador({ quien, extras, pagos, boletas, token,
           <div className="mt-4 grid grid-cols-2 gap-2">
             <div className="col-span-2">
               <Azulejo grande que="Lo que ganaste" monto={total} tono="border-oro/30 bg-oro/[0.06] text-oro"
-                nota={`${l?.dias ?? 0} ${(l?.dias ?? 0) === 1 ? 'día confirmado' : 'días confirmados'}`} />
+                nota={`${l?.dias ?? 0} ${(l?.dias ?? 0) === 1 ? 'día cerrado' : 'días cerrados'}`} />
             </div>
             <Azulejo que="Te pagaron" monto={pagado} tono="border-verde/40 bg-verde/[0.06] text-verde-texto"
               nota={recibidos.length ? `${recibidos.length} ${recibidos.length === 1 ? 'pago' : 'pagos'}` : undefined} />
             <Azulejo que="Falta" monto={falta} tono={falta > 0 ? 'border-ambar/40 bg-ambar/[0.06] text-ambar-texto' : 'border-hueso/20 bg-panel text-hueso/85'} />
           </div>
+          {/* **Lo por confirmar, aparte** (2026-12-07): lo de un día que viniste
+              y que nadie ha cerrado no está arriba; se suma al cerrarlo. */}
+          {porCerrar.dias > 0 && (
+            <div className="mt-3 rounded-xl border-2 border-ambar-fuerte/60 bg-ambar/[0.06] p-3 text-[15px]" data-por-confirmar>
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <MarcaDia estado="porCerrar">{enPesos(porCerrar.monto)} por confirmar</MarcaDia>
+                <b className="text-ambar-texto">{porCerrar.dias === 1 ? '1 día por cerrar' : `${porCerrar.dias} días por cerrar`}</b>
+              </p>
+              <p className="mt-1.5 text-hueso/80">
+                Viniste y todavía no se cierra: no está sumado arriba. Se suma cuando cierren el día.
+              </p>
+            </div>
+          )}
           {(l?.sinConfirmar ?? 0) > 0 && (
             <p className="mt-3 rounded-xl border-2 border-ambar-fuerte/60 bg-ambar/10 p-3 text-[15px]">
               <b>{l!.sinConfirmar} {l!.sinConfirmar === 1 ? 'día sin confirmar' : 'días sin confirmar'}</b>: no suman hasta que lo confirmen.
@@ -185,7 +206,10 @@ export default function VistaColaborador({ quien, extras, pagos, boletas, token,
                 <li key={e.fecha + e.actividad} className="rounded-xl border-2 border-hueso/15 bg-panel p-3 text-[15px]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold first-letter:uppercase">{enPalabras(e.fecha)}</span>
-                    <Estado e={e} />
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <Estado e={e} />
+                      {e.estado === VINO.si && <MarcaDia estado={cerrado(e.fecha) ? 'cerrado' : 'porCerrar'} />}
+                    </span>
                   </div>
                   <p className="text-hueso/75">{e.actividad || quien.actividad}</p>
                   {e.estado === VINO.si && (

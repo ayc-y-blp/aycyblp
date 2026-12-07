@@ -64,7 +64,10 @@
 import { enEmpresaDeLaPagina } from '@/lib/empresaPagina';
 import { leerTrabajadores, leerTurnos, leerAjustesSueltos, leerFechas, leerConfig, leerReservas,
          leerMenus, leerPagosEquipo, leerColaboradores, leerExtras, leerVendedores, leerBoletas,
-         leerPresupuestos, leerLineasPresupuesto, leerCobros, leerClientes, leerUsuarios, leerTareas } from '@/lib/datos';
+         leerPresupuestos, leerLineasPresupuesto, leerCobros, leerClientes, leerUsuarios, leerTareas,
+         leerCierres } from '@/lib/datos';
+import { HOJA_CIERRES, cerradoEn } from '@/lib/cierres';
+import MarcaDia from '@/components/MarcaDia';
 import { HOJA_TAREAS } from '@/lib/tareas';
 import LibretaDelLink from './Libreta';
 import { AvisoOjo } from '@/components/OjoCondiciones';
@@ -317,10 +320,10 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
   // **Todo en una tanda** (2026-11-12): eran siete consultas a Google por
   // visita, una por pestaña; ahora es una sola, con los extras incluidos.
   const [gente, turnos, fechas, cfg, reservas, catalogo, pagos, clima, colaboradores, extras, fichasV, boletas, sueltos, libreta,
-    cotizacionesDia, lineasDia] = await conLecturas(
+    cotizacionesDia, lineasDia, cierres] = await conLecturas(
     [HOJA_TRABAJADORES, HOJA_TURNOS, HOJA_FECHAS, HOJA_CONFIG, HOJA_RESERVAS, HOJA_MENUS, HOJA_PAGOS,
      HOJA_COLABORADORES, HOJA_ACTIVIDADES, HOJA_VENDEDORES, HOJA_BOLETAS, HOJA_AJUSTES_SUELTOS, HOJA_TAREAS,
-     HOJA_PRESUPUESTOS, HOJA_LINEAS],
+     HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_CIERRES],
     async () => Promise.all([
     leerTrabajadores(), leerTurnos(),
     // Igual que las reservas: la hora de apertura y las notas del día son un
@@ -356,8 +359,13 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
     // **⚠ Ojo: condiciones especiales** (2026-12-04): lo que una cotización
     // ganada cambió de un producto, para el puesto de hoy o de mañana. En la
     // misma tanda (ninguna lectura más); si no se puede leer, no hay aviso.
-    leerPresupuestos().catch(() => []), leerLineasPresupuesto().catch(() => [])
+    leerPresupuestos().catch(() => []), leerLineasPresupuesto().catch(() => []),
+    // **Los días cerrados** (2026-12-07): lo de un día que nadie cerró va
+    // aparte, por confirmar. Sin poder leerlos, todo se ve por cerrar: nunca
+    // se le promete como confirmado algo que no se sabe.
+    leerCierres().catch(() => [])
   ]))();
+  const cerrado = cerradoEn(cierres);
 
   // La lista vacía no es "tu link no sirve": no existe el caso de un token
   // válido con la lista en cero. Es la planilla que no respondió, y decirle
@@ -381,6 +389,7 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
     const porDia = new Map(fechas.map((f) => [f.fecha, f]));
     return (
       <VistaColaborador quien={colaborador} extras={extras} pagos={pagos} boletas={boletas} token={params.token}
+        cerrado={cerrado}
         libreta={<LibretaDelLink tareas={libreta} yo={{ usuario: colaborador.nombre, rol: 'link personal', clase: 'extra' }}
           token={params.token} hoy={hoy()} aviso={searchParams?.libreta} />}
         p={searchParams?.p} v={searchParams?.v}
@@ -475,7 +484,9 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
    * caminos distintos, el día que no coincidan nadie sabría cuál creer.
    */
   // Con el sueldo de contrato, si es contratado y lo tiene (2026-11-28).
-  const l = sumarSueldosDeContrato(informeDelPeriodo(trabajados, desde, hasta), [quien], trabajados, desde, hasta)[0];
+  // **Solo lo de los días cerrados** (2026-12-07): lo de uno abierto va
+  // aparte, en *Por confirmar*, igual que en el Informe de quien paga.
+  const l = sumarSueldosDeContrato(informeDelPeriodo(trabajados, desde, hasta, cerrado), [quien], trabajados, desde, hasta)[0];
   const cuenta = l ?? {
     dias: 0, noVino: 0, sinMarcar: 0, jornadas: 0, horasExtra: 0,
     montoHorasExtra: 0, ajustes: 0, propina: 0, total: 0
@@ -506,7 +517,10 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
    * adelantos. Un contratado no boletea su sueldo: no le sale.
    */
   const boleta = esContratado(l?.modalidad ?? quien.modalidad) ? null
-    : cuentaBoleta(montosDeTurnos(trabajados, quien.nombre), boletas, quien.nombre, desde, hasta, ahora);
+    : cuentaBoleta(montosDeTurnos(trabajados.filter((t) => t.suelto || cerrado(t.fecha)), quien.nombre),
+      boletas, quien.nombre, desde, hasta, ahora);
+  /** Lo de días en que vino y que nadie cerró (2026-12-07): aparte. */
+  const porCerrar = { monto: l?.porConfirmar ?? 0, dias: l?.diasPorConfirmar ?? 0 };
   // Si la semana cruza de mes, los dos meses.
   const mesesDeLaSemana = [...new Set([desde.slice(0, 7), hasta.slice(0, 7)])];
 
@@ -556,14 +570,15 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
   const actividadDe = (lunes: Fecha): { texto: string; hay: boolean } => {
     const hasta = sumarDias(lunes, 6);
     const porVenir = mios.filter((t) => t.fecha >= lunes && t.fecha <= hasta).length;
-    const hecho = informeDelPeriodo(trabajados, lunes, hasta)[0];
+    const hecho = informeDelPeriodo(trabajados, lunes, hasta, cerrado)[0];
     const partes: string[] = [];
     if (hecho && hecho.dias > 0) {
       partes.push(`${hecho.dias} ${hecho.dias === 1 ? 'día' : 'días'} · `
         + enPesos(aTransferirDe(hecho.total, hecho.propina)));
-    } else if (hecho && hecho.sinMarcar > 0) {
-      partes.push(`${hecho.sinMarcar} sin cerrar`);
     }
+    // Lo que espera, con las mismas palabras del resto de la página.
+    if (hecho && (hecho.diasPorConfirmar ?? 0) > 0) partes.push(`${hecho.diasPorConfirmar} por cerrar`);
+    if (hecho && hecho.sinMarcar > 0) partes.push(`${hecho.sinMarcar} sin marcar`);
     if (porVenir > 0) partes.push(`${porVenir} ${porVenir === 1 ? 'turno' : 'turnos'} por venir`);
     return partes.length ? { texto: partes.join(' · '), hay: true } : { texto: 'sin turnos', hay: false };
   };
@@ -704,8 +719,8 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
         // cuándo aparece, manda a reclamar al lugar correcto.
         <p className="mt-2 text-sm text-hueso/70">
           No hay nada anotado en {esMes ? 'este mes' : 'esta semana'}. Un día
-          aparece acá cuando quien organiza los turnos lo cierra, así que si
-          trabajaste y no lo ves, dilo.
+          aparece acá cuando quien organiza los turnos te anota, y se suma
+          cuando cierra el día. Si trabajaste y no lo ves, dilo.
         </p>
       ) : (
         <>
@@ -780,12 +795,32 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
             </div>
           )}
 
+          {/* **Lo por confirmar, aparte** (2026-12-07, lo pidió el cliente:
+              *"un trabajador en su link personal… debe tener aviso claro sobre
+              cuál info está cerrada y cuál por confirmar"*). Lo de un día que
+              trabajó y que nadie ha cerrado no está en los azulejos de
+              arriba: puede cambiar hasta que se cierre. */}
+          {porCerrar.dias > 0 && (
+            <div className="mt-2 rounded-lg border-2 border-ambar-fuerte/60 bg-ambar/[0.06] p-3 text-[13px]" data-por-confirmar>
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <MarcaDia estado="porCerrar">{enPesos(porCerrar.monto)} por confirmar</MarcaDia>
+                <span className="font-semibold text-ambar-texto">
+                  {porCerrar.dias === 1 ? '1 día por cerrar' : `${porCerrar.dias} días por cerrar`}
+                </span>
+              </p>
+              <p className="mt-1.5 text-hueso/80">
+                {porCerrar.dias === 1
+                  ? 'Trabajaste ese día y todavía no se cierra: no está sumado arriba. Se suma cuando quien organiza los turnos cierre el día.'
+                  : 'Trabajaste esos días y todavía no se cierran: no están sumados arriba. Se suman cuando quien organiza los turnos cierre cada día.'}
+              </p>
+            </div>
+          )}
           {cuenta.sinMarcar > 0 && (
             <p className="mt-2 rounded-lg border border-ambar/40 bg-ambar/[0.06]
                           p-3 text-[13px] text-ambar-texto">
               {cuenta.sinMarcar === 1
-                ? 'Hay un día que nadie cerró todavía, así que no está contado acá. Si trabajaste ese día, avísale a quien organiza los turnos.'
-                : `Hay ${cuenta.sinMarcar} días que nadie cerró todavía, así que no están contados acá. Si trabajaste esos días, avísale a quien organiza los turnos.`}
+                ? 'Hay un día en que nadie marcó si viniste, así que no está contado acá. Si trabajaste ese día, avísale a quien organiza los turnos.'
+                : `Hay ${cuenta.sinMarcar} días en que nadie marcó si viniste, así que no están contados acá. Si trabajaste esos días, avísale a quien organiza los turnos.`}
             </p>
           )}
 
@@ -906,7 +941,12 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
                         <span className="text-sm font-semibold text-hueso/85 first-letter:uppercase">
                           {enPalabras(t.fecha)}
                         </span>
-                        <span className="text-[13px] text-hueso/70">{t.puesto}</span>
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-hueso/70">
+                          {t.puesto}
+                          {/* **Si el día se cerró o no** (2026-12-07): lo de un
+                              día por cerrar está en *Por confirmar*, no arriba. */}
+                          {t.asistencia === VINO.si && <MarcaDia estado={cerrado(t.fecha) ? 'cerrado' : 'porCerrar'} />}
+                        </span>
                       </div>
 
                       {t.asistencia === VINO.no ? (
@@ -918,7 +958,7 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
                         // desaparecía sin dejar rastro.
                         <p className="mt-1.5 inline-block rounded-full border border-ambar/50
                                       px-2 py-0.5 text-[13px] font-semibold text-ambar-texto">
-                          sin cerrar todavía
+                          sin marcar todavía
                         </p>
                       ) : (
                         <dl className="mt-2 space-y-1 text-[13px]">
@@ -957,7 +997,7 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
           <p className="mt-3 text-[13px] text-hueso/70">
             {esContratado(quien.modalidad)
               ? 'Tu sueldo no sale de acá: lo que aparece son tus horas extra y los ajustes del día.'
-              : 'Es lo que quedó anotado al cerrar cada día. Si ves algo raro, dilo.'}
+              : 'Arriba suma lo de los días cerrados; lo de un día por cerrar va aparte hasta que se cierre. Si ves algo raro, dilo.'}
           </p>
         </>
       )

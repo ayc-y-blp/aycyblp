@@ -1192,6 +1192,16 @@ export interface LineaInforme {
   /** Cuántos fines de mes cuenta `contrato`. */
   mesesContrato?: number;
   total: number;
+  /**
+   * **Lo por confirmar** (2026-12-07, lo eligió el cliente: *"aparte, por
+   * confirmar"*): lo de los días en que vino pero que **nadie ha cerrado** —su
+   * jornada, sus horas, sus ajustes y su propina—. **No entra en `total` ni en
+   * `propina`**: se paga cuando el día se cierra. Solo con `cerrado` en
+   * `informeDelPeriodo()`; sin eso, cero.
+   */
+  porConfirmar?: number;
+  /** Cuántos días suman `porConfirmar`. */
+  diasPorConfirmar?: number;
 }
 
 /**
@@ -1212,7 +1222,13 @@ export interface LineaInforme {
  * en marzo no puede cambiar lo que se le pagó en noviembre.
  */
 export function informeDelPeriodo(
-  turnos: Turno[], desde: Fecha, hasta: Fecha
+  turnos: Turno[], desde: Fecha, hasta: Fecha,
+  /**
+   * **Si el día está cerrado** (2026-12-07). Con esto, un día en que vino y
+   * que nadie cerró va a `porConfirmar` y no a `total`: lo que se paga es lo
+   * de los días cerrados. Sin esto, todo suma como antes.
+   */
+  cerrado?: (fecha: Fecha) => boolean
 ): LineaInforme[] {
   const porPersona = new Map<string, LineaInforme>();
 
@@ -1227,7 +1243,7 @@ export function informeDelPeriodo(
         trabajador: t.trabajador, modalidad: t.modalidad,
         dias: 0, noVino: 0, sinMarcar: 0,
         jornadas: 0, horasExtra: 0, montoHorasExtra: 0, ajustes: 0,
-        propina: 0, total: 0
+        propina: 0, total: 0, porConfirmar: 0, diasPorConfirmar: 0
       };
       porPersona.set(clave, l);
     }
@@ -1241,6 +1257,12 @@ export function informeDelPeriodo(
 
     if (t.asistencia === VINO.no) { l.noVino++; continue; }
     if (t.asistencia !== VINO.si) { l.sinMarcar++; continue; }
+    // Vino, pero el día sigue abierto: se ve aparte, por confirmar.
+    if (cerrado && !cerrado(t.fecha)) {
+      l.porConfirmar = (l.porConfirmar ?? 0) + pagoDe(t) + (t.propina || 0);
+      l.diasPorConfirmar = (l.diasPorConfirmar ?? 0) + 1;
+      continue;
+    }
 
     l.dias++;
     if (!esContratado(t.modalidad)) l.jornadas += t.pagoJornada || 0;

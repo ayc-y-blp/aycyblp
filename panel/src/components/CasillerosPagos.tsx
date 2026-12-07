@@ -30,6 +30,7 @@ import BandejaAprobaciones from './BandejaAprobaciones';
 import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
 import { DE_PAGOS, totalPagado, type Pendiente } from '@/lib/aprobaciones';
 import { porPagarDe, type DatosDelInforme, type PorPagar, type Seccion } from '@/lib/porPagar';
+import MarcaDia from './MarcaDia';
 import { enPesos } from '@/lib/ocupacion';
 import { hoy, enCorto } from '@/lib/fechas';
 
@@ -87,7 +88,14 @@ export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPaga
   const cuenta = secciones.reduce((n, x) => n + (x.r?.personas ?? 0), 0) + listas.reduce((n, l) => n + l.n, 0);
   const hayRojo = secciones.some((x) => x.r?.atrasado);
   useEffect(() => { onCuenta?.(cuenta, hayRojo); }, [cuenta, hayRojo]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!secciones.length && !listas.length) return null;
+  // **Lo de días que nadie cerró, aparte** (2026-12-07, lo eligió el cliente):
+  // no está en los casilleros —todavía no se paga—, pero pagos lo ve.
+  // También en *Mi panel* (`soloPorPagar`): es justo donde pagos mira qué pagar.
+  const sinCerrar = !porPagar ? null : {
+    monto: (porPagar.equipo.porConfirmar ?? 0) + (porPagar.extras.porConfirmar ?? 0),
+    dias: porPagar.diasSinCerrar ?? [],
+  };
+  if (!secciones.length && !listas.length && !(sinCerrar && sinCerrar.dias.length)) return null;
   const total = secciones.length + listas.length;
   const abiertaAhora = listas.some((l) => l.clave === abierta) ? abierta : '';
   return (
@@ -96,11 +104,22 @@ export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPaga
         <span aria-hidden>{sinMarco ? '💵' : '🔔'}</span> {sinMarco ? 'Pagos' : 'Tus pendientes'}
         {porPagar && secciones.length > 0 && (
           <span className="text-[13px] font-normal text-hueso/65">
-            <span aria-hidden className="hidden sm:inline">· </span>por pagar: lo trabajado hasta el {enCorto(porPagar.hasta)}
+            <span aria-hidden className="hidden sm:inline">· </span>por pagar: lo trabajado hasta el {enCorto(porPagar.hasta)}, en días cerrados
           </span>
         )}
       </h2>
-      <div className={`mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2 ${total >= 5 ? 'lg:grid-cols-6' : total === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+      {sinCerrar && sinCerrar.dias.length > 0 && (
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[13px]" data-por-confirmar>
+          <MarcaDia estado="porCerrar" />
+          <span className="text-hueso/80">
+            <b className="text-ambar-texto">{enPesos(sinCerrar.monto)} por confirmar</b>
+            {' '}en {sinCerrar.dias.length === 1 ? 'un día' : `${sinCerrar.dias.length} días`} que nadie cerró
+            {' '}({sinCerrar.dias.slice(0, 4).map((f) => enCorto(f)).join(', ')}{sinCerrar.dias.length > 4 ? '…' : ''}): no se paga hasta cerrarlo.
+          </span>
+          <a href="/turnos" className="font-semibold text-oro hover:underline">Ir a Turnos →</a>
+        </p>
+      )}
+      {total > 0 && <div className={`mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2 ${total >= 5 ? 'lg:grid-cols-6' : total === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
         {secciones.map((s) => (
           <a key={s.clave} href={`/informe?ver=porpagar&seccion=${s.clave}&desde=${porPagar!.desde}&hasta=${porPagar!.hasta}`}
             className={`${CASILLERO} ${s.r!.atrasado ? 'border-rojo-fuerte/70' : 'border-ambar-fuerte/60'}`}
@@ -127,7 +146,7 @@ export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPaga
             </span>
           </button>
         ))}
-      </div>
+      </div>}
       {abiertaAhora && (
         <div className="mt-2">
           <BandejaAprobaciones dentro pendientes={deLista(abiertaAhora)} onCambio={() => onCambio?.()} />

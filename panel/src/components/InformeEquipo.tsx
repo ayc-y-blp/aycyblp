@@ -28,6 +28,8 @@ import AvisoFijo from './AvisoFijo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AyudaCorta from './AyudaCorta';
 import { Pastilla } from './Pastilla';
+import MarcaDia from './MarcaDia';
+import { cerradoEn } from '@/lib/cierres';
 import { CUERPO_ABIERTO, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta, BandaGrupo } from './TarjetaLista';
 
 /** Minúsculas y sin tildes, para buscar "jose" y encontrar a José. */
@@ -283,7 +285,7 @@ function LineaPersona({
   nombre, detalle, aTransferir, estado, partes, datos, cuentan, fuera, marcarEn, palabraSinMarcar, nota, sinCuenta,
   boleta, tituloBoleta, desglose = true, sinPropina = false, puedePagar, puedeBoleta = puedePagar, abierta, onAbrir, onCopiar, onCopiarDatos, onPagar,
   onPagarCompleto, onBoleta, anotados, onVerPagos, porConfirmar, onConfirmar, onAjustar, onCopiarTotal,
-  sueltos = [], onQuitarSuelto, antes
+  sueltos = [], onQuitarSuelto, antes, porCerrar
 }: {
   nombre: string;
   detalle: string;
@@ -355,6 +357,12 @@ function LineaPersona({
   onQuitarSuelto?: (id: string) => Promise<void>;
   /** El rótulo de su grupo, si es la primera de uno (2026-11-21). */
   antes?: React.ReactNode;
+  /**
+   * **Lo de días que nadie cerró** (2026-12-07, lo eligió el cliente: *"aparte,
+   * por confirmar"*): no está en lo que se transfiere; se ve al lado, con la
+   * marca *Por cerrar*, y entra cuando el día se cierra.
+   */
+  porCerrar?: { monto: number; dias: number };
 }) {
   const pendientes = partes.filter((o) => o.parte.falta > 0);
   /** Hay algo que transferirle y no hay a dónde: se dice con la pastilla *falta su cuenta*. */
@@ -519,6 +527,11 @@ function LineaPersona({
               {fuera.noVino.length > 0 && <> · {fuera.noVino.length} no vino</>}
             </span>
             {faltaCuenta && <Pastilla tipo="falta">falta su cuenta</Pastilla>}
+            {porCerrar && porCerrar.dias > 0 && (
+              <MarcaDia estado="porCerrar">
+                {enPesos(porCerrar.monto)} por confirmar · {porCerrar.dias} {porCerrar.dias === 1 ? 'día' : 'días'} sin cerrar
+              </MarcaDia>
+            )}
           </span>
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1 md:hidden">
@@ -1029,6 +1042,12 @@ export default function InformeEquipo() {
     tipo?: 'vendedor' | 'socio';
   }[]>([]);
   const [cuentas, setCuentas] = useState<Record<string, Banco>>({});
+  /**
+   * **Los días cerrados** (2026-12-07): lo de un día que nadie cerró no se
+   * cuenta como por pagar; va aparte, por confirmar (lo eligió el cliente).
+   */
+  const [cierres, setCierres] = useState<{ fecha: string }[]>([]);
+  const cerrado = useMemo(() => cerradoEn(cierres), [cierres]);
   /** Cuentas y tarifas por confirmar, por nombre normalizado: solo a quien paga. */
   const [porConfirmar, setPorConfirmar] = useState<Record<string, { que: string; quien: string; cuando: string; de: 'trabajador' | 'colaborador' | 'socio'; id?: string }>>({});
   // Los pagos ya registrados. El "check" de cada fila **se deduce de
@@ -1100,6 +1119,7 @@ export default function InformeEquipo() {
         setVendedores(d.vendedores ?? []);
         setContratos(d.contratos ?? []);
         setCuentas(d.cuentas ?? {});
+        setCierres(d.cierres ?? []);
         setPorConfirmar(d.porConfirmar ?? {});
         setPagos(d.pagos ?? []);
         setBoletas(d.boletas ?? []);
@@ -1120,8 +1140,8 @@ export default function InformeEquipo() {
         : { desde: hastaLibre, hasta: desdeLibre })
     : rangoDelPeriodo(periodo);
   const lineas = useMemo(
-    () => sumarSueldosDeContrato(informeDelPeriodo(turnos ?? [], desde, hasta), contratos, turnos ?? [], desde, hasta),
-    [turnos, desde, hasta, contratos]
+    () => sumarSueldosDeContrato(informeDelPeriodo(turnos ?? [], desde, hasta, cerrado), contratos, turnos ?? [], desde, hasta),
+    [turnos, desde, hasta, contratos, cerrado]
   );
   /** Los días que no suman, por persona: turnos y actividades extras. */
   const fueraEquipo = useMemo(() => diasQueNoSuman(turnos ?? [], desde, hasta,
@@ -1129,8 +1149,8 @@ export default function InformeEquipo() {
   const fueraExtras = useMemo(() => diasQueNoSuman(extras, desde, hasta,
     (e) => e.colaborador, (e) => e.estado), [extras, desde, hasta]);
   const lineasExtras = useMemo(
-    () => informeDeExtras(extras, desde, hasta, new Map(Object.entries(cuentas))),
-    [extras, desde, hasta, cuentas]
+    () => informeDeExtras(extras, desde, hasta, new Map(Object.entries(cuentas)), cerrado),
+    [extras, desde, hasta, cuentas, cerrado]
   );
   /**
    * **Los vendedores en el periodo** (2026-11-12): la comisión de lo que el
@@ -1157,6 +1177,9 @@ export default function InformeEquipo() {
   const total = lineas.reduce((s, l) => s + l.total, 0);
   const propina = lineas.reduce((s, l) => s + l.propina, 0);
   const totalExtras = lineasExtras.reduce((s, l) => s + l.total, 0);
+  /** Lo de días sin cerrar: aparte, por confirmar (2026-12-07). */
+  const porCerrarEquipo = lineas.reduce((s, l) => s + (l.porConfirmar ?? 0), 0);
+  const porCerrarExtras = lineasExtras.reduce((s, l) => s + (l.porConfirmar ?? 0), 0);
   const sinConfirmar = lineasExtras.reduce((s, l) => s + l.sinConfirmar, 0);
   const cuentaDe = (nombre: string): Banco =>
     cuentas[normalizar(nombre)] ?? bancoVacio();
@@ -1175,10 +1198,14 @@ export default function InformeEquipo() {
       x.montos.push(...m);
       montos.set(k, x);
     };
+    // **La boleta, de los días cerrados** (2026-12-07): lo de un día por
+    // cerrar todavía puede cambiar, así que no se boletea.
+    const turnosCerrados = (turnos ?? []).filter((t) => t.suelto || cerrado(t.fecha));
+    const extrasCerrados = extras.filter((e) => cerrado(e.fecha));
     for (const l of lineas) {
-      if (pideBoleta('equipo', esContratado(l.modalidad))) sumar(l.trabajador, montosDeTurnos(turnos ?? [], l.trabajador));
+      if (pideBoleta('equipo', esContratado(l.modalidad))) sumar(l.trabajador, montosDeTurnos(turnosCerrados, l.trabajador));
     }
-    for (const l of lineasExtras) sumar(l.colaborador, montosDeExtras(extras, l.colaborador));
+    for (const l of lineasExtras) sumar(l.colaborador, montosDeExtras(extrasCerrados, l.colaborador));
     const ahora = hoy();
     const salida = new Map([...montos].map(([k, x]) => [k, cuentaBoleta(x.montos, boletas, x.nombre, desde, hasta, ahora)]));
     // Los vendedores y socios, cada uno con su documento: boleta o factura,
@@ -1187,7 +1214,7 @@ export default function InformeEquipo() {
       salida.set(normalizar(l.nombre), cuentaBoleta(l.montos, boletas, l.nombre, desde, hasta, ahora, l.como));
     }
     return salida;
-  }, [lineas, lineasExtras, lineasVendedores, turnos, extras, boletas, desde, hasta]);
+  }, [lineas, lineasExtras, lineasVendedores, turnos, extras, boletas, desde, hasta, cerrado]);
   const boletaDe = (nombre: string) => cuentasBoleta.get(normalizar(nombre)) ?? null;
   /** Si a esa persona le falta boleta en el periodo: ganó algo y no está todo respaldado. */
   const faltaB = (nombre: string) => { const c = boletaDe(nombre); return !!c && faltaBoleta(c); };
@@ -1271,16 +1298,20 @@ export default function InformeEquipo() {
     .map((x) => ({ x, g: grupo(x), n: llano(nombre(x)) }))
     .sort((a, b) => a.g - b.g || a.n.localeCompare(b.n, 'es'))
     .map((y, k, todos) => ({ ...y, primero: k === 0 || todos[k - 1].g !== y.g }));
+  // **Lo de un día sin cerrar también espera** (2026-12-07): quien solo tiene
+  // eso va con los que falta marcar, no con *sin nada que pagar*.
   const grupoDe = (nombre: string, aTransferir: number, sinMarcar: number) =>
     aTransferir > 0 || pagosEnPeriodo(pagos, nombre, desde, hasta).length > 0 ? 0 : sinMarcar > 0 ? 1 : 2;
   const ordenEquipo = enGrupos(visiblesEquipo, (l) => grupoDe(l.trabajador,
-    pagoDeFila(l.trabajador, l.total, l.propina).aTransferir, sinMarcarDe(fueraEquipo, l.trabajador)), (l) => l.trabajador);
+    pagoDeFila(l.trabajador, l.total, l.propina).aTransferir,
+    sinMarcarDe(fueraEquipo, l.trabajador) + (l.diasPorConfirmar ?? 0)), (l) => l.trabajador);
   const ordenExtras = enGrupos(visiblesExtras, (l) => grupoDe(l.colaborador,
-    pagoDeFila(l.colaborador, l.total, 0).aTransferir, sinMarcarDe(fueraExtras, l.colaborador)), (l) => l.colaborador);
+    pagoDeFila(l.colaborador, l.total, 0).aTransferir,
+    sinMarcarDe(fueraExtras, l.colaborador) + (l.diasPorConfirmar ?? 0)), (l) => l.colaborador);
   const ordenVendedores = enGrupos(visiblesVendedores, (l) => grupoDe(l.nombre, l.aTransferir, 0), (l) => l.nombre);
   const rotuloGrupo = (g: number, n: number) => g === 0 ? null : (
     <li className="list-none px-1 pb-0.5 pt-3 text-[13px] font-semibold text-hueso/65">
-      {g === 1 ? `○ Falta marcar si vino · ${n} · todavía no suman` : `Sin nada que pagar en este periodo · ${n}`}
+      {g === 1 ? `○ Falta marcar si vino o cerrar el día · ${n} · todavía no suman` : `Sin nada que pagar en este periodo · ${n}`}
     </li>
   );
   // Los contadores de *Todos / Por pagar* cuentan la sección que se ve.
@@ -2065,6 +2096,7 @@ export default function InformeEquipo() {
                       cuentan={l.dias}
                       fuera={fueraEquipo.get(normalizar(l.trabajador)) ?? SIN_FUERA}
                       marcarEn="/turnos" palabraSinMarcar="sin marcar"
+                      porCerrar={{ monto: l.porConfirmar ?? 0, dias: l.diasPorConfirmar ?? 0 }}
                       nota={esContratado(l.modalidad)
                         ? (l.contrato ? 'Contratado: su sueldo de contrato entra a fin de mes, más sus horas extra y ajustes. Va en su liquidación.'
                           : 'Contratado: sus jornadas van en su sueldo; acá suman solo horas extra y ajustes. Su sueldo de contrato se escribe en su ficha de Equipo.')
@@ -2129,6 +2161,9 @@ export default function InformeEquipo() {
                 {lineas.length} {lineas.length === 1 ? 'persona' : 'personas'}
                 {' · '}total <strong className="text-oro">{enPesos(total)}</strong>
                 {propina > 0 && <> · propina <strong>{enPesos(propina)}</strong></>}
+                {porCerrarEquipo > 0 && (
+                  <> · <strong className="text-ambar-texto">○ {enPesos(porCerrarEquipo)} por confirmar</strong>, en días sin cerrar</>
+                )}
                 {sumaEquipo.falta > 0 && (
                   <> · <strong className="text-ambar-texto">falta {enPesos(sumaEquipo.falta)}</strong></>
                 )}
@@ -2155,6 +2190,7 @@ export default function InformeEquipo() {
                       cuentan={l.dias}
                       fuera={fueraExtras.get(normalizar(l.colaborador)) ?? SIN_FUERA}
                       marcarEn="/extras" palabraSinMarcar="sin confirmar"
+                      porCerrar={{ monto: l.porConfirmar ?? 0, dias: l.diasPorConfirmar ?? 0 }}
                       aTransferir={pago.aTransferir} estado={pago.estado}
                       partes={partesDe(l.colaborador, l.total, 0, true)}
                       datos={[
@@ -2194,6 +2230,9 @@ export default function InformeEquipo() {
               <p className="mb-8 mt-2 px-1 text-[14px] text-hueso/70">
                 {lineasExtras.length} {lineasExtras.length === 1 ? 'colaborador' : 'colaboradores'}
                 {' · '}total <strong className="text-oro">{enPesos(totalExtras)}</strong>
+                {porCerrarExtras > 0 && (
+                  <> · <strong className="text-ambar-texto">○ {enPesos(porCerrarExtras)} por confirmar</strong>, en días sin cerrar</>
+                )}
                 {sumaExtras.falta > 0 && (
                   <> · <strong className="text-ambar-texto">falta {enPesos(sumaExtras.falta)}</strong></>
                 )}
@@ -2293,6 +2332,12 @@ export default function InformeEquipo() {
                 {lineasVendedores.length > 0 && <>{' · '}Vendedores {enPesos(totalVendedores)}</>}
                 {propina > 0 && <> · propina {enPesos(propina)}, que va aparte</>}
               </p>
+              {porCerrarEquipo + porCerrarExtras > 0 && (
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-hueso/75" data-por-confirmar>
+                  <MarcaDia estado="porCerrar">{enPesos(porCerrarEquipo + porCerrarExtras)} por confirmar</MarcaDia>
+                  <span>en días que nadie cerró: no está en el costo ni en lo que se paga hasta cerrarlos.</span>
+                </p>
+              )}
               {/* **La retención de las boletas** (2026-11-20): lo de arriba
                   es el neto que recibe cada uno; la retención la paga la
                   empresa aparte, en el F29. */}

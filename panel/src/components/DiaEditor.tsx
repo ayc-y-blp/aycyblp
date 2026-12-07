@@ -267,7 +267,7 @@ export default function DiaEditor({
                 se ve acá con su cupo y sus reservas, y nadie puede comprar un lugar. Marca <strong>completo y en
                 exclusiva</strong> solo si ese día no cabe otro evento; sin marcar pueden correr dos eventos a la vez,
                 que es lo normal.</p>
-              <p><strong>Cerrada</strong>: no se ofrece ni se atiende. Las reservas que ya hubiera no se borran.</p>
+              <p><strong>No abre</strong>: no se ofrece ni se atiende. Las reservas que ya hubiera no se borran. No confundir con <strong>cerrar el día</strong>, que se hace después de atender, en Turnos.</p>
               {ofrecePreparacion && <p><strong>Día de preparación</strong>: no entra nadie y se trabaja igual —montar
                 un matrimonio, dejar la carne lista—. Se le asigna equipo, y con eso queda.</p>}
             </AyudaCorta>
@@ -276,7 +276,7 @@ export default function DiaEditor({
             {([
               [ESTADO_DIA.abierta, 'Abierta al público', 'Sale en el sitio'],
               [ESTADO_DIA.privada, 'Privado', 'No sale en el sitio'],
-              [ESTADO_DIA.cerrada, 'Cerrada', 'No se atiende'],
+              [ESTADO_DIA.cerrada, 'No abre', 'No se atiende'],
               ...(ofrecePreparacion ? [[PREPARACION, 'Día de preparación', 'No entra nadie, se trabaja'] as const]
                 : [])
             ] as const).map(([valor, titulo, ayuda]) => (

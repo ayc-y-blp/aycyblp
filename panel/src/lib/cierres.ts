@@ -72,6 +72,18 @@ export const cierreDe = (cierres: Cierre[], fecha: Fecha) =>
   cierres.find((c) => c.fecha === fecha);
 
 /**
+ * **Para separar lo confirmado de lo por confirmar** (2026-12-07, lo pidió el
+ * cliente: *"un trabajador en su link personal o el encargado de pagos deben
+ * tener aviso claro sobre cuál info está cerrada y cuál por confirmar"*; eligió
+ * *aparte, por confirmar*). Se pasa a `informeDelPeriodo()` y a
+ * `informeDeExtras()`: lo de un día sin cerrar no se cuenta como por pagar.
+ */
+export function cerradoEn(cierres: { fecha: Fecha }[]): (fecha: Fecha) => boolean {
+  const dias = new Set(cierres.map((c) => c.fecha));
+  return (fecha: Fecha) => dias.has(fecha);
+}
+
+/**
  * Lo que falta para poder cerrar un día.
  *
  * Solo mira el equipo y las actividades extras. **Lo que de verdad frena el
