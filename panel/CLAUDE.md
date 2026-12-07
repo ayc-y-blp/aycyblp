@@ -274,7 +274,8 @@ revisan antes de cada cambio en esta carpeta.
   |---|---|
   | El título de una sección | `BandaSeccion` (con su tono) |
   | La fecha de un día, y *hoy* / *esta semana* | `FechaDia` + `MarcaAhora` (*HOY* relleno) y `MARCO_HOY` alrededor de la tarjeta o celda de hoy, con el fondo apenas iluminado (`.fondo-hoy`) |
-  | El estado del día (público, privado, exclusivo, cerrado…) | `PuntoDia` / `PuntoYPalabra` y `COLOR_TARJETA` |
+  | El estado del día (público, privado, exclusivo, *no abre*…) | `PuntoDia` / `PuntoYPalabra` y `COLOR_TARJETA` |
+  | Si un día **se cerró** (el cierre de Turnos) o sigue **por cerrar**, y lo por confirmar | `MarcaDia` (*🔒 Cerrado* verde relleno / *○ Por cerrar* borde ámbar; con texto propio: *○ $45.000 por confirmar*): Turnos, el Informe, los casilleros de pagos y los links personales |
   | Lo cotizado (solo lo mandado) y la gente posible, ganadas, esperando, lo tuyo sin mandar | `Pastilla` / `PastillaCotizado` (con `onAbrir`, se aprieta y abre las cotizaciones del día) |
   | Las cotizaciones en curso de un día, una por fila, con sus productos | `CotizadoDelDia` (el calendario de Reservas y la página del día), con `cotizadoPorDia()` |
   | Quién gestiona una cotización o una reserva | `Gestiona` (*👤 Jorge*): se ve donde sea que se muestre una |
@@ -380,6 +381,75 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## Lo confirmado y lo por confirmar: los días cerrados (2026-12-07)
+
+Lo pidió el cliente después de la regla del cierre: *"es importante este paso
+de cerrar el día… con el fin de que se despliegue la info correcta en todos
+lugares. P.e. un trabajador en su link personal o el encargado de pagos deben
+tener aviso claro sobre cuál info/día está cerrada y cuál por confirmar. Tiene
+que haber claridad y coherencia entre lo que se ingresó / lo que se confirmó /
+lo que se pagó / lo que falta a pagar siempre, en cada vista del panel
+independiente con qué rol se revisa"*. Eligió, con alternativas: **primero los
+días cerrados** (el resto del panel, en etapas que siguen), **lo de un día sin
+cerrar va aparte, por confirmar**, y **un día que no abre dice *No abre***.
+
+- **La regla**: lo que se paga es lo de los **días cerrados**. Lo de un día en
+  que alguien vino y que nadie cerró —su jornada, sus horas, sus ajustes, su
+  propina, el monto de un extra— **va aparte, *por confirmar***: no está en el
+  total, ni en *Por pagar*, ni en la boleta, ni en el costo del periodo. Entra
+  solo al cerrar el día, en Turnos.
+- **La cuenta** (pura y con pruebas): `cerradoEn(cierres)` en `lib/cierres.ts`;
+  `informeDelPeriodo(…, cerrado)` y `informeDeExtras(…, cerrado)` dejan eso en
+  `porConfirmar` y `diasPorConfirmar` de cada línea. Sin `cerrado`, todo suma
+  como antes. Un día **sin marcar** sigue siendo sin marcar, no por confirmar.
+  `porPagarDe()` recibe `cierres` y devuelve `porConfirmar` por sección y
+  `diasSinCerrar`.
+- **`MarcaDia`**, una pieza para el cierre, sin hooks (sirve en el link
+  personal): ***🔒 Cerrado*** verde relleno, ***○ Por cerrar*** con borde ámbar;
+  con texto propio, el mismo ícono y forma (*○ $45.000 por confirmar*).
+- **Dónde se ve**:
+  - **Informe**: en la línea de cada persona, *○ $X por confirmar · N días sin
+    cerrar*, bajo el nombre (no cambia el ancho de la fila; en el celular se
+    dobla); abierta, el mismo bloque con ***Cerrar el dom 8 nov →*** por cada
+    día, en la columna de los pagos (ahí sobraba espacio: la tarjeta de Luis
+    del ejemplo mide 587px a 1280×650); quien solo tiene
+    eso va en el grupo *○ Falta marcar si vino o cerrar el día*; el pie de
+    cada sección suma *○ $X por confirmar*, y *Costo del periodo* lo dice
+    aparte. La boleta cuenta los días cerrados.
+  - **Casilleros de pagos** (*Mi panel* y Reservas): cuentan solo lo cerrado
+    (*lo trabajado hasta el …, en días cerrados*) y, aparte, *○ Por cerrar ·
+    $X por confirmar en N días que nadie cerró (fechas): no se paga hasta
+    cerrarlo*, con *Ir a Turnos →*.
+  - **Link personal del trabajador**: los azulejos son lo cerrado; debajo, la
+    caja *○ $X por confirmar · N días por cerrar*; cada día trabajado lleva su
+    *🔒 Cerrado* / *○ Por cerrar*; la escalera de semanas dice *N por cerrar* y
+    *N sin marcar*. **Del colaborador**, lo mismo (*Lo que ganaste* dice *días
+    cerrados*).
+  - **Turnos**: la celda de un día dice *🔒 Cerrado* / *○ Por cerrar* con la
+    misma pieza.
+- **Las palabras, una por cosa**: ***sin marcar*** es la asistencia (nadie
+  marcó si vino; el link decía *sin cerrar todavía* y *nadie cerró*);
+  ***por cerrar*** es el cierre del día; ***no abre*** es un día que no se
+  atiende (`PuntoDia`, la palabra de Cotizaciones y la opción del día en
+  *Editar fecha*, que decían *cerrado* / *Cerrada* en rojo). En la planilla el
+  estado sigue siendo `Cerrada`.
+- **Si no se pueden leer los cierres**, el link personal muestra todo por
+  confirmar: nunca se promete como confirmado algo que no se sabe.
+- **De paso**: en la tarjeta abierta del Informe, *○ Todavía no suma: N días
+  sin marcar* tiene un ancho mínimo; con cinco botones al lado quedaba de una
+  palabra por renglón. En el link del colaborador un día que vino dice *✓ vino*
+  y no *confirmado*.
+- **Lo que cambia para el cliente**: un día pasado que nadie cerró **deja de
+  contar como por pagar** hasta que se cierre (se le avisó antes de hacerlo).
+- **Lecturas de Google**: `/api/informe` suma `Cierres` a su tanda y el link
+  personal también (ninguna lectura más). **Permisos y columnas**: nada.
+  **Ayuda**: el `?` del Informe, el de *Mi panel* y *Días por cerrar*.
+- **Lo que queda para las etapas siguientes** (de la revisión de ese día):
+  unificar *sin pagar / por pagar* y el color de *abonada*, que *anotado sin
+  revisar* se vea fuera de pagos, las piezas copiadas (`iconoPago`,
+  `EstadoPago` de `ResumenVendedor`) y que una tarifa por confirmar se vea
+  fuera de pagos.
 
 ## El día se cierra solo con todo resuelto, y *Propina cerrada* (2026-12-07)
 

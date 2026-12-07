@@ -1347,6 +1347,16 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   abierto desde el ☰ Menú del celular quedaba atrapado dentro del menú
   (arreglado en `globals.css`). Ver `panel/CLAUDE.md`, "El día se cierra solo
   con todo resuelto" y "Las filas, más bajas".
+- **Lo confirmado y lo por confirmar: los días cerrados** (07-12-2026, lo pidió
+  el cliente: *"claridad y coherencia entre lo que se ingresó / lo que se
+  confirmó / lo que se pagó / lo que falta a pagar"*; etapa 1, eligió *primero
+  los días cerrados* y *aparte, por confirmar*): lo que se paga es lo de los
+  días cerrados; lo de un día que nadie cerró va aparte como *○ $X por
+  confirmar* en el Informe, los casilleros de pagos y los links personales,
+  con la pieza nueva `MarcaDia` (*🔒 Cerrado* / *○ Por cerrar*). Un día que no
+  abre dice *No abre*, no *cerrado*. **Un día pasado sin cerrar deja de contar
+  como por pagar hasta que se cierre.** Ninguna columna, permiso ni lectura
+  más. PR #471. Ver `panel/CLAUDE.md`, "Lo confirmado y lo por confirmar".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

@@ -214,8 +214,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'Confirmo estos cambios y se guarda. Esa lista queda en la bitácora, '
       + 'con su nombre. El día sigue cerrado.'
     ],
-    ojo: 'Planificar un día cerrado no lo abre al público: los turnos no '
-       + 'tocan lo que ve el sitio.'
+    ojo: 'Planificar el equipo de un día que no abre no lo abre al público: '
+       + 'los turnos no tocan lo que ve el sitio.'
   },
 
   equipo: {
@@ -438,7 +438,8 @@ export const AYUDAS: Record<string, Ayuda> = {
     cuerpo: [
       'Es la primera pantalla al entrar, y el logo de arriba te trae de vuelta. Arriba, 🔔 Pendientes de Reservas y de Cotizaciones te llevan a lo que '
       + 'tienes que trabajar en cada una, con cuántos son —en rojo si algo está atrasado—; si no hay ninguno, '
-      + 'ese botón no sale. Al encargado de pagos le muestra además a quién falta pagarle. A la encargada de turno, '
+      + 'ese botón no sale. Al encargado de pagos le muestra además a quién falta pagarle —solo lo de días cerrados— y, aparte, '
+      + '○ por confirmar, lo de días que nadie cerró: se paga cuando se cierren. A la encargada de turno, '
       + '⚠ Ojo: condiciones especiales, en rojo, si una reserva de hoy o de mañana trae lo que incluye o sus bebestibles cambiados.',
       'La libreta guarda tres cosas. ☐ Tarea: algo que se hace, con su plazo si lo tiene. 📣 Aviso: algo que se lee; '
       + 'cada uno marca 👍 Visto y quien lo mandó ve quiénes lo vieron. 📝 Nota para mí: tu bloc, que solo ves tú.',
@@ -477,6 +478,11 @@ export const AYUDAS: Record<string, Ayuda> = {
     cuerpo: [
       'Por cada persona del periodo: cuántos días vino, cuánto suman sus '
       + 'jornadas, sus horas extra, sus ajustes y su total.',
+      'Lo que se paga es lo de los días cerrados (🔒 Cerrado). Lo de un día que '
+      + 'vino y que nadie ha cerrado va aparte, con ○ $… por confirmar · N días sin '
+      + 'cerrar: todavía puede cambiar, así que no está en su total, ni en la boleta, '
+      + 'ni en Por pagar. Entra solo al cerrar el día, en Turnos. Su link personal '
+      + 'dice lo mismo.',
       'Lo importante es el botón de descargar. El archivo trae el detalle día '
       + 'por día con el motivo de cada ajuste, y las cuentas bancarias, así '
       + 'que se puede pasar directo a la transferencia sin copiar nada a '
@@ -487,11 +493,11 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'arriba eliges mes, semana, día o dos fechas (Personalizado), y te '
       + 'mueves con ◀ ▶.',
       'Arriba va quien tiene plata en el periodo, después quien tiene días sin '
-      + 'marcar y al final quien no tiene nada que pagar; en cada grupo, por '
+      + 'marcar o por cerrar y al final quien no tiene nada que pagar; en cada grupo, por '
       + 'nombre, de la A a la Z.',
-      'El filtro Sin marcar dice cuántas personas tienen días sin cerrar y deja '
-      + 'solo a ellas: esos días no suman, así que mientras haya, los totales '
-      + 'están incompletos.',
+      'El filtro Sin marcar dice cuántas personas tienen días en que nadie marcó '
+      + 'si vinieron, y deja solo a ellas: esos días no suman, así que mientras '
+      + 'haya, los totales están incompletos.',
       'En la línea de cada persona, 📋 Sueldo, 📋 Propina y 📋 Total copian el '
       + 'monto que falta, solo con números, para pegarlo en la transferencia. '
       + '🏦 Datos bancarios copia su cuenta para agregarla en Mercado Pago: '
@@ -1048,7 +1054,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'Un día cerrado es uno donde alguien ya confirmó quién vino, cerró la propina y revisó los montos.',
       'Para cerrarlo no puede quedar nada sin resolver: el equipo y las actividades extras marcados, cada reserva con Llegó o No vino, las mesas con su valor final y lo cobrado, y la propina cerrada. Al apretar Cerrar el día, la ventana dice qué falta y dónde se arregla.',
-      'Mientras no se cierre, el informe de ese periodo está incompleto.',
+      'Mientras no se cierre, lo de ese día no se paga: en el Informe, en los pendientes de pagos y en el link personal de cada uno va aparte, como ○ por confirmar. Al cerrarlo pasa a lo que se paga.',
       'Después de cerrarlo se puede corregir —el encargado de turno, el de operaciones, quien hace los pagos o la gerencia—: el panel muestra la lista de lo que cambia, se confirma con una casilla y queda en la bitácora.'
     ]
   },

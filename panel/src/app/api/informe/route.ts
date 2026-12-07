@@ -4,6 +4,7 @@ import { conLecturas } from '@/lib/sheets';
 import { HOJA_TRABAJADORES, HOJA_TURNOS, HOJA_AJUSTES_SUELTOS, comoTurno } from '@/lib/equipo';
 import { HOJA_ACTIVIDADES, HOJA_COLABORADORES } from '@/lib/extras';
 import { HOJA_BOLETAS, HOJA_PAGOS } from '@/lib/remuneraciones';
+import { HOJA_CIERRES } from '@/lib/cierres';
 import { leerTurnos, leerAjustesSueltos, leerTrabajadores, leerExtras, leerColaboradores,
          leerPagosEquipo, anotarPagoEquipo, anotarPagosEquipo, borrarPagoEquipo, leerBoletas,
          anotar } from '@/lib/datos';
@@ -22,7 +23,7 @@ import { leerUsuarios, leerVendedores, leerPresupuestos, leerLineasPresupuesto, 
          leerClientes } from '@/lib/datos';
 import { conCliente } from '@/lib/cotizar';
 import { HOJA_MENUS } from '@/lib/menus';
-import { leerMenus } from '@/lib/datos';
+import { leerMenus, leerCierres } from '@/lib/datos';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,13 +56,15 @@ export const dynamic = 'force-dynamic';
  */
 export const GET = conLecturas([HOJA_TURNOS, HOJA_ACTIVIDADES, HOJA_TRABAJADORES, HOJA_COLABORADORES, HOJA_PAGOS, HOJA_BOLETAS,
   HOJA_USUARIOS, HOJA_VENDEDORES, HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_COBROS, HOJA_CLIENTES, HOJA_MENUS,
-  HOJA_AJUSTES_SUELTOS], async function GET(req: Request) {
+  HOJA_AJUSTES_SUELTOS, HOJA_CIERRES], async function GET(req: Request) {
   const no = await exigirVer(req, 'informe');
   if (no) return no;
   try {
-    const [delEquipo, extras, gente, colaboradores, pagos, boletas, sueltos] = await Promise.all([
+    // **Los días cerrados** (2026-12-07): lo de un día sin cerrar se ve aparte,
+    // por confirmar, y no como por pagar. En la misma tanda.
+    const [delEquipo, extras, gente, colaboradores, pagos, boletas, sueltos, cierres] = await Promise.all([
       leerTurnos(), leerExtras(), leerTrabajadores(), leerColaboradores(),
-      leerPagosEquipo(), leerBoletas(), leerAjustesSueltos()
+      leerPagosEquipo(), leerBoletas(), leerAjustesSueltos(), leerCierres().catch(() => [])
     ]);
     // **Los ajustes fuera de turno viajan con los turnos** (2026-11-21), con
     // forma de turno y marcados `suelto`: las cuentas de la pantalla los
@@ -139,6 +142,7 @@ export const GET = conLecturas([HOJA_TURNOS, HOJA_ACTIVIDADES, HOJA_TRABAJADORES
     // verdad cierra la puerta es el `exigir('pagar')` del POST.
     return NextResponse.json({
       turnos, extras, cuentas, porConfirmar, pagos, boletas, puedePagar, vendedores,
+      cierres: cierres.map(({ fecha, quien, cuando }) => ({ fecha, quien, cuando })),
       // **El sueldo de los contratados** (2026-11-28): lo suma la pantalla con
       // `sumarSueldosDeContrato()`, a fin de cada mes.
       contratos: gente.filter((t) => (t.sueldoContrato ?? 0) > 0)

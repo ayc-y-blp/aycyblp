@@ -42,7 +42,10 @@ const PALABRA: Record<Estado, { texto: string; clase: string; punto?: string }> 
   // puede leerse como un día con poco cupo. Café y no rosado, porque el
   // rosado ya dice "cotizado".
   preparacion: { texto: 'preparación', clase: 'text-cafe-texto', punto: '🟤' },
-  cerrado: { texto: 'cerrado', clase: 'text-rojo-texto' },
+  // **"No abre", no "cerrado"** (2026-12-07, lo eligió el cliente): *cerrado*
+  // es ahora solo el **cierre del día** (`MarcaDia`, *🔒 Cerrado*, en verde).
+  // Un día que no se atiende dice *no abre*, en rojo.
+  cerrado: { texto: 'no abre', clase: 'text-rojo-texto' },
   // **Exclusivo va en morado** (2026-11-12, lo pidió el cliente). Antes iba
   // en el mismo azul que el privado, distinguido solo por la palabra; ahora
   // se ve de lejos que ese día no cabe nadie más.

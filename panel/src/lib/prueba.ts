@@ -9449,5 +9449,45 @@ console.log('\nTexto cambiado en una cotización');
      'revisión: solo el día cerrado que no cumple, una vez, con lo que le falta');
 }
 
+console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)');
+{
+  const CI = await import('./cierres.ts');
+  const EQ = await import('./equipo.ts');
+  const EX = await import('./extras.ts');
+  const PP = await import('./porPagar.ts');
+  const cerrado = CI.cerradoEn([{ fecha: '2026-11-28' }]);
+  ok(cerrado('2026-11-28') && !cerrado('2026-11-29'), 'cerradoEn: solo los días con su cierre');
+  const tu = (fecha: string, trabajador: string, jornada: number, propina = 0, asistencia = 'Sí') => ({
+    fecha, trabajador, puesto: 'Garzón', asistencia, modalidad: 'Por turno', pagoJornada: jornada, horasExtra: 0,
+    valorHora: 0, ajustes: [], propina, fila: 2 }) as Turno;
+  const turnosC = [tu('2026-11-28', 'Ana', 40000, 10000), tu('2026-11-29', 'Ana', 40000, 5000), tu('2026-11-22', 'Ana', 40000, 0, '')];
+  const sin = EQ.informeDelPeriodo(turnosC, '2026-11-01', '2026-11-30')[0];
+  const con = EQ.informeDelPeriodo(turnosC, '2026-11-01', '2026-11-30', cerrado)[0];
+  ok(sin.total === 80000 && sin.propina === 15000 && (sin.porConfirmar ?? 0) === 0,
+     'informe: sin la lista de cierres, todo suma como antes');
+  ok(con.total === 40000 && con.propina === 10000 && con.dias === 1 && con.porConfirmar === 45000 && con.diasPorConfirmar === 1,
+     'informe: lo de un día que vino y nadie cerró va aparte, con su propina, y no está en el total');
+  ok(con.sinMarcar === 1, 'informe: un día sin marcar sigue siendo sin marcar, no por confirmar');
+  const ex = (fecha: string, colaborador: string, monto: number) => ({
+    fecha, colaborador, actividad: 'Show', estado: 'Sí', monto, ajuste: 0, motivo: '', ajustes: [], fila: 2 }) as unknown as import('./extras.ts').Extra;
+  const lx = EX.informeDeExtras([ex('2026-11-28', 'Carlos', 50000), ex('2026-11-29', 'Carlos', 60000)],
+    '2026-11-01', '2026-11-30', undefined, cerrado)[0];
+  ok(lx.total === 50000 && lx.porConfirmar === 60000 && lx.diasPorConfirmar === 1,
+     'extras: lo de un día sin cerrar, aparte');
+  const soloAbierto = EQ.informeDelPeriodo([tu('2026-11-29', 'Luis', 40000)], '2026-11-01', '2026-11-30', cerrado);
+  ok(soloAbierto.length === 1 && soloAbierto[0].total === 0 && soloAbierto[0].porConfirmar === 40000,
+     'informe: quien solo trabajó en días sin cerrar sigue en la lista, con total cero y lo por confirmar');
+  const r = PP.porPagarDe({ turnos: turnosC, extras: [ex('2026-11-29', 'Carlos', 60000)], pagos: [],
+    cierres: [{ fecha: '2026-11-28' }] }, '2026-12-01');
+  ok(r.equipo.monto === 50000 && r.equipo.porConfirmar === 45000,
+     'por pagar: solo lo de los días cerrados; lo de un día abierto, aparte');
+  ok(r.extras.personas === 0 && r.extras.porConfirmar === 60000,
+     'por pagar: un extra de un día sin cerrar no está en el casillero, sí en por confirmar');
+  ok(r.diasSinCerrar.join() === '2026-11-29', 'por pagar: los días sin cerrar con alguien que vino, una vez cada uno');
+  const viejo = PP.porPagarDe({ turnos: turnosC, extras: [], pagos: [] }, '2026-12-01');
+  ok(viejo.equipo.monto === 95000 && viejo.diasSinCerrar.length === 0,
+     'por pagar: sin la lista de cierres, cuenta como antes');
+}
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

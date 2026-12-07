@@ -43,6 +43,7 @@ import { resumenEquipo, esPreparacion,
 import type { Ocupacion } from '@/lib/tipos';
 import { estaCerrado, cierreDe, faltaParaCerrar, diasPorCerrar, type Cierre } from '@/lib/cierres';
 import { propinaCerrada } from '@/lib/cierreDelDia';
+import MarcaDia from './MarcaDia';
 import type { Extra } from '@/lib/extras';
 import { diasDelMes, sumarMeses, mesDe, mesEnPalabras, diaSemana, hoy,
          enPalabras } from '@/lib/fechas';
@@ -160,7 +161,7 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
         ahí mismo se marca quién llegó.
       </AvisoFijo>
       <AvisoFijo clave="turnos-cerrado" className="mb-5 max-w-2xl lg:mb-4 lg:flex-1">
-        Planificar un día cerrado <strong>no lo abre al público</strong>, así
+        Planificar un día que no abre <strong>no lo abre al público</strong>, así
         que un día de preparación no necesita nada más. Abrir un día para
         recibir reservas se sigue haciendo en el{' '}
         <a href="/reservas" className="text-oro hover:underline">calendario</a>.
@@ -362,10 +363,7 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
                   datos. Mismo lugar en todas las celdas: se busca sin leer. */}
               {res.total > 0 && cerrado(f) && (
                 <span className="mt-auto block self-start pt-1.5">
-                  <span className="block max-w-full whitespace-nowrap rounded-full bg-verde-fuerte
-                                   px-2 py-0.5 text-[13px] font-bold text-tinta">
-                    ✓ Cerrado
-                  </span>
+                  <MarcaDia estado="cerrado" className="max-w-full" />
                 </span>
               )}
               {res.total > 0 && !cerrado(f) && f < hoy() && (() => {
@@ -384,11 +382,7 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
                   <>
                     <span className="mt-1 block text-[13px] font-semibold text-ambar-texto">{pendiente}</span>
                     <span className="mt-auto block self-start pt-1.5">
-                      <span className="block max-w-full whitespace-nowrap rounded-full border-[1.5px]
-                                       border-ambar-fuerte bg-ambar/10 px-2 py-0.5 text-[13px]
-                                       font-bold text-ambar-texto">
-                        ! Sin cerrar
-                      </span>
+                      <MarcaDia estado="porCerrar" className="max-w-full" />
                     </span>
                   </>
                 );
