@@ -47,7 +47,7 @@ import BandejaAprobaciones from './BandejaAprobaciones';
 import { pendientesDeAprobar, pendientesDePago, pendientesDeDescuentoVisto, juntarPendientes } from '@/lib/aprobaciones';
 import { personasEnLaMesa, cuantosAgregados, opcionesParaAgregar, mesasDelDia, partesMarcaMesa, resumenAgregados, pesosCL } from '@/lib/mesa';
 import { partesMarca, firmaPago } from '@/lib/plata';
-import { leerCobroLocal, fraseCobro } from '@/lib/cobroLocal';
+import { leerCobroLocal, fraseCobro, partesMarcaCobro } from '@/lib/cobroLocal';
 import FiltroOrigen from './FiltroOrigen';
 import MarcoVer from './MarcoVer';
 import { QUE_RESERVAS, origenDeReserva, type Tipo } from '@/lib/estadisticas';
@@ -324,11 +324,19 @@ export default function DayView(
   function bloquePagos(r: Reserva, deCotizacion: boolean, ancho: boolean) {
     if (!esManual(r.id) || deCotizacion || !ocupaLugar(r) || esCanje(r)) return null;
     const lista = pagosDe[r.id] ?? [];
-    const anotar = !porQueNoAnotaPago({ rol, usuario }, r, false, hoy());
+    // **Con el valor final puesto, una sola cuenta** (2026-12-07, lo pidió el
+    // cliente: *"los pagos con los 440 ya es nulo… solo debería mostrar la
+    // otra caja"*): acá quedan los anticipos ya anotados, sin pedir más; lo
+    // que falta se cobra en *La mesa*, contra el valor final.
+    const enLaMesa = r.valorFinal != null || !!r.cobroCerrado;
+    const anotar = !enLaMesa && !porQueNoAnotaPago({ rol, usuario }, r, false, hoy());
     // Lo que tenía anotado antes de los pagos en etapas, como un pago
     // más: el servidor lo pasa a uno de verdad al anotar el siguiente.
-    const antes = lista.length ? 0 : r.estadoPago === ESTADO_PAGO.abonado ? Number(r.abonado) || 0
-      : r.estadoPago === ESTADO_PAGO.pagado ? Number(r.monto) || 0 : 0;
+    // Cobrada en la mesa, el estado de ahora viene de ese cobro: vale el de antes.
+    const previo = partesMarcaCobro(r.cobroCerrado);
+    const estadoDeAntes = previo ? (previo.estadoAntes || ESTADO_PAGO.pendiente) : r.estadoPago;
+    const antes = lista.length ? 0 : estadoDeAntes === ESTADO_PAGO.abonado ? Number(previo ? previo.abonadoAntes : r.abonado) || 0
+      : estadoDeAntes === ESTADO_PAGO.pagado ? Number(r.monto) || 0 : 0;
     const vista: Pago[] = antes > 0 ? [{ id: `antes:${r.id}`, presupuesto: '', reserva: r.id,
       fecha: r.fecha, concepto: CONCEPTO_COBRO.antes, monto: antes, medio: r.notaPago ?? '', nota: '',
       registradoPor: r.anotadaPor ?? '', cuando: '', comprobante: '', revisadoPor: '', revisado: '' }] : lista;
@@ -340,7 +348,7 @@ export default function DayView(
           <AyudaCorta tema="pagosReserva" />
         </p>
         <PagosEnEtapas pagos={vista} total={Number(r.monto) || 0} para={{ reserva: r.id }}
-          puedeAnotar={anotar} dosColumnas={ancho}
+          puedeAnotar={anotar} dosColumnas={ancho} enLaMesa={enLaMesa}
           onPagos={(l) => setPagosDe((m) => ({ ...m, [r.id]: l }))} onCambio={() => void cargar()} />
       </div>
     );

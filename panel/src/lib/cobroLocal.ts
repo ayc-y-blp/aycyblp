@@ -181,3 +181,38 @@ export function estadoConCobroLocal(estadoShopify: string, cobroCerrado: string 
 
 /** La nota de los cobros que la mesa anota en una cotización: así se encuentran para deshacerlos. */
 export const NOTA_COBRO_MESA = 'Cobrado en la mesa';
+
+/**
+ * **El cobro de la mesa, armado con lo que Fudo dice que se pagó**
+ * (2026-12-07, lo pidió el cliente: *"traes correctamente de Fudo el monto de
+ * la mesa, también el método de pago… ahí hacer el proceso correcto"*, y
+ * eligió *un botón toma todo*). Los medios de Fudo se leen por su nombre:
+ * efectivo, transferencia o tarjeta; otro (un pago directo, un canje) no es
+ * plata cobrada en el local y no entra.
+ *
+ * `directo` dice si se puede anotar de un toque: la venta está cerrada, lo
+ * leído suma justo lo que falta y no hay transferencia (que pide su foto). Si
+ * no, la lista sirve para dejar el formulario lleno y que se complete a mano.
+ * La propina no viene acá: en Fudo va aparte de los pagos.
+ */
+export function medioDeFudo(nombre: string): MedioLocal | '' {
+  const t = String(nombre ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (t.includes('efectivo') || t.includes('cash')) return MEDIO_LOCAL.efectivo;
+  if (t.includes('transf')) return MEDIO_LOCAL.transferencia;
+  if (/tarj|debito|credito|bancaria|\bpos\b|redcompra|transbank|getnet|mercado ?pago/.test(t)) return MEDIO_LOCAL.tarjeta;
+  return '';
+}
+
+export function cobroDesdeFudo(venta: { abierta: boolean; total: number; falta: number; pagos: { medio: string; monto: number }[] },
+  falta: number): { lista: PagoLocal[]; directo: boolean } {
+  const porMedio = new Map<MedioLocal, number>();
+  for (const p of venta.pagos) {
+    const m = medioDeFudo(p.medio);
+    const monto = Math.round(Number(p.monto) || 0);
+    if (m && monto > 0) porMedio.set(m, (porMedio.get(m) ?? 0) + monto);
+  }
+  const lista = MEDIOS_LOCAL.filter((m) => porMedio.has(m)).map((m) => ({ medio: m, monto: porMedio.get(m)! }));
+  const suma = sumaCobro(lista);
+  const directo = !venta.abierta && venta.falta === 0 && falta > 0 && suma === falta && !llevaTransferencia(lista);
+  return { lista, directo };
+}

@@ -22,6 +22,7 @@ import AyudaCorta from './AyudaCorta';
 import PrecioMenu from './PrecioMenu';
 import ElegirMesas from './ElegirMesas';
 import FudoMesa from './FudoMesa';
+import type { ResumenVenta } from '@/lib/fudoVentas';
 import { avisar } from './AvisoFlotante';
 import {
   A_LA_CARTA, leerAgregados, escribirAgregados, limpiarValorFinal, partesMarcaMesa,
@@ -31,7 +32,7 @@ import type { Acordado } from '@/lib/fudo';
 import { FichaTitulo } from './TarjetaLista';
 import {
   MEDIOS_LOCAL, ICONO_MEDIO, faltaPorCobrar, yaPagado, leerCobroLocal, partesMarcaCobro, llevaTransferencia,
-  type MedioLocal
+  type MedioLocal, type PagoLocal
 } from '@/lib/cobroLocal';
 
 /**
@@ -78,7 +79,7 @@ export interface DatosMesa {
  * falta y cómo pagó el resto. Una pieza aparte de `MesaReserva` para que su
  * estado no se mezcle con el de agregar y el valor final.
  */
-function CobroMesa({ r, editable, revisado, onGuardado, onCobrando }: {
+function CobroMesa({ r, editable, revisado, onGuardado, onCobrando, inicio, propina = 0 }: {
   r: DatosMesa & { estadoPago: string };
   editable: boolean;
   /** Si pagos ya lo revisó: deshacerlo es de pagos. */
@@ -86,10 +87,18 @@ function CobroMesa({ r, editable, revisado, onGuardado, onCobrando }: {
   onGuardado: () => void;
   /** Mientras se elige cómo pagó, la mesa esconde lo demás: así cabe en una pantalla. */
   onCobrando?: (si: boolean) => void;
+  /** Los medios que Fudo dice, para partir con el formulario lleno (2026-12-07). */
+  inicio?: PagoLocal[] | null;
+  /** La propina que Fudo trae de esta mesa: se dice aparte, no se suma al cobro. */
+  propina?: number;
 }) {
   const [filas, setFilas] = useState<{ medio: MedioLocal; monto: string }[]>([]);
   const cobrando = filas.length > 0;
   useEffect(() => { onCobrando?.(cobrando); }, [cobrando]); // eslint-disable-line react-hooks/exhaustive-deps
+  const huellaInicio = inicio ? inicio.map((p) => p.medio + p.monto).join('|') : '';
+  useEffect(() => {
+    if (inicio?.length) setFilas(inicio.map((p) => ({ medio: p.medio, monto: String(p.monto) })));
+  }, [huellaInicio]); // eslint-disable-line react-hooks/exhaustive-deps
   const [archivo, setArchivo] = useState<File | null>(null);
   const [guardando, setGuardando] = useState(false);
   const pagado = yaPagado({ estadoPago: r.estadoPago, monto: r.monto ?? null, abonado: r.abonado ?? null });
@@ -147,6 +156,7 @@ function CobroMesa({ r, editable, revisado, onGuardado, onCobrando }: {
                   className="ml-2 text-oro underline">📎 comprobante</a>
               )}
             </p>
+            {propina > 0 && <LineaPropina propina={propina} cobrado={hecho.reduce((n, p) => n + p.monto, 0)} />}
             {marca && (
               <p className="text-[13px] text-hueso/65">
                 lo cobró {marca.quien}{marca.cuando ? ` a las ${marca.cuando.slice(11)}` : ''}{revisado ? ' · ✓ revisado por pagos' : ''}
@@ -167,6 +177,7 @@ function CobroMesa({ r, editable, revisado, onGuardado, onCobrando }: {
           <AyudaCorta tema="cobroMesa" />
         </p>
       )}
+      {!hecho.length && propina > 0 && falta > 0 && <LineaPropina propina={propina} cobrado={falta} />}
 
       {/* Cómo pagó el resto: un toque elige el medio con todo lo que falta. */}
       {editable && !hecho.length && falta > 0 && filas.length === 0 && (
@@ -231,6 +242,21 @@ function CobroMesa({ r, editable, revisado, onGuardado, onCobrando }: {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * **La propina de la mesa, aparte** (2026-12-07, lo pidió el cliente: *"no se
+ * respeta la propina… si la propina también se pagó en el local"*; eligió *en
+ * una línea aparte*). Viene de Fudo. No se suma al cobro ni al valor final:
+ * va a la propina del día, y así no se cuenta dos veces.
+ */
+function LineaPropina({ propina, cobrado }: { propina: number; cobrado: number }) {
+  return (
+    <p data-propina-mesa className="mt-0.5 text-[14px] font-semibold text-morado-texto">
+      🧾 Propina en Fudo {pesosCL(propina)} · en total pagó {pesosCL(cobrado + propina)}
+      <span className="font-normal text-hueso/65"> · va a la propina del día</span>
+    </p>
   );
 }
 
@@ -332,6 +358,9 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
   const [guardando, setGuardando] = useState(false);
   /** Mientras se cobra, lo demás de la mesa se esconde (2026-11-23). */
   const [cobrando, setCobrando] = useState(false);
+  /** La venta de Fudo de esta mesa, y los medios para partir el cobro (2026-12-07). */
+  const [ventaFudo, setVentaFudo] = useState<ResumenVenta | null>(null);
+  const [inicioCobro, setInicioCobro] = useState<PagoLocal[] | null>(null);
   const lista = leerAgregados(r.agregados);
   // **Los precios de esta reserva** (2026-11-29): los de *Productos*, con lo
   // escrito encima. Se cambian con el ✎ y se guardan con lo agregado.
@@ -356,6 +385,48 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
       setGuardando(false);
     }
   }
+
+  /**
+   * ***✓ Usar lo de Fudo*** (2026-12-07, lo eligió el cliente: *un botón toma
+   * todo*): deja el valor final con el total de Fudo y la mesa cobrada con los
+   * medios que Fudo dice. Si no se puede de un toque —una transferencia pide
+   * su foto, o los medios no suman lo que falta—, guarda el valor final y deja
+   * el cobro lleno para completarlo.
+   */
+  async function tomarDeFudo(total: number, cobro: { lista: PagoLocal[]; directo: boolean }) {
+    setGuardando(true);
+    try {
+      if (total !== r.valorFinal) {
+        const res = await fetch(`/api/reservas/${r.fila}`, {
+          method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ valorFinal: total, id: r.id })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || d.error) { avisar(d.error || 'No se pudo guardar el valor final.', 'atencion'); return; }
+      }
+      if (!cobro.directo) {
+        setInicioCobro(cobro.lista);
+        avisar(`${r.nombre}: valor final ${pesosCL(total)}. Revisa cómo pagó y confirma.`);
+        onGuardado();
+        return;
+      }
+      const cuerpo = new FormData();
+      cuerpo.set('cobro', JSON.stringify(cobro.lista));
+      const res = await fetch(`/api/reservas/${r.fila}/cobro${r.id ? `?id=${encodeURIComponent(r.id)}` : ''}`, { method: 'POST', body: cuerpo });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || d.error) {
+        avisar(`El valor final quedó en ${pesosCL(total)}, pero el cobro no se anotó: ${d.error || 'prueba de nuevo'}`, 'atencion');
+        setInicioCobro(cobro.lista);
+      } else {
+        avisar(`${r.nombre}: ${pesosCL(total)} de Fudo, pagó todo${d.efectivo ? ` · ${pesosCL(d.efectivo)} a la caja chica` : ''}`);
+      }
+      onGuardado();
+    } catch (e) {
+      avisar(String(e), 'atencion');
+    } finally {
+      setGuardando(false);
+    }
+  }
+  const cobraAca = cobrar && r.estadoPago !== undefined;
 
   const nBorrador = borrador.reduce((s, a) => s + a.cantidad, 0);
   // Tantos o más agregados que reservados, y distinto de lo ya guardado: se pregunta una vez.
@@ -407,7 +478,11 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
       {fecha && modo === '' && !cobrando && (
         <FudoMesa fecha={fecha} fila={r.fila} id={r.id} numeroMesa={r.numeroMesa} valorFinal={r.valorFinal}
           editable={editable && diaMismo && confirmaFudo} puedeValor={!r.cobroCerrado} onGuardado={onGuardado}
-          onUsarTotal={(n) => { setValorTexto(String(n)); setModo('valor'); }} />
+          onUsarTotal={(n) => { setValorTexto(String(n)); setModo('valor'); }}
+          onVenta={setVentaFudo}
+          faltaCon={cobraAca && !guardando ? (total) => faltaPorCobrar({ estadoPago: r.estadoPago ?? '', monto: r.monto ?? null,
+            abonado: r.abonado ?? null, valorFinal: total, cobroCerrado: r.cobroCerrado }) : undefined}
+          onTomar={cobraAca ? (total, cobro) => void tomarDeFudo(total, cobro) : undefined} />
       )}
 
       {editable && modo === '' && !cobrando && (
@@ -530,7 +605,9 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
       {/* **El pago de la mesa** (2026-11-23): con el valor final, o si ya se cobró. */}
       {cobrar && modo === '' && r.estadoPago !== undefined && (r.valorFinal != null || !!r.cobroLocal) && (
         <CobroMesa r={r as DatosMesa & { estadoPago: string }} editable={editable && diaMismo} revisado={revisado}
-          onGuardado={() => { setCobrando(false); onGuardado(); }} onCobrando={setCobrando} />
+          inicio={inicioCobro} propina={ventaFudo?.propina ?? 0}
+          onGuardado={() => { setCobrando(false); setInicioCobro(null); onGuardado(); }}
+          onCobrando={(si) => { setCobrando(si); if (!si) setInicioCobro(null); }} />
       )}
     </section>
   );

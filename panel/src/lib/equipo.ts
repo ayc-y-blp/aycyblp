@@ -1069,6 +1069,26 @@ export function jornadaPropuesta(
   return ficha.pagoJornada ?? 0;
 }
 
+/**
+ * **La jornada de un turno sigue al estado del día de ahora** (2026-12-07, lo
+ * pidió el cliente: un jueves partió como preparación, después se abrió, y el
+ * equipo seguía con *"los valores de día de preparación, no los valores del
+ * estado actual del día"*). Si el día **ya no es de preparación** y el turno
+ * tiene justo el monto de preparación de su ficha, pasa a la jornada de
+ * siempre. Cualquier otro monto —uno escrito a mano— no se toca, y un día que
+ * pasa a preparación tampoco baja solo lo que ya estaba.
+ */
+export function jornadaSegunElDia(
+  pago: number,
+  ficha: { pagoJornada?: number; pagoPreparacion?: number } | null | undefined,
+  preparacion: boolean
+): number {
+  const prep = ficha?.pagoPreparacion ?? 0;
+  const normal = ficha?.pagoJornada ?? 0;
+  if (preparacion || !(prep > 0) || !(normal > 0) || prep === normal) return pago;
+  return pago === prep ? normal : pago;
+}
+
 export function esPreparacion(
   { conEquipo, abierto, personas }:
   { conEquipo: boolean; abierto: boolean; personas: number }
