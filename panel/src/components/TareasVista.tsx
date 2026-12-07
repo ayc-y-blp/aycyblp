@@ -323,7 +323,12 @@ export default function TareasVista() {
       {/* Escribir, sin ventana (2026-12-02), **debajo de los pendientes**
           (2026-12-03, lo pidió el cliente: *"intercambiar pendientes y
           mensaje/tarea"*). */}
-      <section className={`${marcoGrupo('oro')} overflow-hidden`} data-escribir>
+      {/* **Sin `overflow-hidden`** (2026-12-07, lo marcó el cliente con una
+          foto: *"aquí se corta el popup donde elijo la persona"*): la caja
+          recortaba la lista de *👤 Otra persona…* y *🧑‍🍳 Del equipo…*, que
+          flotan bajo su botón. Ahora flotan enteras sobre las pestañas, y la
+          banda lleva sus propias esquinas redondas. */}
+      <section className={marcoGrupo('oro')} data-escribir>
         <NuevaTarea d={d} enLinea onCerrar={() => {}} onListo={() => void cargar()} />
       </section>
       {error && <p className="text-[15px] text-rojo-texto">{error}</p>}
@@ -366,8 +371,10 @@ export default function TareasVista() {
         )}
       </div>
 
-      <section className={`${marcoGrupo(actual.tono)} overflow-hidden`} role="tabpanel" data-pestana={actual.id}>
-        <BandaGrupo tono={actual.tono} icono={actual.icono} titulo={actual.nombre} cuantos={actual.n} />
+      {/* Sin `overflow-hidden`, como *Escribir*: la lista de *👤 Otra
+          persona…* de un comentario que se pasa a tarea flota bajo su botón. */}
+      <section className={marcoGrupo(actual.tono)} role="tabpanel" data-pestana={actual.id}>
+        <BandaGrupo tono={actual.tono} icono={actual.icono} titulo={actual.nombre} cuantos={actual.n} className="rounded-t-[13px]" />
         <div className="space-y-3 p-3">
           {actual.id === 'ventas' && ventas ? <MisVentas datos={ventas} />
             : actual.lista.length + (actual.comentarios?.length ?? 0) ? tarjetas(actual.lista, actual.comentarios) : <p className="text-[15px] text-hueso/75">{actual.vacia}</p>}
@@ -839,7 +846,7 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
   // de los tres tipos cabían en una sola (lo marcó `revisarEspacio()`).
   if (enLinea) return (
     <>
-      <BandaGrupo tono="oro" icono="✍" titulo="Escribir" className="flex-wrap">
+      <BandaGrupo tono="oro" icono="✍" titulo="Escribir" className="flex-wrap rounded-t-[13px]">
         <span className="grid w-full grid-cols-3 gap-1.5 normal-case tracking-normal sm:flex sm:w-auto sm:flex-wrap sm:gap-2" role="group" aria-label="Qué es">
           {([['tarea', '☐ Tarea', 'se hace'], ['aviso', '📣 Aviso', 'se lee'], ['nota', '📝 Nota para mí', 'tu bloc']] as const).map(([id, texto, que2]) => (
             <button key={id} type="button" aria-pressed={tipo === id} onClick={() => { setTipo(id); if (id !== 'aviso') setPara((ya) => ya.filter((x) => x !== PARA_TODOS && !x.startsWith('grupo:'))); }}

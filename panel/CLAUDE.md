@@ -1068,6 +1068,16 @@ el **estado del día abierto en una línea**.
   vuelta va siempre arriba a la izquierda), *↻ Actualizar* (es parte de la línea
   de información), *Enviar* al lado de *Responder…* (va con su campo), las
   celdas de Turnos y Extras, y las pastillas de filtro.
+- **Arreglo del 2026-12-07: *✓ Vino / ✕ No vino* quedaban cortados** en la
+  línea de cada reserva de la página del día, bajo 1024px y para todos los
+  roles. *🍽 Elegir mesa* va a todo el ancho (`max-lg:basis-full`) y su fila no
+  se doblaba, así que los dos botones quedaban fuera del borde derecho. La fila
+  lleva `max-lg:flex-wrap`: la mesa arriba y *Vino / No vino* debajo, de a dos.
+  De paso, el número del pedido (*MANUAL-1762000000785*) se montaba sobre el
+  ícono del pago: en el celular se parte si no cabe
+  (`[overflow-wrap:anywhere]`). Lo encontró una captura de la revisión del pago
+  de las reservas; se midió de 360 a 1440px con tres roles. **Una fila con un
+  `basis-full` adentro lleva `flex-wrap`.**
 - **El estado del día abierto, en una línea** (`PuntoYPalabra` con `enLinea`):
   *MAR 8 · 🟢 PÚBLICO*, también en el celular, en las tarjetas de Reservas y de
   Cotizaciones; antes iba en dos renglones a la derecha.
@@ -1133,6 +1143,16 @@ Eligió, con alternativas, *3 pestañas* e *igual que Reservas*.
 - **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: el `?` de *Mi
   panel*. **Ventanas**: las escenas de *Mi panel* (`tareas-hecho`,
   `tareas-del-equipo`).
+- **Arreglo del 2026-12-07: la lista de *👤 Otra persona…* se cortaba** (lo
+  marcó el cliente con una foto: *"aquí se corta el popup donde elijo la persona
+  a cual quiero enviar la tarea"*; eligió que flote entera). La caja *Escribir*
+  llevaba `overflow-hidden` para que la banda no tapara sus esquinas, y eso
+  recortaba la lista que flota bajo *Otra persona…* y *Del equipo…*: se veía el
+  buscador y nada más. Se fue el `overflow-hidden`, y la banda lleva sus propias
+  esquinas (`rounded-t-[13px]`, lo que queda dentro del borde de 3px). Lo mismo
+  en el marco de las pestañas, donde la lista de un comentario que se pasa a
+  tarea flotaba igual. **Una caja con una lista que flota adentro no lleva
+  `overflow-hidden`.**
 
 ## A dónde se entra y a dónde se vuelve (2026-12-03)
 
