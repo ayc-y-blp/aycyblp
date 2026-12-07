@@ -1159,7 +1159,9 @@ ahorro de pagar ahora había que restarlo a mano.
   ancho y los tres pasos van en columnas de igual alto (`display:contents`
   en la columna del pedido), con *Pagar ahora* al pie de la tercera: 482px
   en 1280×650. **El paso 3 muestra el detalle del pedido como una boleta**
-  (*2 × Menú Tradiciones · $88.000*), con el precio de pagar ahora. La caja
+  (*2 × Menú Tradiciones · $98.000*). Desde el 2026-12-07 va a precio de
+  lista, como las filas, con una línea dorada ***Pagando ahora −$15.000***
+  al final (ver "El precio de lista en las filas de la reserva"). La caja
   blanca del tema diurno pasó de `.reserva-widget` a `.reserva-caja`.
 - **Todo *Reservar* del sitio llega al formulario** (lo pidió el cliente el
   mismo día): el del menú, el del pie y el de la portada apuntan a
@@ -1196,6 +1198,34 @@ ahorro de pagar ahora había que restarlo a mano.
 - **Los botones de idioma y Diurno/Nocturno** subieron a 13px y 36px de alto
   en el computador, también en los tres landings (por eso se rehicieron los
   PDF; el contenido es el mismo).
+
+### El precio de lista en las filas de la reserva (2026-12-07)
+
+Lo pidió el cliente con una foto del paso 2: *"aquí se debe ver el precio sin
+descuento al lado del menú (49000) y luego se aplica el descuento por pagar
+ahora (como es ahora)"*. Eligió, con alternativas, que valga **solo en
+Reservas** (Experiencias sigue anunciando $44.000) y, para el paso 3, **el
+detalle a precio de lista con una línea del descuento**.
+
+- **Cada fila dice el precio de lista**, el de pagar en el local: $49.000
+  Tradiciones, $75.000 A Brasas abiertas, $24.000 niños y $9.000 pequeños.
+  En el HTML es la marca `texto:<menú>.local`, y `recalcular()` escribe el de
+  la fila de adultos con `precioDe(op, 'local')`, también al subir a A Brasas.
+- **El paso 3 suma a precio de lista y descuenta aparte**: *2 × Menú
+  Tradiciones $98.000 · 1 × Menú de niños $24.000 · Pagando ahora −$15.000*
+  (en dorado, `li.descuento`), y debajo *Pagar ahora $107.000* con *Ahorras
+  $15.000* y *Solo reservar $122.000*. Así la suma del detalle es *Solo
+  reservar*, y menos el descuento, *Pagar ahora*. El descuento es la resta de
+  los dos totales, como *Ahorras*: no está escrito en ninguna parte. El texto
+  de la línea vive en `TEXTOS` de `reserva.js` (*Paying now*, *Pagando
+  agora*).
+- **Lo que se cobra no cambia**: las variantes y los totales de los botones
+  son los de siempre.
+- **Para que quepa en el notebook del cliente** (1262×573, 473px de alto
+  útil), las líneas del detalle llevan menos aire (3px en vez de 5). Con los
+  tres menús elegidos, el formulario mide 457px en español y en inglés (452
+  antes) y 486 en portugués (481 antes, ya pasaba del margen). En el celular,
+  el detalle suma una línea.
 
 ### Cada sección cabe en una pantalla (2026-11-23)
 
@@ -2279,8 +2309,11 @@ del servidor, que nunca sale al navegador.
   decide qué variante va al carrito: la modalidad es un argumento
   (`lineas(modo)`), no un estado guardado que haya que mantener
   sincronizado con lo que la persona ve.
-- **Las filas muestran el precio de pagar en línea**, que es el que anuncia
-  el resto del sitio (`experiencias.html` dice $44.000). El recargo de
+- ~~**Las filas muestran el precio de pagar en línea**, que es el que anuncia
+  el resto del sitio (`experiencias.html` dice $44.000).~~ **Desde el
+  2026-12-07 las filas muestran el precio de lista** ($49.000), y el
+  descuento de pagar ahora se ve en el paso 3: ver "El precio de lista en
+  las filas de la reserva". El recargo de
   pagar en el local **no está escrito como número en ninguna parte**: sale
   de restar los dos totales de los botones, así que no se puede quedar
   viejo si mañana cambia un precio en la tienda.
@@ -2670,7 +2703,8 @@ forma del formulario.
 - **El nombre y el precio de la fila los escribe el JS en cada pasada de
   `recalcular()`**, no solo al marcar la casilla: así no hay forma de que lo
   que se ve y lo que se va a cobrar se separen. Sin JavaScript el HTML ya
-  trae escrito el caso por defecto, que es Tradiciones a $44.000.
+  trae escrito el caso por defecto, que es Tradiciones a $49.000 (el precio
+  de lista desde el 2026-12-07; antes, $44.000).
 - **`parDe()` elige primero el menú y después la modalidad, en ese orden.**
   Al revés —preguntando por "local" y después por el upgrade— quedan cuatro
   ramas y una combinación sin cubrir; así son dos preguntas independientes.

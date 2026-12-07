@@ -974,9 +974,12 @@ button.btn{ font-family: var(--sans); cursor:pointer; }
 .resumen-lineas:empty{ display:none; }
 .resumen-lineas li{
   display:flex; justify-content:space-between; align-items:baseline; gap:12px;
-  padding:5px 0; border-bottom:1px dashed var(--line); font-size:0.9rem; color: var(--ink-dim);
+  padding:3px 0; line-height:1.35; border-bottom:1px dashed var(--line); font-size:0.9rem; color: var(--ink-dim);
 }
 .resumen-lineas b{ font-family:var(--serif); font-style:italic; font-weight:400; font-size:1.02rem; color: var(--ink); white-space:nowrap; }
+/* El descuento de pagar ahora, en dorado y sin raya debajo (2026-12-07). */
+.resumen-lineas li.descuento{ color: var(--gold); border-bottom:none; }
+.resumen-lineas li.descuento b{ color: var(--gold); }
 
 /* El resumen de lo elegido: la fecha en palabras y cuantos van. Es lo que
    da seguridad antes de pagar. */
