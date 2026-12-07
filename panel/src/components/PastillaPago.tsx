@@ -61,13 +61,16 @@ export function comoVaElPago(r: ConPago): { icono: string; palabra: string; clas
 export function EstadoDelPago({ r, className = '' }: { r: ConPago; className?: string }) {
   const e = String(r.estadoPago || '').trim().toLowerCase();
   const { icono, palabra, clase } = comoVaElPago(r);
+  // **Cabe en su recuadro** (2026-12-07): en el celular *½ Abonada ·
+  // $150.000* no cabía en el azulejo del pago y se cortaba por la derecha.
+  // Ahora el monto baja a un segundo renglón dentro de la pastilla; cada parte
+  // sigue entera.
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-2.5 py-0.5
+    <span className={`inline-flex max-w-full flex-wrap items-center gap-x-1.5 rounded-[14px] border-2 px-2.5 py-0.5
                       text-[14px] font-bold ${clase} ${className}`}>
-      <span aria-hidden>{icono}</span>
-      {palabra}
+      <span className="whitespace-nowrap"><span aria-hidden>{icono}</span> {palabra}</span>
       {e === ESTADO_PAGO.abonado && icono === '½' && (r.abonado ?? 0) > 0 && (
-        <span className="font-semibold">· {pesos(r.abonado ?? 0)}</span>
+        <span className="whitespace-nowrap font-semibold">· {pesos(r.abonado ?? 0)}</span>
       )}
     </span>
   );

@@ -413,6 +413,10 @@ eligió el verde punteado del calendario).
   pasar el mouse.
 - **El importador entiende las dos**: *Sin pagar* y *Por pagar* (los Excel que
   ya se armaron la traen) en la pestaña `Importar reservas`.
+- **La pastilla cabe en su recuadro**: en el celular, *½ Abonada · $150.000*
+  no cabía en el azulejo del pago de la reserva abierta y se cortaba por la
+  derecha (ya pasaba antes). Ahora el monto baja a un segundo renglón dentro de
+  la pastilla.
 - **En la planilla no cambia nada**: se guarda el código de Shopify
   (`pending`), como siempre.
 - **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: el `?` de la
