@@ -944,7 +944,11 @@ export default function DayView(
                    [gestionaLinea ? `anotó ${gestionaLinea}` : '', false, false]] as [string, boolean, boolean][])
                 .filter(([t]) => t)
                 .map(([t, entero, siempre], k) => (
-                  <span key={k} className={`${entero ? 'whitespace-nowrap' : 'break-words'} ${siempre ? '' : 'lg:hidden'}`}>{k ? '· ' : ''}{t}</span>
+                  /* **El número del pedido se parte si no cabe, en el celular**
+                     (2026-12-07): *MANUAL-1762000000785* entero se montaba
+                     sobre el ícono del pago. En el computador sigue entero. */
+                  <span key={k} className={`${!entero ? 'break-words' : t === r.id
+                    ? 'lg:whitespace-nowrap max-lg:[overflow-wrap:anywhere]' : 'whitespace-nowrap'} ${siempre ? '' : 'lg:hidden'}`}>{k ? '· ' : ''}{t}</span>
                 ))}
               <span className="lg:hidden"><MarcaAcordado ingreso={r.ingreso} /></span>
             </span>
@@ -970,7 +974,11 @@ export default function DayView(
           </span>
         </button>
         {((puedeAsistencia && !libera) || mesaEnLinea) && (
-          <div className={`w-full items-center gap-1.5 px-3 pb-2 lg:w-auto lg:py-2 lg:pl-0 ${mesaFila || (puedeAsistencia && !libera) ? 'flex' : 'hidden lg:flex'}`}>
+          /* **`max-lg:flex-wrap`** (2026-12-07): en el celular *Elegir mesa*
+             va a todo el ancho (`basis-full`) y *Vino / No vino* debajo, de a
+             dos. Sin el `wrap`, la mesa ocupaba la fila entera y los dos
+             botones quedaban cortados fuera del borde derecho. */
+          <div className={`w-full items-center gap-1.5 px-3 pb-2 max-lg:flex-wrap lg:w-auto lg:py-2 lg:pl-0 ${mesaFila || (puedeAsistencia && !libera) ? 'flex' : 'hidden lg:flex'}`}>
             {/* La mesa, en su columna: cada fila deja su lugar aunque no
                 se pueda elegir (una que no vino muestra la suya, si tiene). */}
             {mesaEnLinea && (
