@@ -41,7 +41,7 @@ import {
   informeDelPeriodo, sumarSueldosDeContrato, rangoDelPeriodo,
   pagoDe, esContratado, type Turno
 } from '@/lib/equipo';
-import { informeDeExtras, costoDeExtra, type Extra } from '@/lib/extras';
+import { informeDeExtras, costoDeExtra, diasDeColaborador, type Extra, type Colaborador } from '@/lib/extras';
 import { resumenDelPeriodo, finesDeMesEntre, type Venta, type FichaVendedor } from '@/lib/vendedores';
 import { cuentaBoleta, montosDeTurnos, montosDeExtras, montosDeVendedor, faltaBoleta, netoAlMarcar,
          desgloseDocumento, retencionDelAno, fechaDeEmision,
@@ -51,7 +51,12 @@ import { enPesos } from '@/lib/ocupacion';
 import { normalizar } from '@/lib/columnas';
 import { mesEnPalabras, rangoEnPalabras, enPalabras, enCorto, sumarDias, sumarMeses, semanaDe, hoy } from '@/lib/fechas';
 import { aCSV } from '@/lib/csv';
-import { totalAjustes, motivosDe, diasQueNoSuman, diasParaAjustar, pagoDelTurno, VINO, type TipoAjuste } from '@/lib/equipo';
+import { totalAjustes, motivosDe, diasQueNoSuman, diasParaAjustar, pagoDelTurno, VINO, diasDeTrabajador, type TipoAjuste, type DiaDelInforme } from '@/lib/equipo';
+import DiaPorDia from './DiaPorDia';
+import FichaTrabajador from './FichaTrabajador';
+import FichaColaborador from './FichaColaborador';
+import { usarPuede } from './SesionCliente';
+import type { Trabajador } from '@/lib/equipo';
 import { bancoVacio, sePuedeTransferir, titularDe,
          type Banco } from '@/lib/banco';
 import { aTransferirDe, desglosePago, CONCEPTO, pideBoleta, pagosEnPeriodo,
@@ -285,8 +290,20 @@ function LineaPersona({
   nombre, detalle, aTransferir, estado, partes, datos, cuentan, fuera, marcarEn, palabraSinMarcar, nota, sinCuenta,
   boleta, tituloBoleta, desglose = true, sinPropina = false, puedePagar, puedeBoleta = puedePagar, abierta, onAbrir, onCopiar, onCopiarDatos, onPagar,
   onPagarCompleto, onBoleta, anotados, onVerPagos, porConfirmar, onConfirmar, onAjustar, onCopiarTotal,
-  sueltos = [], onQuitarSuelto, antes, porCerrar
+  sueltos = [], onQuitarSuelto, antes, porCerrar, columnas, dias, diaPorDia, onFicha
 }: {
+  /**
+   * **Cada dato en su columna** (2026-12-08, lo pidió el cliente con una foto:
+   * *"aquí se deben respetar las columnas"*). Los conceptos que se copian, en
+   * orden (*Sueldo*, *Propina*): uno que la persona no tiene deja su lugar
+   * vacío, así nadie corre a los demás.
+   */
+  columnas?: string[];
+  /** **El día por día** (2026-12-08), al pie de lo que suma (`DiaPorDia`). */
+  dias?: DiaDelInforme[];
+  diaPorDia?: { que: string; base: string; conPropina: boolean };
+  /** **👤 Ficha** (2026-12-08, lo pidió el cliente): abre su ficha ahí mismo, como en Equipo. */
+  onFicha?: () => void;
   nombre: string;
   detalle: string;
   aTransferir: number;
@@ -434,18 +451,30 @@ function LineaPersona({
               {/* **El mismo ajuste de Turnos, desde acá** (2026-11-21, lo pidió
                   el cliente): quien paga descuenta o suma sin ir al día. Va
                   dentro de lo que suma, porque es eso lo que cambia. */}
-              {onAjustar && (
+              {(onAjustar || onFicha) && (
                 <div className={`flex flex-wrap items-center gap-2 ${enCaja ? 'mt-3 border-t border-hueso/15 pt-3' : ''}`}>
-                  {!enCaja && <span className="text-[14px] font-semibold text-hueso/75">Ajustar el sueldo:</span>}
-                  <button type="button" onClick={() => onAjustar('resta')}
-                    className="tecla boton min-h-[44px] !border-rojo-fuerte/60 !font-semibold text-rojo-texto">
-                    − Descontar
-                  </button>
-                  <button type="button" onClick={() => onAjustar('suma')}
-                    className="tecla boton min-h-[44px] !border-verde-fuerte/60 !font-semibold text-verde-texto">
-                    + Sumar
-                  </button>
-                  <AyudaCorta tema="ajusteInforme" />
+                  {onAjustar && <>
+                    {!enCaja && <span className="text-[14px] font-semibold text-hueso/75">Ajustar el sueldo:</span>}
+                    <button type="button" onClick={() => onAjustar('resta')}
+                      className="tecla boton min-h-[44px] !border-rojo-fuerte/60 !font-semibold text-rojo-texto">
+                      − Descontar
+                    </button>
+                    <button type="button" onClick={() => onAjustar('suma')}
+                      className="tecla boton min-h-[44px] !border-verde-fuerte/60 !font-semibold text-verde-texto">
+                      + Sumar
+                    </button>
+                    <AyudaCorta tema="ajusteInforme" />
+                  </>}
+                  {/* **👤 Ficha** (2026-12-08, lo pidió el cliente): la misma
+                      ficha de Equipo o de Extras, ahí mismo. A la derecha en
+                      el computador; en el celular, a todo el ancho, al pie. */}
+                  {onFicha && (
+                    <button type="button" onClick={onFicha}
+                      className="tecla boton min-h-[44px] !border-cielo-fuerte/70 !font-semibold text-cielo-texto
+                                 max-lg:basis-full lg:ml-auto">
+                      👤 Ficha
+                    </button>
+                  )}
                 </div>
               )}
               {/* **Los de fuera de turno, a la vista** (2026-11-21): no están
@@ -602,31 +631,38 @@ function LineaPersona({
           *🏦 Datos bancarios* y después lo que se copia: Sueldo, Propina y el
           Total, que en el computador es el número de la columna de la derecha. */}
       {conCopiar && (
-        <div className="order-2 flex flex-wrap items-center gap-2 px-3 pb-2.5 sm:px-4 sm:pb-3 md:flex-nowrap md:py-2.5 md:pl-0 lg:py-1.5">
-          <span className="hidden md:inline-flex">{estadoPill(estado, faltaTotal)}</span>
+        <div className={`order-2 flex flex-wrap items-center gap-2 px-3 pb-2.5 sm:px-4 sm:pb-3 md:flex-nowrap md:py-2.5 md:pl-0 lg:py-1.5 ${
+          columnas ? `md:grid ${columnas.length > 1 ? 'md:grid-cols-[7rem_10rem_10.5rem_10.5rem]' : 'md:grid-cols-[7rem_10rem_10.5rem]'}` : ''}`}>
+          <span className="hidden md:flex md:justify-end" data-columna="aviso" data-eje="der">{estadoPill(estado, faltaTotal)}</span>
+          {/* Sin nada por transferir, su lugar queda vacío. */}
+          {columnas && !partes.some((o) => o.parte.falta > 0) && <span aria-hidden className="hidden md:block" />}
           {partes.some((o) => o.parte.falta > 0) && (
-            <button type="button" onClick={onCopiarDatos}
+            <button type="button" onClick={onCopiarDatos} data-columna="datos"
               className="tecla flex min-h-[40px] basis-full items-center justify-center gap-2
                          whitespace-nowrap rounded-xl border-2 border-hueso/30 bg-panel px-3 text-[14px]
                          font-bold text-hueso/85 hover:border-oro sm:min-h-[44px] md:basis-auto">
               <span aria-hidden>🏦</span> Datos bancarios
             </button>
           )}
-          {partes.filter((o) => o.parte.debe > 0).map((o) => o.parte.falta <= 0 ? (
+          {(columnas ?? partes.map((o) => o.concepto))
+            .map((c) => partes.find((o) => o.concepto === c && o.parte.debe > 0) ?? c)
+            .map((o) => typeof o === 'string' ? (
+            <span key={o} aria-hidden className="hidden md:block" />
+          ) : o.parte.falta <= 0 ? (
             // Ya pagada: se queda en la línea como pastilla verde, para que
             // cada persona muestre siempre sus dos partes y se vea de un
             // vistazo cuál falta.
-            <span key={o.concepto}
+            <span key={o.concepto} data-columna={o.concepto}
               className="flex min-h-[40px] flex-1 items-center justify-center gap-1.5
                          whitespace-nowrap rounded-xl border-2 border-verde/50 bg-verde/[0.06] px-3
                          text-[14px] font-bold text-verde-texto sm:min-h-[44px] md:flex-none">
               ✓ {o.concepto}
             </span>
           ) : (
-            <button key={o.concepto} type="button" onClick={() => onCopiar(o)}
+            <button key={o.concepto} type="button" onClick={() => onCopiar(o)} data-columna={o.concepto}
               className={`tecla flex min-h-[40px] flex-1 items-center justify-center gap-1.5
                          whitespace-nowrap rounded-xl border-2 px-2 text-[14px] font-bold sm:gap-2 sm:px-3
-                         sm:min-h-[44px] md:flex-none ${tinteDe(o.concepto).caja}`}>
+                         sm:min-h-[44px] md:flex-none ${columnas ? 'md:justify-between' : ''} ${tinteDe(o.concepto).caja}`}>
               <span aria-hidden>📋</span>
               <span className={tinteDe(o.concepto).texto}>{o.concepto}</span>
               <span className="tabular-nums text-hueso/75">{enPesos(o.parte.falta)}</span>
@@ -655,7 +691,7 @@ function LineaPersona({
       <span className={`hidden shrink-0 flex-col items-end gap-1 py-3 pl-2 pr-4 md:order-3 md:flex
                        md:min-w-[10rem] ${conCopiar ? 'lg:min-w-0' : 'lg:min-w-[16.5rem]'} lg:flex-row-reverse lg:items-center lg:justify-start lg:gap-2 lg:py-1.5`}>
         {conCopiar && faltaTotal > 0 && onCopiarTotal ? (
-          <button type="button" onClick={() => onCopiarTotal(faltaTotal)} title="Copiar el total que falta transferir"
+          <button type="button" onClick={() => onCopiarTotal(faltaTotal)} title="Copiar el total que falta transferir" data-columna="total"
             className="tecla flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border-2
                        border-hueso/40 bg-panel px-2.5 text-[17px] font-bold tabular-nums hover:border-oro lg:w-[10.5rem] lg:justify-between">
             <span aria-hidden className="text-[14px]">📋</span>
@@ -698,6 +734,7 @@ function LineaPersona({
                   </div>
                 ))}
               </dl>
+              {dias && dias.length > 0 && <DiaPorDia dias={dias} {...(diaPorDia ?? {})} />}
               {/* La nota de siempre (propina aparte, contratado) ya la dicen
                   los avisos de arriba: no se repite en cada tarjeta (2026-11-21,
                   regla *lo que explica va en su ?*). */}
@@ -793,7 +830,7 @@ function LineaPersona({
 
         </div>
         <div className="mt-2.5 space-y-2.5 sm:mt-3 sm:space-y-3 lg:mt-0 lg:space-y-2">
-          {(onAjustar || sueltos.length > 0) && (
+          {(onAjustar || onFicha || sueltos.length > 0) && (
             <div className="hidden rounded-xl border-2 border-hueso/20 px-3 py-1.5 lg:block">{bloqueAjuste(false)}</div>
           )}
           <div className="grid gap-2.5 sm:gap-3 md:grid-cols-2 lg:grid-cols-1 lg:gap-2">
@@ -1136,10 +1173,11 @@ export default function InformeEquipo() {
   /** **Por día** (2026-11-12, lo pidió el cliente): una fecha y nada más. */
   const [diaElegido, setDiaElegido] = useState(hoy());
 
-  useEffect(() => {
-    // `/api/informe` y no `/api/equipo`: quien hace los pagos no tiene por
-    // qué recibir reservas, clientes ni la lista del equipo para sacar sus
-    // cuentas. Esa ruta devuelve turnos y nada más.
+  // `/api/informe` y no `/api/equipo`: quien hace los pagos no tiene por
+  // qué recibir reservas, clientes ni la lista del equipo para sacar sus
+  // cuentas. Esa ruta devuelve turnos y nada más. Se vuelve a pedir al
+  // guardar una ficha desde acá (2026-12-08): cambia su cuenta.
+  const cargarInforme = () =>
     fetch('/api/informe').then((r) => r.json())
       .then((d) => {
         if (d.error) { setSinPermiso(!!d.permiso); return setError(d.error); }
@@ -1156,7 +1194,37 @@ export default function InformeEquipo() {
         setPuedeBoleta(!!d.puedeBoleta);
       })
       .catch((e) => setError(String(e)));
-  }, []);
+  useEffect(() => { void cargarInforme(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /**
+   * **👤 Ficha, desde el Informe** (2026-12-08, lo pidió el cliente: *"agregar
+   * botón ficha trabajador en sección informe tbn"*). La misma ficha de Equipo
+   * o de Extras, en su ventana. **Se lee al apretar**, de `/api/equipo` o
+   * `/api/extras`: `/api/informe` no trae las fichas a propósito (ni sueldos
+   * habituales ni tokens), y así abrir el Informe no cuesta una lectura más.
+   * Lo ve quien puede editar esa ficha (`equipo` / `extras`); el servidor lo
+   * vuelve a comprobar al guardar.
+   */
+  const verFichaEquipo = usarPuede('equipo');
+  const verFichaExtras = usarPuede('extras');
+  const [ficha, setFicha] = useState<
+    | { tipo: 'trabajador'; t: Trabajador; puestos: string[]; verSueldos: boolean }
+    | { tipo: 'colaborador'; c: Colaborador; verSueldos: boolean }
+    | null>(null);
+  async function abrirFicha(tipo: 'trabajador' | 'colaborador', nombre: string) {
+    try {
+      const d = await fetch(tipo === 'trabajador' ? '/api/equipo' : '/api/extras').then((r) => r.json());
+      if (d.error) return avisar(d.error, 'atencion');
+      const lista: { nombre: string }[] = tipo === 'trabajador' ? d.trabajadores ?? [] : d.colaboradores ?? [];
+      const f = lista.find((x) => normalizar(x.nombre) === normalizar(nombre));
+      if (!f) return avisar(`${nombre} no tiene ficha en ${tipo === 'trabajador' ? 'Equipo' : 'Extras'}.`, 'atencion');
+      setFicha(tipo === 'trabajador'
+        ? { tipo, t: f as Trabajador, puestos: (d.puestos ?? []).map((p: { nombre: string }) => p.nombre), verSueldos: !!d.verSueldos }
+        : { tipo, c: f as Colaborador, verSueldos: !!d.verSueldos });
+    } catch (e) {
+      avisar(`No se pudo abrir la ficha: ${(e as Error).message}`, 'atencion');
+    }
+  }
 
   const { desde, hasta } = tipo === 'dia'
     ? { desde: diaElegido, hasta: diaElegido }
@@ -2098,8 +2166,11 @@ export default function InformeEquipo() {
             </div>
             <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar por nombre" aria-label="Buscar por nombre"
+              // **Cede en vez de salirse** (2026-12-08): con ancho fijo, entre
+              // 700 y 1000px empujaba la página de lado. Toma lo que queda al
+              // lado de los filtros, hasta su ancho de siempre.
               className="min-h-[44px] w-full rounded-xl border-2 border-hueso/20 bg-tinta px-3
-                         text-[15px] focus:border-oro focus:outline-none sm:w-72" />
+                         text-[15px] focus:border-oro focus:outline-none sm:w-auto sm:min-w-[8rem] sm:max-w-72 sm:flex-1" />
           </div>
           {/* **Sin aviso de turnos sin cerrar** (2026-11-21, lo decidió el
               cliente: *"basta con el botón Sin marcar"*). Lo dicen el filtro
@@ -2122,7 +2193,7 @@ export default function InformeEquipo() {
             <p className="mb-8 text-[14px] text-hueso/60">Sin turnos anotados en este periodo.</p>
           ) : visiblesEquipo.length === 0 ? null : (
             <>
-              <ul className={LISTA_TARJETAS}>
+              <ul className={LISTA_TARJETAS} data-columnas="informe · equipo">
                 {ordenEquipo.map(({ x: l, g, primero }) => {
                   const pago = pagoDeFila(l.trabajador, l.total, l.propina);
                   const aplica = pideBoleta('equipo', esContratado(l.modalidad));
@@ -2142,6 +2213,10 @@ export default function InformeEquipo() {
                         : 'La propina se paga aparte del sueldo: son dos transferencias.'}
                       aTransferir={pago.aTransferir} estado={pago.estado}
                       partes={partesDe(l.trabajador, l.total, l.propina, false)}
+                      columnas={[CONCEPTO.sueldo, CONCEPTO.propina]}
+                      dias={diasDeTrabajador(turnos ?? [], l.trabajador, desde, hasta, cerrado)}
+                      diaPorDia={{ que: 'Puesto', base: 'Jornada', conPropina: true }}
+                      onFicha={verFichaEquipo ? () => void abrirFicha('trabajador', l.trabajador) : undefined}
                       datos={[
                         // **El sueldo de contrato** (2026-11-28): a fin de mes.
                         ...(l.contrato ? [{ que: l.mesesContrato && l.mesesContrato > 1
@@ -2217,7 +2292,7 @@ export default function InformeEquipo() {
           {visiblesExtras.length > 0 && (
             <>
               <BandaGrupo tono="anil" icono="🐴" titulo="Actividades extras" className="mb-2 rounded-xl" />
-              <ul className={LISTA_TARJETAS}>
+              <ul className={LISTA_TARJETAS} data-columnas="informe · extras">
                 {ordenExtras.map(({ x: l, g, primero }) => {
                   const pago = pagoDeFila(l.colaborador, l.total, 0);
                   return (
@@ -2232,6 +2307,10 @@ export default function InformeEquipo() {
                       porCerrar={{ monto: l.porConfirmar ?? 0, dias: l.diasPorConfirmar ?? 0, fechas: fechasPorCerrar(l.colaborador) }}
                       aTransferir={pago.aTransferir} estado={pago.estado}
                       partes={partesDe(l.colaborador, l.total, 0, true)}
+                      columnas={[CONCEPTO.servicio]}
+                      dias={diasDeColaborador(extras, l.colaborador, desde, hasta, cerrado)}
+                      diaPorDia={{ que: 'Actividad', base: 'Monto', conPropina: false }}
+                      onFicha={verFichaExtras ? () => void abrirFicha('colaborador', l.colaborador) : undefined}
                       datos={[
                         { que: 'Montos', valor: l.montos ? enPesos(l.montos) : '—' },
                         { que: 'Ajustes',
@@ -2285,7 +2364,7 @@ export default function InformeEquipo() {
           {visiblesVendedores.length > 0 && (
             <>
               <BandaGrupo tono="rosa" icono="💼" titulo={haySocios ? 'Vendedores y socios comerciales' : 'Vendedores'} className="mb-2 rounded-xl" />
-              <ul className={LISTA_TARJETAS}>
+              <ul className={LISTA_TARJETAS} data-columnas="informe · vendedores">
                 {ordenVendedores.map(({ x: l, g, primero }) => {
                   const pago = pagoDeFila(l.nombre, l.aTransferir, 0);
                   const clave = 'v-' + l.nombre;
@@ -2300,6 +2379,7 @@ export default function InformeEquipo() {
                       marcarEn={`/vendedores?usuario=${encodeURIComponent(l.usuario)}`} palabraSinMarcar="sin pagar"
                       aTransferir={pago.aTransferir} estado={pago.estado}
                       partes={partesDe(l.nombre, l.aTransferir, 0, false, true)}
+                      columnas={[CONCEPTO.comision]}
                       datos={[
                         { que: 'Comisiones', valor: l.comisiones ? enPesos(l.comisiones) : '—' },
                         ...(l.socio ? [] : [{ que: 'Sueldo fijo', valor: l.sueldoFijo ? enPesos(l.sueldoFijo) : '—' }]),
@@ -2448,6 +2528,16 @@ export default function InformeEquipo() {
 
           No hay una casilla "pagado": se deduce de que la suma cubra lo que
           hay que transferir. Ver `remuneraciones.ts`. */}
+      {ficha?.tipo === 'trabajador' && (
+        <FichaTrabajador ficha={ficha.t} puestos={ficha.puestos} verSueldos={ficha.verSueldos}
+          onCancelar={() => setFicha(null)}
+          onListo={(_t, aviso) => { setFicha(null); if (aviso) avisar(aviso, 'atencion'); void cargarInforme(); }} />
+      )}
+      {ficha?.tipo === 'colaborador' && (
+        <FichaColaborador ficha={ficha.c} verSueldos={ficha.verSueldos}
+          onCancelar={() => setFicha(null)}
+          onListo={(_c, aviso) => { setFicha(null); if (aviso) avisar(aviso, 'atencion'); void cargarInforme(); }} />
+      )}
       {ajustando && (
         <Dialogo titulo={`Ajuste · ${ajustando.quien}`} ancho="max-w-2xl" arriba="mt-2 sm:mt-10"
           onCerrar={() => setAjustando(null)}>

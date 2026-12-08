@@ -25,7 +25,7 @@
  * es lo que después obliga a traducir en cada pantalla.
  */
 import { normalizar, indices } from './columnas.ts';
-import { aEntero, esSi, VINO, leerAjustes, escribirAjustes, totalAjustes, motivosDe, type Ajuste } from './equipo.ts';
+import { aEntero, esSi, VINO, leerAjustes, escribirAjustes, totalAjustes, motivosDe, type Ajuste, type DiaDelInforme } from './equipo.ts';
 import type { Fecha } from './fechas.ts';
 import { bancoVacio, leerBanco, filaBanco, COL_BANCO,
          type Banco } from './banco.ts';
@@ -338,6 +338,25 @@ export interface LineaExtra {
    */
   porConfirmar?: number;
   diasPorConfirmar?: number;
+}
+
+/**
+ * **El día por día de un colaborador en el Informe** (2026-12-08): una fila
+ * por día que suma, como `diasDeTrabajador()`. Los mismos días que cuenta
+ * `informeDeExtras()`: vino y el día está cerrado.
+ */
+export function diasDeColaborador(
+  lista: Extra[], nombre: string, desde: Fecha, hasta: Fecha, cerrado?: (fecha: Fecha) => boolean
+): DiaDelInforme[] {
+  const clave = normalizar(nombre);
+  return lista
+    .filter((e) => e.fecha >= desde && e.fecha <= hasta && normalizar(e.colaborador) === clave
+      && e.estado === VINO.si && !(cerrado && !cerrado(e.fecha)))
+    .map((e) => ({
+      fecha: e.fecha, que: e.actividad, base: e.monto || 0, extra: 0, horas: 0,
+      ajuste: e.ajuste || 0, motivo: e.motivo || '', total: costoDeExtra(e), propina: 0
+    }))
+    .sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 
 /**

@@ -1301,6 +1301,61 @@ export function informeDelPeriodo(
 }
 
 /**
+ * **El día por día de una persona en el Informe** (2026-12-08, lo pidió el
+ * cliente: *"desglosar bien las jornadas trabajadas con su monto. Puede ser
+ * con un desplegable u otra versión que usa bien el espacio"*). Una fila por
+ * día que suma, con lo que suma ese día; más los ajustes fuera de turno, cada
+ * uno en su fila.
+ *
+ * **Son los mismos días que cuenta `informeDelPeriodo()`**: vino y el día está
+ * cerrado (sin `cerrado`, todos los que vino). Lo de un día sin cerrar va
+ * aparte, por confirmar, y no entra acá. Hay una prueba que fija que estas
+ * filas suman lo mismo que la línea del Informe.
+ */
+export interface DiaDelInforme {
+  fecha: Fecha;
+  /** El puesto de ese día (equipo) o la actividad (extras); un ajuste suelto, *Fuera de turno*. */
+  que: string;
+  /** La jornada o el monto del día. Un contratado, 0: su jornada va en su sueldo. */
+  base: number;
+  /** Las horas extra, en plata, y cuántas. */
+  extra: number;
+  horas: number;
+  /** Los ajustes de ese día, con su signo, y sus motivos. */
+  ajuste: number;
+  motivo: string;
+  /** Lo que suma ese día al sueldo. */
+  total: number;
+  propina: number;
+  /** Un ajuste fuera de turno, no un día trabajado. */
+  suelto?: boolean;
+}
+
+export function diasDeTrabajador(
+  turnos: Turno[], nombre: string, desde: Fecha, hasta: Fecha, cerrado?: (fecha: Fecha) => boolean
+): DiaDelInforme[] {
+  const clave = normalizar(nombre);
+  const salida: DiaDelInforme[] = [];
+  for (const t of turnos) {
+    if (t.fecha < desde || t.fecha > hasta || normalizar(t.trabajador) !== clave) continue;
+    if (t.suelto) {
+      salida.push({ fecha: t.fecha, que: 'Fuera de turno', base: 0, extra: 0, horas: 0,
+        ajuste: totalAjustes(t.ajustes), motivo: motivosDe(t.ajustes), total: pagoDelTurno(t), propina: 0, suelto: true });
+      continue;
+    }
+    if (t.asistencia !== VINO.si || (cerrado && !cerrado(t.fecha))) continue;
+    salida.push({
+      fecha: t.fecha, que: t.puesto,
+      base: esContratado(t.modalidad) ? 0 : t.pagoJornada || 0,
+      extra: (t.horasExtra || 0) * (t.valorHora || 0), horas: t.horasExtra || 0,
+      ajuste: totalAjustes(t.ajustes), motivo: motivosDe(t.ajustes),
+      total: pagoDe(t), propina: t.propina || 0
+    });
+  }
+  return salida.sort((a, b) => a.fecha.localeCompare(b.fecha) || Number(!!a.suelto) - Number(!!b.suelto));
+}
+
+/**
  * **Los días que no suman, por persona** (2026-11-12, lo pidió el cliente):
  * los sin marcar —todavía no se sabe si vino, así que no se pagan— y los que
  * no vino. Sirve para turnos y para actividades extras: se le dice de dónde

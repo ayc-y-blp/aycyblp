@@ -108,7 +108,7 @@ import { leerPuestosDe, aFilasPuestos, leerTrabajadoresDe, aFilasTrabajadores,
          sugeridos, sinFicha, esSi, aEntero, COL_TURNOS,
          nuevoToken, trabajadorPorToken, turnosDe, pagoDe, costoDelDia, costoPlanificado,
          contratadosDelDia, esContratado, MODALIDAD, VINO,
-         informeDelPeriodo, rangoDelPeriodo, mesesConTurnos, semanasConTurnos,
+         informeDelPeriodo, diasDeTrabajador, rangoDelPeriodo, mesesConTurnos, semanasConTurnos,
          semanaPorDefecto, periodosDelLink, esPeriodo,
          semanasEntre, etiquetaSemana, escaleraDeSemanas,
          repartirPropina, propinaDelDia, porNombre,
@@ -119,7 +119,7 @@ import { leerPuestosDe, aFilasPuestos, leerTrabajadoresDe, aFilasTrabajadores,
          type Puesto, type Trabajador, type Turno } from './equipo.ts';
 import { leerColaboradoresDe, aFilasColaboradores, actividadesConocidas,
          leerExtrasDe, filaExtra, normalizarExtras, extrasDelDia,
-         costoExtrasDelDia, costoDeExtra, informeDeExtras, ajustesDe, conAjustes as ajustesJuntos,
+         costoExtrasDelDia, costoDeExtra, informeDeExtras, diasDeColaborador, ajustesDe, conAjustes as ajustesJuntos,
          COL_COLABORADORES, COL_ACTIVIDADES, ENCABEZADO_ACTIVIDADES,
          type Colaborador, type Extra } from './extras.ts';
 import { telefonoNormal, telefonoParaEnlace, celularChileno, enlaceWhatsApp,
@@ -2425,6 +2425,33 @@ ok(informeDelPeriodo(mes, '2026-11-16', '2026-11-22')
 ok(informeDelPeriodo([], '2026-11-01', '2026-11-30').length === 0,
    'sin turnos no hay informe');
 
+// El día por día del Informe (2026-12-08, lo pidió el cliente: *"desglosar
+// bien las jornadas trabajadas con su monto"*): las filas suman lo mismo que
+// la línea, día por día.
+{
+  const conSuelto: Turno[] = [...mes, tu({ trabajador: 'Ana', fecha: '2026-11-20', suelto: 'AS-1',
+    ajustes: [{ monto: -2000, motivo: 'Adelanto' }] })];
+  const ana = informeDelPeriodo(conSuelto, '2026-11-01', '2026-11-30').find((l) => l.trabajador === 'Ana')!;
+  const dias = diasDeTrabajador(conSuelto, 'ana', '2026-11-01', '2026-11-30');
+  ok(dias.length === 3 && dias.filter((d) => !d.suelto).length === ana.dias,
+     'día por día: una fila por día que suma, y los ajustes fuera de turno en la suya');
+  ok(dias.reduce((s, d) => s + d.total, 0) === ana.total && dias.reduce((s, d) => s + d.propina, 0) === ana.propina
+     && dias.reduce((s, d) => s + d.base, 0) === ana.jornadas,
+     'día por día: las filas suman el sueldo, la propina y las jornadas de la línea');
+  ok(dias[0].fecha === '2026-11-14' && dias[0].extra === 8000 && dias[0].horas === 2 && dias[0].total === 38000
+     && dias[1].ajuste === -5000 && dias[1].motivo.includes('llegó tarde')
+     && !!dias[2].suelto && dias[2].que === 'Fuera de turno' && dias[2].total === -2000,
+     'día por día: cada fila con su jornada, sus horas extra, sus ajustes y su motivo, en orden');
+  ok(diasDeTrabajador(mes, 'Luis', '2026-11-01', '2026-11-30')[0].base === 0
+     && diasDeTrabajador(mes, 'Pedro', '2026-11-01', '2026-11-30').length === 0,
+     'día por día: un contratado no suma jornada, y quien no vino o está sin marcar no tiene filas');
+  const cerrado = (f: string) => f !== '2026-11-15';
+  const anaCerrado = informeDelPeriodo(mes, '2026-11-01', '2026-11-30', cerrado).find((l) => l.trabajador === 'Ana')!;
+  const diasCerrado = diasDeTrabajador(mes, 'Ana', '2026-11-01', '2026-11-30', cerrado);
+  ok(diasCerrado.length === anaCerrado.dias && diasCerrado.reduce((s, d) => s + d.total, 0) === anaCerrado.total,
+     'día por día: un día sin cerrar no entra, igual que en la línea (va por confirmar)');
+}
+
 // Un dia de preparacion —martes, cerrado al publico— se paga igual que
 // cualquier otro: el informe no sabe ni tiene por que saber si el dia abria.
 // Lo fija una prueba para que a nadie se le ocurra filtrarlo despues.
@@ -2906,6 +2933,17 @@ ok(informe[1].actividad === 'Pintacaritas',
    'y cada línea dice qué hizo, que es lo que distingue a un jinete de una pintacaritas');
 ok(informeDeExtras([ex({ colaborador: '  ' })], '2026-11-01', '2026-11-30').length === 0,
    'una actividad sin nombre no arma una línea');
+{
+  const lista = [
+    ex({ colaborador: 'Pedro Soto', fecha: '2026-11-15', monto: 50000 }),
+    ex({ colaborador: 'Pedro Soto', fecha: '2026-11-14', monto: 50000, ajuste: 10000, motivo: 'Feriado' }),
+    ex({ colaborador: 'Pedro Soto', fecha: '2026-11-16', estado: VINO.no })
+  ];
+  const d = diasDeColaborador(lista, 'pedro soto', '2026-11-01', '2026-11-30');
+  ok(d.length === 2 && d[0].fecha === '2026-11-14' && d[0].ajuste === 10000 && d[0].motivo === 'Feriado'
+     && d.reduce((s, x) => s + x.total, 0) === informeDeExtras(lista, '2026-11-01', '2026-11-30')[0].total,
+     'día por día de un extra: los días que vino, en orden, con su ajuste, y suman lo de la línea');
+}
 
 
 /* ---------- Los datos de la transferencia ---------- */
