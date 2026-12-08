@@ -5,6 +5,7 @@ import Cabecera from '@/components/Cabecera';
 import { SesionCliente } from '@/components/SesionCliente';
 import Recorrido from '@/components/Recorrido';
 import AvisoFlotante from '@/components/AvisoFlotante';
+import Movimientos from '@/components/Movimientos';
 import { headers } from 'next/headers';
 import { leerSesion, secretoDeSesion, cookieDe, COOKIE_SESION } from '@/lib/sesion';
 
@@ -75,6 +76,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main className="mx-auto max-w-7xl px-3 py-5 sm:px-5 lg:py-8 lg:peer-data-[marco=panel]:pt-4">{children}</main>
         </SesionCliente>
         <AvisoFlotante />
+        {/* Volver al lugar y abrir centrado, en todo el panel (2026-12-08). */}
+        <Movimientos />
       </body>
     </html>
   );

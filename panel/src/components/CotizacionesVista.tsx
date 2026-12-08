@@ -75,6 +75,7 @@ import { Pastilla, PastillaCotizado, PastillaContacto, PastillaNueva } from './P
 import ListaCotizaciones from './ListaCotizaciones';
 import { vendedoresDe } from '@/lib/listaCotizaciones';
 import EmpresaCliente from './EmpresaCliente';
+import { alVolverA } from './Movimientos';
 import { veElEquipo, type ContextoLista } from '@/lib/listaCotizaciones';
 
 type Datos = DatosCotizar & {
@@ -294,6 +295,9 @@ export default function CotizacionesVista() {
     if (otro.has(f)) otro.delete(f); else otro.add(f);
     return otro;
   });
+  // Volviendo de la página de un día, en el celular ese día se abre
+  // (`Movimientos`, 2026-12-08).
+  useEffect(() => alVolverA('/presupuestos', (f) => setDiasAbiertos((antes) => new Set(antes).add(f))), []);
   if (error) return <Aviso error={error} permiso={sinPermiso} />;
   if (!datos) return <p className="text-hueso/50">Cargando…</p>;
 
@@ -614,6 +618,7 @@ export default function CotizacionesVista() {
     const palabra = palabraDelDia(estadoDelDia.get(f));
     return (
       <button key={f} type="button" onClick={() => alternarDia(f)} aria-expanded={false} title="Abrir el día" data-dia-plegado
+        data-lugar={f} data-se-abre="plegado"
         className={`tecla flex w-full min-w-0 flex-col gap-2 rounded-xl border-2 px-3 py-2.5 text-left
           ${occ ? COLOR_TARJETA(occ) : 'border-hueso/40 bg-panel'} ${f === hoy ? MARCO_HOY : ''}`}>
         <span className="flex w-full items-center justify-between gap-2">
@@ -667,7 +672,7 @@ export default function CotizacionesVista() {
          (`FechaDia`), lo reservado en grande con la misma barra (`BarraDia`)
          y el botón en un pie separado por una línea. Encima de eso, lo que es
          propio de Cotizaciones: las pastillas de lo cotizado. */
-      <div key={f} data-tarjeta className={`flex h-full min-w-0 flex-col rounded border p-4 lg:px-2 lg:py-2.5 ${occ ? COLOR_TARJETA(occ) : 'border-hueso/15 bg-panel'}
+      <div key={f} data-tarjeta data-lugar={f} className={`flex h-full min-w-0 flex-col rounded border p-4 lg:px-2 lg:py-2.5 ${occ ? COLOR_TARJETA(occ) : 'border-hueso/15 bg-panel'}
         ${abiertaEsta ? 'ring-2 ring-oro' : ''} ${f === hoy ? MARCO_HOY : ''}`}>
         <button type="button" onClick={() => setDiaAbierto(abiertaEsta ? null : f)}
           aria-expanded={abiertaEsta}
@@ -1068,7 +1073,10 @@ export default function CotizacionesVista() {
           )}
           {cajas.map((c) => (
             /* La caja de la semana, igual que en Reservas. */
-            <div key={c.lunes} className={`rounded-lg p-3 lg:p-2 ${TONO.rosa.caja}`}>
+            /* En el computador, apretar un día abre sus cotizaciones bajo la
+               semana: la semana entera es lo que se trae a la vista (2026-12-08). */
+            <div key={c.lunes} className={`rounded-lg p-3 lg:p-2 ${TONO.rosa.caja}`}
+              data-se-abre={celular ? undefined : diaAbierto && c.dias.includes(diaAbierto) ? 'abierto' : 'plegado'}>
               <div className={`${CABEZA_SEMANA} ${TONO.rosa.cabeza}`}>
                 <strong className={FECHA_SEMANA}>
                   {rangoEnPalabras(Array.from({ length: 7 }, (_, d) => sumarDias(c.lunes, d)))}
@@ -1078,7 +1086,7 @@ export default function CotizacionesVista() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-2 min-[1200px]:grid-cols-5">
                 {celular
                   ? c.dias.map((f) => (diasAbiertos.has(f) ? (
-                    <div key={f} className="flex flex-col gap-1">
+                    <div key={f} className="flex flex-col gap-1" data-lugar={f} data-se-abre="abierto">
                       {tarjeta(f, false, () => { alternarDia(f); if (diaAbierto === f) setDiaAbierto(null); })}
                       <button type="button" onClick={() => { alternarDia(f); if (diaAbierto === f) setDiaAbierto(null); }} aria-expanded
                         className="flex min-h-[40px] w-full items-center justify-center rounded-lg border-2 border-oro/60 text-[14px] font-semibold text-oro">

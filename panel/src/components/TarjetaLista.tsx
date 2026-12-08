@@ -32,7 +32,9 @@ export type TonoTarjeta = 'normal' | 'verde' | 'rojo' | 'apagada';
  * aclara: el marco que manda es el del grupo (`marcoGrupo`). Ver ahí.
  */
 export function marcoTarjeta(abierta: boolean, tono: TonoTarjeta = 'normal', tenida = false, dentro = false): string {
-  const base = `rounded-2xl ${dentro ? 'border-2' : 'border-[3px]'}`;
+  // `se-abre` / `se-abrio`: lo que lee `Movimientos` para traer a la vista una
+  // tarjeta que se acaba de abrir (2026-12-08). No pintan nada.
+  const base = `se-abre ${abierta ? 'se-abrio ' : ''}rounded-2xl ${dentro ? 'border-2' : 'border-[3px]'}`;
   if (abierta) return `${base} border-oro bg-panel shadow-lg ${dentro ? 'ring-2' : 'ring-4'} ring-oro/25`;
   const sombra = dentro ? 'shadow-sm' : 'shadow-md';
   switch (tono) {

@@ -552,8 +552,18 @@ button:active:not(:disabled), .tecla:active:not(:disabled) {
 }
 .abrir-bloque { animation: abrir-bloque .18s ease-out; }
 
+/* **El lugar al que se vuelve, marcado un momento** (2026-12-08,
+   `Movimientos`): al volver de un día al calendario, su tarjeta queda al
+   medio con un anillo dorado que se apaga solo. */
+@keyframes lugar-destello {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(var(--oro) / 0); }
+  20%, 55% { box-shadow: 0 0 0 5px rgb(var(--oro) / .6); }
+}
+.lugar-destello { animation: lugar-destello 1.7s ease-in-out; }
+
 @media (prefers-reduced-motion: reduce) {
   .girar, .aviso-flotante, .destello, .abrir-bloque { animation: none; }
+  .lugar-destello { animation: none; outline: 3px solid rgb(var(--oro)); outline-offset: 2px; }
 }
 
 /**

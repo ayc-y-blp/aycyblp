@@ -304,7 +304,8 @@ revisan antes de cada cambio en esta carpeta.
   | Lo de adentro de la línea de una persona en un día: campos, ajustes, total, *Ficha / Sacar del día*, *+ Nuevo …* | `CampoAlLado`, `AjustesDelDia`, `TotalDelDia`, `BotonesDeLaLinea` y `BotonNuevaPersona` de `LineaDelDia` (ventana del equipo y de las actividades extras) |
   | El nombre de un campo, al lado de su valor y en columna | `CampoAlLado` y `COLUMNA_ROTULO` de `LineaDelDia` |
   | Varios campos de una ficha, en columnas que calzan | `rejilla-campos` dentro de una `caja-campos`, y `fila-ficha` con su `rotulo-ficha` (`globals.css`); los datos de la transferencia, `DatosBancarios` |
-  | Una ventana | `Dialogo`: en el computador parte arriba y admite algo en la línea del título (`alLado`) |
+  | Una ventana | `Dialogo`: al medio de la pantalla si cabe (arriba si no) y admite algo en la línea del título (`alLado`) |
+  | Volver a donde se estaba, y traer a la vista lo que se abre | `Movimientos` (en el layout), con `data-lugar` (la fecha de un día), `se-abre` / `se-abrio` (`marcoTarjeta`), `data-plegable` y `data-se-abre`; una pantalla que esconde días los abre con `alVolverA()` |
   | Cuál planilla se va a tocar, y si es producción o una versión de prueba | `CualBase` (*Dejar la base en cero*, *Importar del CRM* y *Traer los datos de producción*, que la pone dos veces: desde y a) |
   | Elegir el periodo —mes, semana, día, todo o dos fechas—, moverse con ◀ ▶ y por qué fecha se cuenta | `ElegirPeriodo`: un marco dorado con las tres cosas juntas (Cotizaciones → *Lista*, Estadísticas, Vendedores, Informe y, desde el 2026-11-24, los calendarios de Reservas y de Cotizaciones: *Lo que viene · Semana · Mes*, con la cuenta de `lib/periodoCalendario.ts`) |
 | Elegir mes o semana en un link personal (sin JavaScript) | `ElegirPeriodoLink` de `mi/[token]/Periodo.tsx`: el mismo marco dorado, hecho con enlaces (trabajador, colaborador, vendedor y socio) |
@@ -384,6 +385,72 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## Volver al lugar, y lo que se abre, centrado (2026-12-08)
+
+Lo pidió el cliente con dos fotos del calendario de Reservas (la semana del 14
+al 20 de diciembre y la página de un día): *"cuando entro a una reserva de esta
+vista, hago mis modificaciones y luego aprieto el botón calendario. Debería
+volver a exactamente la posición de la semana en que trabajé en ese momento… y
+eso debería revisarse en todo el sitio, que acomodamos estos movimientos al
+usuario"*, y *"cuando uno abre la ficha de un trabajador… muchas veces la ficha
+se abre hacia arriba de la pantalla y uno ve el final de la ficha, donde
+debería quedar completamente lo más centrado en la pantalla posible"*. Eligió,
+con alternativas, **las dos cosas, en todo el panel**.
+
+- **Una pieza para todo el panel**, `Movimientos` (montada una vez en el
+  layout, no dibuja nada), con la cuenta en `lib/lugar.ts` (pura y con
+  pruebas).
+- **Volver es volver a donde se estaba**: al salir de una página por un link,
+  se anota dónde se estaba (el día o el lugar que se apretó, `data-lugar`, el
+  link y la altura) y de qué página se llegó a cada una (`blp-mov-de`, en
+  `sessionStorage`). **Volver es apretar un botón de volver** (*←
+  Calendario*, *← Turnos*, *← Mi panel*…, que llevan `data-volver` o parten
+  con ←) **o el Atrás del navegador** (se reconoce porque ningún clic llevó a
+  la página), hacia una página por la que se pasó para llegar (`esVuelta()`,
+  hasta una hora después). **Entrar por el menú parte arriba**, como siempre.
+- **Al volver, el día que se miraba queda al medio y marcado** con un anillo
+  dorado que se apaga solo (`lugar-destello`): volviendo de la página de un
+  día, ese día (el último, si se pasó de un día a otro); si no, lo que se
+  apretó para salir; si no, la misma altura. Si se toca, se mueve la rueda o se
+  escribe mientras carga, deja de buscar.
+- **Lo que escondía el día se abre** (`alVolverA()`): en Reservas, la semana
+  achicada de *Lo que viene* y, en el celular, el día plegado; en Cotizaciones,
+  el día plegado del celular; en Turnos y Extras, el mes de ese día.
+- **Llevan su fecha** (`data-lugar`): la tarjeta del día (`TarjetaDia`), la
+  línea plegada (`DiaCompacto`), la tarjeta y la línea de Cotizaciones, y las
+  celdas de Turnos y Extras.
+- **Lo que se abre y no se ve entero, se trae** (`cuantoMover()`): al medio si
+  cabe; si es más alto que la pantalla, con su comienzo arriba, para leerlo
+  desde el principio. **Lo que ya se ve entero no se mueve.** Si al abrir una
+  se cierra otra más arriba (las listas que abren una a la vez), se mide
+  después. Vale para:
+  - las tarjetas de una lista (`marcoTarjeta` les pone `se-abre` y, abiertas,
+    `se-abrio`): Informe, Equipo, Extras, Vendedores, Clientes, Productos,
+    Recepción, las reservas del día y las ventanas del equipo y de extras;
+  - los bloques que se pliegan (`BloquePlegable`, `data-plegable`);
+  - lo marcado con `data-se-abre` (`abierto` / `plegado`): el día plegado del
+    celular en Reservas y Cotizaciones, la semana achicada de Reservas y, en el
+    computador, la semana de Cotizaciones cuando se abren las cotizaciones de
+    un día.
+  - Dentro de una ventana, se mueve la ventana; en la Recepción, cuenta la
+    búsqueda fija de arriba. Al plegar algo cuyo comienzo quedó arriba, fuera
+    de la vista, se trae de vuelta.
+  - **Algo nuevo que se abre** lleva `marcoTarjeta`, `BloquePlegable` o
+    `data-se-abre`, y queda cubierto. **No se le escribe un `scrollIntoView`
+    propio**: el Informe y Vendedores tenían el suyo (el del Informe, solo en el
+    computador) y se sacaron, porque los dos movimientos se pisaban.
+- **Las ventanas se abren al medio si caben** (`Dialogo`, `margenDeVentana()`):
+  si no caben, arriba como antes. Lo que llega en el primer momento las vuelve
+  a centrar; después, al crecer, suben lo justo para seguir entrando y al
+  achicarse no bajan (`margenAlCrecer()`), así cambiar de paso en cotizar no
+  hace saltar lo de arriba.
+- **El movimiento es suave** y sin animación si el sistema pide menos
+  movimiento.
+- **De paso**: unas pruebas de Fudo y de la propina (2026-12-07) habían quedado
+  después del final de `lib/prueba.ts` y no corrían; ahora corren, y pasan.
+- **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: el `?` del
+  calendario y el del día.
 
 ## Reservas: lo cotizado completo, con *Todas · Mías · Por vendedor* (2026-12-07)
 

@@ -16,7 +16,8 @@
  * ADENTRO del formulario y suelta afuera: eso cerraría la ventana en medio
  * de una selección y se perdería lo escrito.
  */
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { margenAlCrecer, margenDeVentana } from '@/lib/lugar';
 
 /**
  * Qué ventanas hay abiertas, de la más vieja a la más nueva.
@@ -91,8 +92,42 @@ export default function Dialogo({
   alLado?: React.ReactNode;
 }) {
   const fondo = useRef<HTMLDivElement>(null);
+  const caja = useRef<HTMLDivElement>(null);
   const empezoEnElFondo = useRef(false);
   const id = useId();
+
+  /**
+   * **La ventana se abre al medio de la pantalla, si cabe** (2026-12-08, lo
+   * pidió el cliente: lo que se abre tiene que quedar *"lo más centrado en la
+   * pantalla posible"*). Si no cabe, arriba, como siempre. La cuenta, en
+   * `margenDeVentana()`.
+   *
+   * - **Lo que llega en el primer momento** (una lista que se pide al abrir)
+   *   la vuelve a centrar.
+   * - **Después, al crecer, sube lo justo** para seguir entrando, y al achicarse
+   *   no baja (`margenAlCrecer()`): cambiar de paso en cotizar no hace saltar
+   *   lo de arriba.
+   * - **`useLayoutEffect`**: se mide antes de dibujar, así no se ve el salto.
+   */
+  const [margen, setMargen] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const f = fondo.current, c = caja.current;
+    if (!f || !c) return;
+    const relleno = parseFloat(getComputedStyle(f).paddingTop) || 0;
+    const base = parseFloat(getComputedStyle(c).marginTop) || 0;
+    const desde = performance.now();
+    let actual = margenDeVentana(c.offsetHeight, f.clientHeight, relleno, base);
+    setMargen(actual);
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      const otro = performance.now() - desde < 1500
+        ? margenDeVentana(c.offsetHeight, f.clientHeight, relleno, base)
+        : actual === null ? null : margenAlCrecer(actual, c.offsetHeight, f.clientHeight, relleno, base);
+      if (otro !== actual) { actual = otro; setMargen(otro); }
+    });
+    ro.observe(c);
+    return () => ro.disconnect();
+  }, []);
 
   /**
    * `onCerrar` por referencia, para que el efecto corra **una vez por
@@ -159,7 +194,8 @@ export default function Dialogo({
           llevaban 110. Desde 1024px quedan 8px arriba y abajo y 16 de
           relleno: 48px más para el contenido, en todas las ventanas de una
           vez. En el celular, lo de siempre. */}
-      <div className={`mx-auto ${arriba} ${ancho} rounded border border-hueso/15
+      <div ref={caja} style={margen === null ? undefined : { marginTop: margen }}
+        className={`mx-auto ${arriba} ${ancho} rounded border border-hueso/15
                        bg-panel p-5 font-normal normal-case tracking-normal lg:mt-0 lg:p-4`}>
         <div className={alLado ? 'lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-4' : undefined}>
           <h2 className="text-sm font-bold uppercase tracking-widest text-oro">{titulo}</h2>

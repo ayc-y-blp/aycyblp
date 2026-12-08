@@ -394,20 +394,11 @@ function LineaPersona({
   const [quitando, setQuitando] = useState<string | null>(null);
   const [borrando, setBorrando] = useState<string | null>(null);
   /**
-   * **Al abrirla, que se vea entera** (2026-11-21, lo pidió el cliente: *"que
-   * una tarjeta cabe completamente en la pantalla"*). En el computador la
-   * tarjeta abierta entra en la pantalla, y la página se mueve lo justo para
-   * mostrarla: nada si ya se ve, hasta su pie si quedó cortada abajo. En el
-   * celular no: ahí es más larga que la pantalla y moverla solo desorienta.
+   * **Al abrirla, que se vea entera** (2026-11-21; desde el 2026-12-08 lo hace
+   * `Movimientos` para todas las tarjetas del panel: al medio si cabe, con su
+   * comienzo arriba si no, también en el celular).
    */
   const tarjeta = useRef<HTMLLIElement>(null);
-  useEffect(() => {
-    if (!abierta || !tarjeta.current) return;
-    if (!window.matchMedia('(min-width: 1024px)').matches) return;
-    const el = tarjeta.current;
-    const id = requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
-    return () => cancelAnimationFrame(id);
-  }, [abierta]);
   /**
    * **Lo de días sin cerrar** (2026-12-07): vino, pero nadie cerró el día; se
    * paga cuando se cierre. Cada botón lleva a su día. Va en la columna de los

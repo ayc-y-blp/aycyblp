@@ -23,7 +23,7 @@ import PuntoDia from './PuntoDia';
 import { COLOR_TARJETA, sinConfigurar } from './TarjetaDia';
 import { PastillaCotizado, PastillaSinMandar } from './Pastilla';
 
-export default function DiaCompacto({ d, onAbrir, cambio, titulo = 'Ampliar la semana', conCotizado = false, sinMandar }: {
+export default function DiaCompacto({ d, onAbrir, cambio, titulo = 'Ampliar la semana', conCotizado = false, sinMandar, seAbre = false }: {
   d: Ocupacion;
   /**
    * **Lo cotizado, también plegado** (2026-12-07, lo pidió el cliente: *"sí,
@@ -41,11 +41,18 @@ export default function DiaCompacto({ d, onAbrir, cambio, titulo = 'Ampliar la s
   titulo?: string;
   /** Si este día cambió de gente en la última actualización (ver `AlDia`). */
   cambio?: { delta: number; desde: string };
+  /**
+   * **Abre solo este día** (el celular): lo que se abre en su lugar lleva
+   * `data-se-abre="abierto"` y la misma fecha, y `Movimientos` lo trae a la
+   * vista si no se ve entero (2026-12-08). En una semana achicada del
+   * computador lo que se abre es la semana, que lleva su propia marca.
+   */
+  seAbre?: boolean;
 }) {
   const conCupo = !sinConfigurar(d) && d.capacidad > 0;
   return (
     <button type="button" onClick={onAbrir}
-      title={titulo} aria-expanded={false}
+      title={titulo} aria-expanded={false} data-lugar={d.fecha} data-se-abre={seAbre ? 'plegado' : undefined}
       className={`tecla relative flex w-full min-w-0 flex-col gap-1.5 rounded-xl border-2 px-3 py-2 max-lg:gap-2 max-lg:py-2.5
                   text-left hover:border-oro/70 ${COLOR_TARJETA(d)} ${d.fecha === hoy() ? MARCO_HOY : ''}`}>
       {cambio && <MarcaCambio {...cambio} />}

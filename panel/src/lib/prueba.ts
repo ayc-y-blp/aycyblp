@@ -9628,14 +9628,12 @@ console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)
      'por pagar: sin la lista de cierres, cuenta como antes');
 }
 
-console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
-process.exit(fallos ? 1 : 0);
-
 // **El cobro armado con lo de Fudo y la propina que frena el cierre** (2026-12-07).
 {
   const { cobroDesdeFudo, medioDeFudo } = await import('./cobroLocal.ts');
   const { propinaNoCalza } = await import('./propinas.ts');
-  const ok2 = (c: boolean, m: string) => { if (!c) { console.error('FALLA: ' + m); process.exitCode = 1; } };
+  // Quedaron después del `process.exit` y no corrían (se vio el 2026-12-08).
+  const ok2 = ok;
   ok2(medioDeFudo('Tarj. bancaria') === 'Tarjeta' && medioDeFudo('Efectivo') === 'Efectivo'
     && medioDeFudo('Transferencia') === 'Transferencia' && medioDeFudo('Pago directo') === '', 'fudo: los medios se leen por su nombre');
   const cerrada = { abierta: false, total: 958400, falta: 0, pagos: [{ medio: 'Tarj. bancaria', monto: 958400 }] };
@@ -9659,3 +9657,42 @@ process.exit(fallos ? 1 : 0);
   ok2(propinaNoCalza(guardadas, '2026-11-29', 325800).includes('$325.800'), 'propina: Fudo dice otro monto, frena');
   ok2(propinaNoCalza(guardadas, '2026-11-30', 0) === '' && propinaNoCalza(guardadas, '2026-11-30', 5000) !== '', 'propina: sin fila cuenta como cero');
 }
+
+// **Volver al lugar y abrir centrado** (2026-12-08, `lib/lugar.ts`).
+{
+  const L = await import('./lugar.ts');
+  const t = 1_000_000;
+  let de = L.anotarPaso({}, '/dia/2026-12-18', '/reservas', t);
+  ok(L.esVuelta('/dia/2026-12-18', '/reservas', de, t + 60_000), 'lugar: del día al calendario del que se llegó es volver');
+  ok(!L.esVuelta('/dia/2026-12-18', '/turnos', de, t + 60_000), 'lugar: a otra página no es volver');
+  ok(!L.esVuelta('/dia/2026-12-18', '/reservas', de, t + 2 * L.VIGENCIA), 'lugar: pasada una hora, ya no es volver');
+  de = L.anotarPaso(de, '/dia/2026-12-19', '/dia/2026-12-18', t + 1000);
+  ok(L.esVuelta('/dia/2026-12-19', '/reservas', de, t + 2000), 'lugar: pasando de un día a otro, sigue siendo volver');
+  ok(L.fechaDeLaCadena('/dia/2026-12-19', '/reservas', de) === '2026-12-19', 'lugar: se vuelve al último día que se miró');
+  ok(L.fechaDeLaCadena('/turnos', '/reservas', {}) === null, 'lugar: sin días en el camino, ninguna fecha');
+  ok(L.fechaDeRuta('/dia/2026-12-18') === '2026-12-18' && L.fechaDeRuta('/dia/2026-12-18/x') === null && L.fechaDeRuta('/reservas') === null,
+    'lugar: la fecha sale solo de la página de un día');
+  ok(L.anotarPaso(de, '/x', '/x', t) === de, 'lugar: recargar la misma página no anota nada');
+  let muchas: Record<string, { de: string; cuando: number }> = {};
+  for (let i = 0; i < 60; i++) muchas = L.anotarPaso(muchas, `/p${i}`, '/a', i);
+  ok(Object.keys(muchas).length === 40 && !!muchas['/p59'] && !muchas['/p0'], 'lugar: recuerda las 40 más nuevas');
+  // Abrir: lo que ya se ve entero no se mueve; lo que cabe, al medio; lo alto, desde arriba.
+  const pantalla = { arriba: 0, abajo: 650 };
+  ok(L.cuantoMover({ arriba: 100, abajo: 400 }, pantalla) === null, 'abrir: lo que ya se ve entero no se mueve');
+  ok(L.cuantoMover({ arriba: -200, abajo: 100 }, pantalla) === -375, 'abrir: lo que quedó arriba baja al medio');
+  ok(L.cuantoMover({ arriba: 500, abajo: 900 }, pantalla) === 375, 'abrir: lo que se sale por abajo sube al medio');
+  ok(L.cuantoMover({ arriba: -300, abajo: 700 }, pantalla) === -312, 'abrir: lo más alto que la pantalla, con su comienzo arriba');
+  ok(L.cuantoMover({ arriba: 40, abajo: 300 }, { arriba: 60, abajo: 650 }) !== null, 'abrir: lo tapado por una barra fija también se mueve');
+  ok(L.cuantoMoverAlVolver({ arriba: 260, abajo: 400 }, pantalla) === null, 'volver: cerca del medio, no se mueve');
+  ok(L.cuantoMoverAlVolver({ arriba: 20, abajo: 160 }, pantalla) === -235, 'volver: a la vista pero lejos del medio, al medio');
+  // La ventana: al medio si cabe; al crecer, sube lo justo y nunca baja.
+  ok(L.margenDeVentana(200, 650, 8, 0) === 217, 'ventana: una corta queda al medio');
+  ok(L.margenDeVentana(640, 650, 8, 0) === null, 'ventana: una que no cabe, arriba como siempre');
+  ok(L.margenDeVentana(500, 650, 16, 40) === 59 && L.margenDeVentana(560, 650, 16, 40) === null, 'ventana: en el celular, solo si queda más abajo que el margen de siempre');
+  ok(L.margenAlCrecer(217, 300, 650, 8, 0) === 217, 'ventana: si sigue cabiendo, no se mueve');
+  ok(L.margenAlCrecer(217, 500, 650, 8, 0) === 134, 'ventana: al crecer sube lo justo');
+  ok(L.margenAlCrecer(217, 640, 650, 8, 0) === null, 'ventana: si ya no cabe, arriba como siempre');
+}
+
+console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
+process.exit(fallos ? 1 : 0);
