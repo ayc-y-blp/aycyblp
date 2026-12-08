@@ -1488,6 +1488,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *Fechas* (Informe y Estadísticas) y *Lo que viene* dice *Viene* (Lista de
   Cotizaciones). Ninguna lectura, permiso ni columna. PR #487. Ver
   `panel/CLAUDE.md`, "El periodo en un teléfono angosto".
+- **La caja *En Fudo* dice cuánto pagó** (08-12-2026, lo pidió el cliente: *"mostrar
+  el valor de shopify pagado"*): *Ya pagó $170.000 en Shopify · ingrésalo como
+  pago directo*, en la Recepción, la página del día y Turnos. Ninguna lectura,
+  permiso ni columna. PR #489. Ver `panel/CLAUDE.md`, "Cuánto pagó, en la caja
+  de Fudo".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
