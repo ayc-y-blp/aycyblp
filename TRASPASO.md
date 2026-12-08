@@ -1413,6 +1413,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *+ Agregar cotización* arriba. En el celular, la línea plegada del día lo
   dice también. Ninguna columna, permiso ni lectura. PR #478. Ver
   `panel/CLAUDE.md`, "Reservas: lo cotizado completo…".
+- **Cotizaciones → Lista abre en *Todas* para pagos hacia arriba**
+  (08-12-2026, lo pidió el cliente): pagos, la gerencia y el administrador
+  parten en *Todas* y filtran desde ahí; el vendedor y operaciones siguen en
+  *En carrera*. Ningún permiso, columna ni lectura. PR #480.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
