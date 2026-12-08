@@ -1424,6 +1424,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   cliente con una foto de Turnos): *faltan N* se fue de los días anteriores a
   hoy en Turnos, el calendario de Reservas, la banda de la semana, la página
   del día y la ventana del equipo. Ningún permiso, columna ni lectura. PR #482.
+- **Cotizaciones → Lista abre en *Todas* para pagos hacia arriba**
+  (08-12-2026, lo pidió el cliente): pagos, la gerencia y el administrador
+  parten en *Todas* y filtran desde ahí; el vendedor y operaciones siguen en
+  *En carrera*. Ningún permiso, columna ni lectura. PR #480.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
