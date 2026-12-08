@@ -6797,6 +6797,28 @@ cada vez que se guarda.
   vendedor pide el show a $60.000 y el arriendo a $100.000, la gerencia
   aprueba y la caja dice *mínimo $60.000 (aprobado)*.
 
+## Cuánto pagó, en la caja de Fudo (2026-12-08)
+
+Lo pidió el cliente con una foto de la caja *En Fudo* de una reserva pagada:
+*"mostrar el valor de shopify pagado"*. La caja decía *Ya pagó · ingrésalo como
+pago directo* y los menús, pero no cuánto: para cuadrar con Fudo había que ir a
+Shopify.
+
+- **El título dice el monto**: *Ya pagó $170.000 en Shopify · ingrésalo como
+  pago directo*. Es el monto de la reserva, que en una de Shopify es el total
+  del pedido.
+- **En Shopify solo si vino de la tienda**: una anotada a mano o una que nace
+  de una cotización dice *Ya pagó $X · …*, sin decir dónde.
+- **Sin monto** (en 0 o en blanco), el título de antes.
+- **Es la misma caja en todas partes** (`comoIngresar()` en `lib/fudo.ts`): la
+  Recepción, la página del día y la cara *Reservas* de Turnos. La anfitriona ya
+  veía montos en esa caja (*½ Abonó $X*, *Solo reserva* con su total): no es un
+  dato nuevo para ella.
+- El título es más largo: en el computador ocupa dos renglones y en el celular
+  tres; nada se sale de lado (medido a 1262, 393 y 360px).
+- Ninguna lectura, permiso ni columna. Se rehízo la foto de la ayuda
+  `anf-mesa`, que muestra esa caja.
+
 ## El periodo en un teléfono angosto: la palabra corta (2026-12-08)
 
 A 360px el marco del periodo se salía de lado: *Personalizado* en el Informe y
@@ -9691,7 +9713,8 @@ la mesa tiene que ver **a primera vista con qué precio la ingresa en Fudo**.
   pruebas; la arma el servidor en `/api/reservas` y `/api/recepcion`). Una
   caja con su ícono, en la recepción, en la página del día y en la cara
   *Reservas* de /turnos:
-  - **✓ Ya pagó · ingrésalo como pago directo**, menú por menú.
+  - **✓ Ya pagó $X en Shopify · ingrésalo como pago directo**, menú por menú
+    (el monto, desde el 2026-12-08: ver "Cuánto pagó, en la caja de Fudo").
   - **$ Solo reserva · cobra el precio sin descuento**: *2 × Tradiciones a
     $49.000*, el precio de pagar en el local de Productos, y el total.
   - **½ Abonó $X · cobra el resto**, con lo que falta.

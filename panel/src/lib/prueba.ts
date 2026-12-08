@@ -5622,6 +5622,13 @@ console.log('\nCómo se ingresa en Fudo');
   const directo = comoIngresar({ ...base, tipoPago: 'Pago directo', estadoPago: 'paid' }, carta);
   ok(directo?.tono === 'verde' && directo.lineas[0] === '3 × Tradiciones · pago directo',
      'pago directo pagado: se ingresa como pago directo, menú por menú');
+  // Cuánto pagó, en el título (2026-12-08, lo pidió el cliente).
+  ok(directo?.titulo === 'Ya pagó $151.000 en Shopify · ingrésalo como pago directo',
+     'y el título dice cuánto pagó en Shopify');
+  ok(comoIngresar({ ...base, id: 'MANUAL-7', tipoPago: '', estadoPago: 'paid' }, carta)?.titulo === 'Ya pagó $151.000 · ingrésalo como pago directo',
+     'una anotada a mano pagada dice cuánto, sin «en Shopify»');
+  ok(comoIngresar({ ...base, monto: null, tipoPago: 'Pago directo', estadoPago: 'paid' }, carta)?.titulo === 'Ya pagó · ingrésalo como pago directo',
+     'sin monto, el título de siempre');
   const solo = comoIngresar({ ...base, tipoPago: 'Solo reserva', estadoPago: 'pending' }, carta);
   ok(solo?.tono === 'ambar' && solo.titulo.startsWith('Solo reserva')
      && solo.lineas[0] === '3 × Tradiciones a $49.000 · sin descuento',
