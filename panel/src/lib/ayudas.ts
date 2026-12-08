@@ -506,6 +506,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'haya, los totales están incompletos.',
       'En la línea de cada persona, 📋 Sueldo, 📋 Propina y 📋 Total copian el '
       + 'monto que falta, solo con números, para pegarlo en la transferencia. '
+      + 'Cada uno va en su columna, en todas las filas: si a alguien no le toca '
+      + 'propina, su lugar queda vacío y lo demás no se corre. '
       + '🏦 Datos bancarios copia su cuenta para agregarla en Mercado Pago: '
       + 'cada dato con el nombre de su campo —Nombre y apellido, RUT, Banco, '
       + 'Tipo de cuenta, Número de cuenta y E-mail—, y el botón ✨ del '
@@ -525,6 +527,13 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'completo; si fue una parte, Pago parcial. Ahí también está su '
       + 'boleta: el bruto que tiene que escribir en el SII y el neto que '
       + 'recibe, y el botón para marcarla cuando llegue.',
+      'Abierta, Día por día (plegado, bajo lo que suma) dice cada día que vino: '
+      + 'el puesto, la jornada, las horas extra y los ajustes, lo que suma ese día '
+      + 'y su propina. Los días suman el total de la línea. En un extra, cada '
+      + 'actividad con su monto.',
+      'Al lado de Ajustar el sueldo, 👤 Ficha abre la misma ficha de Equipo o de '
+      + 'Extras —su cuenta, su tarifa, su teléfono—, sin salir del informe. Lo que '
+      + 'se cambie ahí se ve en la línea al cerrarla.',
       'Para exigir las boletas, aprieta 🧾 Sin boleta: quedan solo los que '
       + 'ganaron algo en el periodo y no la han mandado.',
       'Un contratado suma su sueldo de contrato (el de su ficha en Equipo) el '

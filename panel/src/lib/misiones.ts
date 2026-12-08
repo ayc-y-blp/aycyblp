@@ -225,7 +225,8 @@ const PAGOS: Mision[] = [
       'Sueldo, Propina y Total copian el monto; Datos bancarios, su cuenta para agregarla en Mercado Pago con ✨.',
       'La propina va en otra transferencia.',
       'Descontar o Sumar: el mismo ajuste de Turnos, en un día que vino, u hoy para un adelanto fuera de turno.',
-      'Su boleta: el bruto que escribe en el SII y el neto que recibe. Márcala cuando llegue.'
+      'Su boleta: el bruto que escribe en el SII y el neto que recibe. Márcala cuando llegue.',
+      '👤 Ficha abre su ficha sin salir del informe. Y Día por día, bajo lo que suma, dice cada día con su monto.'
     ],
     probar: { texto: 'Abrir el informe', url: '/informe' }
   },
