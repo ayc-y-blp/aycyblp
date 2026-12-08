@@ -120,7 +120,7 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
   const sinCerrarPropina = (f: string) => !propinaCerrada(propinas, turnos, f);
 
   const personasDe = (f: string) => porFecha.get(f)?.tomadas ?? 0;
-  const resumenDe = (f: string) => resumenEquipo(turnos, puestos, f, personasDe(f));
+  const resumenDe = (f: string) => resumenEquipo(turnos, puestos, f, personasDe(f), hoy());
 
   const prepara = (f: string) => esPreparacion({
     conEquipo: resumenDe(f).total > 0,
