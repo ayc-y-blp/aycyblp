@@ -199,6 +199,10 @@ export const PANTALLAS = [
   ['cotizaciones-sin-fecha', '/presupuestos', async (p) => { await p.locator('button:visible', { hasText: /^Sin fecha/ }).first().click(); }],
   ['clientes', '/clientes'], ['vendedores', '/vendedores'], ['firmas', '/firmas'], ['equipo', '/equipo'], ['turnos', '/turnos'],
   ['extras', '/extras'], ['informe', '/informe'], ['estadisticas', '/estadisticas'], ['recepcion', '/recepcion'],
+  // **El Informe de una semana sin propinas** (2026-12-08, lo marcó el cliente:
+  // la columna *Propina* quedaba como un hueco en todas las filas). Sin
+  // propinas, la columna no sale; `revisarColumnas()` falla si queda vacía.
+  ['informe-semana', '/informe', async (p) => { await p.locator('button:visible', { hasText: /^Semana$/ }).first().click(); await p.waitForTimeout(500); }],
   ['recepcion-plegado', '/recepcion?plegado=1'],
   ['dia', '/dia/2026-11-14'], ['dia-plegado', '/dia/2026-11-14?plegado=1'], ['dia-con-caidas', '/dia/2026-11-22'], ['productos', '/menus'], ['configuracion', '/config'], ['configuracion-abierta', '/config#extras-arriendo'], ['configuracion-mantencion', '/config#mantencion'], ['cuentas', '/usuarios'],
   ['bitacora', '/bitacora'],
@@ -873,7 +877,7 @@ if (!SOLO_MEDIR && !process.argv.slice(2).length && ANCHO >= 1024 && !process.en
 // a 393. Las pantallas con números grandes, del computador grande al celular
 // más chico.
 if (!SOLO_MEDIR && !process.argv.slice(2).length && ANCHO >= 1024) {
-  const CON_NUMEROS = ['cotizaciones-lista', 'estadisticas', 'recepcion', 'dia', 'informe', 'caja', 'vendedores'];
+  const CON_NUMEROS = ['cotizaciones-lista', 'estadisticas', 'recepcion', 'dia', 'informe', 'informe-semana', 'caja', 'vendedores'];
   for (const [ancho, alto] of [[1440, 800], [1024, 600], [393, 740], [360, 640]]) {
     await p.setViewportSize({ width: ancho, height: alto });
     const malas = [];
