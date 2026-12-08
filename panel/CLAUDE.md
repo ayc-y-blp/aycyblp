@@ -277,6 +277,7 @@ revisan antes de cada cambio en esta carpeta.
   | El estado del día (público, privado, exclusivo, *no abre*…) | `PuntoDia` / `PuntoYPalabra` y `COLOR_TARJETA` |
   | Si un día **se cerró** (el cierre de Turnos) o sigue **por cerrar**, y lo por confirmar | `MarcaDia` (*🔒 Cerrado* verde relleno / *○ Por cerrar* borde ámbar; con texto propio: *○ $45.000 por confirmar*): Turnos, el Informe, los casilleros de pagos y los links personales |
   | Lo cotizado (solo lo mandado) y la gente posible, ganadas, esperando, lo tuyo sin mandar | `Pastilla` / `PastillaCotizado` (con `onAbrir`, se aprieta y abre las cotizaciones del día) |
+  | Los borradores y candidatos de un día (✎ punteado, ○ celeste), y una fila que todavía no se manda | `PastillaSinMandar` (con `onAbrir`, abre las cotizaciones del día; con `sinNumero`, la palabra sola en la columna de estado de `CotizadoDelDia`): el calendario de Reservas, su línea plegada del celular (`DiaCompacto` con `conCotizado`) y la lista del día |
   | Las cotizaciones en curso de un día, una por fila, con sus productos | `CotizadoDelDia` (el calendario de Reservas y la página del día), con `cotizadoPorDia()` |
   | Quién gestiona una cotización o una reserva | `Gestiona` (*👤 Jorge*): se ve donde sea que se muestre una |
   | En las celdas de Turnos y Extras: las reservas (👤, `reservas`), el equipo del día y lo que cuesta en una pastilla (👥, dorado; el costo también arriba de la ventana del día), lo que falta (`alerta`) y las actividades y su costo en una pastilla (🎠, añil), cada dato en su renglón fijo | `Pastilla` tipo `reservas` / `equipo` / `alerta` / `extras`, dentro de `Renglon` (`CeldaMes.tsx`); el mes, `BandaMes` |
@@ -381,6 +382,57 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## Reservas: lo cotizado completo, con *Todas · Mías · Por vendedor* (2026-12-07)
+
+Lo pidió el cliente: *"los vendedores, encargados de operaciones para arriba
+deberían ver en reservas también los días con borradores, candidatos y
+claramente los que ya están en cotización que se envió… que tengan un filtro,
+todas, mías, hasta por vendedor… Cotizaciones se queda tal como es, pero agregar
+esto a reservas"*, y *"también deberían tener en esta vista de reservas el botón
+agregar cotización"*. Eligió, con alternativas: **ve lo mismo que en
+Cotizaciones**, **el filtro filtra solo lo cotizado** y **una pastilla por
+estado**. Después, con las capturas: la fila de filtros como quedó y **lo
+cotizado también en la línea plegada del celular**.
+
+- **Quién ve qué** (`/api/ocupacion?sinMandar=1`, solo con `presupuestos`):
+  lo mandado, para todos, como antes; **los borradores y candidatos**, el
+  vendedor los suyos (`esSuya()`) y de operaciones hacia arriba los de todos
+  (`veElEquipo()`). La anfitriona y el encargado de turno no cotizan y no los
+  ven. Un día que solo tiene algo sin mandar se suma al calendario.
+- **La cuenta** (`cotizadoPorDia(…, sinMandar)` en `lib/cotizadoDelDia.ts`,
+  con pruebas): las filas sin mandar llevan `mandada: false`; de un cliente con
+  algo mandado quedan solo las mandadas; las mandadas van primero.
+  `cuentaDelDia()` saca de las filas cuántas cotizaciones, cuánta gente posible
+  y cuántos borradores y candidatos. **Sin `sinMandar`, la cuenta es la de
+  antes** (una prueba lo fija): la página del día y el sitio no cambian.
+- **La tarjeta del día** suma ***✎ N borradores*** (punteado) y ***○ N
+  candidatos*** (borde celeste) al lado de la pastilla rosada, en el mismo
+  renglón fijo (`data-pareja="cotizado"`), y abren la misma lista del día
+  (`CotizadoDelDia`), donde esas filas dicen su estado en su columna. **No
+  cuentan como gente posible ni ocupan cupo.**
+- ***Cotizado: Todas · Mías · 👤 Por vendedor…***, en el marco *Ver*, después
+  de *Shopify · A mano · Cotización* (`BotonTodos`, `BotonMias`,
+  `BotonPorVendedor`; *Por vendedor* solo para quien ve al equipo). **Filtra
+  solo lo cotizado**: la pastilla, los borradores, la lista del día y la banda
+  de la semana cuentan lo filtrado; las reservas, el cupo, la barra y el color
+  siguen siendo del día entero. Con el filtro puesto se esconden los días sin
+  cupo ni reservas a los que no les queda nada. En el computador va en la misma
+  fila si cabe y baja entera a la de abajo si no (con *Semana* o *Mes*): lo vio
+  el cliente y dijo que así está bien.
+- ***+ Agregar cotización***, arriba: para el vendedor, el botón relleno (no
+  anota reservas); de operaciones hacia arriba, delineado en rosado al lado de
+  *Agregar reserva*. Abre Cotizaciones con una cotización nueva
+  (`/presupuestos?cotizar=nueva`).
+- **En el celular, la línea plegada del día también lo dice** (`DiaCompacto`
+  con `conCotizado` y `sinMandar`): la pastilla rosada y los borradores y
+  candidatos, como avisos (la línea entera es el botón que abre el día), igual
+  que la de Cotizaciones. Las semanas achicadas del computador no lo llevan.
+- **La banda de la semana dice *cotización*** (decía *presupuesto*), y sigue
+  el filtro.
+- **Lecturas de Google, permisos y columnas**: nada nuevo (`Presupuestos` ya
+  venía en la tanda de `/api/ocupacion`). **Ayuda**: el `?` del calendario,
+  `cotizadoDia` y la foto `ven-calendario`.
 
 ## Lo confirmado y lo por confirmar: el pago de las reservas (2026-12-07)
 

@@ -939,6 +939,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
                   </div>
                 ) : (
                   <DiaCompacto key={d.fecha} d={verDia(d)} onAbrir={() => alternarDia(d.fecha)} titulo="Abrir el día"
+                    conCotizado sinMandar={sinMandarDe(d.fecha)}
                     cambio={marcas.delta[d.fecha] ? { delta: marcas.delta[d.fecha], desde: marcas.desde } : undefined} />
                 ))}
               </div>
