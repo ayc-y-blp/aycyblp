@@ -27,6 +27,7 @@ import { avisar, copiarConAviso } from './AvisoFlotante';
 import MostrarDesactivados from './MostrarDesactivados';
 import { estaCerrado, cierreDe, type Cierre } from '@/lib/cierres';
 import { Fragment, useEffect, useMemo, useState } from 'react';
+import { alVolverA } from './Movimientos';
 import Ayuda from './Ayuda';
 import AyudaCorta from './AyudaCorta';
 import ReengancharSuelto, { cuantos } from './ReengancharSuelto';
@@ -62,6 +63,8 @@ const ENTRADA =
 
 export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
   const [mes, setMes] = useState(() => mesDe(dia ?? hoy()));
+  // Volviendo de la página de un día, el mes de ese día (`Movimientos`, 2026-12-08).
+  useEffect(() => alVolverA('/extras', (f) => setMes(mesDe(f))), []);
   const pronostico = usePronostico();
   const [colaboradores, setColaboradores] = useState<Colaborador[] | null>(null);
   const [extras, setExtras] = useState<Extra[]>([]);
@@ -389,7 +392,7 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
             // un día con actividades se pintaba dorado y perdía el color que
             // dice si abre, que es justo lo que esta pantalla quiere mostrar.
             return (
-              <button key={f} data-tarjeta onClick={() => setEditando(f)}
+              <button key={f} data-tarjeta data-lugar={f} onClick={() => setEditando(f)}
                 title={`${enPalabras(f)} · actividades extras`}
                 className={`flex min-h-[104px] flex-col items-stretch justify-start lg:min-h-[80px]
                             overflow-hidden rounded border p-2

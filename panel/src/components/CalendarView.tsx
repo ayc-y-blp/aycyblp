@@ -37,6 +37,7 @@ import { resumenEquipo, esPreparacion, type Puesto, type Trabajador, type Turno 
 import { lineaDeSemana, type Tono } from '@/lib/semana';
 import { puede, puedeVer, esSuya, type Rol } from '@/lib/auth';
 import { enPalabras, mesDe, mesEnPalabras, semanaDe, rangoEnPalabras, hoy, esFecha } from '@/lib/fechas';
+import { alVolverA } from './Movimientos';
 import ElegirPeriodo from './ElegirPeriodo';
 import {
   MODOS_CALENDARIO, LO_QUE_VIENE, rangoDelPeriodo as rangoDe, cambiarModo, moverPeriodo as mover, tituloDelPeriodo,
@@ -187,6 +188,16 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
     ver(); m.addEventListener('change', ver);
     return () => m.removeEventListener('change', ver);
   }, []);
+  /**
+   * **Volviendo de un día, su semana y el día se abren** (2026-12-08, lo pidió
+   * el cliente: *"debería volver a exactamente la posición de la semana en que
+   * trabajé"*). `Movimientos` dice el día y lo trae al medio; acá se abre lo
+   * que lo escondía: la semana achicada y, en el celular, el día plegado.
+   */
+  useEffect(() => alVolverA('/reservas', (fecha) => {
+    setAbiertas((antes) => new Set(antes).add(semanaDe(fecha)));
+    setDiasAbiertos((antes) => new Set(antes).add(fecha));
+  }), []);
   const alternarDia = (fecha: string) => setDiasAbiertos((antes) => {
     const otro = new Set(antes);
     if (otro.has(fecha)) otro.delete(fecha); else otro.add(fecha);
@@ -872,7 +883,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
               —es la referencia para ubicarse entre 90 días— pero dejó de ser
               lo que agrupa: una grilla corrida bajo un título de mes no dice
               dónde termina un fin de semana y empieza el otro. */}
-          <div
+          <div data-se-abre={lejana ? (chica ? 'plegado' : 'abierto') : undefined}
             className={`mb-4 rounded-lg p-3 lg:mb-3 lg:p-2 ${TONO_SECCION.cielo.caja}`}>
             {/* **La banda abre y cierra la semana** (2026-12-03, lo pidió el
                 cliente: *"las tarjetas se deben desplegar con la barra azul, no
@@ -918,7 +929,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             {celular ? (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {deLaSemana.map((d) => diasAbiertos.has(d.fecha) ? (
-                  <div key={d.fecha} className="flex flex-col gap-1">
+                  <div key={d.fecha} className="flex flex-col gap-1" data-lugar={d.fecha} data-se-abre="abierto">
                     <TarjetaDia d={verDia(d)} clima={pronostico.get(d.fecha)} de={deDonde}
                       delSocio={delSocio[d.fecha]}
                       conEquipo={conEquipo} conDias={conDias}
@@ -938,7 +949,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
                     </button>
                   </div>
                 ) : (
-                  <DiaCompacto key={d.fecha} d={verDia(d)} onAbrir={() => alternarDia(d.fecha)} titulo="Abrir el día"
+                  <DiaCompacto key={d.fecha} d={verDia(d)} onAbrir={() => alternarDia(d.fecha)} titulo="Abrir el día" seAbre
                     conCotizado sinMandar={sinMandarDe(d.fecha)}
                     cambio={marcas.delta[d.fecha] ? { delta: marcas.delta[d.fecha], desde: marcas.desde } : undefined} />
                 ))}

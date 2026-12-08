@@ -27,6 +27,7 @@
 import AvisoFijo from './AvisoFijo';
 import AyudaCorta from './AyudaCorta';
 import { useEffect, useMemo, useState } from 'react';
+import { alVolverA } from './Movimientos';
 import Ayuda from './Ayuda';
 import FechaDia, { MARCO_HOY } from './FechaDia';
 import { Pastilla, PastillaCotizado } from './Pastilla';
@@ -55,6 +56,8 @@ const columna = (f: string) => (diaSemana(f) === 0 ? 6 : diaSemana(f) - 1);
 
 export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
   const [mes, setMes] = useState(() => mesDe(dia ?? hoy()));
+  // Volviendo de la página de un día, el mes de ese día (`Movimientos`, 2026-12-08).
+  useEffect(() => alVolverA('/turnos', (f) => setMes(mesDe(f))), []);
   const pronostico = usePronostico();
   const [equipo, setEquipo] = useState<{
     puestos: Puesto[]; trabajadores: Trabajador[]; turnos: Turno[]; propinas?: import('@/lib/propinas').PartesPropina[];
@@ -257,7 +260,7 @@ export default function CalendarioEquipo({ dia }: { dia?: string } = {}) {
           // **El piso baja a 80px en el computador** (2026-12-07, las filas más
           // bajas): un día vacío ya no reserva 104px; uno con datos mide lo suyo.
           return (
-            <button key={f} data-tarjeta onClick={() => setPlanificando(f)} disabled={!equipo}
+            <button key={f} data-tarjeta data-lugar={f} onClick={() => setPlanificando(f)} disabled={!equipo}
               title={`${enPalabras(f)} · planificar el equipo`}
               className={`flex min-h-[104px] flex-col items-stretch justify-start lg:min-h-[80px]
                           overflow-hidden rounded border p-2

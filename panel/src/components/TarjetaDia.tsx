@@ -252,7 +252,7 @@ export default function TarjetaDia({
        la separación con la tarjeta de al lado. Con la guarda, lo que no
        quepa queda como problema DENTRO de su propio borde, donde se ve, y
        no ensuciando la grilla entera. */
-    <div className="relative h-full min-w-0 [perspective:1200px]">
+    <div className="relative h-full min-w-0 [perspective:1200px]" data-lugar={d.fecha}>
       {cambio && <MarcaCambio {...cambio} />}
       <div
         className="grid h-full min-w-0 grid-cols-1 transition-transform duration-500

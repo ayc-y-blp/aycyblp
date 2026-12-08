@@ -69,7 +69,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'desde hoy, como siempre; Semana y Mes, con ◀ ▶, van a las semanas y '
       + 'los meses que pasaron para revisar sus reservas. Del pasado salen los '
       + 'días que se abrieron o que tuvieron reservas. ← Calendario, en un día, '
-      + 'vuelve al mismo periodo.',
+      + 'vuelve al mismo periodo, con ese día al medio de la pantalla y marcado '
+      + 'un momento.',
       '🛒 Shopify · ✍ A mano · 🤝 Cotización dejan ver solo las reservas que '
       + 'vienen de ahí: la gente, la barra y lo que falta cobrar de cada día '
       + 'cuentan solo esas, y el cupo y el color siguen siendo los del día '
@@ -109,7 +110,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'abre las reservas solo.',
       'El botón de arriba a la izquierda vuelve a donde venías: ← Mi panel, '
       + '← Turnos, ← Recepción… Si llegaste desde el calendario, ← Calendario, '
-      + 'a la misma semana o al mismo mes.',
+      + 'a la misma semana o al mismo mes. Al volver, el día queda al medio de '
+      + 'la pantalla y marcado un momento, también con el botón Atrás.',
       'En la lista de reservas, el círculo de cada una dice cómo va el pago; '
       + 'ábrela con “+” para ver qué compró, cómo ingresarla en Fudo y su '
       + 'contacto. 💬 WhatsApp abre el chat directo, con el saludo ya escrito y '
