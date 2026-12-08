@@ -327,7 +327,7 @@ export default function EquipoDialogo({
   );
 
   const lineas = useMemo(
-    () => planDelDia(plan.map((t) => ({ ...t, fila: -1 })), puestos, fecha, personas),
+    () => planDelDia(plan.map((t) => ({ ...t, fila: -1 })), puestos, fecha, personas, hoy()),
     [plan, puestos, fecha, personas]
   );
   const faltan = lineas.reduce((n, l) => n + l.faltan, 0);

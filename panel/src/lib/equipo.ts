@@ -939,8 +939,14 @@ export function sugeridos(p: Puesto | undefined, personas: number): number {
  * que sí está asignada a trabajar.
  */
 export function planDelDia(
-  turnos: Turno[], puestos: Puesto[], fecha: Fecha, personas: number
+  turnos: Turno[], puestos: Puesto[], fecha: Fecha, personas: number, hoyChile?: Fecha
 ): LineaDePlan[] {
+  // **Un día que ya pasó no avisa que falta gente** (2026-12-08, lo pidió el
+  // cliente con una foto de Turnos: *"en días ya pasados ya no debería avisar
+  // que faltan 2"*). Ya no se puede sumar a nadie: el aviso solo ensucia.
+  // Con `hoyChile` (la pantalla pasa `hoy()`), un día anterior queda con
+  // `faltan: 0`; sin él, como antes (las pruebas y el servidor).
+  const yaPaso = !!hoyChile && fecha < hoyChile;
   const delDia = turnos.filter((t) => t.fecha === fecha);
   const porPuesto = new Map<string, string[]>();
   for (const t of delDia) {
@@ -960,7 +966,7 @@ export function planDelDia(
       puesto: p.nombre,
       asignados,
       sugeridos: quiero,
-      faltan: Math.max(0, quiero - asignados.length)
+      faltan: yaPaso ? 0 : Math.max(0, quiero - asignados.length)
     });
   }
   // Los que no están en la lista, con el nombre tal como se escribió.
@@ -1010,9 +1016,9 @@ export interface ResumenEquipo {
  * es qué hay, y lo que falta va en un solo número.
  */
 export function resumenEquipo(
-  turnos: Turno[], puestos: Puesto[], fecha: Fecha, personas: number
+  turnos: Turno[], puestos: Puesto[], fecha: Fecha, personas: number, hoyChile?: Fecha
 ): ResumenEquipo {
-  const plan = planDelDia(turnos, puestos, fecha, personas);
+  const plan = planDelDia(turnos, puestos, fecha, personas, hoyChile);
   return {
     total: turnos.filter((t) => t.fecha === fecha).length,
     porPuesto: plan

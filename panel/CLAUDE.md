@@ -3223,6 +3223,23 @@ proponer la libreta (ver la etapa 1, más abajo).
 - **Queda para la etapa 3**: el refresco solo y el link personal de
   trabajadores y colaboradores.
 
+## Un día que ya pasó no avisa que falta gente (2026-12-08)
+
+Lo pidió el cliente con una foto de Turnos (*vie 4*, *sáb 5* y *dom 6* de
+diciembre con *faltan 2*, *faltan 4*): *"en días ya pasados ya no debería
+avisar que faltan 2"*. Ese día ya no se puede reforzar: el aviso solo ensucia.
+
+- **`planDelDia()` y `resumenEquipo()` reciben `hoyChile`** (opcional): un día
+  anterior queda con `faltan: 0` en cada puesto. Hoy sí avisa. Sin `hoyChile`
+  —las pruebas y el servidor— cuentan como antes.
+- **Es el mismo aviso en cinco lugares, y se fue de todos** (la regla de
+  llevar lo pedido a todas las vistas del mismo patrón): la pastilla *faltan N*
+  de Turnos, el botón *Equipo n/m* en ámbar del calendario de Reservas, la
+  banda de la semana (*Falta equipo el …*), *Faltan N: …* en el bloque Equipo
+  de la página del día, y *Falta N* en cada puesto de la ventana del equipo
+  del día. Lo asignado se sigue viendo igual.
+- Ninguna lectura, permiso ni columna. **Ayuda**: el `?` de Turnos.
+
 ## Turnos y Extras: los datos de la celda, parejos, y el mes en su banda (2026-12-02)
 
 Lo pidió el cliente con una foto de Turnos: *"está muy desequilibrado la

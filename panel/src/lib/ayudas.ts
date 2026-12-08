@@ -191,7 +191,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'y la de al lado cuánto cuestan sus sueldos, sin la propina: la '
       + 'jornada, las horas extra y los ajustes. Cuenta a quien todavía no se '
       + 'marcó y deja afuera a quien no vino, igual que la tarjeta del día en '
-      + 'Reservas. La ventana del día lo dice arriba.'
+      + 'Reservas. La ventana del día lo dice arriba.',
+      'Faltan N avisa que, según la regla de cada puesto, falta gente ese día. '
+      + 'Desde el día siguiente ya no avisa: ese día no se puede reforzar.'
     ],
     pasos: [
       'Apreta cualquier día del mes para abrir su ventana.',
