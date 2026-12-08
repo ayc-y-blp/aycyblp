@@ -25,7 +25,12 @@ import type { ReactNode } from 'react';
 
 const ELEGIDO = '!border-oro bg-oro/15 font-semibold text-oro';
 
-export type ModoPeriodo = { clave: string; rotulo: string };
+/**
+ * `corto`: la palabra que va **bajo 380px** (2026-12-08, lo eligió el cliente:
+ * a 360px *Personalizado* y *Lo que viene* sacaban la fila del marco y la
+ * página se deslizaba de lado). La letra sigue en 16px; cambia la palabra.
+ */
+export type ModoPeriodo = { clave: string; rotulo: string; corto?: string };
 /** Por qué fecha: el ícono, la palabra larga del computador y la corta del celular. */
 export type FechaPeriodo = { clave: string; icono: string; largo: string; corto: string };
 
@@ -47,7 +52,10 @@ export default function ElegirPeriodo({ modos, modo, onModo, titulo, onMover, en
       <div className="flex w-full gap-1 lg:w-auto" role="group" aria-label="Periodo">
         {modos.map((m) => (
           <button key={m.clave} type="button" aria-pressed={modo === m.clave} onClick={() => onModo(m.clave)}
-            className={`boton min-h-[40px] flex-1 lg:flex-none ${modo === m.clave ? ELEGIDO : 'bg-panel'}`}>{m.rotulo}</button>
+            aria-label={m.corto ? m.rotulo : undefined}
+            className={`boton min-h-[40px] flex-1 lg:flex-none ${modo === m.clave ? ELEGIDO : 'bg-panel'}`}>
+            {m.corto ? <><span className="max-[379px]:hidden">{m.rotulo}</span><span className="min-[380px]:hidden">{m.corto}</span></> : m.rotulo}
+          </button>
         ))}
       </div>
       {enLugarDeFlechas ?? (titulo && onMover && (

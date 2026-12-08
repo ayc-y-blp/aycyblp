@@ -337,7 +337,7 @@ export default function Estadisticas() {
       {cabecera(
         <ElegirPeriodo
           modos={[{ clave: 'mes', rotulo: 'Mes' }, { clave: 'semana', rotulo: 'Semana' },
-            { clave: 'dia', rotulo: 'Día' }, { clave: 'personalizado', rotulo: 'Personalizado' }]}
+            { clave: 'dia', rotulo: 'Día' }, { clave: 'personalizado', rotulo: 'Personalizado', corto: 'Fechas' }]}
           modo={modo} onModo={(m) => elegirModo(m as Modo)}
           titulo={modo === 'personalizado' ? undefined : titulo}
           onMover={(n) => setRango(moverRango(modo, rango, n))}
