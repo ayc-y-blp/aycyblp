@@ -116,7 +116,7 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
               {v.pagado > 0 && <> · pagado {v.pagos.map((p) => `${p.medio} ${pesos(p.monto)}`).join(', ')}</>}
               {v.falta > 0 && v.pagado > 0 && <> · falta {pesos(v.falta)}</>}
               {v.propina > 0 && <> · propina {pesos(v.propina)}</>}
-              {v.descuentos.length > 0 && <span data-descuento-fudo className="font-semibold text-ambar-texto"> · 🏷 descuento en Fudo {textoDescuentos(v.descuentos)}</span>}
+              {v.descuentos.length > 0 && <span data-descuento-fudo className="font-semibold text-ambar-texto"> · 🏷{'\u00a0'}descuento en Fudo {textoDescuentos(v.descuentos)}</span>}
               {v.garzon && <span className="text-hueso/80"> · atiende {v.garzon}</span>}
               {v.cargados > 0 && <span className="text-verde-texto"> · ✓ cargada desde el panel</span>}
             </span>
