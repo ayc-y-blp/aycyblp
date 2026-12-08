@@ -1404,6 +1404,13 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   la pieza compartida (`IconoPago`). El importador entiende *Sin pagar* y *Por
   pagar*. Ninguna columna, permiso ni lectura. PR #477. Ver `panel/CLAUDE.md`,
   "Lo confirmado y lo por confirmar: el pago de las reservas".
+- **Corregir un día cerrado: la mesa también cuenta como cambio** (08-12-2026,
+  lo marcó el cliente con una foto: elegía la mesa en la corrección de una
+  reserva y *Guardar corrección* no se podía apretar). La lista de cambios no
+  miraba la mesa, la empresa, los precios con ✎, el show a la carta ni el
+  descuento; ahora sí (`cambiosDeLaReserva()`, con pruebas). Ninguna columna,
+  permiso ni lectura. PR #479. Ver `panel/CLAUDE.md`, "Editar o borrar una
+  reserva de un día cerrado".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
