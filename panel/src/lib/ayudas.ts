@@ -256,7 +256,10 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'ajustes; los de un puesto, con las fichas que lo tienen de habitual.',
       'Si un nombre se corrigió directo en la planilla, arriba sale "Hay '
       + 'turnos con un nombre que no está en la lista": con Es… (o Pasar a… '
-      + 'para un puesto) le dices a quién corresponde.'
+      + 'para un puesto) le dices a quién corresponde.',
+      'Si la misma persona quedó en dos fichas, abre la que sobra y aprieta '
+      + '⇄ Unir con…: eliges la buena, sus turnos, ajustes, pagos y boletas '
+      + 'pasan a esa y la ficha que sobra se borra. La buena queda como está.'
     ],
     ojo: 'A quien ya trabajó alguna vez se le desactiva, no se le quita: sus '
        + 'turnos son el registro de quién trabajó qué día.'
@@ -319,7 +322,10 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'mire el encargado de operaciones, pagos o la gerencia.',
       'Cambiarle el nombre a un colaborador se confirma, y sus días, pagos y '
       + 'boletas van con él. Si un nombre se corrigió en la planilla y quedó '
-      + 'suelto, Es… le dice a quién corresponde.'
+      + 'suelto, Es… le dice a quién corresponde.',
+      'Si el mismo colaborador quedó en dos fichas, abre la que sobra y '
+      + 'aprieta ⇄ Unir con…: sus días, pagos y boletas pasan a la buena y la '
+      + 'que sobra se borra.'
     ],
     ojo: 'Una actividad sin confirmar no suma: agendar no es pagar.'
   },

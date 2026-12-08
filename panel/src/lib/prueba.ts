@@ -9737,5 +9737,32 @@ console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)
     'calendario: una semana es una sola fila de siete');
 }
 
+{
+  // **Unir dos fichas** (2026-12-08): *Cristipher Acevedo* y *Christopher
+  // Acevedo*, la misma persona anotada dos veces.
+  console.log('\nUnir dos fichas (2026-12-08)\n');
+  const RN = await import('./renombrar.ts');
+  const lista = ['Christopher Acevedo', 'Cristipher Acevedo', 'Ana Pérez'];
+  const u = RN.fichasAUnir(lista, 'cristipher acevedo', 'CHRISTOPHER ACEVEDO');
+  ok(!('error' in u) && u.de === 'Cristipher Acevedo' && u.a === 'Christopher Acevedo',
+    'unir: los dos nombres como están escritos en la lista, sin importar mayúsculas');
+  ok('error' in RN.fichasAUnir(lista, 'Cristipher Acevedo', 'cristipher acevedo'),
+    'unir: una ficha no se une consigo misma');
+  ok('error' in RN.fichasAUnir(lista, 'Juan Soto', 'Ana Pérez') && 'error' in RN.fichasAUnir(lista, 'Ana Pérez', 'Juan Soto'),
+    'unir: las dos tienen que estar en la lista');
+  ok('error' in RN.fichasAUnir(lista, '', 'Ana Pérez'), 'unir: sin nombre, no');
+  // Lo que se pasa es el mismo arrastre de un cambio de nombre.
+  const turnos = [['Fecha', 'Trabajador', 'Puesto'], ['2026-12-05', 'Christopher Acevedo', 'Parrillero'],
+    ['2026-12-06', 'Cristipher Acevedo', 'Asistente parrillero'], ['2026-12-06', 'Ana Pérez', 'Garzón']];
+  const celdas = RN.cambiosDeRenombre({ Turnos: turnos }, 'trabajador', [{ de: 'Cristipher Acevedo', a: 'Christopher Acevedo' }]);
+  ok(celdas.length === 1 && celdas[0].fila === 3 && celdas[0].valor === 'Christopher Acevedo'
+     && RN.fraseDeCambios(RN.cuentaDeCambios(celdas)) === '1 turno',
+    'unir: el turno de la ficha que sobra pasa a la que queda');
+  const dosVeces = [...turnos, ['2026-12-05', 'Cristipher Acevedo', 'Garzón']];
+  const c2 = RN.cambiosDeRenombre({ Turnos: dosVeces }, 'trabajador', [{ de: 'Cristipher Acevedo', a: 'Christopher Acevedo' }]);
+  ok(RN.repetidosDespues(dosVeces, 'Fecha', 'Trabajador', c2).join() === '2026-12-05',
+    'unir: avisa del día en que queda dos veces');
+}
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

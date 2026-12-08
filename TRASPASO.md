@@ -1455,6 +1455,13 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   `Vista calendario` (se crea sola). Apretar el interruptor cuesta una lectura
   de `Usuarios`; abrir las pantallas, ninguna. PR #484. Ver
   `panel/CLAUDE.md`, "La vista Calendario".
+- ***⇄ Unir con…*, la misma persona en dos fichas** (08-12-2026, lo pidió el
+  cliente con *Cristipher Acevedo* y *Christopher Acevedo*): en la ficha
+  abierta de Equipo o de Extras, se elige la buena; los turnos, ajustes, pagos
+  y boletas (o los días de un colaborador) pasan a esa y la que sobra se borra.
+  Ningún permiso ni columna. PR #485. **Falta que el cliente lo use en
+  producción** con Cristipher → Christopher. Ver `panel/CLAUDE.md`, "*⇄ Unir
+  con…*".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

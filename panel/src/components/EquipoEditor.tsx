@@ -32,6 +32,7 @@ import { aEntero, esContratado, MODALIDAD, porNombre,
          type Puesto, type Trabajador } from '@/lib/equipo';
 import { normalizar } from '@/lib/columnas';
 import DatosBancarios from './DatosBancarios';
+import UnirFicha from './UnirFicha';
 import { usarSoloMira, AvisoSoloMira } from './SesionCliente';
 import { bancoVacio, sePuedeTransferir, type Banco } from '@/lib/banco';
 import Dialogo from './Dialogo';
@@ -388,6 +389,14 @@ export default function EquipoEditor() {
           </span>
         )}
         <AvisoGuardado estado={estado} error={falla} onReintentar={() => fichas.reintentar(t.nombre)} />
+        {/* **⇄ Unir con…** (2026-12-08): la misma persona en dos fichas. */}
+        {!soloMira && t.nombre.trim() && !cambiaNombre && (
+          <UnirFicha tipo="trabajador" de={t.nombre} veces={turnosDe.get(normalizar(t.nombre)) ?? 0}
+            onListo={() => { setAbierta(null); void cargar(); }}
+            opciones={[...gente].filter((x) => x.nombre.trim() && normalizar(x.nombre) !== normalizar(t.nombre)).sort(porNombre)
+              .map((x) => ({ id: x.nombre, nombre: x.nombre,
+                detalle: [x.puesto, x.activo ? '' : 'desactivado'].filter(Boolean).join(' · ') }))} />
+        )}
       </>
     );
   };

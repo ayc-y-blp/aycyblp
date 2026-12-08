@@ -490,6 +490,20 @@ export const ESCENAS = {
     await ventana().getByLabel('Buscar trabajador').fill('Matías');
     await clic(ventana().getByRole('button', { name: /Matías Pérez/ }));
   },
+  // **⇄ Unir con…** (2026-12-08, `UnirFicha`): la misma persona en dos fichas,
+  // con la otra elegida. La escena no une.
+  'v-unir-ficha': async () => {
+    await ir('/equipo'); await clic(boton(/Antonia Reyes/));
+    await clic(p.locator('[data-unir-ficha]:visible'));
+    await ventana().getByLabel('Buscar trabajador').fill('Diego');
+    await clic(ventana().getByRole('button', { name: /Diego Morales/ }));
+  },
+  'v-unir-colaborador': async () => {
+    await ir('/extras'); await clic(boton(/Paz Ortiz/));
+    await clic(p.locator('[data-unir-ficha]:visible'));
+    await ventana().getByLabel('Buscar colaborador').fill('Carlos');
+    await clic(ventana().getByRole('button', { name: /Carlos Paredes/ }));
+  },
   // Cotizaciones.
   'v-cotizar-1-cliente': async () => { await ir('/presupuestos'); await clic(boton('+ Cotizar', true)); },
   'v-cotizar-1-cliente-nuevo': async () => {
