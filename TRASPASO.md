@@ -1524,7 +1524,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *"mover el… sin marcar a la izquierda, bajo el nombre, bien alineada"*;
   eligió con maquetas): en el computador, *⚠ sin marcar* parte donde parte el
   nombre y *○ por confirmar* termina bajo el borde del Total, a 8px de las
-  cajas. El celular no cambia. La tarjeta de Luis con los ajustes abiertos
+  cajas. **Y el Total nunca baja a una tercera fila** (*"ajústalo para que el
+  total no quede en tercera fila nunca"*): en ventanas de 1024 a unos 1090px,
+  *sin pagar* / *falta $…* baja a esa segunda línea bajo 🏦, y 🏦 y los 📋 van
+  sin palabra ni ícono (container query `fila-informe`). El celular y desde
+  1100px no cambian. La tarjeta de Luis con los ajustes abiertos
   pasa de 788 a 796px en `NO_CABEN`. Ninguna lectura, permiso ni columna. PR
   #493. Ver `panel/CLAUDE.md`, "El Informe: el rojo bajo el nombre y el ámbar
   bajo el Total".

@@ -2082,7 +2082,9 @@ filas"*.
 - **Entre 1024 y 1199px *🏦 Datos bancarios* dice *🏦 Datos*** (el `title`
   dice entero qué copia), para que las dos filas quepan también en el notebook
   del cliente con el zoom al 110% (1147px). **Desde unos 1100px son dos
-  filas**; entre 1024 y 1100 el *Total* baja a su renglón, a la derecha.
+  filas**; entre 1024 y 1100 el *Total* bajaba a su renglón, a la derecha
+  (desde la tarde del mismo día ya no: ver "El Informe: el rojo bajo el nombre
+  y el ámbar bajo el Total").
 - **Bajo 1024px la tarjeta va como en el celular** (antes, la de computador
   partía en 768): ahí la letra sube dos puntos y los montos no cabían en sus
   columnas. Nombre y total arriba, los avisos, y los botones de copiar a todo el
@@ -2144,8 +2146,27 @@ se le preguntó cuál, con una maqueta de cada uno, y eligió **el rojo**.
   - Los dos van a 8px de las cajas.
 - **Calzan sin cuentas**: el rojo va al principio de la línea y el ámbar al
   final (`pr-4`, el mismo margen del Total). Así calzan también en las filas
-  sin botones (*—*), cuando falta el otro aviso y cuando el Total baja a su
-  propia fila (dos columnas, entre 1024 y unos 1090px; ya pasaba antes).
+  sin botones (*—*) y cuando falta el otro aviso.
+- **El Total nunca baja a una tercera fila** (el mismo día, lo pidió el
+  cliente: *"ajústalo para que el total no quede en tercera fila nunca"*; de
+  dos maquetas eligió la A, *"pero falta 49000 y sin pagar podría pasar a
+  segunda fila también"*). Con dos columnas (Sueldo y Propina), la línea
+  necesita 65.75rem —el nombre, 10rem; el estado, *🏦 Datos* y los dos botones,
+  42.25rem; el Total, 13.5rem—, y en ventanas de 1024 a unos 1090px no los
+  tiene: el Total bajaba bajo la Propina. **Ahí, y solo ahí**:
+  - el estado (*sin pagar*, *falta $…*, *✓ pagado*) baja a la segunda línea,
+    partiendo donde parte *🏦*;
+  - *🏦* va sin la palabra (su `title` dice qué copia), y Sueldo, Propina y
+    Total van sin el 📋, de 11rem. Alcanza para *$12.345.678*.
+  - Por eso, en ese ancho, toda fila con botones tiene segunda línea: la que
+    no tiene avisos lleva solo el estado (`data-solo-estado`, escondida en los
+    demás anchos).
+  La fila lo decide por **su propio ancho**: un container query con nombre,
+  `fila-informe`, en `globals.css` (`.copiar-informe`, `.total-informe`,
+  `.avisos-informe`, con `data-cols="2"`). Así no depende de la barra de
+  desplazamiento de cada computador. Una lista de una columna (Extras) cabe
+  siempre y no cambia. Se le mostraron dos maquetas a 1024px: la A, y una B que
+  dejaba los 📋 pero angostaba el nombre (se doblaba en 2 a 4 renglones).
 - **El celular no cambia**: los avisos siguen bajo el nombre, antes de los
   botones, con el ámbar primero. Las capturas de 393px antes y después son
   iguales, pixel por pixel, en Equipo y Extras.
@@ -2154,8 +2175,12 @@ se le preguntó cuál, con una maqueta de cada uno, y eligió **el rojo**.
   `revisarColumnas()` falla si uno se corre entre las filas de la misma lista.
 - **Medido** de 393 a 1440px (y 1147 y 1010, el notebook del cliente con zoom
   110 y 125%): el rojo parte en el mismo pixel que el nombre y el ámbar termina
-  en el mismo que el Total, en Equipo y en Extras; ninguno pisa una caja ni al
-  otro, quedan a 8px o más de las cajas, y ninguna página se desliza de lado.
+  en el mismo que el Total, en Equipo y en Extras; el estado bajado parte en el
+  mismo que *🏦*; el Total nunca baja de fila, tampoco con *$12.345.678* en
+  cada botón; ninguno pisa una caja ni al otro, quedan a 8px o más de las
+  cajas, y ninguna página se desliza de lado. **Desde 1100px y en el celular,
+  las capturas son iguales pixel por pixel** a las de antes de este último
+  ajuste.
 - **La tarjeta abierta de Luis, en el ejemplo, pasó de 788 a 796px**
   (`ficha-informe-ajustes`, ya anotada en `NO_CABEN` porque no cabía en
   1280×650): la segunda línea dejó de subir 4px sobre las cajas. Lo pidió el
