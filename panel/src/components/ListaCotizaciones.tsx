@@ -29,6 +29,7 @@ import Tarjeta from './TarjetaNumero';
 import GrupoTarjetas, { GrupoComision } from './GrupoTarjetas';
 import BotonPorVendedor, { FiltroConBuscador } from './BotonPorVendedor';
 import { enPesos } from '@/lib/ocupacion';
+import { puede, type Rol } from '@/lib/auth';
 import { mesEnPalabras, rangoEnPalabras, semanaDe, sumarDias } from '@/lib/fechas';
 import type { Presupuesto } from '@/lib/presupuestos';
 import { agendaDe, cuentasDeHoy, type ItemAgenda } from '@/lib/agenda';
@@ -84,7 +85,12 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
   onVendedor: (v: string) => void;
 }) {
   const equipo = veElEquipo(rol);
-  const [filtro, setFiltro] = useState<FiltroLista>('enCarrera');
+  // **Pagos hacia arriba abren en *Todas*** (2026-12-08, lo pidió el cliente:
+  // *"pestaña predeterminada para encargado de pagos para arriba debe ser
+  // Todas, y luego filtra por en carrera, ganadas, etc"*): pagos, la gerencia y
+  // el administrador miran el periodo entero; quien vende, lo que sigue vivo.
+  const filtroInicial: FiltroLista = puede(rol as Rol, 'pagar') ? 'todas' : 'enCarrera';
+  const [filtro, setFiltro] = useState<FiltroLista>(filtroInicial);
   const [busqueda, setBusqueda] = useState('');
   /**
    * `'viene'`: lo que viene; `''`: todo; `AAAA-MM`: un mes; `AAAA-MM-DD`: la
@@ -132,7 +138,7 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
   const nombreSocio = (id: string) => socios.find((s) => s.id === id)?.nombre ?? id;
   const esMes = periodo.length === 7;
   const titulo = !rango ? '' : esMes ? mesEnPalabras(periodo) : rangoEnPalabras([rango.desde, rango.hasta]);
-  const alternar = (f: FiltroLista) => setFiltro(filtro === f ? 'enCarrera' : f);
+  const alternar = (f: FiltroLista) => setFiltro(filtro === f ? filtroInicial : f);
   /** De quién es lo ganado mes a mes: lo que eligió en *De quién*, dicho en el título. */
   const deQuienGanado = [vendedor, socio && nombreSocio(socio)].filter(Boolean).join(' · ')
     || (!equipo || soloMias ? 'Tuyas' : 'Todo el equipo');
