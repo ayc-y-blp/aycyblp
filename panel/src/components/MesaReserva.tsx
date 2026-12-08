@@ -18,6 +18,7 @@
  *   varios—. ***✓ Pagó todo*** la deja pagada. Solo con el permiso `caja`.
  */
 import { useEffect, useState } from 'react';
+import { prontoEnFudo } from './fudoNombres';
 import AyudaCorta from './AyudaCorta';
 import PrecioMenu from './PrecioMenu';
 import ElegirMesas from './ElegirMesas';
@@ -377,6 +378,7 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
       const d = await res.json().catch(() => ({}));
       if (!res.ok || d.error) { avisar(d.error || 'No se pudo guardar.', 'atencion'); return; }
       avisar(aviso);
+      if (cambios.numeroMesa !== undefined) prontoEnFudo();
       setModo('');
       onGuardado();
     } catch (e) {

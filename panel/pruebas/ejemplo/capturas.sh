@@ -103,6 +103,7 @@ def cambiar(a, b):
 cambiar("const API = ", "import { pedirFudoFalso } from './fudo-falso.ts';\nconst API = ")
 cambiar("export function fudoEncendido(): boolean {\n", "export function fudoEncendido(): boolean {\n  return process.env.FUDO_EJEMPLO === '1';\n")
 cambiar("export function fudoEscribe(): boolean {\n", "export function fudoEscribe(): boolean {\n  return process.env.FUDO_EJEMPLO === '1';\n")
+cambiar("export function fudoNombra(): boolean {\n", "export function fudoNombra(): boolean {\n  return process.env.FUDO_EJEMPLO === '1';\n")
 cambiar("export async function pedirFudo(ruta: string, opciones: { method?: string; body?: unknown } = {}, otraVez = true): Promise<unknown> {\n",
         "export async function pedirFudo(ruta: string, opciones: { method?: string; body?: unknown } = {}, otraVez = true): Promise<unknown> {\n"
         "  if (otraVez) return pedirFudoFalso(ruta, opciones);\n")

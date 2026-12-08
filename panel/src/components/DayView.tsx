@@ -14,6 +14,7 @@ import { usarAlDia, BarraAlDia } from './AlDia';
 import AyudaCorta from './AyudaCorta';
 import { FichaTitulo, LISTA_TARJETAS, SignoAbrir, marcoGrupo, marcoTarjeta, TITULO_GRUPO } from './TarjetaLista';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { nombrarEnFudo, hayLlegadasConMesa } from './fudoNombres';
 import { CRM_APAGADO } from '@/lib/crm';
 import Ayuda from './Ayuda';
 import type { Reserva } from '@/lib/tipos';
@@ -436,6 +437,7 @@ export default function DayView(
       .then((d) => {
         if (d.error) return setError(d.error);
         setTodas(d.reservas);
+        nombrarEnFudo(fecha, hayLlegadasConMesa(d.reservas));
         if (d.firma) setFirma(d.firma);
         if (d.menus) setCatalogo(d.menus);
         setCupoDia(d.dia ?? null);

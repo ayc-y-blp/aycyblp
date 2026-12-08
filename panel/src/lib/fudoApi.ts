@@ -33,6 +33,17 @@ export function fudoEscribe(): boolean {
   return fudoEncendido() && process.env.VERCEL_ENV === 'production' && process.env.FUDO_CARGA === 'si';
 }
 
+/**
+ * **Poner el nombre de la reserva en la mesa de Fudo** (2026-12-08, etapa 2,
+ * `fudoNombres.ts`) tiene su propio interruptor, aparte de cargar los menús:
+ * producción y `FUDO_NOMBRES=si`. Sin él, el panel dice lo que pondría y no
+ * escribe. En Fudo pide *Ventas → Actualizar* y, para la ficha, *Clientes →
+ * Listar* y *Crear* en el rol de la llave.
+ */
+export function fudoNombra(): boolean {
+  return fudoEncendido() && process.env.VERCEL_ENV === 'production' && process.env.FUDO_NOMBRES === 'si';
+}
+
 const memoria: { token?: string; vence?: number } = {};
 
 async function token(): Promise<string> {
@@ -84,7 +95,7 @@ const INCLUIR = 'table.room,payments.paymentMethod,tips,items.product';
  * eso van aparte: se piden con lo de siempre y, si Fudo rechaza la llamada, se
  * prueba cada uno solo, una vez por instancia, y se sigue con los que sirven.
  */
-const EXTRAS = ['discounts', 'waiter'];
+const EXTRAS = ['discounts', 'waiter', 'customer'];
 const recuerdo: { extras?: string[] } = {};
 const esRechazo = (e: unknown) => /respondió (400|403)/.test(String(e));
 

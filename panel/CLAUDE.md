@@ -2488,6 +2488,57 @@ se corrige**.
   vuelven al reabrir. **El aviso de un día cerrado no se vio en pantalla** (el
   Fudo de mentira solo tiene ese viernes): lo cubren las pruebas de lógica.
 
+## Fudo, etapa 2: el nombre de la reserva en la mesa de Fudo (2026-12-08)
+
+Lo pidió el cliente: *"cuando asignamos mesas, quiero que en Fudo se guarde
+este nombre también en la mesa como cliente"*, y al ver la propuesta: *"sí,
+parte con la etapa 2 y cliente como ficha de fudo"*.
+
+- **Qué pasa**: cuando una reserva **llegó**, tiene su mesa y esa mesa está
+  **abierta en Fudo**, el panel le pone a la venta (`lib/fudoNombres.ts`, pura
+  y con pruebas):
+  - **el cliente, como ficha de Fudo**: la que ya existe con ese teléfono o ese
+    correo (`fichaDeFudo()`; por el nombre solo, únicamente si a la reserva o a
+    la ficha le faltan los dos), o una nueva con el nombre, el teléfono y el
+    correo de la reserva, marcada de origen *reserva*;
+  - **cuántas personas** son (lo que llegó), solo si la reserva tiene una sola
+    mesa;
+  - **una nota** para el garzón: *Reserva: Ana Soto · 12 pers. · Agrícola El
+    Peumo · descuento 10%* (`notaParaFudo()`; el descuento es el de su
+    cotización o el de la reserva).
+- **Una sola vez, y sin pisar a nadie** (`paraNombrar()`): una venta que ya
+  tiene cliente o nombre —del garzón, o del panel antes— no se toca; una nota
+  que escribió el garzón se queda; si dos reservas comparten la mesa, la
+  primera.
+- **Solo las que llegaron**: una mesa elegida de antemano puede estar ocupada
+  por otro grupo antes de que llegue la reserva.
+- **El panel no puede abrir la mesa** (la API de Fudo no deja crear ventas): el
+  nombre llega cuando el garzón ya la abrió.
+- **Lo hace solo** (no es plata ni toma cupo): la Recepción y la página del día
+  de hoy lo piden al cargar —a lo más cada dos minutos; la Recepción se
+  refresca sola cada minuto— y al tiro después de guardar una mesa o una
+  llegada (`components/fudoNombres.ts`). Avisa ***👤 En Fudo: Terraza · mesa 12
+  a nombre de …***, y *La venta en Fudo* dice *👤 a nombre de …*.
+- **`POST /api/fudo/nombres`** `{ fecha }`, solo hoy, con `asistencia` (la
+  anfitriona hacia arriba). Busca la ficha (`GET /customers` con el teléfono,
+  el correo y el nombre), la crea si no está (`POST /customers`) y cambia la
+  venta (`PATCH /sales/{id}`). **Si la llave no deja ver o crear clientes, la
+  venta queda con el nombre escrito** (`customerName`), sin ficha; si no deja
+  cambiar la venta, la pantalla lo dice una vez. Queda en la bitácora (*Puso el
+  nombre de la reserva en Fudo*).
+- **Su propio interruptor** (`fudoNombra()`): producción y **`FUDO_NOMBRES=si`**,
+  aparte de `FUDO_CARGA`. Sin él —y en una versión de prueba—, el panel avisa
+  lo que pondría (*Versión de prueba: en Fudo quedaría…*) y no escribe.
+- **Lo que pide en Fudo**, en el rol *Integraciones*: *Ventas → Actualizar* y,
+  para la ficha, *Clientes → Listar* y *Crear*. **Qué casilla gobierna cada
+  llamada es lectura de los nombres**: se comprueba con una mesa de prueba.
+- **Lecturas de Google**: una tanda (Reservas y Presupuestos) por llamada, y
+  **ninguna** si Fudo no está conectado, no es hoy o no hay una mesa abierta sin
+  nombre. **Permisos y columnas**: nada nuevo.
+- **Ayuda**: `fudoMesa` y `numeroMesa`. **El Fudo de ejemplo** sabe de clientes
+  y de cambiar una venta.
+- **Queda la etapa 3**: cargar los menús y aplicar el descuento.
+
 ## Fudo, etapa 1: los descuentos y el garzón, leídos (2026-12-08)
 
 Lo pidió el cliente: *"quiero integrarme más con Fudo… si se dio en Fudo un

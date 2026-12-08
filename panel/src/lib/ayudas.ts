@@ -1062,6 +1062,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'El panel busca en Fudo la venta de la mesa que dice la reserva, ese día: el total, lo pagado por cada medio y la propina.',
       'Si en Fudo se le dio un descuento a la mesa, sale en ámbar con su porcentaje o su monto. También dice quién atiende la mesa, si Fudo lo informa.',
       'Si la reserva tiene varias mesas, suma las ventas de todas y debajo dice cuánto lleva cada una. Una mesa sin venta se nombra.',
+      'Cuando la reserva llegó y su mesa está abierta en Fudo, el panel le pone a esa mesa el cliente de la reserva (su ficha de Fudo, o una nueva), cuántas personas son y una nota para el garzón. Lo hace solo, una vez, y no cambia una mesa que ya tiene nombre. El panel no puede abrir la mesa: el nombre llega cuando el garzón ya la abrió.',
       'La anfitriona elige las mesas y ve la venta. Pasarla al panel —usar su total como valor final, o cargar la reserva— es de la encargada de turno hacia arriba.',
       '«✓ Usar lo de Fudo» aparece cuando la mesa está cerrada y pagada en Fudo: en un toque deja el valor final con el total de Fudo y la mesa cobrada con los medios que Fudo dice. El efectivo entra a la caja chica y pagos lo revisa. Si hubo una transferencia o los medios no suman lo que falta, guarda el valor final y deja el cobro lleno para completarlo.',
       'La propina de Fudo no entra en el valor final ni en el cobro: va a la propina del día, y en el cobro se dice aparte.',
@@ -2008,7 +2009,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'En qué mesa se sentó. Con Fudo conectado, «🍽 Elegir mesa» abre las mesas del local y se marca la suya; sin Fudo, se escribe el número. El botón está en cada tarjeta de la Recepción y en la línea de cada reserva de la página del día, sin abrirla, y es lo primero al apretar Llegó.',
       'Un grupo grande puede tener varias mesas: se marcan todas (11 y 12), o se escriben separadas por coma. Una mesa que ya tiene otra reserva ese día sale con su nombre, y se puede elegir igual si la comparten.',
-      'La anota quien recibe —la anfitriona o el encargado de turno—, de hoy en adelante y también antes de la hora de apertura: así se preparan las mesas antes de que llegue la gente.'
+      'La anota quien recibe —la anfitriona o el encargado de turno—, de hoy en adelante y también antes de la hora de apertura: así se preparan las mesas antes de que llegue la gente.',
+      'Con Fudo conectado, cuando la reserva llegó y el garzón ya abrió esa mesa en Fudo, la mesa queda allá a nombre de la reserva: el panel lo hace solo y avisa «👤 En Fudo: … a nombre de …».'
     ]
   },
   sueldoContrato: {
