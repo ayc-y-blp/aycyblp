@@ -1420,6 +1420,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   descuento; ahora sí (`cambiosDeLaReserva()`, con pruebas). Ninguna columna,
   permiso ni lectura. PR #479. Ver `panel/CLAUDE.md`, "Editar o borrar una
   reserva de un día cerrado".
+- **Un día que ya pasó no avisa que falta gente** (08-12-2026, lo pidió el
+  cliente con una foto de Turnos): *faltan N* se fue de los días anteriores a
+  hoy en Turnos, el calendario de Reservas, la banda de la semana, la página
+  del día y la ventana del equipo. Ningún permiso, columna ni lectura. PR #482.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
