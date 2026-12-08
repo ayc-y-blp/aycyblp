@@ -1481,7 +1481,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   menús y aplicar el descuento: pide *Crear adiciones*, *Modificar precio al
   adicionar*, el permiso de descuentos y un tipo de descuento creado en Fudo).
   **Por mirar con una venta de verdad**: si el total de Fudo ya trae el
-  descuento restado y si la llave deja ver al garzón. PR #NUM. Ver
+  descuento restado y si la llave deja ver al garzón. PR #488. Ver
   `panel/CLAUDE.md`, "Fudo, etapa 1".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
