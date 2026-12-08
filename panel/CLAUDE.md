@@ -6824,6 +6824,11 @@ maqueta y eligió esa.
 - **El panel de ejemplo trae ajustes** (Luis Contreras, el 1 y el 7 de
   noviembre): antes no tenía ninguno y el botón no se medía. Escena nueva en
   `npm run ventanas`: `ficha-informe-ajustes`, con la lista abierta.
+- **Con la lista abierta, la tarjeta de Luis no cabe en 1280×650: mide
+  788px**, anotada en `NO_CABEN`. La lista suma unos 95px mientras está
+  abierta; el resto es lo que trae Luis en el ejemplo (cinco días sin marcar,
+  cada uno con su botón, y la boleta). Plegada, vuelve a lo de antes; la
+  tarjeta de otra persona (`ficha-persona-del-informe`) sigue en 638px.
 - Ninguna lectura, permiso ni columna. La ayuda del Informe lo dice, y se
   rehicieron sus fotos.
 

@@ -60,6 +60,12 @@ export const NO_CABEN = {
   // del formulario aparece recién al poner un monto. Cada pago es su renglón y
   // sus botones de 36px: sin bajarlos, no cabe.
   'ficha-reserva-pagos': 707,
+  // **Los ajustes uno por uno** (2026-12-08, lo pidió el cliente): la tarjeta
+  // de Luis en el Informe con la lista de *Ajustes* abierta. La lista suma unos
+  // 95px mientras está abierta (cuatro ajustes); el resto es de lo que trae Luis
+  // en el ejemplo —cinco días sin marcar, cada uno con su botón, y la boleta—.
+  // Se pliega con su botón: plegada, la tarjeta vuelve a lo de antes.
+  'ficha-informe-ajustes': 788,
   // **El cotizador en su marco** (2026-11-25, lo pidió el cliente: *"en un marco
   // y en un campo bien visible, que aquí estoy dentro de un configurador"*), y el
   // link en su propia fila: 629 → 677px. Sin juntar el link con otra cosa —lo que
