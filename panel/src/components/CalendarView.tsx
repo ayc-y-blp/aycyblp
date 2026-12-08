@@ -18,7 +18,11 @@ import BandaSeccion, { TONO as TONO_SECCION, CABEZA_SEMANA, FECHA_SEMANA } from 
 import type { FechaHabil, Ocupacion, Reserva } from '@/lib/tipos';
 import ReservaForm from './ReservaForm';
 import DiaEditor from './DiaEditor';
-import TarjetaDia from './TarjetaDia';
+import TarjetaDia, { BarraDia, COLOR_TARJETA, sinConfigurar } from './TarjetaDia';
+import CalendarioMes, { BotonVistaCalendario, type CeldaDia } from './CalendarioMes';
+import { partesDelDia } from './PuntoDia';
+import { PastillaCotizado, PastillaSinMandar } from './Pastilla';
+import { semanasDelMes, semanaEnFila } from '@/lib/vistaCalendario';
 import FiltroOrigen from './FiltroOrigen';
 import MarcoVer from './MarcoVer';
 import DiaCompacto from './DiaCompacto';
@@ -91,8 +95,10 @@ function periodoDeLaDireccion(): Periodo {
 }
 const direccionDe = (p: Periodo) => (p.modo === 'viene' ? '/reservas' : `/reservas?ver=${p.modo}&en=${p.en}`);
 
-export default function CalendarView({ rol, usuario = '', gerencia = false }: {
+export default function CalendarView({ rol, usuario = '', gerencia = false, calendario = false }: {
   rol: string; usuario?: string; gerencia?: boolean;
+  /** Si la cuenta eligió la vista *Calendario* (2026-12-08): viene de la sesión. */
+  calendario?: boolean;
 }) {
   /**
    * Lo que esta cuenta puede hacer, sacado de la **misma** tabla de permisos
@@ -119,7 +125,18 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
   const [verCotizado, setVerCotizado] = useState('');
   // El periodo que se ve, y el último pedido: con dos flechas seguidas, solo
   // vale la respuesta del último.
-  const [periodo, setPeriodo] = useState<Periodo>(periodoDeLaDireccion);
+  /**
+   * **☰ Días con algo · 📅 Calendario** (2026-12-08, lo pidió el cliente; ver
+   * `CalendarioMes`). En *Calendario* el periodo es un mes o una semana: *Lo
+   * que viene* no es un calendario, así que se abre en el mes en curso.
+   */
+  const [vistaCal, setVistaCal] = useState(calendario);
+  /** El día abierto en el calendario: su tarjeta va bajo su semana. */
+  const [diaCal, setDiaCal] = useState<string | null>(null);
+  const [periodo, setPeriodo] = useState<Periodo>(() => {
+    const p = periodoDeLaDireccion();
+    return calendario && p.modo === 'viene' ? { modo: 'mes', en: mesDe(hoy()) } : p;
+  });
   const periodoActual = useRef(periodo);
   const ultimoPedido = useRef(0);
   const [moviendo, setMoviendo] = useState(false);
@@ -197,6 +214,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
   useEffect(() => alVolverA('/reservas', (fecha) => {
     setAbiertas((antes) => new Set(antes).add(semanaDe(fecha)));
     setDiasAbiertos((antes) => new Set(antes).add(fecha));
+    // En *Calendario*, la tarjeta del día bajo su semana.
+    setDiaCal(fecha);
   }), []);
   const alternarDia = (fecha: string) => setDiasAbiertos((antes) => {
     const otro = new Set(antes);
@@ -419,6 +438,14 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
   const elegirModo = (clave: string) => verPeriodo(cambiarModo(periodo, clave, hoy()));
   const moverPeriodo = (n: -1 | 1) => verPeriodo(mover(periodo, n));
   const tituloPeriodo = tituloDelPeriodo(periodo);
+  /** En *Calendario*, el periodo es Semana o Mes (lo eligió el cliente). */
+  const modosVistos = vistaCal ? MODOS_CALENDARIO.filter((m) => m.clave !== 'viene') : MODOS_CALENDARIO;
+  const cambiarVista = (v: boolean) => {
+    setVistaCal(v);
+    setDiaCal(null);
+    if (v && periodoActual.current.modo === 'viene') verPeriodo({ modo: 'mes', en: mesDe(hoy()) });
+  };
+  const enCalendario = vistaCal && periodo.modo !== 'viene';
   const alDia = usarAlDia(firma, () => cargar(true));
   // La marca dorada dura un minuto.
   useEffect(() => {
@@ -522,6 +549,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
     }
     return grupos;
   }, [diasVisibles]);
+  /** Los días que se ven, por fecha: las celdas de la vista *Calendario*. */
+  const porFecha = useMemo(() => new Map(diasVisibles.map((d) => [d.fecha, d])), [diasVisibles]);
 
   /** De dónde viene una reserva: de una cotización, de Shopify o a mano. */
   const dondeViene = (r: Reserva) => origenDeReserva(r, !!deCotizacion[r.id]);
@@ -558,6 +587,71 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
   /** Abrir la lista del día: solo si le queda algo con el filtro puesto. */
   const abreCotizado = (fecha: string) => (cotizadoVisto[fecha]?.length && !(deDonde && deDonde !== 'cotizacion')
     ? () => setVerCotizado((v) => (v === fecha ? '' : fecha)) : undefined);
+
+  /**
+   * **La celda de un día en la vista *Calendario*** (2026-12-08): lo justo para
+   * leer el mes de un vistazo —el estado, la barra, cuánta gente y lo
+   * cotizado— con las mismas piezas de la tarjeta (`BarraDia`,
+   * `PastillaCotizado`, `PastillaSinMandar`). Lo demás, al abrirlo.
+   */
+  const celdaDe = (f: string): CeldaDia | null => {
+    const d0 = porFecha.get(f);
+    if (!d0) return null;
+    const v = verDia(d0);
+    const partes = partesDelDia(v, !!v.preparacion);
+    const conCupo = !sinConfigurar(v) && v.capacidad > 0;
+    const sm = sinMandarDe(f);
+    const cotizadoAca = v.presupuestos > 0 || v.presupuestadas > 0;
+    return {
+      clase: COLOR_TARJETA(v),
+      titulo: partes?.texto,
+      esquina: partes?.punto,
+      cambio: marcas.delta[f],
+      grande: (
+        <>
+          {conCupo && <BarraDia d={v} className="!h-2" />}
+          {conCupo || v.tomadas > 0 ? (
+            <span className="text-[15px] font-bold tabular-nums leading-tight">
+              <span className={conCupo && v.quedan <= 0 ? 'text-rojo-texto' : ''}>{v.tomadas}</span>
+              {conCupo && <span className="text-hueso/50">/{v.capacidad}</span>}
+              <span className="ml-1 text-[13px] font-normal text-hueso/65">pers.</span>
+            </span>
+          ) : partes && <span className={`text-[13px] font-semibold ${partes.clase}`}>{partes.texto}</span>}
+          {(cotizadoAca || sm) && (
+            <span className="flex flex-wrap gap-1">
+              <PastillaCotizado cotizaciones={v.presupuestos} posibles={v.presupuestadas} corta />
+              {sm && <>
+                <PastillaSinMandar que="borrador" n={sm.borradores} tuyas={sm.tuyas} />
+                <PastillaSinMandar que="candidato" n={sm.candidatos} tuyas={sm.tuyas} />
+              </>}
+            </span>
+          )}
+        </>
+      ),
+      chica: (
+        <>
+          {(conCupo || v.tomadas > 0) && <span className="text-[15px] font-semibold tabular-nums leading-none">{v.tomadas}</span>}
+          {(cotizadoAca || sm) && <span aria-label="Con algo cotizado" className="h-1.5 w-4 rounded-full bg-rosa-fuerte" />}
+        </>
+      )
+    };
+  };
+  /** La tarjeta de siempre, bajo su semana; tocar su fecha la pliega. */
+  const tarjetaCal = (f: string) => {
+    const d = porFecha.get(f);
+    if (!d) return null;
+    return (
+      <TarjetaDia d={verDia(d)} clima={pronostico.get(d.fecha)} de={deDonde}
+        delSocio={delSocio[d.fecha]} conEquipo={conEquipo} conDias={conDias}
+        resumen={equipo ? resumenEquipo(equipo.turnos, equipo.puestos, d.fecha, d.tomadas, hoy()) : null}
+        cotizadoAbierto={verCotizado === d.fecha}
+        onCotizado={abreCotizado(d.fecha)} sinMandar={sinMandarDe(d.fecha)}
+        onEditar={() => setEditando(d)}
+        onPlanificar={() => setPlanificando({ fecha: d.fecha, personas: d.tomadas,
+          preparacion: esPreparacion({ conEquipo: true, abierto: !d.bloqueada, personas: d.tomadas }) })}
+        onPlegar={() => setDiaCal(null)} />
+    );
+  };
 
   if (error) return <Aviso error={error} />;
   if (!dias) return <p className="text-hueso/50">Cargando…</p>;
@@ -680,6 +774,9 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             (2026-11-24): con el marco del periodo, en la fila de los filtros
             ya no cabía y bajaba solo a otra fila. */}
         <span className="hidden flex-1 lg:block" />
+        {/* **☰ Días con algo · 📅 Calendario** (2026-12-08): a la derecha, con
+            los que cambian de vista. En el celular va en el marco *Ver*. */}
+        <div className="hidden lg:block"><BotonVistaCalendario pantalla="reservas" calendario={vistaCal} onCambiar={cambiarVista} /></div>
         <div className="hidden lg:block"><BarraAlDia {...alDia} className="" /></div>
       </div>
         {/* **De dónde viene** (2026-11-24): los mismos botones de la página
@@ -692,7 +789,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
               semana o un mes, pasados o por venir, con ◀ ▶. En el celular, con
               los filtros en el marco *Ver* (`MarcoVer`). */}
           <MarcoVer className="w-full">
-            <ElegirPeriodo modos={MODOS_CALENDARIO} modo={periodo.modo} onModo={elegirModo}
+            <div className="lg:hidden"><BotonVistaCalendario pantalla="reservas" calendario={vistaCal} onCambiar={cambiarVista} /></div>
+            <ElegirPeriodo modos={modosVistos} modo={periodo.modo} onModo={elegirModo}
               titulo={tituloPeriodo} onMover={moverPeriodo} />
             <FiltroOrigen cuentas={porOrigen} elegido={deDonde} onElegir={setDeDonde} />
             {/* **De quién es lo cotizado** (2026-12-07): los mismos botones de
@@ -827,12 +925,26 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
         />
       )}
 
-      {semanas.length === 0 && (
+      {enCalendario && (
+        <div className={moviendo ? 'opacity-50 transition-opacity' : undefined} aria-busy={moviendo}>
+          <CalendarioMes semanas={periodo.modo === 'mes' ? semanasDelMes(periodo.en) : semanaEnFila(periodo.en)}
+            mes={periodo.modo === 'mes' ? periodo.en : undefined}
+            celda={celdaDe} tarjeta={tarjetaCal}
+            pie={(f) => verCotizado === f ? (
+              <CotizadoDelDia filas={cotizadoVisto[f] ?? []} puedeAbrir={abreCotizaciones}
+                titulo={`Cotizaciones del ${enPalabras(f)}`} onCerrar={() => setVerCotizado('')} />
+            ) : null}
+            abierto={diaCal} onAbrir={(f) => { setDiaCal(f); setVerCotizado(''); }}
+            celular={celular} tono="cielo" titulo={tituloPeriodo ?? ''} />
+        </div>
+      )}
+      {!enCalendario && semanas.length === 0 && (
         <p className="rounded-lg border border-hueso/15 bg-panel px-4 py-3 text-[15px] text-hueso/75">
           {periodo.modo === 'viene' ? 'No hay días abiertos por delante.'
             : `No hubo días abiertos ni reservas ${periodo.modo === 'semana' ? 'esa semana' : 'ese mes'}.`}
         </p>
       )}
+      {!enCalendario && (
       <div className={moviendo ? 'opacity-50 transition-opacity' : undefined} aria-busy={moviendo}>
       {semanas.map(({ semana, dias: deLaSemana }, i) => {
         const resumen = lineaDeSemana({
@@ -990,6 +1102,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
         );
       })}
       </div>
+      )}
     </>
   );
 }

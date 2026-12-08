@@ -64,6 +64,10 @@ import PuntoDia, { PuntoYPalabra } from './PuntoDia';
 import FechaDia, { MarcaAhora, MARCO_HOY } from './FechaDia';
 import BandaSeccion, { TONO, CABEZA_SEMANA, FECHA_SEMANA } from './BandaSeccion';
 import { BarraDia, COLOR_TARJETA } from './TarjetaDia';
+import CalendarioMes, { BotonVistaCalendario, type CeldaDia } from './CalendarioMes';
+import { semanasDelMes, semanaEnFila } from '@/lib/vistaCalendario';
+import { partesDelDia } from './PuntoDia';
+import { mesDe, hoy as fechaDeHoy } from '@/lib/fechas';
 
 import AvisoSobrecupo, { type SobrecupoCorto } from './AvisoSobrecupo';
 import Pendientes, { FilaPendiente } from './Pendientes';
@@ -82,6 +86,8 @@ type Datos = DatosCotizar & {
   presupuestos: Presupuesto[]; lineas: LineaPresupuesto[];
   /** Los avisos que esta cuenta cerró para siempre (2026-11-13). */
   avisosLeidos?: string[];
+  /** Si su cuenta eligió la vista *Calendario* (2026-12-08); sin fila, no viene. */
+  calendario?: boolean;
   /** Las cotizaciones del sitio que esta cuenta no ha visto (2026-11-23). */
   delSitio?: AvisoSitio[];
   /** Las listas que esta cuenta no ha confirmado como mandadas (2026-11-25, `lib/envio.ts`). */
@@ -131,7 +137,10 @@ function palabraDelDia(estado: string | undefined): { punto: string; texto: stri
   return { punto: '🟢', texto: 'público', clase: 'text-hueso/65' };
 }
 
-export default function CotizacionesVista() {
+export default function CotizacionesVista({ calendario = false }: {
+  /** Si la cuenta eligió la vista *Calendario* (2026-12-08): viene de la sesión. */
+  calendario?: boolean;
+} = {}) {
   const [datos, setDatos] = useState<Datos | null>(null);
   const [error, setError] = useState('');
   const [sinPermiso, setSinPermiso] = useState(false);
@@ -170,7 +179,16 @@ export default function CotizacionesVista() {
    * Reservas —*Lo que viene · Semana · Mes*, con ◀ ▶—, con la misma cuenta
    * (`lib/periodoCalendario.ts`).
    */
-  const [periodo, setPeriodo] = useState<PeriodoCalendario>(LO_QUE_VIENE);
+  const [periodo, setPeriodo] = useState<PeriodoCalendario>(
+    () => (calendario ? { modo: 'mes', en: mesDe(fechaDeHoy()) } : LO_QUE_VIENE));
+  /**
+   * **☰ Días con algo · 📅 Calendario** (2026-12-08, lo pidió el cliente; ver
+   * `CalendarioMes`), lo mismo que en Reservas. Parte en lo de la sesión; si
+   * su cuenta dice otra cosa (lo cambió en otro aparato), manda la cuenta.
+   */
+  const [vistaCal, setVistaCal] = useState(calendario);
+  const [diaCal, setDiaCal] = useState<string | null>(null);
+  const cuentaLeida = useRef(false);
   /** Qué día está abierto en el calendario, para ver sus cotizaciones. */
   const [diaAbierto, setDiaAbierto] = useState<string | null>(null);
   /** La ventana: una cotización existente, o una nueva (con fecha opcional). */
@@ -200,6 +218,13 @@ export default function CotizacionesVista() {
 
   const cargar = (): Promise<Datos | null> => fetch('/api/presupuestos').then((r) => r.json()).then((d) => {
     if (d.error) { setSinPermiso(!!d.permiso); setError(d.error); return null; }
+    if (!cuentaLeida.current && typeof d.calendario === 'boolean') {
+      cuentaLeida.current = true;
+      if (d.calendario !== vistaCal) {
+        setVistaCal(d.calendario);
+        setPeriodo((p) => (d.calendario && p.modo === 'viene' ? { modo: 'mes', en: mesDe(d.hoy) } : p));
+      }
+    }
     setDatos(d);
     return d as Datos;
   }).catch((e) => { setError(String(e)); return null; });
@@ -297,7 +322,11 @@ export default function CotizacionesVista() {
   });
   // Volviendo de la página de un día, en el celular ese día se abre
   // (`Movimientos`, 2026-12-08).
-  useEffect(() => alVolverA('/presupuestos', (f) => setDiasAbiertos((antes) => new Set(antes).add(f))), []);
+  useEffect(() => alVolverA('/presupuestos', (f) => {
+    setDiasAbiertos((antes) => new Set(antes).add(f));
+    // En *Calendario*, la tarjeta del día bajo su semana.
+    setDiaCal(f);
+  }), []);
   if (error) return <Aviso error={error} permiso={sinPermiso} />;
   if (!datos) return <p className="text-hueso/50">Cargando…</p>;
 
@@ -608,12 +637,26 @@ export default function CotizacionesVista() {
    * abre su tarjeta con *+ Cotizar este día*; *▴ Plegar el día* la cierra. En
    * *Lo que viene*, *Semana* y *Mes*. El computador no cambia.
    */
+  /**
+   * **Lo cotizado de un día, contado una vez** (2026-12-08): lo usan la línea
+   * plegada del celular, la tarjeta y la celda de la vista *Calendario*.
+   */
+  const cuentasDelDia = (f: string) => {
+    const delDia = agrupar(porDia.get(f) ?? []);
+    const vivas = delDia.filter((p) => cuentaComoPosible(p, hoy));
+    const mandadas = vivas.filter((p) => cuentaEnElCalendario(p, hoy));
+    return {
+      delDia, mandadas,
+      posibles: mandadas.reduce((n, p) => n + gente(p), 0),
+      sinMandarMias: vivas.filter((p) => !cuentaEnElCalendario(p, hoy) && esSuya(datos.usuario, p.creadoPor)).length,
+      sinConfirmarOtros: vivas.filter((p) => gruposSinConfirmarDeOtros.has(grupoDe(p))).length,
+      ganadas: delDia.filter((p) => estadoDe(p) === ESTADO_PRESUPUESTO.aceptado).length,
+      porSeguir: delDia.filter((p) => seguirIds.has(grupoDe(p))).length
+    };
+  };
   /** La línea de un día plegado en el celular. */
   const lineaDia = (f: string) => {
-    const vivas = agrupar(porDia.get(f) ?? []).filter((p) => cuentaComoPosible(p, hoy));
-    const mandadas = vivas.filter((p) => cuentaEnElCalendario(p, hoy));
-    const posibles = mandadas.reduce((n, p) => n + gente(p), 0);
-    const sinConfirmar = vivas.filter((p) => gruposSinConfirmarDeOtros.has(grupoDe(p))).length;
+    const { mandadas, posibles, sinConfirmarOtros: sinConfirmar } = cuentasDelDia(f);
     const occ = ocupacion.get(f);
     const palabra = palabraDelDia(estadoDelDia.get(f));
     return (
@@ -645,8 +688,7 @@ export default function CotizacionesVista() {
   };
   /** `onPlegar`: en el celular, con el día abierto, tocar arriba lo pliega (2026-12-03). */
   const tarjeta = (f: string, reservarCupo = false, onPlegar?: () => void) => {
-    const delDia = agrupar(porDia.get(f) ?? []);
-    const vivas = delDia.filter((p) => cuentaComoPosible(p, hoy));
+    const { delDia, mandadas, posibles, sinMandarMias, sinConfirmarOtros, ganadas, porSeguir: porSeguirDia } = cuentasDelDia(f);
     /**
      * **Solo lo mandado cuenta como cotización y como gente posible**
      * (2026-11-13, lo pidió el cliente: *"un candidato y 40 posibles son lo
@@ -655,12 +697,6 @@ export default function CotizacionesVista() {
      * candidatos y borradores no se muestran a todos; **a quien los creó**
      * le queda una marca suave, *✎ N tuyas sin mandar*, para recontactar.
      */
-    const mandadas = vivas.filter((p) => cuentaEnElCalendario(p, hoy));
-    const sinMandarMias = vivas.filter((p) => !cuentaEnElCalendario(p, hoy) && esSuya(datos.usuario, p.creadoPor)).length;
-    const sinConfirmarOtros = vivas.filter((p) => gruposSinConfirmarDeOtros.has(grupoDe(p))).length;
-    const ganadas = delDia.filter((p) => estadoDe(p) === ESTADO_PRESUPUESTO.aceptado).length;
-    const porSeguirDia = delDia.filter((p) => seguirIds.has(grupoDe(p))).length;
-    const posibles = mandadas.reduce((n, p) => n + gente(p), 0);
     const nadaQueMostrar = !mandadas.length && !ganadas && !sinMandarMias && !sinConfirmarOtros && !porSeguirDia;
     const palabra = palabraDelDia(estadoDelDia.get(f));
     const occ = ocupacion.get(f);
@@ -764,6 +800,66 @@ export default function CotizacionesVista() {
     );
   };
 
+  /** En *Calendario*, el periodo es Semana o Mes, como en Reservas. */
+  const modosVistos = vistaCal ? MODOS_CALENDARIO.filter((m) => m.clave !== 'viene') : MODOS_CALENDARIO;
+  const cambiarVista = (v: boolean) => {
+    setVistaCal(v);
+    setDiaCal(null);
+    if (v && periodo.modo === 'viene') setPeriodo({ modo: 'mes', en: mesDe(hoy) });
+  };
+  const enCalendario = vistaCal && periodo.modo !== 'viene';
+  /**
+   * **La celda de un día en la vista *Calendario*** (2026-12-08): el estado, lo
+   * reservado y lo cotizado, con las pastillas de la tarjeta en corto. Sale el
+   * mismo día que sale en *Días con algo*: uno con algo que esta cuenta ve, o
+   * uno abierto que viene (con *De todos*), donde se puede cotizar.
+   */
+  const celdaCot = (f: string): CeldaDia | null => {
+    const seVe = (porDia.get(f) ?? []).some(seVeEnLaTarjeta);
+    const abiertoQueViene = f >= hoy && !soloMias && estadoDelDia.has(f) && !estaCerrado(estadoDelDia.get(f) ?? '');
+    // Un día que ya pasó y se abrió sale con lo que tuvo, como en Reservas:
+    // en el mes entero, un día abierto en blanco se leería como que no abrió.
+    const abrioYPaso = f < hoy && !soloMias && (ocupacion.get(f)?.capacidad ?? 0) > 0;
+    if (!seVe && !abiertoQueViene && !abrioYPaso) return null;
+    const { mandadas, posibles, sinMandarMias, sinConfirmarOtros, ganadas, porSeguir } = cuentasDelDia(f);
+    const occ = ocupacion.get(f);
+    const palabra = occ ? partesDelDia(occ) : palabraDelDia(estadoDelDia.get(f));
+    const conCupo = !!occ && occ.capacidad > 0;
+    const algo = mandadas.length > 0 || ganadas > 0 || sinMandarMias > 0 || sinConfirmarOtros > 0 || porSeguir > 0;
+    return {
+      clase: occ ? COLOR_TARJETA(occ) : 'border-hueso/40 bg-panel',
+      titulo: palabra?.texto,
+      esquina: palabra?.punto,
+      grande: (
+        <>
+          {conCupo && <BarraDia d={occ} className="!h-2" />}
+          {conCupo ? (
+            <span className="text-[15px] font-bold tabular-nums leading-tight">
+              <span className={occ.quedan <= 0 ? 'text-rojo-texto' : ''}>{occ.tomadas}</span>
+              <span className="text-hueso/50">/{occ.capacidad}</span>
+              <span className="ml-1 text-[13px] font-normal text-hueso/65">pers.</span>
+            </span>
+          ) : palabra && <span className={`text-[13px] font-semibold ${palabra.clase}`}>{palabra.texto}</span>}
+          {algo && (
+            <span className="flex flex-wrap gap-1">
+              <PastillaCotizado cotizaciones={mandadas.length} posibles={posibles} corta />
+              {ganadas > 0 && <Pastilla tipo="ganada">✓ {ganadas}</Pastilla>}
+              {porSeguir > 0 && <Pastilla tipo="alerta" title="Contactar hoy">! hoy</Pastilla>}
+              {sinMandarMias > 0 && <Pastilla tipo="propio" title="Tuyas, todavía sin mandar">✎ {sinMandarMias}</Pastilla>}
+              {sinConfirmarOtros > 0 && <Pastilla tipo="alerta" title="Sin confirmar el envío">✉ {sinConfirmarOtros}</Pastilla>}
+            </span>
+          )}
+        </>
+      ),
+      chica: (
+        <>
+          {conCupo && <span className="text-[15px] font-semibold tabular-nums leading-none">{occ.tomadas}</span>}
+          {algo && <span aria-label="Con algo cotizado" className="h-1.5 w-4 rounded-full bg-rosa-fuerte" />}
+        </>
+      )
+    };
+  };
+
   return (
     <section>
       {/* La banda rosada de Cotizaciones: mismo formato que Reservas y Turnos,
@@ -815,10 +911,15 @@ export default function CotizacionesVista() {
             en la segunda, con *👤 Por vendedor…*. */}
         {/* **Bajo 1280px el periodo baja a su fila** (2026-12-01): con *🔔
             Pendientes* en la fila, a 1024px los botones no cabían y *Lista*
-            bajaba sola. Por eso no va marcado como botón fijo. */}
+            bajaba sola. Por eso no va marcado como botón fijo. **Desde el
+            2026-12-08 baja siempre, con *☰ Días con algo · 📅 Calendario* a su
+            lado**: los dos dicen cómo se ven los días, y en la primera fila ya
+            no cabían sin bajar *Sin fecha* y *Lista* (a 1280px, también). A la
+            derecha, como el periodo de la gerencia en su segunda fila. */}
         {vista === 'calendario' && !veElEquipo(datos.rol) && (
-          <div className="w-full lg:order-7 lg:basis-full xl:order-2 xl:w-auto xl:basis-auto">
-            <ElegirPeriodo modos={MODOS_CALENDARIO} modo={periodo.modo}
+          <div className="flex w-full flex-wrap items-center justify-end gap-2 lg:order-7 lg:basis-full">
+            <BotonVistaCalendario pantalla="cotizaciones" calendario={vistaCal} onCambiar={cambiarVista} />
+            <ElegirPeriodo modos={modosVistos} modo={periodo.modo}
               onModo={(clave) => setPeriodo(cambiarModo(periodo, clave, hoy))}
               titulo={tituloDelPeriodo(periodo)} onMover={(n) => setPeriodo(moverPeriodo(periodo, n))} />
           </div>
@@ -992,7 +1093,10 @@ export default function CotizacionesVista() {
             </div>
           )}
           {vista === 'calendario' && (
-            <ElegirPeriodo modos={MODOS_CALENDARIO} modo={periodo.modo}
+            <BotonVistaCalendario pantalla="cotizaciones" calendario={vistaCal} onCambiar={cambiarVista} />
+          )}
+          {vista === 'calendario' && (
+            <ElegirPeriodo modos={modosVistos} modo={periodo.modo}
               onModo={(clave) => setPeriodo(cambiarModo(periodo, clave, hoy))}
               titulo={tituloDelPeriodo(periodo)} onMover={(n) => setPeriodo(moverPeriodo(periodo, n))} />
           )}
@@ -1017,9 +1121,14 @@ export default function CotizacionesVista() {
             </p>
           )}
           <span className="flex-1" />
+          {/* **☰ Días con algo · 📅 Calendario** (2026-12-08), al lado del
+              periodo: los dos dicen cómo se ven los días. */}
+          {vista === 'calendario' && (
+            <BotonVistaCalendario pantalla="cotizaciones" calendario={vistaCal} onCambiar={cambiarVista} />
+          )}
           {vista === 'calendario' && (
             <div className="w-full lg:w-auto">
-              <ElegirPeriodo modos={MODOS_CALENDARIO} modo={periodo.modo}
+              <ElegirPeriodo modos={modosVistos} modo={periodo.modo}
                 onModo={(clave) => setPeriodo(cambiarModo(periodo, clave, hoy))}
                 titulo={tituloDelPeriodo(periodo)} onMover={(n) => setPeriodo(moverPeriodo(periodo, n))} />
             </div>
@@ -1060,7 +1169,18 @@ export default function CotizacionesVista() {
         </section>
       )}
 
-      {vista === 'calendario' && (
+      {vista === 'calendario' && enCalendario && (
+        <CalendarioMes semanas={periodo.modo === 'mes' ? semanasDelMes(periodo.en) : semanaEnFila(periodo.en)}
+          mes={periodo.modo === 'mes' ? periodo.en : undefined}
+          celda={celdaCot}
+          tarjeta={(f) => tarjeta(f, false, () => { setDiaCal(null); if (diaAbierto === f) setDiaAbierto(null); })}
+          pie={(f) => franjaDelDia([f])}
+          vacia={(f) => (f >= hoy && !soloMira ? '+ Cotizar' : null)}
+          onVacia={(f) => setAbierta({ p: null, fecha: f })}
+          abierto={diaCal} onAbrir={(f) => { setDiaCal(f); setDiaAbierto(null); }}
+          celular={celular} tono="rosa" titulo={tituloDelPeriodo(periodo) ?? ''} />
+      )}
+      {vista === 'calendario' && !enCalendario && (
         <div className="space-y-4 lg:space-y-3">
           {cajas.length === 0 && (
             <p className="rounded border border-dashed border-hueso/20 p-5 text-[15px] text-hueso/60">

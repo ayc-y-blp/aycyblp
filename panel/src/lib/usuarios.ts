@@ -23,6 +23,7 @@ import { esSi } from './equipo.ts';
 // Los avisos que se cierran para siempre viven en `avisos.ts` (puro, para la
 // cookie de sesión); se vuelven a exportar acá por quien trabaje con cuentas.
 import { soloAvisosConocidos, type AvisoCerrable } from './avisos.ts';
+import { soloPantallasConocidas, type PantallaCalendario } from './vistaCalendario.ts';
 export { AVISOS_CERRABLES, esAvisoCerrable, soloAvisosConocidos, type AvisoCerrable } from './avisos.ts';
 
 export const HOJA_USUARIOS = 'Usuarios';
@@ -42,7 +43,9 @@ export const COL_USUARIOS = {
   /** Ver ↓ `correo`. Igual que `cargo`. */
   correo: 'Correo',
   /** Su teléfono para la firma de la cotización (2026-12-01). Igual que `cargo`. */
-  telefono: 'Teléfono'
+  telefono: 'Teléfono',
+  /** Ver ↓ `calendario`. Al final, por su nombre, y solo si alguien la eligió. */
+  calendario: 'Vista calendario'
 } as const;
 
 export interface Usuario {
@@ -95,6 +98,12 @@ export interface Usuario {
   correo?: string;
   /** **Su teléfono en la firma de la cotización** (2026-12-01). En blanco, no sale. */
   telefono?: string;
+  /**
+   * **Dónde prefiere ver los días como calendario** (2026-12-08, lo eligió el
+   * cliente: *"en su cuenta"*): `reservas`, `cotizaciones`, las dos o
+   * ninguna. En blanco, la vista de siempre. Ver `lib/vistaCalendario.ts`.
+   */
+  calendario?: PantallaCalendario[];
 }
 
 
@@ -165,6 +174,7 @@ export function leerUsuariosDe(filas: string[][]): Usuario[] {
   const colCargo = titulos.indexOf(normalizar(COL_USUARIOS.cargo));
   const colCorreo = titulos.indexOf(normalizar(COL_USUARIOS.correo));
   const colTelefono = titulos.indexOf(normalizar(COL_USUARIOS.telefono));
+  const colCalendario = titulos.indexOf(normalizar(COL_USUARIOS.calendario));
   const vistos = new Set<string>();
   for (let i = 1; i < filas.length; i++) {
     const usuario = String(filas[i]?.[1] ?? '').trim();
@@ -189,6 +199,8 @@ export function leerUsuariosDe(filas: string[][]): Usuario[] {
         ? { correo: String(filas[i][colCorreo]).trim() } : {}),
       ...(colTelefono > -1 && String(filas[i]?.[colTelefono] ?? '').trim()
         ? { telefono: String(filas[i][colTelefono]).trim() } : {}),
+      ...(colCalendario > -1 && soloPantallasConocidas(filas[i]?.[colCalendario]).length
+        ? { calendario: soloPantallasConocidas(filas[i][colCalendario]) } : {}),
       ...rolesDe(filas[i], deRoles)
     });
   }
@@ -215,14 +227,18 @@ export function aFilasUsuarios(lista: Usuario[]): string[][] {
   // El cargo y el correo del pie de la cotización (2026-11-30), al final y
   // solo si alguien los tiene: mientras tanto la pestaña queda como siempre.
   const conPie = lista.some((u) => u.cargo || u.correo || u.telefono);
+  // La vista calendario (2026-12-08), también al final y solo si alguien la eligió.
+  const conCal = lista.some((u) => u.calendario?.length);
   return [
     [COL_USUARIOS.nombre, COL_USUARIOS.usuario, COL_USUARIOS.rol,
      COL_USUARIOS.activo, COL_USUARIOS.clave, COL_USUARIOS.gerencia, COL_USUARIOS.avisos,
-     ...conRol.map(columnaDelRol), ...(conPie ? [COL_USUARIOS.cargo, COL_USUARIOS.correo, COL_USUARIOS.telefono] : [])],
+     ...conRol.map(columnaDelRol), ...(conPie ? [COL_USUARIOS.cargo, COL_USUARIOS.correo, COL_USUARIOS.telefono] : []),
+     ...(conCal ? [COL_USUARIOS.calendario] : [])],
     ...lista.map((u) => [u.nombre, u.usuario, u.rol, u.activo ? 'Sí' : 'No', u.huella,
                          u.gerencia ? 'Sí' : 'No', (u.avisosLeidos ?? []).join(', '),
                          ...conRol.map((e) => u.roles?.[e.id] ?? ''),
-                         ...(conPie ? [u.cargo ?? '', u.correo ?? '', u.telefono ?? ''] : [])])
+                         ...(conPie ? [u.cargo ?? '', u.correo ?? '', u.telefono ?? ''] : []),
+                         ...(conCal ? [(u.calendario ?? []).join(', ')] : [])])
   ];
 }
 

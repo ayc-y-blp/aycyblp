@@ -22,6 +22,7 @@ export default async function Pagina() {
   const sesion = await leerSesion(
     cookieDe(headers().get('cookie'), COOKIE_SESION), secretoDeSesion(process.env)
   );
+  // La vista Calendario (2026-12-08), si la persona la eligió: viaja en la sesión.
   return <CalendarView rol={sesion?.rol ?? ''} usuario={sesion?.usuario ?? ''}
-    gerencia={sesion?.gerencia === true} />;
+    gerencia={sesion?.gerencia === true} calendario={sesion?.calendario?.includes('reservas') === true} />;
 }

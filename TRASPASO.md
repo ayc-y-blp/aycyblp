@@ -1444,6 +1444,17 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   Una pieza en el layout, `Movimientos`, con la cuenta en `lib/lugar.ts`.
   Ningún permiso, columna ni lectura. PR #483. Ver `panel/CLAUDE.md`, "Volver
   al lugar, y lo que se abre, centrado".
+- **La vista Calendario en Reservas y Cotizaciones** (08-12-2026, lo pidió el
+  cliente: un botón *"como diurno nocturno"* entre los días con algo y el mes
+  como calendario; eligió la tarjeta bajo la semana, que se recuerde en la
+  cuenta y *Mes y Semana*): *☰ Días con algo · 📅 Calendario* cambia la vista;
+  el calendario muestra el mes (o la semana) en siete columnas, cada día en
+  corto, y tocar un día abre su tarjeta de siempre bajo su semana. En
+  Cotizaciones va al lado del periodo, y el periodo del vendedor pasa a su
+  propia fila también desde 1280px. Columna nueva al final de `Usuarios`:
+  `Vista calendario` (se crea sola). Apretar el interruptor cuesta una lectura
+  de `Usuarios`; abrir las pantallas, ninguna. PR #484. Ver
+  `panel/CLAUDE.md`, "La vista Calendario".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
@@ -1613,7 +1624,7 @@ real. Los parámetros del negocio viven en la pestaña `Config`, no en Vercel.
 | `Pagos` | un pago registrado al equipo | `ID`, `Fecha de pago`, `Trabajador`, `Periodo desde`, `Periodo hasta`, `Monto`, `Concepto` (sueldo o propina), `Registrado por` | informe |
 | `Boletas` | una boleta recibida | `Trabajador`, `Periodo desde`, `Periodo hasta`, `Registrado por`, `Cuándo`, `Monto neto` | informe y link personal |
 | `Vendedores` | un vendedor o un socio comercial | `Usuario` (la cuenta; `S-0001` un socio, que no tiene cuenta), `Nombre`, `Tipo`, `Sueldo fijo mensual`, `Comisión %`, `Etapa 1 desde`, `Etapa 2 desde/%`, `Etapa 3 desde/%`, `Bono premium (puntos)`, `Monto por evento`, `Base comisión`, `Con socio cobra %`, `Documento`, `Impuesto`, datos de factura, `Token de acceso` | `Presupuestos.Creado por` y `Socio comercial` |
-| `Usuarios` | una cuenta del panel | `Nombre`, `Usuario`, `Rol`, `Activo`, `Clave (huella)`, `Vista gerencia`, `Avisos leídos` | `Bitácora`, permisos |
+| `Usuarios` | una cuenta del panel | `Nombre`, `Usuario`, `Rol`, `Activo`, `Clave (huella)`, `Vista gerencia`, `Avisos leídos`, `Vista calendario` | `Bitácora`, permisos |
 | `Notas` | una nota de un vendedor sobre una cotización (su grupo) | `ID`, `ID Presupuesto`, `ID Cliente`, `Cuándo`, `Quién`, `Medio`, `Nota`. Las leen su vendedor y la gerencia; no se borran | `Presupuestos` por grupo |
 | `Promociones` | una promoción del sitio (desde el 23-11-2026) | `ID`, `Nombre`, `En el sitio` (la clave del bloque), `Activa`, `Menús`, `Menú de niños`, `Incluye`, `Se puede sumar`, `Mínimo de personas`, `Descuento` (el primer tramo), `Arriendo`, `Cotizador`, `Más tramos` (`50:15 \| 80:20`), `Mostrar en el sitio` (en blanco, sí), `Días de anticipación` (en blanco, sin plazo) | `Menús` por nombre |
 | `Otras empresas` | una empresa que cobra directo algo del evento (desde el 24-11-2026) | `Nombre` (la identidad: lo usan `Menús.Lo cobra` y `Presupuesto Líneas.Lo cobra`), `RUT`, `Contacto`, `Teléfono`, `Correo`, `Qué hace`, `Activa` | `Menús` y `Presupuesto Líneas` por nombre |

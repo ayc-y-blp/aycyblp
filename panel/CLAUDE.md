@@ -308,6 +308,8 @@ revisan antes de cada cambio en esta carpeta.
   | Volver a donde se estaba, y traer a la vista lo que se abre | `Movimientos` (en el layout), con `data-lugar` (la fecha de un día), `se-abre` / `se-abrio` (`marcoTarjeta`), `data-plegable` y `data-se-abre`; una pantalla que esconde días los abre con `alVolverA()` |
   | Cuál planilla se va a tocar, y si es producción o una versión de prueba | `CualBase` (*Dejar la base en cero*, *Importar del CRM* y *Traer los datos de producción*, que la pone dos veces: desde y a) |
   | Elegir el periodo —mes, semana, día, todo o dos fechas—, moverse con ◀ ▶ y por qué fecha se cuenta | `ElegirPeriodo`: un marco dorado con las tres cosas juntas (Cotizaciones → *Lista*, Estadísticas, Vendedores, Informe y, desde el 2026-11-24, los calendarios de Reservas y de Cotizaciones: *Lo que viene · Semana · Mes*, con la cuenta de `lib/periodoCalendario.ts`) |
+  | Ver los días como un calendario: el mes (o la semana) en siete columnas, cada día en corto y su tarjeta bajo la semana | `CalendarioMes` (Reservas y Cotizaciones): cada pantalla le dice qué va en la celda (`CeldaDia`) y qué tarjeta se abre; las semanas salen de `semanasDelMes()` y `semanaEnFila()` (`lib/vistaCalendario.ts`) |
+  | Elegir entre los días con algo y el calendario, y que la cuenta lo recuerde | `BotonVistaCalendario` (*☰ Días con algo · 📅 Calendario*; *☰ Con algo · 📅 Mes* entre 1024 y 1279px), que guarda con `/api/vista` |
 | Elegir mes o semana en un link personal (sin JavaScript) | `ElegirPeriodoLink` de `mi/[token]/Periodo.tsx`: el mismo marco dorado, hecho con enlaces (trabajador, colaborador, vendedor y socio) |
   | Un número grande con su nombre, su nota y su comparación (en carrera, cotizado, reservas, ocupación…) | `TarjetaNumero` (Cotizaciones → *Lista*, Estadísticas de reservas y del equipo); en la Lista, en grupos con su marco (`GrupoTarjetas`). El número toma el tamaño que cabe (`numero-cabe`) y el `?` va en la esquina de arriba a la derecha |
   | La comisión de un vendedor: posible (ganadas sin pagar) y garantizada (pagadas y revisadas) | `GrupoComision` (`components/GrupoTarjetas.tsx`), con `ResumenComision`: Cotizaciones → *Lista* y *Vendedores*; el link personal, con sus azulejos y sin `?` |
@@ -385,6 +387,83 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## La vista Calendario: los días con algo o el mes entero (2026-12-08)
+
+Lo pidió el cliente: *"agregar un botón en reservas como diurno nocturno… que
+cambie entre la vista que hoy se presenta en reservas con solo los días que
+tienen alguna ocupación… y la contraparte… verlo como vista calendaria…
+probablemente hay que reducir informaciones dentro de las tarjetas del día,
+como en turnos"*, y *"también… para cotizaciones"*. Eligió, con alternativas,
+**que tocar un día abra su tarjeta bajo la semana**, **que la vista elegida se
+recuerde en la cuenta** y **Mes y Semana** como periodos del calendario.
+
+- **Un interruptor, *☰ Días con algo · 📅 Calendario***
+  (`BotonVistaCalendario`), con la forma del marco del periodo: el elegido con
+  borde y fondo dorado, sin ser un segundo botón relleno. **Entre 1024 y
+  1279px dice *☰ Con algo · 📅 Mes***, para que quepa. *Días con algo* es la
+  vista de siempre, sin ningún cambio.
+- **Dónde va**:
+  - **Reservas**, en la primera fila del computador, a la derecha, antes de
+    *Al día*; en el celular, primero dentro del marco de la vista.
+  - **Cotizaciones**, **al lado del periodo**, a la derecha de la segunda fila:
+    en la primera ya no cabía sin bajar *Sin fecha* y *📋 Lista* (a 1024px para
+    todos, y a 1280 y más para el vendedor, que lleva el periodo en esa fila).
+    **Por eso, desde ese día, el periodo del vendedor va siempre en su propia
+    fila**, a la derecha, como el de la gerencia; antes subía a la primera
+    desde 1280px. En el celular, junto al periodo en el marco de la vista. Solo
+    se ve en el calendario (no en *Sin fecha* ni en la Lista).
+- **La grilla** (`CalendarioMes`, la misma pieza en las dos pantallas): siete
+  columnas de lunes a domingo, en la caja con el color de las semanas de esa
+  pantalla (celeste en Reservas, rosado en Cotizaciones) y el mes en su banda.
+  **Los días del mes que no tienen nada van punteados**, con *no abre*; los de
+  los meses vecinos, apagados y sin nada. **En el calendario el periodo es
+  *Semana* o *Mes*** (*Lo que viene* no se ofrece: pasar al calendario con *Lo
+  que viene* elegido abre el mes en curso).
+- **Cada día, en corto, como en Turnos**:
+  - En **Reservas**: el número, el punto del estado (con su nombre al pasar el
+    mouse), la barra y *42/50 pers.*, y lo cotizado en su pastilla corta
+    (*80 posibles*) con *sin mandar* si hay. Si el día cambió en la última
+    actualización, un anillo dorado y *+3* en la esquina, dentro de la celda.
+  - En **Cotizaciones**: lo cotizado (*80 posibles*), *✓ N* ganadas, *! hoy*
+    si hay que contactar a alguien hoy, *✎ N* borradores propios y *✉ N* sin
+    confirmar el envío. Sale un día con cotizaciones, uno que viene y está
+    abierto y uno pasado que se abrió (*Mías* deja solo los propios).
+  - En el **celular** la celda lleva el número y, a lo más, un dato.
+- **Tocar un día abre su tarjeta de siempre bajo su semana**: en el
+  computador, dos columnas de ancho desde la columna del día (la del domingo,
+  desde el sábado); en el celular, a todo el ancho. Debajo, *▴ Cerrar el día*,
+  y tocar el mismo día también la cierra; la tarjeta abierta se pliega
+  tocando su cabeza, como siempre. **En Cotizaciones**, bajo la tarjeta, las
+  cotizaciones de ese día; **un día vacío que viene** dice *+ Cotizar* y abre
+  de un toque la cotización nueva de ese día.
+- **Volver al lugar** (`Movimientos`): la semana lleva `data-se-abre`, así que
+  al abrir un día la semana con su tarjeta se trae al medio; la celda lleva
+  `data-lugar` mientras está cerrada (abierta, lo lleva su tarjeta), y al
+  volver de la página de un día se abre ese día (`alVolverA()`).
+- **Se recuerda en la cuenta**: columna nueva **`Vista calendario`** al final
+  de `Usuarios` (las pantallas que la cuenta ve en calendario, separadas por
+  coma: `reservas`, `cotizaciones`). **Se crea sola la primera vez que alguien
+  elige el calendario**; mientras nadie lo use, no existe. Va también en la
+  sesión (`calendario`, como los avisos cerrados): al entrar se lee de la
+  cuenta, y `/api/vista` escribe la celda y vuelve a sellar la sesión. Guardar
+  la lista de cuentas desde *Cuentas* la conserva.
+  - **Reservas la lee de la sesión**: elegida en otro aparato, se ve después
+    de volver a entrar.
+  - **Cotizaciones la lee de la cuenta** al cargar (`/api/presupuestos`, que ya
+    leía `Usuarios`).
+  - **Una cuenta del panel sin fila en `Usuarios`** (el administrador de
+    emergencia) cambia la vista en la sesión, y se pierde al salir.
+- **Lecturas de Google**: abrir las pantallas, ninguna más. Apretar el
+  interruptor, una lectura de `Usuarios` y una celda escrita (`/api/vista`,
+  con `conLecturas()`). **Permisos**: ninguno nuevo; la vista la elige cada
+  uno para sí.
+- **Medido**: de 700 a 1440px, también 1147 y 1010 (el notebook del cliente
+  con zoom), nada se sale de lado y la fila de botones fijos de Cotizaciones
+  va en una sola fila. Las cuatro vistas nuevas están en `PANTALLAS` de
+  `pruebas/ventanas.mjs` (`verCalendario()`, que no guarda la elección).
+- **Ayuda**: el `?` del calendario y el de Cotizaciones, y la misión *El
+  calendario* del vendedor, con un cuarto punto en el interruptor.
 
 ## Volver al lugar, y lo que se abre, centrado (2026-12-08)
 

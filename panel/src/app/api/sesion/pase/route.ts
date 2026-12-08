@@ -35,7 +35,7 @@ export const GET = conLecturas([], async function GET(req: Request) {
     return NextResponse.redirect(`${base}/login`);
   }
   const token = await firmarSesion({
-    usuario: pase.usuario, rol: pase.rol, gerencia: pase.gerencia, avisos: pase.avisos,
+    usuario: pase.usuario, rol: pase.rol, gerencia: pase.gerencia, avisos: pase.avisos, calendario: pase.calendario,
     empresa: pase.empresa, otras: pase.otras
   }, secreto);
   const res = NextResponse.redirect(`${base}/`);

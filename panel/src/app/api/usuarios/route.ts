@@ -119,7 +119,9 @@ export const PUT = conLecturas([], async function PUT(req: Request) {
         // `firmas`). Se conservan los que la cuenta ya tenía, vengan o no.
         ...(previas.get(normalizar(usuario))?.cargo ? { cargo: previas.get(normalizar(usuario))!.cargo } : {}),
         ...(previas.get(normalizar(usuario))?.correo ? { correo: previas.get(normalizar(usuario))!.correo } : {}),
-        ...(previas.get(normalizar(usuario))?.telefono ? { telefono: previas.get(normalizar(usuario))!.telefono } : {})
+        ...(previas.get(normalizar(usuario))?.telefono ? { telefono: previas.get(normalizar(usuario))!.telefono } : {}),
+        // La vista calendario (2026-12-08) la elige cada persona con su botón: se conserva.
+        ...(previas.get(normalizar(usuario))?.calendario?.length ? { calendario: previas.get(normalizar(usuario))!.calendario } : {})
       });
     }
 

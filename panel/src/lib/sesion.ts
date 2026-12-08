@@ -27,6 +27,7 @@
 
 /** Siete días. Ver DESPLIEGUE.md: se eligió con el cliente el 2026-10-21. */
 import { soloAvisosConocidos } from './avisos.ts';
+import { soloPantallasConocidas } from './vistaCalendario.ts';
 
 export const DURACION_SESION = 7 * 24 * 60 * 60;
 
@@ -60,6 +61,13 @@ export interface Sesion {
    * sabe **sin leer la planilla**. Ver `lib/avisos.ts`.
    */
   avisos?: string[];
+  /**
+   * **Dónde prefiere ver los días como calendario** (2026-12-08): se carga de
+   * su cuenta al entrar y se actualiza con el botón (`/api/vista` vuelve a
+   * sellar la cookie), así que la pantalla lo sabe sin leer la planilla. Ver
+   * `lib/vistaCalendario.ts`.
+   */
+  calendario?: string[];
   /**
    * **De qué empresa es la sesión** (2026-11-23, Fase 5). El rol de arriba es
    * el que la persona tiene **en esa empresa**, así que la sesión vale solo
@@ -141,7 +149,7 @@ function clave(secreto: string): Promise<CryptoKey> {
  */
 export async function firmarSesion(
   datos: { usuario: string; rol: string; gerencia?: boolean; como?: string; avisos?: readonly string[];
-           empresa?: string; pase?: boolean; otras?: readonly string[] },
+           calendario?: readonly string[]; empresa?: string; pase?: boolean; otras?: readonly string[] },
   secreto: string,
   ahora = Math.floor(Date.now() / 1000),
   duracion = DURACION_SESION
@@ -157,6 +165,7 @@ export async function firmarSesion(
     ...(datos.gerencia ? { gerencia: true } : {}),
     ...(como ? { como, vuelta: expira } : {}),
     ...(datos.avisos?.length ? { avisos: soloAvisosConocidos(datos.avisos) } : {}),
+    ...(soloPantallasConocidas(datos.calendario ?? []).length ? { calendario: soloPantallasConocidas(datos.calendario) } : {}),
     // La casa no se escribe: así una sesión de hoy y una de antes son iguales.
     ...(datos.empresa && datos.empresa !== 'lo-pirque' ? { empresa: datos.empresa } : {}),
     ...(datos.pase ? { pase: true } : {}),
@@ -230,6 +239,7 @@ async function leerToken(
       expira: Number(datos?.expira ?? 0),
       gerencia: datos?.gerencia === true,
       avisos: soloAvisosConocidos(datos?.avisos ?? []),
+      calendario: soloPantallasConocidas(datos?.calendario ?? []),
       empresa: String(datos?.empresa ?? '') || 'lo-pirque',
       ...(datos?.pase === true ? { pase: true } : {}),
       ...(Array.isArray(datos?.otras) && datos.otras.length ? { otras: datos.otras.map(String) } : {})
@@ -263,12 +273,27 @@ async function leerToken(
 export async function resellarConAvisos(
   token: unknown, secreto: string, avisos: readonly string[], ahora = Math.floor(Date.now() / 1000)
 ): Promise<{ token: string; expira: number } | null> {
+  return resellarCon(token, secreto, 'avisos', soloAvisosConocidos(avisos), ahora);
+}
+
+/**
+ * **La misma sesión con otra vista calendario** (2026-12-08): igual que los
+ * avisos, sin tocar nada más.
+ */
+export async function resellarConCalendario(
+  token: unknown, secreto: string, calendario: readonly string[], ahora = Math.floor(Date.now() / 1000)
+): Promise<{ token: string; expira: number } | null> {
+  return resellarCon(token, secreto, 'calendario', soloPantallasConocidas(calendario), ahora);
+}
+
+async function resellarCon(
+  token: unknown, secreto: string, campo: 'avisos' | 'calendario', lista: readonly string[], ahora: number
+): Promise<{ token: string; expira: number } | null> {
   if (!(await leerSesion(token, secreto, ahora))) return null;
   const texto = String(token);
   const datos = JSON.parse(new TextDecoder().decode(deBase64Url(texto.slice(0, texto.indexOf('.')))));
-  const lista = soloAvisosConocidos(avisos);
-  const cuerpo = { ...datos, ...(lista.length ? { avisos: lista } : {}) };
-  if (!lista.length) delete cuerpo.avisos;
+  const cuerpo = { ...datos, ...(lista.length ? { [campo]: [...lista] } : {}) };
+  if (!lista.length) delete cuerpo[campo];
   return { token: await sellar(cuerpo, secreto), expira: Number(datos.expira) };
 }
 
