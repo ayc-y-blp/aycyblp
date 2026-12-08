@@ -391,7 +391,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       '📋 Lista muestra todas las cotizaciones con sus números, en tres grupos: '
       + 'En curso (cuántas siguen en carrera y cuánto hay cotizado), Por hacer (tu '
       + 'agenda, a quiénes quedaste en recontactar y lo que falta cobrar) y '
-      + 'Resultado (cuánto se ganó y la tasa de cierre). Parte en Lo que viene: los eventos de hoy en adelante, '
+      + 'Resultado (cuánto se ganó y la tasa de cierre). Parte en Lo que viene (Viene, en un teléfono angosto): los eventos de hoy en adelante, '
       + 'de cualquier mes, y los que todavía no tienen día. En el marco dorado '
       + 'eliges también Semana, Mes o Todo, te mueves con ◀ ▶ y eliges si cuenta '
       + 'la fecha del evento o la de cotización. 📞 Recontactar muestra todas las '
@@ -515,7 +515,7 @@ export const AYUDAS: Record<string, Ayuda> = {
     ],
     pasos: [
       'Abre en el mes en curso; para pagar la semana pasada, aprieta Semana y ◀. En el marco dorado de '
-      + 'arriba eliges mes, semana, día o dos fechas (Personalizado), y te '
+      + 'arriba eliges mes, semana, día o dos fechas (Personalizado; Fechas en un teléfono angosto), y te '
       + 'mueves con ◀ ▶.',
       'Arriba va quien tiene plata en el periodo, después quien tiene días sin '
       + 'marcar o por cerrar y al final quien no tiene nada que pagar; en cada grupo, por '

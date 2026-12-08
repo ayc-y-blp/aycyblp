@@ -1483,6 +1483,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   **Por mirar con una venta de verdad**: si el total de Fudo ya trae el
   descuento restado y si la llave deja ver al garzón. PR #488. Ver
   `panel/CLAUDE.md`, "Fudo, etapa 1".
+- **El periodo en un teléfono angosto** (08-12-2026, lo eligió el cliente): a
+  360px el marco del periodo se salía de lado; bajo 380px *Personalizado* dice
+  *Fechas* (Informe y Estadísticas) y *Lo que viene* dice *Viene* (Lista de
+  Cotizaciones). Ninguna lectura, permiso ni columna. PR #487. Ver
+  `panel/CLAUDE.md`, "El periodo en un teléfono angosto".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

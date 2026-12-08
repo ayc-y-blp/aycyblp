@@ -169,7 +169,7 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
         {/* *Lo que viene · Semana · Mes*, en el orden de los calendarios
             (`MODOS_CALENDARIO`), y *Todo* al final (2026-11-25). */}
         <ElegirPeriodo
-          modos={[{ clave: 'viene', rotulo: 'Lo que viene' }, { clave: 'semana', rotulo: 'Semana' },
+          modos={[{ clave: 'viene', rotulo: 'Lo que viene', corto: 'Viene' }, { clave: 'semana', rotulo: 'Semana' },
             { clave: 'mes', rotulo: 'Mes' }, { clave: 'todo', rotulo: 'Todo' }]}
           modo={viene ? 'viene' : !periodo ? 'todo' : esMes ? 'mes' : 'semana'}
           onModo={(m) => setPeriodo(m === 'viene' ? LO_QUE_VIENE : m === 'mes' ? ctx.hoy.slice(0, 7)
