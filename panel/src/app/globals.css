@@ -331,6 +331,27 @@ button:active:not(:disabled), .tecla:active:not(:disabled) {
   .pie-botones { gap: .375rem; }
 }
 .pie-botones > .pie-hueco { flex: 1; }
+/*
+ * **Los avisos del Informe, cuando el Total baja a su propia fila**
+ * (2026-12-08). La segunda línea de cada persona deja *⚠ sin marcar* bajo el
+ * borde derecho de Sueldo y *○ por confirmar* bajo el del Total
+ * (`InformeEquipo`). Con dos columnas (Sueldo y Propina), la fila necesita
+ * 65.75rem —el nombre, 10rem; los botones, 42.25rem; el Total, 13.5rem—; con
+ * menos, el Total baja bajo la Propina (entre 1024 y unos 1090px de
+ * ventana) y los dos avisos ya no caben lado a lado bajo sus columnas. Ahí
+ * cada uno va en su renglón: el rojo termina bajo Sueldo (12.75rem antes del
+ * borde de la línea) y el ámbar, abajo, bajo el Total. La fila mira **su
+ * propio ancho** (container query, con nombre: las de arriba no la ven), así
+ * no depende de la barra de desplazamiento de cada computador.
+ */
+.fila-informe { container: fila-informe / inline-size; }
+@media (min-width: 1024px) {
+  @container fila-informe (max-width: 65.74rem) {
+    .avisos-informe[data-cols="2"] { flex-wrap: wrap; }
+    .avisos-informe[data-cols="2"] > :first-child { margin-right: 12.75rem; }
+    .avisos-informe[data-cols="2"] > :last-child { flex-basis: 100%; width: auto; }
+  }
+}
 @container (max-width: 21rem) {
   .pie-botones { display: grid; grid-template-columns: 1fr 1fr; }
   .pie-botones > .pie-hueco { display: none; }

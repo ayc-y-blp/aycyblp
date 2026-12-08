@@ -64,8 +64,11 @@ export const NO_CABEN = {
   // de Luis en el Informe con la lista de *Ajustes* abierta. La lista suma unos
   // 95px mientras está abierta (cuatro ajustes); el resto es de lo que trae Luis
   // en el ejemplo —cinco días sin marcar, cada uno con su botón, y la boleta—.
-  // Se pliega con su botón: plegada, la tarjeta vuelve a lo de antes.
-  'ficha-informe-ajustes': 788,
+  // Se pliega con su botón: plegada, la tarjeta vuelve a lo de antes. **Subió
+  // de 788 a 796 el mismo día** (lo pidió el cliente: los avisos *"no deben
+  // chocar las cajas de los montos arriba"*): la segunda línea, con *○ por
+  // confirmar*, dejó de subir 4px sobre las cajas y va a 8px de ellas.
+  'ficha-informe-ajustes': 796,
   // **El cotizador en su marco** (2026-11-25, lo pidió el cliente: *"en un marco
   // y en un campo bien visible, que aquí estoy dentro de un configurador"*), y el
   // link en su propia fila: 629 → 677px. Sin juntar el link con otra cosa —lo que
