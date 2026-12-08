@@ -243,9 +243,14 @@ export function comoIngresar(
   }
 
   if (estado === ESTADO_PAGO.pagado) {
+    // **Cuánto pagó, a la vista** (2026-12-08, lo pidió el cliente con una
+    // foto de la caja: *"mostrar el valor de shopify pagado"*). El monto de la
+    // reserva es el total del pedido; en una de Shopify se dice dónde se pagó.
+    const pago = r.monto ?? 0;
     return {
       tono: 'verde',
-      titulo: 'Ya pagó · ingrésalo como pago directo',
+      titulo: pago > 0 ? `Ya pagó ${pesos(pago)}${deShopify ? ' en Shopify' : ''} · ingrésalo como pago directo`
+        : 'Ya pagó · ingrésalo como pago directo',
       ...extra,
       lineas: [
         ...(conAcordado ? [] : platos.map((p) => `${p.cantidad} × ${p.menu} · pago directo`)),
