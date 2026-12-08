@@ -1420,6 +1420,16 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   descuento; ahora sí (`cambiosDeLaReserva()`, con pruebas). Ninguna columna,
   permiso ni lectura. PR #479. Ver `panel/CLAUDE.md`, "Editar o borrar una
   reserva de un día cerrado".
+- **Volver al día donde se estaba, y lo que se abre, centrado** (08-12-2026, lo
+  pidió el cliente con fotos de Reservas y de un día): con *← Calendario*, *←
+  Turnos*, *← Mi panel* o el Atrás del navegador, el día que se miraba queda al
+  medio y marcado un momento (y se abre su semana o su día si estaban
+  plegados); entrar por el menú sigue partiendo arriba. Lo que se abre y no se
+  ve entero —una ficha, un bloque, un día, una semana— se trae: al medio si
+  cabe, con su comienzo arriba si no. Las ventanas se abren al medio si caben.
+  Una pieza en el layout, `Movimientos`, con la cuenta en `lib/lugar.ts`.
+  Ningún permiso, columna ni lectura. PR #483. Ver `panel/CLAUDE.md`, "Volver
+  al lugar, y lo que se abre, centrado".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
