@@ -428,7 +428,9 @@ export async function revisarDesborde(page, { peorCaso = false } = {}) {
       while (marco && marco !== document.body) {
         const cs = getComputedStyle(marco);
         if (marco !== e && corta(cs)) { escondido = true; break; }
-        if (parseFloat(cs.borderLeftWidth) >= 1 && parseFloat(cs.borderRightWidth) >= 1) break;
+        // **Salvo `display: contents`** (2026-12-07): no tiene caja, así que su
+        // borde no se dibuja (`MarcoVer` en el computador).
+        if (cs.display !== 'contents' && parseFloat(cs.borderLeftWidth) >= 1 && parseFloat(cs.borderRightWidth) >= 1) break;
         marco = marco.parentElement;
       }
       if (escondido || !marco || marco === document.body) continue;

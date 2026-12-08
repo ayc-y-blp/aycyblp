@@ -117,7 +117,13 @@ export const ESPACIO_ACEPTADO = {
   'cotizaciones': ['y debajo "👤 Por vendedor…'],
   'cotizaciones-lista': ['"✕ Se cayó…" y debajo'],
   'cotizaciones-lista-todo': ['"✕ Se cayó…" y debajo'],
-  'cotizaciones-lista-recontactar': ['"✕ Se cayó…" y debajo']
+  'cotizaciones-lista-recontactar': ['"✕ Se cayó…" y debajo'],
+  // **El rango, en su línea, bajo los filtros** (2026-12-07): con *Cotizado:
+  // Todas · Mías · Por vendedor* la fila de los filtros se llenó y *19 días,
+  // hasta…* bajó a su propio renglón. El cliente lo vio así en las capturas y
+  // dijo *"así está bien"*; subirlo a la fila de *Agregar reserva* cabe justo
+  // a 1280 y no a 1262, su notebook.
+  'calendario': ['y debajo "19 días']
 };
 
 /**
