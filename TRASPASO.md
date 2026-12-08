@@ -1491,7 +1491,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   hasta que el cliente** marque en el rol *Integraciones* de Fudo *Ventas →
   Actualizar* y *Clientes → Listar* y *Crear*, y ponga **`FUDO_NOMBRES=si`** en
   Production; sin eso avisa lo que pondría. **Por probar con una mesa de
-  prueba en producción.** Queda la etapa 3. PR #489. Ver `panel/CLAUDE.md`,
+  prueba en producción.** Queda la etapa 3. PR #490. Ver `panel/CLAUDE.md`,
   "Fudo, etapa 2".
 - **El periodo en un teléfono angosto** (08-12-2026, lo eligió el cliente): a
   360px el marco del periodo se salía de lado; bajo 380px *Personalizado* dice
