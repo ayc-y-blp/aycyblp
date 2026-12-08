@@ -1060,6 +1060,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'La venta de esta mesa en Fudo',
     texto: [
       'El panel busca en Fudo la venta de la mesa que dice la reserva, ese día: el total, lo pagado por cada medio y la propina.',
+      'Si en Fudo se le dio un descuento a la mesa, sale en ámbar con su porcentaje o su monto. También dice quién atiende la mesa, si Fudo lo informa.',
       'Si la reserva tiene varias mesas, suma las ventas de todas y debajo dice cuánto lleva cada una. Una mesa sin venta se nombra.',
       'La anfitriona elige las mesas y ve la venta. Pasarla al panel —usar su total como valor final, o cargar la reserva— es de la encargada de turno hacia arriba.',
       '«✓ Usar lo de Fudo» aparece cuando la mesa está cerrada y pagada en Fudo: en un toque deja el valor final con el total de Fudo y la mesa cobrada con los medios que Fudo dice. El efectivo entra a la caja chica y pagos lo revisa. Si hubo una transferencia o los medios no suman lo que falta, guarda el valor final y deja el cobro lleno para completarlo.',
@@ -2061,6 +2062,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Si la reserva ya tiene su valor final puesto, no frena aunque Fudo no muestre la venta de esa mesa: sale en ámbar, para revisarla.',
       'En ámbar, las mesas donde Fudo cobró menos que lo esperado por su reserva: se avisa para revisarlas y no frena. '
       + 'Que una mesa cobre más es normal, y no se marca.',
+      'También en ámbar, las mesas con un descuento dado en Fudo que el panel no tiene igual: la reserva no lleva descuento, lleva otro, o la venta no es de una reserva. No frena.',
       'Sin reserva es lo vendido a quien llegó sin reservar. Fudo no avisa los cambios: ↻ Traer de Fudo vuelve a preguntar.'
     ]
   },

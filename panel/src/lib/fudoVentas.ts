@@ -56,9 +56,20 @@ export interface VentaFudo {
   /** Lo pagado, sin los pagos anulados, por medio de pago. */
   pagos: { medio: string; monto: number }[];
   propina: number;
+  /**
+   * **Los descuentos que se dieron en Fudo** (2026-12-08), sin los anulados:
+   * el porcentaje, el monto, o los dos, según lo que Fudo mande. Sobre la
+   * cuenta o sobre un ítem.
+   */
+  descuentos: DescuentoFudo[];
+  /** Quién atiende la mesa en Fudo, si la llave lo deja ver. */
+  garzon: string;
   /** Los ítems: lo que se pidió. */
   items: { producto: string; cantidad: number; precio: number; comentario: string; anulado: boolean }[];
 }
+
+/** Un descuento de Fudo: en %, en pesos, o los dos; 0 es que Fudo no lo dijo. */
+export interface DescuentoFudo { porcentaje: number; monto: number }
 
 const texto = (v: unknown) => String(v ?? '').trim();
 const numero = (v: unknown) => {
@@ -107,6 +118,11 @@ export function leerVentas(respuesta: { data?: Recurso[] | Recurso; included?: R
       comentario: texto(i.attributes?.comment),
       anulado: !!i.attributes?.canceled
     }));
+    const descuentos = refs(v, 'discounts').map((d) => buscar(d.type, d.id)).filter((d): d is Recurso => !!d)
+      .filter((d) => !d.attributes?.canceled)
+      .map((d) => ({ porcentaje: numero(d.attributes?.percentage), monto: Math.round(numero(d.attributes?.amount)) }))
+      .filter((d) => d.porcentaje > 0 || d.monto > 0);
+    const garzon = texto(refs(v, 'waiter').map((w) => buscar(w.type, w.id))[0]?.attributes?.name);
     return {
       id: texto(v.id),
       estado: texto(a.saleState) || 'IN-COURSE',
@@ -117,6 +133,8 @@ export function leerVentas(respuesta: { data?: Recurso[] | Recurso; included?: R
       total: numero(a.total),
       pagos,
       propina,
+      descuentos,
+      garzon,
       items
     };
   });
@@ -227,6 +245,10 @@ export interface ResumenVenta {
   propina: number;
   /** Cuántos ítems ya cargó el panel para esta reserva. */
   cargados: number;
+  /** Los descuentos dados en Fudo, sin los anulados. */
+  descuentos: DescuentoFudo[];
+  /** Quién atiende en Fudo; con varias mesas, todos. */
+  garzon: string;
 }
 
 /** Una mesa del local, como está en Fudo. */
@@ -282,7 +304,9 @@ export function resumenVentas(ventas: VentaFudo[], idReserva = ''): ResumenVenta
     mesa: partes.map((p) => p.mesa).join(' + '),
     personas: suma('personas'), total: suma('total'), pagado: suma('pagado'), falta: suma('falta'),
     pagos: [...porMedio].map(([medio, monto]) => ({ medio, monto })),
-    propina: suma('propina'), cargados: suma('cargados')
+    propina: suma('propina'), cargados: suma('cargados'),
+    descuentos: partes.flatMap((p) => p.descuentos),
+    garzon: [...new Set(partes.map((p) => p.garzon).filter(Boolean))].join(', ')
   };
 }
 
@@ -302,8 +326,20 @@ export function resumenVenta(v: VentaFudo, idReserva = ''): ResumenVenta {
     falta: Math.max(0, Math.round(v.total - pagado)),
     pagos: [...porMedio].map(([medio, monto]) => ({ medio, monto: Math.round(monto) })),
     propina: Math.round(v.propina),
-    cargados: marca ? v.items.filter((i) => !i.anulado && i.comentario.startsWith(marca)).length : 0
+    cargados: marca ? v.items.filter((i) => !i.anulado && i.comentario.startsWith(marca)).length : 0,
+    descuentos: v.descuentos ?? [],
+    garzon: v.garzon ?? ''
   };
+}
+
+/**
+ * **Un descuento de Fudo, en palabras**: *10%*, *$5.000* o *10% ($5.000)*.
+ * Varios van separados por *+*. Vacío si no hay ninguno.
+ */
+export function textoDescuentos(ds: DescuentoFudo[] | undefined): string {
+  const plata = (n: number) => '$' + Math.round(n).toLocaleString('es-CL');
+  return (ds ?? []).map((d) => d.porcentaje > 0 && d.monto > 0 ? `${d.porcentaje}% (${plata(d.monto)})`
+    : d.porcentaje > 0 ? `${d.porcentaje}%` : plata(d.monto)).join(' + ');
 }
 
 /** Un ítem que el panel carga en la venta: el producto por nombre, ya con su precio en Fudo. */

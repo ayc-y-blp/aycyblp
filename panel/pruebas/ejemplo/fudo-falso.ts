@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 
 interface Venta { id: string; estado: string; creada: string; mesa: number; salon: string; personas: number;
-  pagos: { medio: string; monto: number }[]; propina: number;
+  pagos: { medio: string; monto: number }[]; propina: number; descuento?: number; garzon?: string;
   items: { producto: string; cantidad: number; precio: number; comentario: string }[] }
 
 const PRODUCTOS = [
@@ -26,7 +26,7 @@ const INICIO: Venta[] = [
     items: [{ producto: '101', cantidad: 2, precio: 0, comentario: 'pagado' }, { producto: '104', cantidad: 1, precio: 0, comentario: 'pagado' },
       { producto: '107', cantidad: 6, precio: 3000, comentario: '' }] },
   { id: '9002', estado: 'IN-COURSE', creada: '2026-11-13T16:45:00Z', mesa: 5, salon: 'Salón', personas: 4,
-    pagos: [], propina: 0, items: [{ producto: '107', cantidad: 4, precio: 3000, comentario: '' }] },
+    pagos: [], propina: 0, descuento: 10, garzon: 'Paula', items: [{ producto: '107', cantidad: 4, precio: 3000, comentario: '' }] },
   { id: '9003', estado: 'IN-COURSE', creada: '2026-11-13T17:05:00Z', mesa: 12, salon: 'Terraza', personas: 8,
     pagos: [], propina: 0, items: [] }
 ];
@@ -48,6 +48,8 @@ function comoFudo(lista: Venta[]) {
       included.push({ id: 'm' + p.medio, type: 'PaymentMethod', attributes: { name: p.medio } });
     });
     if (v.propina) included.push({ id: 'g' + v.id, type: 'Tip', attributes: { amount: v.propina } });
+    if (v.descuento) included.push({ id: 'd' + v.id, type: 'Discount', attributes: { percentage: v.descuento, canceled: false } });
+    if (v.garzon) included.push({ id: 'u' + v.garzon, type: 'User', attributes: { name: v.garzon } });
     v.items.forEach((i, k) => included.push({ id: `i${v.id}-${k}`, type: 'Item',
       attributes: { quantity: i.cantidad, price: i.precio, comment: i.comentario, canceled: false },
       relationships: { product: { data: { id: i.producto, type: 'Product' } } } }));
@@ -58,6 +60,8 @@ function comoFudo(lista: Venta[]) {
         table: { data: { id: 't' + v.id, type: 'Table' } },
         payments: { data: v.pagos.map((_, k) => ({ id: `p${v.id}-${k}`, type: 'Payment' })) },
         tips: { data: v.propina ? [{ id: 'g' + v.id, type: 'Tip' }] : [] },
+        discounts: { data: v.descuento ? [{ id: 'd' + v.id, type: 'Discount' }] : [] },
+        waiter: { data: v.garzon ? { id: 'u' + v.garzon, type: 'User' } : null },
         items: { data: v.items.map((_, k) => ({ id: `i${v.id}-${k}`, type: 'Item' })) }
       }
     };

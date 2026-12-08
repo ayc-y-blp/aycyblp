@@ -76,6 +76,39 @@ export async function pedirFudo(ruta: string, opciones: { method?: string; body?
 const INCLUIR = 'table.room,payments.paymentMethod,tips,items.product';
 
 /**
+ * **Los descuentos y el garzón, si la llave los deja ver** (2026-12-08, lo
+ * pidió el cliente: *"si se dio en Fudo un descuento, que este descuento
+ * también se refleje ya en el panel"*). Los permisos son del rol de Fudo al
+ * que está asociada la llave: si uno de estos responde 403, **no puede botar
+ * la lectura de las ventas**, que es de lo que depende el cierre del día. Por
+ * eso van aparte: se piden con lo de siempre y, si Fudo rechaza la llamada, se
+ * prueba cada uno solo, una vez por instancia, y se sigue con los que sirven.
+ */
+const EXTRAS = ['discounts', 'waiter'];
+const recuerdo: { extras?: string[] } = {};
+const esRechazo = (e: unknown) => /respondió (400|403)/.test(String(e));
+
+async function pedirVentas(ruta: (incluir: string) => string): Promise<unknown> {
+  const con = (extras: string[]) => pedirFudo(ruta([INCLUIR, ...extras].join(',')));
+  if (recuerdo.extras) return con(recuerdo.extras);
+  try {
+    const r = await con(EXTRAS);
+    recuerdo.extras = EXTRAS;
+    return r;
+  } catch (e) {
+    if (!esRechazo(e)) throw e;
+  }
+  const sirven: string[] = [];
+  for (const x of EXTRAS) {
+    try { await con([x]); sirven.push(x); } catch (e) { if (!esRechazo(e)) throw e; }
+  }
+  // Si tampoco responde sin ellos, el error es otro y se dice tal cual.
+  const r = await con(sirven);
+  recuerdo.extras = sirven;
+  return r;
+}
+
+/**
  * **Las ventas de un día de Chile**, de a 500 (el máximo de Fudo), hasta 4
  * páginas: un día del restaurante no llega a 2.000 ventas.
  */
@@ -83,14 +116,13 @@ export async function ventasDelDia(fecha: string): Promise<VentaFudo[]> {
   const { desde, hasta } = rangoDelDia(fecha);
   const salida: VentaFudo[] = [];
   for (let pagina = 1; pagina <= 4; pagina++) {
-    const q = new URLSearchParams({
+    const r = await pedirVentas((incluir) => '/sales?' + new URLSearchParams({
       'filter[createdAt]': `and(gte.${desde},lte.${hasta})`,
-      include: INCLUIR,
+      include: incluir,
       sort: 'createdAt',
       'page[size]': '500',
       'page[number]': String(pagina)
-    });
-    const r = await pedirFudo('/sales?' + q.toString()) as { data?: unknown[] };
+    }).toString()) as { data?: unknown[] };
     const ventas = leerVentas(r as Parameters<typeof leerVentas>[0]);
     salida.push(...ventas);
     if ((r?.data?.length ?? 0) < 500) break;
@@ -100,7 +132,7 @@ export async function ventasDelDia(fecha: string): Promise<VentaFudo[]> {
 
 /** Una venta sola, con lo mismo incluido: para mirarla justo antes de cargar. */
 export async function ventaFudo(id: string): Promise<VentaFudo | null> {
-  const r = await pedirFudo(`/sales/${encodeURIComponent(id)}?include=${INCLUIR}`);
+  const r = await pedirVentas((incluir) => `/sales/${encodeURIComponent(id)}?include=${incluir}`);
   return leerVentas(r as Parameters<typeof leerVentas>[0])[0] ?? null;
 }
 

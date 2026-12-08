@@ -19,7 +19,7 @@
 import { useEffect, useState } from 'react';
 import AyudaCorta from './AyudaCorta';
 import { avisar } from './AvisoFlotante';
-import { ventasDeLaReserva, resumenVenta, resumenVentas, type VentaFudo, type ResumenVenta } from '@/lib/fudoVentas';
+import { ventasDeLaReserva, resumenVenta, resumenVentas, textoDescuentos, type VentaFudo, type ResumenVenta } from '@/lib/fudoVentas';
 import { FichaTitulo } from './TarjetaLista';
 import { cobroDesdeFudo, ICONO_MEDIO, type PagoLocal } from '@/lib/cobroLocal';
 
@@ -74,7 +74,7 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
   const partes = encontrada?.ventas.map((x) => resumenVenta(x, id)) ?? [];
   const v = partes.length ? resumenVentas(encontrada!.ventas, id) : null;
   const faltan = sinMesa ? [] : encontrada!.faltan;
-  const huella = v ? `${v.total}|${v.propina}|${v.abierta}|${v.pagos.map((p) => p.medio + p.monto).join(',')}` : '';
+  const huella = v ? `${textoDescuentos(v.descuentos)}|${v.total}|${v.propina}|${v.abierta}|${v.pagos.map((p) => p.medio + p.monto).join(',')}` : '';
   useEffect(() => { onVenta?.(v); }, [huella]); // eslint-disable-line react-hooks/exhaustive-deps
   // Cerrada y pagada en Fudo, y acá todavía falta cobrarla: un botón toma todo.
   const cobro = v && faltaCon && onTomar && puedeValor && !v.abierta && v.falta === 0 && v.total > 0
@@ -116,6 +116,8 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
               {v.pagado > 0 && <> · pagado {v.pagos.map((p) => `${p.medio} ${pesos(p.monto)}`).join(', ')}</>}
               {v.falta > 0 && v.pagado > 0 && <> · falta {pesos(v.falta)}</>}
               {v.propina > 0 && <> · propina {pesos(v.propina)}</>}
+              {v.descuentos.length > 0 && <span data-descuento-fudo className="font-semibold text-ambar-texto"> · 🏷 descuento en Fudo {textoDescuentos(v.descuentos)}</span>}
+              {v.garzon && <span className="text-hueso/80"> · atiende {v.garzon}</span>}
               {v.cargados > 0 && <span className="text-verde-texto"> · ✓ cargada desde el panel</span>}
             </span>
           )}

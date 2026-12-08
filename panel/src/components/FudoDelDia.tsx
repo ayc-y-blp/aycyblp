@@ -53,7 +53,7 @@ export default function FudoDelDia({ fecha, cargarSolo, version = 0 }: {
   // Un día cerrado, sin abrir el bloque, todavía no preguntó: el botón igual
   // se ofrece. Si Fudo resulta apagado, desaparece al primer intento.
   const frenan = cierre?.frenan ?? 0;
-  const avisos = (cierre?.cobroMenos.length ?? 0) + (cierre?.sinVentaConValor?.length ?? 0);
+  const avisos = (cierre?.cobroMenos.length ?? 0) + (cierre?.sinVentaConValor?.length ?? 0) + (cierre?.descuentos?.length ?? 0);
   return (
     <BloquePlegable tono="ambar" icono="🧾" titulo="El día en Fudo" className="mt-3"
       abierto={abierto} onCambio={(v) => { if (v && estado === 'sin') cargar(); setAbierto(v); }}
@@ -117,6 +117,12 @@ export default function FudoDelDia({ fecha, cargarSolo, version = 0 }: {
               nota="Revísalas: puede faltar cargar algo en la cuenta. No frena el cierre."
               filas={cierre.cobroMenos.map((c) => ({ clave: c.mesa + c.nombres, quien: `${c.nombres} · ${c.mesa}`,
                 dato: `en Fudo ${pesos(c.enFudo)} · se esperaba ${pesos(c.esperado)} · faltan ${pesos(c.esperado - c.enFudo)}` }))} />
+          )}
+          {(cierre.descuentos?.length ?? 0) > 0 && (
+            <Lista titulo={`Con descuento en Fudo · ${cierre.descuentos.length}`} tono="ambar"
+              nota="En Fudo se les dio un descuento que el panel no tiene igual. Revísalas. No frena el cierre."
+              filas={cierre.descuentos.map((d) => ({ clave: 'd' + d.mesa + d.nombres, quien: d.nombres ? `${d.nombres} · ${d.mesa}` : `${d.mesa} · sin reserva`,
+                dato: `en Fudo ${d.enFudo} · ${d.nombres ? (d.enPanel > 0 ? `en el panel ${d.enPanel}%` : 'en el panel sin descuento') : 'no es de una reserva'}` }))} />
           )}
           </>
         )}
