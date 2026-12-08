@@ -44,11 +44,15 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'domingo de la semana pasada: cada casillero abre el Informe ya filtrado.',
       'Acá se ve cómo viene cada día que recibe público: cuánta gente hay '
       + 'reservada, cuánto cupo queda y qué menús pidieron.',
-      'En el celular cada día parte plegado, en una línea con su estado y cuánta gente '
-      + 'tiene: tócalo y se abre su tarjeta entera ahí mismo; ▴ Plegar el día lo vuelve a cerrar. '
+      'En el celular cada día parte plegado, en una línea con su estado, cuánta gente '
+      + 'tiene y lo cotizado: tócalo y se abre su tarjeta entera ahí mismo; ▴ Plegar el día lo vuelve a cerrar. '
       + 'En el computador se ven las tarjetas completas.',
       'La pastilla rosada de un día —1 cotización · 80 posibles— se aprieta: abre las cotizaciones '
       + 'en curso de ese día, con quién gestiona cada una (👤) y lo cotizado.',
+      'Si cotizas, ves además ✎ borradores y ○ candidatos: lo que todavía no se manda. No cuentan como '
+      + 'gente posible ni ocupan cupo. El vendedor ve los suyos; de operaciones hacia arriba, los de todos. '
+      + 'Cotizado: Todas · Mías · 👤 Por vendedor… filtra solo lo cotizado: las reservas y el cupo siguen '
+      + 'siendo los del día entero. + Agregar cotización abre una cotización nueva.',
       'El punto de color y la palabra que va debajo dicen en qué está ese '
       + 'día: público es un día normal abierto en el sitio, privado es un '
       + 'día tomado por un evento, cerrado es un día que no recibe gente, y '
@@ -928,7 +932,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     texto: [
       'Son cotizaciones en curso para este día: no ocupan cupo todavía, así que los números de arriba no las cuentan.',
       'De cada cotización cuenta una sola alternativa, la de más gente.',
-      'Cada fila dice quién la gestiona (👤), para saber a quién preguntarle, y debajo lo cotizado. En el calendario de Reservas se abren apretando la pastilla rosada del día.'
+      'Cada fila dice quién la gestiona (👤), para saber a quién preguntarle, y debajo lo cotizado. En el calendario de Reservas se abren apretando la pastilla rosada del día.',
+      'En el calendario de Reservas, quien cotiza ve también los ✎ borradores y ○ candidatos del día, marcados en su columna de estado: van después de lo mandado y no suman gente posible.'
     ]
   },
   // ---------- Reservas: se cayó y la ventana de editar (2026-11-25) ----------

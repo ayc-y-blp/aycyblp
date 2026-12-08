@@ -1404,6 +1404,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   la pieza compartida (`IconoPago`). El importador entiende *Sin pagar* y *Por
   pagar*. Ninguna columna, permiso ni lectura. PR #477. Ver `panel/CLAUDE.md`,
   "Lo confirmado y lo por confirmar: el pago de las reservas".
+- **Reservas: lo cotizado completo, con *Todas · Mías · Por vendedor***
+  (07-12-2026, lo pidió el cliente; eligió *igual que Cotizaciones*, el filtro
+  solo para lo cotizado y una pastilla por estado): quien cotiza ve en el
+  calendario de Reservas los *✎ borradores* y *○ candidatos* además de lo
+  mandado (el vendedor, los suyos; de operaciones hacia arriba, los de todos),
+  filtra lo cotizado con *Cotizado: Todas · Mías · 👤 Por vendedor…* y tiene
+  *+ Agregar cotización* arriba. En el celular, la línea plegada del día lo
+  dice también. Ninguna columna, permiso ni lectura. PR #478. Ver
+  `panel/CLAUDE.md`, "Reservas: lo cotizado completo…".
 - **Corregir un día cerrado: la mesa también cuenta como cambio** (08-12-2026,
   lo marcó el cliente con una foto: elegía la mesa en la corrección de una
   reserva y *Guardar corrección* no se podía apretar). La lista de cambios no
