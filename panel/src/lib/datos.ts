@@ -42,6 +42,7 @@ import { esFecha, hoy, fechaDePlanilla, horaDePlanilla, type Fecha } from './fec
 import { normalizar } from './columnas.ts';
 import { soloAvisosConocidos } from './avisos.ts';
 import { HOJA_USUARIOS, COL_USUARIOS, leerUsuariosDe, aFilasUsuarios, vistaDeEmpresa, type Usuario } from './usuarios.ts';
+import { soloPantallasConocidas } from './vistaCalendario.ts';
 import { HOJA_PROPINAS, COL_PROPINAS, ENCABEZADO_PROPINAS, leerPropinasDe, type PartesPropina } from './propinas.ts';
 import { HOJA_CIERRES, COL_CIERRES, ENCABEZADO_CIERRES, leerCierresDe,
          type Cierre } from './cierres';
@@ -885,23 +886,30 @@ export async function agregarCuenta(u: Usuario): Promise<void> {
  * cuenta, guarda la lista entera leída en ese momento, como antes.
  */
 export async function guardarDatoDeCuenta(
-  usuario: string, campo: 'avisos' | 'clave', valor: string
+  usuario: string, campo: 'avisos' | 'clave' | 'calendario', valor: string
 ): Promise<void> {
   await conEmpresa(laCasa(), async () => {
     const filas = await leerHoja(HOJA_USUARIOS, true).catch(() => [] as string[][]);
-    const col = campo === 'avisos' ? 6 : 4;
     const enc = filas[0] ?? [];
+    // Los avisos y la clave tienen su lugar fijo; la vista calendario
+    // (2026-12-08) va al final y se busca por su nombre.
+    const col = campo === 'avisos' ? 6 : campo === 'clave' ? 4
+      : enc.findIndex((t) => normalizar(String(t ?? '')) === normalizar(COL_USUARIOS.calendario));
     const i = filas.findIndex((f, k) => k > 0 && normalizar(String(f[1] ?? '')) === normalizar(usuario));
-    if (i > 0 && normalizar(String(enc[col] ?? '')) === normalizar(COL_USUARIOS[campo])) {
+    if (i > 0 && col > -1 && normalizar(String(enc[col] ?? '')) === normalizar(COL_USUARIOS[campo])) {
       await escribirCeldas([{ hoja: HOJA_USUARIOS, fila: i + 1, col, valor }]);
       return;
     }
+    // Sin la columna todavía (nadie había elegido el calendario): la lista
+    // entera leída recién, que es la que la crea al final.
     const lista = leerUsuariosDe(filas);
     const k = lista.findIndex((x) => normalizar(x.usuario) === normalizar(usuario));
     if (k < 0) return;
     lista[k] = campo === 'avisos'
       ? { ...lista[k], avisosLeidos: soloAvisosConocidos(valor) }
-      : { ...lista[k], huella: valor };
+      : campo === 'calendario'
+        ? { ...lista[k], calendario: soloPantallasConocidas(valor) }
+        : { ...lista[k], huella: valor };
     await escribirBloque(HOJA_USUARIOS, aFilasUsuarios(lista));
   });
 }

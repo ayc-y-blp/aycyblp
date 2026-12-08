@@ -142,8 +142,26 @@ export const SIN_COLOR = {
  * escenas. **Una pantalla nueva, o una vista nueva dentro de una pantalla, se
  * agrega acá en el mismo PR que la crea.**
  */
+/**
+ * **La vista Calendario** (2026-12-08): aprieta *📅 Calendario* sin guardarlo
+ * en la cuenta (la prueba comparte la sesión con las demás pantallas, que se
+ * miden en *Días con algo*), y abre un día si se le pide.
+ */
+const verCalendario = (dia) => async (p) => {
+  await p.route('**/api/vista', (r) => r.fulfill({ json: { ok: true } }));
+  await p.locator('[data-vista-calendario]:visible').first().getByRole('button', { name: 'Calendario' }).click();
+  await p.waitForTimeout(400);
+  if (dia) { await p.locator(`[data-calendario-mes] button[data-lugar="${dia}"]`).first().click(); await p.waitForTimeout(400); }
+  await p.unroute('**/api/vista');
+};
+
 export const PANTALLAS = [
   ['calendario', '/reservas'],
+  // La vista Calendario (2026-12-08): el mes en la grilla y un día abierto bajo su semana.
+  ['calendario-vista', '/reservas', verCalendario()],
+  ['calendario-vista-dia', '/reservas', verCalendario('2026-11-14')],
+  ['cotizaciones-vista', '/presupuestos', verCalendario()],
+  ['cotizaciones-vista-dia', '/presupuestos', verCalendario('2026-11-14')],
   // Un mes pasado en el calendario de Reservas (2026-11-24): el marco del periodo con sus flechas.
   ['calendario-mes', '/reservas?ver=mes&en=2026-10'],
   ['cotizaciones', '/presupuestos'],

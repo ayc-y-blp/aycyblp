@@ -56,6 +56,7 @@ export const POST = conLecturas([HOJA_USUARIOS], async function POST(req: Reques
     const pase = await firmarSesion({
       usuario: sesion.usuario, rol, empresa: destino, pase: true,
       gerencia: cuenta?.gerencia, avisos: cuenta?.avisosLeidos ?? sesion.avisos,
+      calendario: cuenta?.calendario ?? sesion.calendario,
       otras: cuenta ? otrasDe(cuenta, destino, encendidas) : encendidas.filter((id) => id !== destino)
     }, secreto, undefined, DURACION_PASE);
     await anotar({ usuario: sesion.usuario, rol: sesion.rol,

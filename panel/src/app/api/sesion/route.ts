@@ -31,7 +31,7 @@ export const dynamic = 'force-dynamic';
 
 async function identificar(
   usuario: string, clave: string
-): Promise<{ usuario: string; rol: Rol; gerencia?: boolean; avisos?: string[]; otras?: string[] } | null> {
+): Promise<{ usuario: string; rol: Rol; gerencia?: boolean; avisos?: string[]; calendario?: string[]; otras?: string[] } | null> {
   const env = process.env;
   // **En qué empresa se está entrando** (2026-11-23): la de esta dirección.
   const aca = empresaActual().id;
@@ -61,6 +61,7 @@ async function identificar(
     // Y los avisos fijos que ya cerró (2026-11-13): viajan en la sesión para
     // que ninguna pantalla tenga que leer la planilla para saberlos.
     return { usuario: cuenta.nombre, rol, gerencia: cuenta.gerencia, avisos: cuenta.avisosLeidos,
+             calendario: cuenta.calendario,
              otras: otrasDe(cuenta, aca, encendidas) };
   }
   return null;

@@ -26,6 +26,7 @@ import * as T from './tareas.ts';
 import * as CM from './comentarios.ts';
 import * as FV from './fudoVentas.ts';
 import * as DR from './descuentoReserva.ts';
+import * as VC from './vistaCalendario.ts';
 import { ESTADO_PAGO, esPrivada } from './columnas.ts';
 import { leerConfigDe, aFilasConfig, aDiasSemana, deDiasSemana, aDescuentos, aFechas,
          POR_DEFECTO, CLAVES } from './config.ts';
@@ -89,7 +90,7 @@ import { credencialValida, iguales, rolDe, puede, credencialesDelEntorno,
          puedeTocarReserva,
          type Rol, type Accion } from './auth.ts';
 import { resumenRol, NOMBRE_ROL, RESUMEN_ROL } from './roles.ts';
-import { firmarSesion, leerSesion, secretoDeSesion, DURACION_SESION, DURACION_VER_COMO, resellarConAvisos } from './sesion.ts';
+import { firmarSesion, leerSesion, secretoDeSesion, DURACION_SESION, DURACION_VER_COMO, resellarConAvisos, resellarConCalendario } from './sesion.ts';
 import { hashDeClave, claveCalza, leerUsuariosDe, aFilasUsuarios,
          buscarUsuario, cuentaDeSesion, type Usuario } from './usuarios.ts';
 import { ahoraEnChile, filaBitacora, leerBitacoraDe, recortar,
@@ -9692,6 +9693,48 @@ console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)
   ok(L.margenAlCrecer(217, 300, 650, 8, 0) === 217, 'ventana: si sigue cabiendo, no se mueve');
   ok(L.margenAlCrecer(217, 500, 650, 8, 0) === 134, 'ventana: al crecer sube lo justo');
   ok(L.margenAlCrecer(217, 640, 650, 8, 0) === null, 'ventana: si ya no cabe, arriba como siempre');
+}
+
+{
+  console.log('\nLa vista Calendario (2026-12-08)');
+  ok(VC.soloPantallasConocidas('cotizaciones, inventada, Reservas, reservas').join() === 'cotizaciones,reservas',
+    'calendario: de la celda salen solo las pantallas conocidas, sin repetir');
+  ok(VC.conCalendario(['cotizaciones'], 'reservas', true).join() === 'reservas,cotizaciones'
+     && VC.conCalendario('reservas, cotizaciones', 'reservas', false).join() === 'cotizaciones'
+     && VC.conCalendario([], 'reservas', false).length === 0,
+    'calendario: el botón pone o saca su pantalla y deja la otra como estaba');
+  const conCal = leerUsuariosDe([['Nombre','Usuario','Rol','Activo','Clave (huella)','Vista gerencia','Avisos leídos','Vista calendario'],
+    ['Vero', 'vero', 'vendedor', 'Sí', 'x', '', '', 'cotizaciones'], ['Ana', 'ana', 'encargado', 'Sí', 'x']]);
+  ok(conCal[0].calendario?.join() === 'cotizaciones' && !conCal[1].calendario,
+    'calendario: la columna se lee por su nombre; en blanco, la vista de siempre');
+  const filasCal = aFilasUsuarios(conCal);
+  ok(filasCal[0].at(-1) === 'Vista calendario' && filasCal[1].at(-1) === 'cotizaciones'
+     && leerUsuariosDe(filasCal)[0].calendario?.join() === 'cotizaciones',
+    'calendario: se escribe al final, de ida y vuelta');
+  ok(!aFilasUsuarios([{ ...conCal[1] }])[0].includes('Vista calendario'),
+    'calendario: mientras nadie la elige, la pestaña queda como siempre');
+  const ses = await firmarSesion({ usuario: 'Vero', rol: ROL.vendedor, calendario: ['reservas', 'x'] }, SECRETO_SESION, AHORA);
+  ok((await leerSesion(ses, SECRETO_SESION, AHORA))?.calendario?.join() === 'reservas',
+    'calendario: viaja firmada en la sesión, sin claves desconocidas');
+  const res2 = await leerSesion((await resellarConCalendario(ses, SECRETO_SESION, ['reservas', 'cotizaciones'], AHORA))?.token, SECRETO_SESION, AHORA);
+  const sinCal = await leerSesion((await resellarConCalendario(ses, SECRETO_SESION, [], AHORA))?.token, SECRETO_SESION, AHORA);
+  ok(res2?.calendario?.join() === 'reservas,cotizaciones' && res2?.rol === 'vendedor' && sinCal?.calendario?.length === 0 && sinCal?.usuario === 'Vero',
+    'calendario: el botón vuelve a sellar la sesión sin tocar el rol');
+  const conAvYCal = await resellarConAvisos((await resellarConCalendario(ses, SECRETO_SESION, ['cotizaciones'], AHORA))?.token,
+    SECRETO_SESION, ['turnos-intro'], AHORA);
+  const ambos = await leerSesion(conAvYCal?.token, SECRETO_SESION, AHORA);
+  ok(ambos?.calendario?.join() === 'cotizaciones' && ambos?.avisos?.join() === 'turnos-intro',
+    'calendario: cerrar un aviso no le borra la vista, ni al revés');
+  const dic = VC.semanasDelMes('2026-12');
+  ok(dic.length === 5 && dic[0][0] === '2026-11-30' && dic[0][1] === '2026-12-01' && dic[4][6] === '2027-01-03'
+     && dic.every((s) => s.length === 7),
+    'calendario: diciembre 2026 son cinco filas de lunes a domingo, con los vecinos para completar');
+  const feb = VC.semanasDelMes('2027-02');
+  ok(feb.length === 4 && feb[0][0] === '2027-02-01' && feb[3][6] === '2027-02-28',
+    'calendario: un febrero que parte en lunes y termina en domingo, justo cuatro filas');
+  ok(VC.columnaDelDia('2026-12-07') === 0 && VC.columnaDelDia('2026-12-13') === 6, 'calendario: el lunes es la primera columna y el domingo la última');
+  ok(VC.semanaEnFila('2026-12-14')[0].join() === '2026-12-14,2026-12-15,2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20',
+    'calendario: una semana es una sola fila de siete');
 }
 
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');

@@ -158,6 +158,11 @@ export const GET = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_MENUS, HOJA
       // **Los avisos que esta cuenta cerró para siempre** (2026-11-13): van
       // en la misma tanda de lecturas (`Usuarios` se sumó a la precarga).
       avisosLeidos: cuentaDeSesion(cuentas, quien.usuario)?.avisosLeidos ?? [],
+      // **La vista Calendario de su cuenta** (2026-12-08): la misma tanda. Manda
+      // sobre la de la sesión si la cambió en otro aparato. Sin fila (la cuenta
+      // de emergencia), no viene y queda la de la sesión.
+      ...(cuentaDeSesion(cuentas, quien.usuario)
+        ? { calendario: cuentaDeSesion(cuentas, quien.usuario)?.calendario?.includes('cotizaciones') === true } : {}),
       sobrecupo,
       // **Los días cerrados** (2026-11-21, lo decidió el cliente: una ganada
       // cuya reserva está en un día cerrado *"también debería poder

@@ -93,7 +93,8 @@ const VENDEDOR: Mision[] = [
     puntos: [
       'Tus reservas nacen de una cotización ganada: se parte cotizando.',
       'La gente reservada sobre el cupo del día. La barra dice cuánto queda.',
-      'Quiénes vienen ese día.'
+      'Quiénes vienen ese día.',
+      'Los días con algo, por semana, o el mes entero como un calendario. El panel recuerda cuál elegiste.'
     ],
     probar: { texto: 'Abrir el calendario', url: '/reservas' }
   },

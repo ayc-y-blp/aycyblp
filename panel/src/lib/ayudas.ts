@@ -47,6 +47,12 @@ export const AYUDAS: Record<string, Ayuda> = {
       'En el celular cada día parte plegado, en una línea con su estado, cuánta gente '
       + 'tiene y lo cotizado: tócalo y se abre su tarjeta entera ahí mismo; ▴ Plegar el día lo vuelve a cerrar. '
       + 'En el computador se ven las tarjetas completas.',
+      '☰ Días con algo · 📅 Calendario cambia cómo se ven los días. Días con algo es la vista de '
+      + 'siempre: solo los días abiertos o con reservas, por semana. Calendario muestra el mes entero '
+      + '(o la semana) como un calendario, siete columnas de lunes a domingo, y cada día dice en '
+      + 'corto cuánta gente tiene sobre su cupo, su estado y lo cotizado. Toca un día y se abre su '
+      + 'tarjeta de siempre bajo su semana; ▴ Cerrar el día, o tocarlo otra vez, la cierra. El '
+      + 'panel recuerda en tu cuenta la vista que elegiste.',
       'La pastilla rosada de un día —1 cotización · 80 posibles— se aprieta: abre las cotizaciones '
       + 'en curso de ese día, con quién gestiona cada una (👤) y lo cotizado.',
       'Si cotizas, ves además ✎ borradores y ○ candidatos: lo que todavía no se manda. No cuentan como '
@@ -326,6 +332,11 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'Al entrar solo salta una ventana si llegó una cotización nueva del sitio.',
       'En el celular cada día del calendario parte plegado, en una línea con su estado, lo reservado y lo cotizado: '
       + 'tócalo y se abre su tarjeta con + Cotizar este día; ▴ Plegar el día lo vuelve a cerrar.',
+      '☰ Días con algo · 📅 Calendario, al lado del periodo, cambia cómo se ven los días: la vista de '
+      + 'siempre, por semana, o el mes entero como un calendario, con lo cotizado de cada día en corto. '
+      + 'Toca un día y se abre su tarjeta bajo su semana, con sus cotizaciones debajo; un día vacío que '
+      + 'viene abre de una vez la cotización nueva de ese día. El panel recuerda en tu cuenta la vista '
+      + 'que elegiste.',
       'Acá se cotiza para un cliente —una agencia, un matrimonio, una '
       + 'empresa— y se le manda por un link. El calendario muestra cuántos '
       + 'candidatos y cotizaciones tiene cada día.',
