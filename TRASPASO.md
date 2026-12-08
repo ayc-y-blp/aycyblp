@@ -1512,7 +1512,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   de las cotizaciones del día y *👁 Ver la cotización · 📝 Ver el contrato* en
   la reserva de una ganada, en solo lectura. Arregla el *Abrir la cotización*
   que la mandaba a *Esta parte no es tuya*. Ninguna lectura ni columna. PR
-  #490. Ver `panel/CLAUDE.md`, "El Informe: las jornadas con sus días…" y "La
+  #491. Ver `panel/CLAUDE.md`, "El Informe: las jornadas con sus días…" y "La
   encargada de turno ve el documento de una cotización".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
