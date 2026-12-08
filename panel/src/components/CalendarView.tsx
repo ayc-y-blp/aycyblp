@@ -632,8 +632,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
           // cliente): su reserva pasa por Cotizaciones y nace al ganarla.
           // **El botón abre una cotización nueva** (2026-12-07,
           // `?cotizar=nueva`), no la lista.
-          <span className="flex flex-wrap items-center gap-3">
-            <a href="/presupuestos?cotizar=nueva" className="tecla boton boton-relleno min-h-[48px] text-[15px] lg:min-h-[44px]">
+          <span className="flex flex-wrap items-center gap-3 max-lg:w-full">
+            <a href="/presupuestos?cotizar=nueva" className="tecla boton boton-relleno max-lg:w-full min-h-[48px] text-[15px] lg:min-h-[44px]">
               + Agregar cotización
             </a>
             <span className="text-[14px] text-hueso/75">
