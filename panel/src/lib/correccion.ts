@@ -22,6 +22,7 @@ import { VINO, type Ajuste, type Turno } from './equipo.ts';
 import { ajustesDe, type Extra } from './extras.ts';
 import { enPalabras } from './fechas.ts';
 import { pagoEnEspanol } from './pagos.ts';
+import { mesasEscritas } from './fudoVentas.ts';
 
 const pesos = (n: number) => '$' + Math.abs(Math.round(n)).toLocaleString('es-CL');
 const llano = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
@@ -147,6 +148,22 @@ export type ReservaEnCorreccion = {
   fecha: string; nombre: string; menu: string; personas: number; monto: number | null;
   estadoPago: string; abonado?: number | null; notaPago?: string;
   telefono?: string; email?: string;
+  /**
+   * **Lo demás que el formulario guarda** (2026-12-08, lo marcó el cliente con
+   * una foto: *"puedo elegir la mesa, pero luego no me deja confirmar esta
+   * corrección y guardar corrección"*). Sin esto, elegir la mesa —o cambiar la
+   * empresa, un precio con ✎, el show o el descuento— dejaba la lista vacía,
+   * *Todavía no cambiaste nada*, y la casilla no se podía marcar. Opcionales:
+   * lo que no se manda no se compara.
+   */
+  mesa?: string;
+  empresa?: string;
+  /** Los precios escritos con ✎, por menú; el que no está, es el de la lista. */
+  preciosEscritos?: Record<string, number>;
+  /** El show de quien come a la carta: cuántos y a cuánto. */
+  show?: { cuantos: number; precio: number } | null;
+  /** El descuento: el %, su motivo y su nota (la nota se nombra sin su valor). */
+  descuentoPedido?: { pct: number; motivo: string; nota: string; porAprobar?: boolean };
 };
 
 const quienDe = (r: { nombre: string }) => r.nombre.trim() || 'sin nombre';
@@ -189,7 +206,86 @@ export function cambiosDeLaReserva(antes: ReservaEnCorreccion | null, despues: R
   }
   if (!igual(antes.telefono, despues.telefono)) c.push('cambió el teléfono');
   if (!igual(antes.email, despues.email)) c.push('cambió el correo');
+  if (!igual(antes.empresa, despues.empresa)) {
+    const a = (antes.empresa ?? '').trim(); const b = (despues.empresa ?? '').trim();
+    c.push(!b ? `se borró la empresa (${a})` : a ? `empresa de ${a} a ${b}` : `empresa: ${b}`);
+  }
+  const m = cambioDeMesa(antes.mesa, despues.mesa);
+  if (m) c.push(m);
+  c.push(...cambiosDePrecios(antes.preciosEscritos ?? {}, despues.preciosEscritos ?? {}));
+  const s = cambioDeShow(antes.show ?? null, despues.show ?? null);
+  if (s) c.push(s);
+  c.push(...cambiosDeDescuento(antes.descuentoPedido, despues.descuentoPedido));
   return c.map((x) => `Reserva de ${quienDe(antes)}: ${x}`);
+}
+
+/** *la mesa 11*, *las mesas 11 y 12*. */
+function mesasEnPalabras(mesas: string[]): string {
+  if (mesas.length === 1) return `la mesa ${mesas[0]}`;
+  return `las mesas ${mesas.slice(0, -1).join(', ')} y ${mesas.at(-1)}`;
+}
+
+/** La mesa: se pone, se cambia o se quita. Las mismas mesas en otro orden no es un cambio. */
+function cambioDeMesa(antes: string | undefined, despues: string | undefined): string {
+  if (antes === undefined && despues === undefined) return '';
+  const a = mesasEscritas(antes); const b = mesasEscritas(despues);
+  const clave = (x: string[]) => x.map(llano).sort().join('|');
+  if (clave(a) === clave(b)) return '';
+  if (!b.length) return `se quita ${mesasEnPalabras(a)}`;
+  if (!a.length) return `se le pone ${mesasEnPalabras(b)}`;
+  return `de ${mesasEnPalabras(a)} a ${mesasEnPalabras(b)}`;
+}
+
+/** Los precios escritos con ✎: uno nuevo, uno que cambia y uno que vuelve al de la lista. */
+function cambiosDePrecios(antes: Record<string, number>, despues: Record<string, number>): string[] {
+  const c: string[] = [];
+  const buscar = (p: Record<string, number>, menu: string) => {
+    const k = Object.keys(p).find((x) => llano(x) === llano(menu));
+    return k === undefined ? undefined : p[k];
+  };
+  const vistos = new Set<string>();
+  for (const menu of [...Object.keys(antes), ...Object.keys(despues)]) {
+    if (vistos.has(llano(menu))) continue;
+    vistos.add(llano(menu));
+    const a = buscar(antes, menu); const b = buscar(despues, menu);
+    if (a === b) continue;
+    if (b === undefined) c.push(`precio de ${menu} vuelve al de la lista (era ${pesos(a ?? 0)})`);
+    else if (a === undefined) c.push(`precio de ${menu} a ${pesos(b)} (era el de la lista)`);
+    else c.push(`precio de ${menu} de ${pesos(a)} a ${pesos(b)}`);
+  }
+  return c;
+}
+
+/** *4 × $8.000*. */
+const showEnPalabras = (s: { cuantos: number; precio: number }) => `${s.cuantos} × ${pesos(s.precio)}`;
+
+/** El show de quien come a la carta. */
+function cambioDeShow(antes: { cuantos: number; precio: number } | null,
+                      despues: { cuantos: number; precio: number } | null): string {
+  const a = antes && antes.cuantos > 0 ? antes : null;
+  const b = despues && despues.cuantos > 0 ? despues : null;
+  if (!a && !b) return '';
+  if (a && b && a.cuantos === b.cuantos && a.precio === b.precio) return '';
+  if (!b) return `sin show a la carta (era ${showEnPalabras(a!)})`;
+  if (!a) return `show a la carta: ${showEnPalabras(b)}`;
+  return `show a la carta de ${showEnPalabras(a)} a ${showEnPalabras(b)}`;
+}
+
+/** El descuento: se pone, cambia, se quita, o cambia su motivo o su nota. */
+function cambiosDeDescuento(antes: ReservaEnCorreccion['descuentoPedido'],
+                            despues: ReservaEnCorreccion['descuentoPedido']): string[] {
+  if (!antes || !despues) return [];
+  const a = antes.pct > 0 ? antes.pct : 0; const b = despues.pct > 0 ? despues.pct : 0;
+  if (!a && !b) return [];
+  const motivo = despues.motivo.trim() ? ` (${despues.motivo.trim()})` : '';
+  const porAprobar = despues.porAprobar ? ', queda por aprobar' : '';
+  if (!b) return [`se quita el descuento de ${a}%`];
+  if (!a) return [`descuento de ${b}%${motivo}${porAprobar}`];
+  if (a !== b) return [`descuento de ${a}% a ${b}%${motivo}${porAprobar}`];
+  const c: string[] = [];
+  if (antes.motivo.trim() !== despues.motivo.trim()) c.push(`motivo del descuento: ${despues.motivo.trim() || 'sin motivo'}`);
+  if (antes.nota.replace(/\s+/g, ' ').trim() !== despues.nota.replace(/\s+/g, ' ').trim()) c.push('cambió la nota del descuento');
+  return c;
 }
 
 /**
