@@ -281,6 +281,8 @@ revisan antes de cada cambio en esta carpeta.
   | Las cotizaciones en curso de un día, una por fila, con sus productos | `CotizadoDelDia` (el calendario de Reservas y la página del día), con `cotizadoPorDia()` |
   | Quién gestiona una cotización o una reserva | `Gestiona` (*👤 Jorge*): se ve donde sea que se muestre una |
   | En las celdas de Turnos y Extras: las reservas (👤, `reservas`), el equipo del día y lo que cuesta en una pastilla (👥, dorado; el costo también arriba de la ventana del día), lo que falta (`alerta`) y las actividades y su costo en una pastilla (🎠, añil), cada dato en su renglón fijo | `Pastilla` tipo `reservas` / `equipo` / `alerta` / `extras`, dentro de `Renglon` (`CeldaMes.tsx`); el mes, `BandaMes` |
+  | Los días que trabajó una persona, cada uno con su monto | `DiaPorDia` (plegado, *Abrir ▼*; tabla en el computador, una línea por día en el celular), con `diasDeTrabajador()` / `diasDeColaborador()`: el Informe |
+  | La ficha de un trabajador o de un colaborador | `FichaTrabajador` / `FichaColaborador`: Equipo, Extras, la ventana del día y el Informe (*👤 Ficha*) |
   | Lo que le falta a una ficha para poder pagarle: *falta su cuenta*, *falta su factura* | `Pastilla` tipo `falta`: un aviso fino, nunca con forma de botón (Informe, Vendedores, Equipo y Extras) |
   | Cómo va el pago de una reserva: ✓ Pagada (verde) · ½ Abonada (**verde punteado**) · ○ Sin pagar (ámbar) · 🤝 Canje · ✕ ya no viene | `PastillaPago`; la pastilla sola, para ponerla en una línea de texto, `EstadoDelPago` (la bandeja de lo que revisa pagos); el ícono redondo de la línea del día, `IconoPago`. La cuenta, `comoVaElPago()`; los colores, `CLASE_PAGO` (`lib/pagos.ts`), que usa también la caja de Fudo |
   | Lo de la cuenta y lo de todos | `BotonMias` / `BotonTodos` |
@@ -1860,6 +1862,48 @@ en otra cosa"*), contando **desde el lunes siguiente**.
   panel, **solo para el rol de pagos**; y una (`/api/pendientes`) al entrar a
   Mi panel, para todos. **Ningún permiso ni columna.**
 - **Ayuda**: el `?` de Reservas, de Cotizaciones y de Mi panel.
+
+## El Informe: columnas fijas, 👤 Ficha y el día por día (2026-12-08)
+
+Lo pidió el cliente con tres fotos del Informe: *"aquí se deben respetar las
+columnas"*, *"agregar botón ficha trabajador en sección informe también"* y
+*"además desglosar bien las jornadas trabajadas con su monto. Puede ser con un
+desplegable u otra versión que usa bien el espacio"*. Eligió la maqueta.
+
+- **Columnas fijas** (desde 768px): aviso · *🏦 Datos bancarios* · *📋
+  Sueldo* · *📋 Propina* · *📋 Total*, cada una de su ancho
+  (`md:grid-cols-[7rem_10rem_10.5rem_10.5rem]`, y tres para extras y
+  vendedores). **Si a alguien no le toca un concepto, su lugar queda vacío**
+  y lo de al lado no se corre (antes, sin propina, *Total* se iba a la
+  izquierda). El *Total* también tiene ancho fijo desde 768px: en los extras,
+  un total más largo corría la fila 11px. Lo mide `revisarColumnas()`
+  (`data-columnas="informe · equipo|extras|vendedores"`).
+- **Entre 768 y 1050px el *Total* va en su propio renglón**, abajo a la
+  izquierda, en la misma vertical en todas las filas: no cabe al lado. Ya era
+  así antes; lo que cambió es que ahora calza.
+- **👤 Ficha**, al lado de *Ajustar el sueldo* (en el celular, debajo, a todo
+  el ancho): abre la misma ficha de Equipo o de Extras (`FichaTrabajador` /
+  `FichaColaborador`) sin salir del Informe, y al cerrarla el Informe se
+  vuelve a leer. Sale con el permiso `equipo` o `extras` (el mismo de esas
+  pantallas). **Los vendedores no la tienen**: su ficha vive en Vendedores.
+- **Día por día**, plegado bajo lo que suma (`DiaPorDia`): cada día que vino
+  y está cerrado, con el puesto, la jornada, lo extra (horas extra y
+  ajustes), lo que suma ese día y su propina; un ajuste fuera de turno, en su
+  renglón *Fuera de turno*. **Los días suman el total de la línea**: lo arman
+  `diasDeTrabajador()` (`lib/equipo.ts`) y `diasDeColaborador()`
+  (`lib/extras.ts`) con las mismas cuentas, y una prueba lo fija. En los
+  extras, cada actividad con su monto, sin propina. En el computador es una
+  tabla; en el celular, una línea por día con el detalle abajo.
+- **El buscador ya no se sale de lado**: entre 640 y 1000px no cabía al lado
+  de los cuatro filtros y empujaba la página; ahora toma lo que queda, y si no
+  cabe baja a su renglón.
+- **Medido** de 393 a 1440px (y 1147 y 1010, el notebook con zoom 110 y
+  125%), cerrado y con una línea abierta: ninguna página se desliza de lado, y
+  cada columna queda en la misma vertical en todas las filas.
+- **Ninguna lectura de Google más en la pantalla**; *👤 Ficha* lee
+  `/api/equipo` o `/api/extras` al apretarla, como esas pantallas. Ningún
+  permiso ni columna. **Ayuda**: el `?` del Informe, la misión *Pagarle a cada
+  uno* (con el punto de la ficha) y sus fotos.
 
 ## El Informe: el total se copia, y el orden de la fila (2026-12-01)
 

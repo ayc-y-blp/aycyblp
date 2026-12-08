@@ -693,12 +693,12 @@ function LineaPersona({
         {conCopiar && faltaTotal > 0 && onCopiarTotal ? (
           <button type="button" onClick={() => onCopiarTotal(faltaTotal)} title="Copiar el total que falta transferir" data-columna="total"
             className="tecla flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border-2
-                       border-hueso/40 bg-panel px-2.5 text-[17px] font-bold tabular-nums hover:border-oro lg:w-[10.5rem] lg:justify-between">
+                       border-hueso/40 bg-panel px-2.5 text-[17px] font-bold tabular-nums hover:border-oro md:w-[10.5rem] md:justify-between">
             <span aria-hidden className="text-[14px]">📋</span>
             <span className="text-[14px]">Total</span> {enPesos(faltaTotal)}
           </button>
         ) : (
-          <span className={`text-[19px] font-bold tabular-nums lg:text-right lg:text-[17px] ${conCopiar ? 'lg:w-[10.5rem] lg:pr-2.5' : 'lg:min-w-[6.5rem]'}`}>
+          <span className={`text-[19px] font-bold tabular-nums lg:text-right lg:text-[17px] ${conCopiar ? 'md:w-[10.5rem] md:text-right md:pr-2.5' : 'lg:min-w-[6.5rem]'}`}>
             {aTransferir > 0 ? enPesos(aTransferir) : '—'}
           </span>
         )}
@@ -2143,7 +2143,7 @@ export default function InformeEquipo() {
               *Por pagar*, con cuántos hay en cada uno— y el buscador de nombre.
               Filtran las dos listas, equipo y actividades extras; los totales
               de abajo siguen siendo los del periodo entero. */}
-          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             {/* En el celular son tres columnas con el número debajo del
                 rótulo, las tres con la misma forma; en el computador, una
                 fila con el número al lado. */}
@@ -2167,10 +2167,11 @@ export default function InformeEquipo() {
             <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar por nombre" aria-label="Buscar por nombre"
               // **Cede en vez de salirse** (2026-12-08): con ancho fijo, entre
-              // 700 y 1000px empujaba la página de lado. Toma lo que queda al
-              // lado de los filtros, hasta su ancho de siempre.
+              // 640 y 1000px empujaba la página de lado. Toma lo que queda al
+              // lado de los filtros, hasta su ancho de siempre, y si no cabe
+              // baja a su propio renglón.
               className="min-h-[44px] w-full rounded-xl border-2 border-hueso/20 bg-tinta px-3
-                         text-[15px] focus:border-oro focus:outline-none sm:w-auto sm:min-w-[8rem] sm:max-w-72 sm:flex-1" />
+                         text-[15px] focus:border-oro focus:outline-none sm:w-auto sm:min-w-[12rem] sm:max-w-72 sm:flex-1" />
           </div>
           {/* **Sin aviso de turnos sin cerrar** (2026-11-21, lo decidió el
               cliente: *"basta con el botón Sin marcar"*). Lo dicen el filtro

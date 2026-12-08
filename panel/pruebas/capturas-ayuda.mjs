@@ -161,8 +161,11 @@ const ESCENAS = {
       // celular se llama *Sueldos* y el foco se iba arriba.
       // Abre a Matías Pérez, por turno (2026-11-28): desde que el Informe abre
       // en el mes, el primero sin pagar es un contratado, que no lleva boleta.
-      [`${pre}-pagar`, { rol, ruta: '/informe', pasos: [async (p) => { await p.getByPlaceholder(/Buscar por nombre/).fill('Matías Pérez'); await p.waitForTimeout(400); }, clic(texto('sin pagar'))], foco: boton(/^Sueldo \$/), alto: 1500,
-        puntos: [boton(/^Sueldo \$/), boton(/^Propina \$/), boton(/Descontar/), texto(/Boleta de/)] }],
+      [`${pre}-pagar`, { rol, ruta: '/informe', pasos: [async (p) => { await p.getByPlaceholder(/Buscar por nombre/).fill('Matías Pérez'); await p.waitForTimeout(400); }, clic(texto('sin pagar'))], foco: boton(/Descontar/), alto: 1800,
+        // 👤 Ficha y Día por día, desde el 2026-12-08 (lo pidió el cliente):
+        // la línea abierta creció, así que la foto es más alta y se centra en
+        // Descontar, para que entren el sueldo arriba y la boleta abajo.
+        puntos: [boton(/^Sueldo \$/), boton(/^Propina \$/), boton(/Descontar/), texto(/Boleta de/), boton(/Ficha$/)] }],
       [`${pre}-cobros`, { rol, ruta: '/presupuestos', pasos: abrirEnvio('Andrés Pino'), alto: 900, foco: texto('Pagos del cliente'),
         puntos: [texto(/El pago/), boton(/^Anticipo \$/), texto(/Anticipo 30%/)] }],
       // Desde el 2026-11-20 es una lista de tarjetas: se abre la de Daniela.
