@@ -1413,6 +1413,13 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *+ Agregar cotización* arriba. En el celular, la línea plegada del día lo
   dice también. Ninguna columna, permiso ni lectura. PR #478. Ver
   `panel/CLAUDE.md`, "Reservas: lo cotizado completo…".
+- **Corregir un día cerrado: la mesa también cuenta como cambio** (08-12-2026,
+  lo marcó el cliente con una foto: elegía la mesa en la corrección de una
+  reserva y *Guardar corrección* no se podía apretar). La lista de cambios no
+  miraba la mesa, la empresa, los precios con ✎, el show a la carta ni el
+  descuento; ahora sí (`cambiosDeLaReserva()`, con pruebas). Ninguna columna,
+  permiso ni lectura. PR #479. Ver `panel/CLAUDE.md`, "Editar o borrar una
+  reserva de un día cerrado".
 - **El Informe: columnas fijas, 👤 Ficha y el día por día** (08-12-2026, lo
   pidió el cliente con fotos; eligió la maqueta): cada concepto en su columna,
   también cuando falta; *👤 Ficha* abre la ficha de Equipo o Extras; y *Día por
