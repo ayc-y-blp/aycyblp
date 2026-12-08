@@ -10976,6 +10976,13 @@ coherencia). Decidido con el cliente:
   Perdidas y vencidas · Todas*, con cuántas hay. Reemplaza a los
   desplegables de etapa del CRM y a *Ver historial*: lo cerrado ya vive en
   sus botones.
+  **Pagos, la gerencia y el administrador abren en *Todas*** (2026-12-08, lo
+  pidió el cliente: *"pestaña predeterminada para encargado de pagos para
+  arriba debe ser Todas, y luego filtra por en carrera, ganadas, etc"*); el
+  vendedor y operaciones siguen abriendo en *En carrera*. Lo decide el
+  permiso `pagar` (`filtroInicial` en `ListaCotizaciones`), y volver a
+  apretar el filtro elegido vuelve al de partida de cada uno. Es solo la
+  pantalla: ningún permiso ni lectura cambió.
 - **El buscador**: cliente, N°, tipo de evento, vendedor y periodo.
 - **Las filas son las de siempre** (`fila()` de `CotizacionesVista`, la de
   *Sin fecha* y la franja del día), con una segunda línea: quién la vende
