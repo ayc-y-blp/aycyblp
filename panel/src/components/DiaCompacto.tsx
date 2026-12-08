@@ -21,9 +21,21 @@ import FechaDia, { MARCO_HOY } from './FechaDia';
 import { hoy } from '@/lib/fechas';
 import PuntoDia from './PuntoDia';
 import { COLOR_TARJETA, sinConfigurar } from './TarjetaDia';
+import { PastillaCotizado, PastillaSinMandar } from './Pastilla';
 
-export default function DiaCompacto({ d, onAbrir, cambio, titulo = 'Ampliar la semana' }: {
+export default function DiaCompacto({ d, onAbrir, cambio, titulo = 'Ampliar la semana', conCotizado = false, sinMandar }: {
   d: Ocupacion;
+  /**
+   * **Lo cotizado, también plegado** (2026-12-07, lo pidió el cliente: *"sí,
+   * como en Cotizaciones"*): en el celular, la línea del día dice lo mandado
+   * (`PastillaCotizado`, de `d.presupuestos` y `d.presupuestadas`, que ya
+   * vienen filtrados por *Todas · Mías · Por vendedor*) y los borradores y
+   * candidatos de quien cotiza. Son avisos, no botones: la línea entera ya es
+   * el botón que abre el día. Las semanas achicadas del computador no lo
+   * llevan.
+   */
+  conCotizado?: boolean;
+  sinMandar?: { borradores: number; candidatos: number; tuyas?: boolean };
   onAbrir: () => void;
   /** Lo que dice al pasar el mouse: abre la semana, o en el celular solo ese día. */
   titulo?: string;
@@ -59,6 +71,15 @@ export default function DiaCompacto({ d, onAbrir, cambio, titulo = 'Ampliar la s
         </span>
         <span className="hidden lg:contents"><Gente d={d} conCupo={conCupo} /></span>
       </span>
+      {conCotizado && (d.presupuestos > 0 || d.presupuestadas > 0 || sinMandar) && (
+        <span className="flex flex-wrap gap-1.5">
+          <PastillaCotizado cotizaciones={d.presupuestos} posibles={d.presupuestadas} />
+          {sinMandar && <>
+            <PastillaSinMandar que="borrador" n={sinMandar.borradores} tuyas={sinMandar.tuyas} />
+            <PastillaSinMandar que="candidato" n={sinMandar.candidatos} tuyas={sinMandar.tuyas} />
+          </>}
+        </span>
+      )}
     </button>
   );
 }

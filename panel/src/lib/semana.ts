@@ -126,12 +126,13 @@ export function lineaDeSemana(entrada: {
       texto: `${n} del CRM el ${listaDeDias(ganados.map((d) => d.fecha))}` });
   }
 
-  // 6. Presupuestos vigentes.
+  // 6. Lo cotizado y mandado. **Dice *cotización*, como la pastilla de la
+  // tarjeta** (2026-12-07, regla *coherencia*): decía *presupuesto*.
   const presupuestos = dias.reduce((n, d) => n + d.presupuestos, 0);
   if (presupuestos > 0) {
     const posibles = dias.reduce((n, d) => n + d.presupuestadas, 0);
     avisos.push({ tono: 'rosa',
-      texto: `${presupuestos} ${presupuestos === 1 ? 'presupuesto' : 'presupuestos'}`
+      texto: `${presupuestos} ${presupuestos === 1 ? 'cotización' : 'cotizaciones'}`
         + (posibles ? ` · ${posibles} posibles` : '') });
   }
 

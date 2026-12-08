@@ -107,7 +107,7 @@ const ESCENAS = {
   // Desde el 2026-12-03 el celular abre con los días plegados: se abre hoy.
   'ven-calendario': { rol: 'vendedor', ruta: '/reservas', alto: 1300,
     pasos: [clic((p) => p.locator('main button.tecla[aria-expanded="false"]:visible').filter({ hasText: /hoy/i }).first())],
-    puntos: [toque(/Cotizar una reserva/), texto('personas', 0), (p) => p.locator('main a, main button').filter({ hasText: /^\W*Reservas$/ }).first()] },
+    puntos: [toque(/Agregar cotización/), texto('personas', 0), (p) => p.locator('main a, main button').filter({ hasText: /^\W*Reservas$/ }).first()] },
   // Más alto desde el 2026-11-22: la lista de clientes va en su marco de grupo,
   // con su título, y el botón *Ir al paso 2* quedaba fuera de la foto.
   'ven-cotizar': { rol: 'vendedor', ruta: '/presupuestos', pasos: [clic(boton('+ Cotizar'))], alto: 920,
