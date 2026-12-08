@@ -49,7 +49,7 @@ import { cuentaBoleta, montosDeTurnos, montosDeExtras, montosDeVendedor, faltaBo
 import CajaBoleta from './CajaBoleta';
 import { enPesos } from '@/lib/ocupacion';
 import { normalizar } from '@/lib/columnas';
-import { mesEnPalabras, rangoEnPalabras, enPalabras, enCorto, sumarDias, sumarMeses, semanaDe, hoy } from '@/lib/fechas';
+import { mesEnPalabras, rangoEnPalabras, enPalabras, enCorto, diasEnCorto, sumarDias, sumarMeses, semanaDe, hoy } from '@/lib/fechas';
 import { aCSV } from '@/lib/csv';
 import { totalAjustes, motivosDe, diasQueNoSuman, diasParaAjustar, pagoDelTurno, VINO, diasDeTrabajador, type TipoAjuste, type DiaDelInforme } from '@/lib/equipo';
 import DiaPorDia from './DiaPorDia';
@@ -258,7 +258,7 @@ function FormularioPago({
 }
 
 /** Un dato del detalle de una persona: qué es y cuánto. */
-interface Dato { que: string; valor: string; tono?: 'rojo' | 'ambar' | 'fuerte' }
+interface Dato { que: string; valor: string; tono?: 'rojo' | 'ambar' | 'fuerte'; desglose?: 'dias' | 'horas' | 'ajustes' }
 
 /**
  * **La línea de una persona: cerrada se copia, abierta se paga**
@@ -381,6 +381,8 @@ function LineaPersona({
    */
   porCerrar?: { monto: number; dias: number; fechas?: string[] };
 }) {
+  /** La lista de los ajustes, abierta con su botón (2026-12-08). */
+  const [verAjustes, setVerAjustes] = useState(false);
   const pendientes = partes.filter((o) => o.parte.falta > 0);
   /** Hay algo que transferirle y no hay a dónde: se dice con la pastilla *falta su cuenta*. */
   const faltaCuenta = puedePagar && sinCuenta && pendientes.length > 0;
@@ -755,15 +757,84 @@ function LineaPersona({
                 ✓ Suma: {cuentan} {cuentan === 1 ? 'día' : 'días'} que vino
               </p>
               <dl className="mt-2 space-y-1 text-[14px] lg:mt-1 lg:space-y-0.5">
-                {datos.map((d) => (
-                  <div key={d.que} className={`flex items-baseline justify-between gap-3 ${
-                    d.tono === 'fuerte' ? 'border-t border-hueso/15 pt-1' : ''}`}>
-                    <dt className="text-hueso/70">{d.que}</dt>
-                    <dd className={`tabular-nums ${d.tono === 'rojo' ? 'text-rojo-texto'
+                {/* **Cada parte, desglosada** (2026-12-08, lo pidió el cliente
+                    con una foto de esta caja: *"desglosar jornadas (lun 17, mar
+                    18, sáb 22)"* y *"ajustes… 2 descuentos, 2 sumas y cuando uno
+                    los aprieta, se ve todos los ajustes con su comentario"*).
+                    Las jornadas (o los montos de un extra) y las horas extra
+                    llevan sus días debajo; *Ajustes* es un botón con cuántos
+                    descuentos y cuántas sumas, que abre cada uno con su día, su
+                    motivo y su monto. Salen de `dias`, los mismos días que
+                    suman. */}
+                {datos.map((d) => {
+                  const tonoValor = `tabular-nums ${d.tono === 'rojo' ? 'text-rojo-texto'
                       : d.tono === 'ambar' ? 'text-ambar-texto'
-                      : d.tono === 'fuerte' ? 'font-bold' : 'text-hueso/90'}`}>{d.valor}</dd>
-                  </div>
-                ))}
+                      : d.tono === 'fuerte' ? 'font-bold' : 'text-hueso/90'}`;
+                  const trabajados = (dias ?? []).filter((x) => !x.suelto);
+                  const lista = d.desglose !== 'ajustes' ? [] : (dias ?? []).flatMap((x) =>
+                    (x.ajustes ?? []).filter((a) => a.monto)
+                      .map((a) => ({ fecha: x.fecha, monto: a.monto, motivo: a.motivo, suelto: !!x.suelto })));
+                  if (lista.length) {
+                    const nDesc = lista.filter((a) => a.monto < 0).length;
+                    const nSuma = lista.length - nDesc;
+                    return (
+                      <div key={d.que} data-ajustes>
+                        <dt className="sr-only">{d.que}</dt>
+                        <dd>
+                          {/* En el celular las pastillas van en su renglón, bajo el nombre. */}
+                          <button type="button" aria-expanded={verAjustes} onClick={() => setVerAjustes((v) => !v)}
+                            className="tecla -mx-1.5 grid min-h-[40px] w-[calc(100%+0.75rem)] grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 rounded-lg
+                                       border-2 border-hueso/25 px-1.5 py-1 text-left hover:bg-hueso/[0.04] lg:min-h-[36px] lg:grid-cols-[auto_1fr_auto] lg:py-0.5">
+                            <span className="col-start-1 row-start-1 text-hueso/70">{d.que}</span>
+                            <span className="col-span-2 row-start-2 flex flex-wrap items-center gap-1.5 lg:col-span-1 lg:col-start-2 lg:row-start-1">
+                              {nDesc > 0 && (
+                                <span className="rounded-full border-2 border-rojo/50 bg-rojo/10 px-2 text-[13px] font-semibold text-rojo-texto">
+                                  − {nDesc} {nDesc === 1 ? 'descuento' : 'descuentos'}
+                                </span>
+                              )}
+                              {nSuma > 0 && (
+                                <span className="rounded-full border-2 border-verde/50 bg-verde/10 px-2 text-[13px] font-semibold text-verde-texto">
+                                  + {nSuma} {nSuma === 1 ? 'suma' : 'sumas'}
+                                </span>
+                              )}
+                            </span>
+                            <span className="col-start-2 row-start-1 flex items-center justify-end gap-1.5 whitespace-nowrap lg:col-start-3">
+                              <span className={tonoValor}>{d.valor}</span>
+                              <span aria-hidden className="text-[13px] text-oro">{verAjustes ? '▲' : '▼'}</span>
+                            </span>
+                          </button>
+                          {verAjustes && (
+                            <ul className="abrir-bloque mb-1 mt-1 space-y-0.5 border-l-2 border-hueso/20 pl-2.5 text-[13px]">
+                              {lista.map((a, i) => (
+                                <li key={a.fecha + i} className="flex items-baseline justify-between gap-3">
+                                  <span>
+                                    <strong className="font-semibold">{enCorto(a.fecha)}</strong>
+                                    <span className="text-hueso/75">{a.suelto ? ' · fuera de turno' : ''} · {a.motivo || 'sin motivo'}</span>
+                                  </span>
+                                  <span className={`whitespace-nowrap font-semibold tabular-nums ${a.monto < 0 ? 'text-rojo-texto' : 'text-verde-texto'}`}>
+                                    {a.monto < 0 ? '−' : '+'}{enPesos(Math.abs(a.monto))}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </dd>
+                      </div>
+                    );
+                  }
+                  const sub = d.desglose === 'dias' ? diasEnCorto(trabajados.map((x) => x.fecha))
+                    : d.desglose === 'horas'
+                      ? trabajados.filter((x) => x.horas).map((x) => `${diasEnCorto([x.fecha])} ${x.horas} h`).join(' · ')
+                      : '';
+                  return (
+                    <div key={d.que} className={`grid grid-cols-[1fr_auto] items-baseline gap-x-3 ${
+                      d.tono === 'fuerte' ? 'border-t border-hueso/15 pt-1' : ''}`}>
+                      <dt className="text-hueso/70">{d.que}</dt>
+                      <dd className={tonoValor}>{d.valor}</dd>
+                      {sub && <dd className="col-span-2 -mt-0.5 mb-0.5 text-[13px] text-hueso/65" data-dias-de={d.que}>{sub}</dd>}
+                    </div>
+                  );
+                })}
               </dl>
               {dias && dias.length > 0 && <DiaPorDia dias={dias} {...(diaPorDia ?? {})} />}
               {/* La nota de siempre (propina aparte, contratado) ya la dicen
@@ -2258,11 +2329,11 @@ export default function InformeEquipo() {
                         // **El sueldo de contrato** (2026-11-28): a fin de mes.
                         ...(l.contrato ? [{ que: l.mesesContrato && l.mesesContrato > 1
                             ? `Sueldo de contrato (${l.mesesContrato} meses)` : 'Sueldo de contrato', valor: enPesos(l.contrato) }] : []),
-                        { que: 'Jornadas', valor: esContratado(l.modalidad)
+                        { que: 'Jornadas', desglose: 'dias', valor: esContratado(l.modalidad)
                             ? (l.contrato ? '—' : 'en su sueldo') : enPesos(l.jornadas) },
-                        { que: 'Horas extra', valor: l.horasExtra
+                        { que: 'Horas extra', desglose: 'horas', valor: l.horasExtra
                             ? `${enPesos(l.montoHorasExtra)} (${l.horasExtra} h)` : '—' },
-                        { que: 'Ajustes',
+                        { que: 'Ajustes', desglose: 'ajustes',
                           // El signo adelante —`−$20.000`, no `$-20.000`—, que
                           // es la convención del panel: el menos pegado al peso
                           // se lee como un error de tipeo justo donde importa
@@ -2349,8 +2420,8 @@ export default function InformeEquipo() {
                       diaPorDia={{ que: 'Actividad', base: 'Monto', conPropina: false }}
                       onFicha={verFichaExtras ? () => void abrirFicha('colaborador', l.colaborador) : undefined}
                       datos={[
-                        { que: 'Montos', valor: l.montos ? enPesos(l.montos) : '—' },
-                        { que: 'Ajustes',
+                        { que: 'Montos', desglose: 'dias', valor: l.montos ? enPesos(l.montos) : '—' },
+                        { que: 'Ajustes', desglose: 'ajustes',
                           valor: l.ajustes
                             ? (l.ajustes < 0 ? '−' : '') + enPesos(Math.abs(l.ajustes))
                             : '—',

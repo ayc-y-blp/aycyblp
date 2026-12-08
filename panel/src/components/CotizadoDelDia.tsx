@@ -16,7 +16,9 @@
  *
  * *Abrir* sale solo para quien entra a Cotizaciones; el encargado de turno y
  * la anfitriona ven la fila completa, con su monto (lo decidió el cliente), y
- * con eso saben a quién preguntarle.
+ * con eso saben a quién preguntarle. **El encargado de turno además la ve**
+ * (2026-12-08, `verCotizacion`): *👁 Ver* abre el documento que vio el cliente,
+ * en solo lectura.
  *
  * El mismo dato va en la misma columna en todas las filas (columnas de ancho
  * fijo, `data-columnas`); en el celular la fila se dobla.
@@ -82,7 +84,13 @@ export default function CotizadoDelDia({ filas, puedeAbrir, titulo, onCerrar }: 
                   : <span className="text-[14px] text-hueso/60">sin vendedor</span>}
               </span>
               <span data-columna="abrir" className="ml-auto lg:ml-0 lg:text-right">
-                {puedeAbrir && <a href={linkACotizacion(f.id, f.paso)} className="tecla boton">Abrir</a>}
+                {puedeAbrir ? <a href={linkACotizacion(f.id, f.paso)} className="tecla boton">Abrir</a>
+                  // **Quien no entra a Cotizaciones la ve, sin tocarla** (2026-12-08,
+                  // `verCotizacion`): el documento que vio el cliente, en otra pestaña.
+                  : f.token ? (
+                    <a href={`/presupuesto/${f.token}`} target="_blank" rel="noopener noreferrer" className="tecla boton"
+                      aria-label={`Ver la cotización N° ${f.folio}`} title="Ver la cotización (solo lectura)">👁 Ver</a>
+                  ) : null}
               </span>
             </div>
             {/* Lo cotizado, en un renglón chico (lo pidió el cliente: *"sin gastar espacio de más"*). */}

@@ -6797,6 +6797,76 @@ cada vez que se guarda.
   vendedor pide el show a $60.000 y el arriendo a $100.000, la gerencia
   aprueba y la caja dice *mínimo $60.000 (aprobado)*.
 
+## El Informe: las jornadas con sus días y los ajustes uno por uno (2026-12-08)
+
+Lo pidió el cliente con una foto de la caja *✓ Suma* de un contratado: *"aquí
+desglosar jornadas (lun 17, mar 18, sáb 22)"* y *"ajustes encontrar forma de
+verlos desglosado, tal vez: 2 descuentos, 2 sumas y cuando uno los aprieta, se
+ve todos los ajustes con su comentario, haz propuesta"*. Se le mostró una
+maqueta y eligió esa.
+
+- **Jornadas y Horas extra llevan sus días debajo**, en chico: *dom 1 nov ·
+  sáb 7* y *sáb 7 nov 2 h* (`diasEnCorto()` en `lib/fechas.ts`: el mes en el
+  primero y cuando cambia). Un contratado también, aunque su jornada diga
+  *—*: son los días que vino.
+- **Ajustes es un botón** con dos pastillas, *− 2 descuentos* en rojo y *+ 2
+  sumas* en verde, y el total al lado con ▼. Al apretarlo sale cada ajuste en
+  su renglón: el día (y *fuera de turno* si lo es), el comentario y el monto
+  con su signo y su color. En el celular las pastillas van en su renglón, bajo
+  el nombre. Sin ajustes, la fila de siempre con *—*.
+- **En un extra, lo mismo**: *Montos* con sus días y *Ajustes* con su botón.
+- **Sale de `dias`** (`diasDeTrabajador()`, `diasDeColaborador()`), los mismos
+  días que suman: cada día lleva ahora `ajustes`, uno por uno, además de su
+  suma y sus motivos juntos. Una prueba fija que suman lo de la línea, también
+  el ajuste fuera de turno.
+- **El link personal ya lo hacía**: dice cada ajuste con su motivo, día por
+  día. No cambió.
+- **El panel de ejemplo trae ajustes** (Luis Contreras, el 1 y el 7 de
+  noviembre): antes no tenía ninguno y el botón no se medía. Escena nueva en
+  `npm run ventanas`: `ficha-informe-ajustes`, con la lista abierta.
+- **Con la lista abierta, la tarjeta de Luis no cabe en 1280×650: mide
+  788px**, anotada en `NO_CABEN`. La lista suma unos 95px mientras está
+  abierta; el resto es lo que trae Luis en el ejemplo (cinco días sin marcar,
+  cada uno con su botón, y la boleta). Plegada, vuelve a lo de antes; la
+  tarjeta de otra persona (`ficha-persona-del-informe`) sigue en 638px.
+- Ninguna lectura, permiso ni columna. La ayuda del Informe lo dice, y se
+  rehicieron sus fotos.
+
+## La encargada de turno ve el documento de una cotización (2026-12-08)
+
+Lo pidió el cliente: *"la encargada de turno necesita ver las cotizaciones en
+reservas tbn, poder revisar qué se acordó dentro"*. Se le propusieron tres
+caminos —el documento, la cotización en el panel sin editar, o volver a darle
+Cotizaciones— y eligió **el documento**.
+
+- **Permiso nuevo, `verCotizacion`** (admin, encargado de turno, operaciones,
+  pagos y gerencia): ver la hoja que vio el cliente —menús, qué incluye,
+  bebestibles, precios— y el contrato —horario y acuerdos—, en otra pestaña y
+  en solo lectura. **No le abre Cotizaciones**: las notas internas, los pagos,
+  las comisiones y editar siguen en `presupuestos`, que el encargado de turno
+  no tiene desde el 2026-11-13. El vendedor no lo necesita (entra a
+  Cotizaciones) y su lista de permisos sigue siendo la corta.
+- **Dónde**:
+  - En la lista de las cotizaciones de un día (`CotizadoDelDia`: el
+    calendario de Reservas, Turnos y la página del día), donde los que cotizan
+    tienen *Abrir*, ella tiene ***👁 Ver***.
+  - En la reserva de una cotización ganada, en la página del día: ***👁 Ver la
+    cotización N° …*** y ***📝 Ver el contrato*** (en el celular, *Cotización*
+    y *Contrato*, repartidos en una fila).
+- **Arregla un botón roto**: esa reserva le mostraba *Abrir la cotización N°
+  …*, que la mandaba a *Esta parte no es tuya*. Ahora ese botón sale solo a
+  quien cotiza; la anfitriona, sin el permiso, no ve ninguno de los dos.
+- **Lo que viaja es el token del documento**, el mismo link que tiene el
+  cliente, y solo a quien tiene el permiso: `conDocumento()` en
+  `lib/cotizadoDelDia.ts` lo quita de lo cotizado a los demás, y
+  `/api/reservas` manda `documentoDe` (reserva → token) solo con el permiso.
+  Una prueba lo fija.
+- Ninguna lectura de Google más (los tokens venían en la tanda), ninguna
+  columna. La ayuda de lo cotizado del día lo dice.
+- **Queda igual** el botón *Abrir la cotización* del bloque *Liberando el día
+  para un evento exclusivo* (`BloqueLiberar`): es para marcarla ganada, que es
+  de quien cotiza.
+
 ## Cuánto pagó, en la caja de Fudo (2026-12-08)
 
 Lo pidió el cliente con una foto de la caja *En Fudo* de una reserva pagada:
@@ -15608,6 +15678,9 @@ posibles* en las tarjetas del calendario y en `/turnos`, sin nombres ni
 montos. Le sirve para armar el equipo y sale de la ocupación, no de esos
 permisos. Comprobado con *Ver como*: su menú queda en Calendario,
 Recepción, Equipo, Turnos y Extras.
+**Desde el 2026-12-08 ve el documento** de una cotización, sin entrar a
+Cotizaciones (permiso `verCotizacion`, lo pidió el cliente): ver "La encargada
+de turno ve el documento de una cotización".
 
 **El encargado sí agrega trabajadores**: lo pidió el cliente explícitamente,
 y desde el 2026-11-12 llena la ficha completa, con sueldo y cuenta. Lo que

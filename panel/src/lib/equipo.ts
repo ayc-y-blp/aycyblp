@@ -1335,6 +1335,13 @@ export interface DiaDelInforme {
   propina: number;
   /** Un ajuste fuera de turno, no un día trabajado. */
   suelto?: boolean;
+  /**
+   * **Cada ajuste de ese día, con su monto y su motivo** (2026-12-08, lo pidió
+   * el cliente: *"ajustes encontrar forma de verlos desglosado"*). `ajuste` y
+   * `motivo` son su suma y sus motivos juntos; esto es uno por uno, para la
+   * lista que abre *Ajustes* en el Informe.
+   */
+  ajustes?: Ajuste[];
 }
 
 export function diasDeTrabajador(
@@ -1346,7 +1353,8 @@ export function diasDeTrabajador(
     if (t.fecha < desde || t.fecha > hasta || normalizar(t.trabajador) !== clave) continue;
     if (t.suelto) {
       salida.push({ fecha: t.fecha, que: 'Fuera de turno', base: 0, extra: 0, horas: 0,
-        ajuste: totalAjustes(t.ajustes), motivo: motivosDe(t.ajustes), total: pagoDelTurno(t), propina: 0, suelto: true });
+        ajuste: totalAjustes(t.ajustes), motivo: motivosDe(t.ajustes), total: pagoDelTurno(t), propina: 0, suelto: true,
+        ajustes: t.ajustes });
       continue;
     }
     if (t.asistencia !== VINO.si || (cerrado && !cerrado(t.fecha))) continue;
@@ -1355,7 +1363,7 @@ export function diasDeTrabajador(
       base: esContratado(t.modalidad) ? 0 : t.pagoJornada || 0,
       extra: (t.horasExtra || 0) * (t.valorHora || 0), horas: t.horasExtra || 0,
       ajuste: totalAjustes(t.ajustes), motivo: motivosDe(t.ajustes),
-      total: pagoDe(t), propina: t.propina || 0
+      total: pagoDe(t), propina: t.propina || 0, ajustes: t.ajustes
     });
   }
   return salida.sort((a, b) => a.fecha.localeCompare(b.fecha) || Number(!!a.suelto) - Number(!!b.suelto));

@@ -51,6 +51,19 @@ export interface FilaCotizada {
    * solo a quien lo puede ver (`sinMandar` de `cotizadoPorDia()`).
    */
   mandada?: boolean;
+  /**
+   * **El documento que vio el cliente** (2026-12-08): su token, para *👁 Ver*.
+   * Viaja solo a quien tiene `verCotizacion`: la ruta lo quita con
+   * `conDocumento()` a los demás.
+   */
+  token?: string;
+}
+
+/** Lo cotizado de cada día, sin el token del documento si la cuenta no lo puede ver. */
+export function conDocumento(cotizado: Record<string, FilaCotizada[]>, puedeVer: boolean): Record<string, FilaCotizada[]> {
+  if (puedeVer) return cotizado;
+  return Object.fromEntries(Object.entries(cotizado).map(([f, filas]) =>
+    [f, filas.map(({ token: _token, ...resto }) => resto)]));
 }
 
 /**
@@ -108,7 +121,7 @@ export function cotizadoPorDia(
       personas: gente(p), alternativas: alts.length,
       min: Math.min(...totales), max: Math.max(...totales),
       estado, productos: productosEnCorto(lineasDe(lineas, p.id)), paso: pasoDelEstado(estado),
-      mandada: mandadas.length > 0
+      mandada: mandadas.length > 0, token: p.token || undefined
     });
   }
   // Lo mandado primero; dentro, la de más gente.

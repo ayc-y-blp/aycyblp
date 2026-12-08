@@ -21,6 +21,7 @@ export const PALABRAS: Record<Accion, string> = {
   anotar: 'Anotar una reserva nueva directo en el calendario',
   asistencia: 'Marcar si cada reserva vino o no',
   presupuestos: 'Cotizar: crear cotizaciones, marcarlas ganadas, cancelarlas',
+  verCotizacion: 'Ver el documento de una cotización y su contrato, sin editarla (desde Reservas y el día)',
   showBajoMinimo: 'Cotizar bajo el mínimo (el show ecuestre y el arriendo de un día privado o exclusivo) y aprobar condiciones especiales: más devolución, menos anticipo, más descuento',
   clientes: 'Ver y editar las fichas de clientes',
   dias: 'Agregar, abrir, cerrar y editar días del calendario',

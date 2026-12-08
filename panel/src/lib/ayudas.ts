@@ -503,6 +503,10 @@ export const AYUDAS: Record<string, Ayuda> = {
     cuerpo: [
       'Por cada persona del periodo: cuántos días vino, cuánto suman sus '
       + 'jornadas, sus horas extra, sus ajustes y su total.',
+      'Abierta, las jornadas y las horas extra dicen sus días debajo (dom 1 nov · '
+      + 'sáb 7). Ajustes es un botón con cuántos descuentos y cuántas sumas tiene '
+      + '(− 2 descuentos · + 2 sumas): al apretarlo sale cada uno con su día, su '
+      + 'comentario y su monto. En un extra, lo mismo con sus montos.',
       'Lo que se paga es lo de los días cerrados (🔒 Cerrado). Lo de un día que '
       + 'vino y que nadie ha cerrado va aparte, con ○ $… por confirmar · N días sin '
       + 'cerrar: todavía puede cambiar, así que no está en su total, ni en la boleta, '
@@ -967,7 +971,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Son cotizaciones en curso para este día: no ocupan cupo todavía, así que los números de arriba no las cuentan.',
       'De cada cotización cuenta una sola alternativa, la de más gente.',
       'Cada fila dice quién la gestiona (👤), para saber a quién preguntarle, y debajo lo cotizado. En el calendario de Reservas se abren apretando la pastilla rosada del día.',
-      'En el calendario de Reservas, quien cotiza ve también los ✎ borradores y ○ candidatos del día, marcados en su columna de estado: van después de lo mandado y no suman gente posible.'
+      'En el calendario de Reservas, quien cotiza ve también los ✎ borradores y ○ candidatos del día, marcados en su columna de estado: van después de lo mandado y no suman gente posible.',
+      'Quien no entra a Cotizaciones —la encargada de turno— tiene 👁 Ver en cada fila: abre en otra pestaña la cotización que vio el cliente (menús, qué incluye, bebestibles y precios), sin poder cambiarla. En la reserva de una cotización ganada, 👁 Ver la cotización y 📝 Ver el contrato (horario y acuerdos).'
     ]
   },
   // ---------- Reservas: se cayó y la ventana de editar (2026-11-25) ----------

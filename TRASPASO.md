@@ -1503,6 +1503,17 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   pago directo*, en la Recepción, la página del día y Turnos. Ninguna lectura,
   permiso ni columna. PR #489. Ver `panel/CLAUDE.md`, "Cuánto pagó, en la caja
   de Fudo".
+- **El Informe desglosa jornadas y ajustes, y la encargada ve el documento de
+  una cotización** (08-12-2026, lo pidió el cliente; eligió las dos
+  recomendaciones con maqueta): en la caja *✓ Suma*, las jornadas y horas
+  extra con sus días, y *Ajustes* como botón *− 2 descuentos · + 2 sumas* que
+  abre cada uno con su día, comentario y monto (también en Extras); y permiso
+  nuevo `verCotizacion` (encargado de turno hacia arriba): *👁 Ver* en la lista
+  de las cotizaciones del día y *👁 Ver la cotización · 📝 Ver el contrato* en
+  la reserva de una ganada, en solo lectura. Arregla el *Abrir la cotización*
+  que la mandaba a *Esta parte no es tuya*. Ninguna lectura ni columna. PR
+  #491. Ver `panel/CLAUDE.md`, "El Informe: las jornadas con sus días…" y "La
+  encargada de turno ve el documento de una cotización".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

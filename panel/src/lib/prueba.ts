@@ -134,7 +134,7 @@ import { estaCerrado, esExclusiva, ESTADO_DIA } from './columnas.ts';
 import { ASISTENCIA } from './columnas.ts';
 import { lineaDeSemana, listaDeDias, MAX_AVISOS } from './semana.ts';
 import { faltantesDe, textoFaltantes, diasQueNoSuman } from './equipo.ts';
-import { enCorto } from './fechas.ts';
+import { enCorto, diasEnCorto } from './fechas.ts';
 import { tieneArriendo, esExclusivo, marcaExclusividad, exclusividadDe, plazoParaLiberar, mensajeLiberacion,
   marcaLiberacion, liberacionDe, motivoLiberada, liberadaPorExclusivo, montoADevolver, esDeShopify, notaReagendada } from './exclusivo.ts';
 import { firmaDe, personasPorDia, diferencias, siguienteIntervalo, REVISAR_CADA,
@@ -2453,6 +2453,13 @@ ok(informeDelPeriodo([], '2026-11-01', '2026-11-30').length === 0,
      && dias[1].ajuste === -5000 && dias[1].motivo.includes('llegó tarde')
      && !!dias[2].suelto && dias[2].que === 'Fuera de turno' && dias[2].total === -2000,
      'día por día: cada fila con su jornada, sus horas extra, sus ajustes y su motivo, en orden');
+  // Cada ajuste por separado (2026-12-08, lo pidió el cliente: *"ajustes
+  // encontrar forma de verlos desglosado"*): la lista que abre *Ajustes*.
+  const unoPorUno = dias.flatMap((d) => d.ajustes ?? []);
+  ok(dias.every((d) => (d.ajustes ?? []).reduce((s, x) => s + x.monto, 0) === d.ajuste)
+     && unoPorUno.reduce((s, x) => s + x.monto, 0) === ana.ajustes
+     && unoPorUno.some((x) => x.monto === -2000 && x.motivo === 'Adelanto'),
+     'día por día: cada ajuste uno por uno, con su motivo, y suman los ajustes de la línea (también el de fuera de turno)');
   ok(diasDeTrabajador(mes, 'Luis', '2026-11-01', '2026-11-30')[0].base === 0
      && diasDeTrabajador(mes, 'Pedro', '2026-11-01', '2026-11-30').length === 0,
      'día por día: un contratado no suma jornada, y quien no vino o está sin marcar no tiene filas');
@@ -2566,6 +2573,9 @@ ok(puede(ROL.pagos, 'boleta') && puede(ROL.pagos, 'pagar') && !puede(ROL.encarga
      'los días que no suman: sin marcar y no vino, ordenados, solo del periodo');
   ok(!fuera.has(normalizar('Ana')), 'quien vino todos los días no aparece');
   ok(enCorto('2026-11-07') === 'sáb 7 nov', 'la fecha corta de una lista de días');
+ok(diasEnCorto(['2026-10-31', '2026-11-01', '2026-11-07']) === 'sáb 31 oct · dom 1 nov · sáb 7'
+   && diasEnCorto([]) === '',
+   'una lista de días corta: el mes en el primero y cuando cambia (las jornadas del Informe)');
 }
 
 /* ---------- el evento exclusivo (2026-11-12) ---------- */
@@ -2954,6 +2964,9 @@ ok(informeDeExtras([ex({ colaborador: '  ' })], '2026-11-01', '2026-11-30').leng
   ok(d.length === 2 && d[0].fecha === '2026-11-14' && d[0].ajuste === 10000 && d[0].motivo === 'Feriado'
      && d.reduce((s, x) => s + x.total, 0) === informeDeExtras(lista, '2026-11-01', '2026-11-30')[0].total,
      'día por día de un extra: los días que vino, en orden, con su ajuste, y suman lo de la línea');
+  ok(d[0].ajustes?.length === 1 && d[0].ajustes[0].monto === 10000 && d[0].ajustes[0].motivo === 'Feriado'
+     && d[1].ajustes?.length === 0,
+     'día por día de un extra: su ajuste uno por uno, aunque la línea venga sin la lista');
 }
 
 
@@ -4573,6 +4586,19 @@ console.log('\nCotizaciones, fase 2');
        'la tarjeta cuenta lo mandado igual que la pastilla, y aparte los borradores y los candidatos');
     ok(JSON.stringify(cotizadoPorDia(conMas as never, ls as never, '2026-12-01')) === JSON.stringify(c),
        'sin sinMandar, lo de siempre: solo lo mandado');
+
+    // **El documento, a quien lo puede ver** (2026-12-08, `verCotizacion`): la
+    // encargada de turno ve la hoja del cliente; la anfitriona, no.
+    const { conDocumento } = await import('./cotizadoDelDia.ts');
+    const conToken = cotizadoPorDia([{ ...lista[1], token: 'TOK-2' }, lista[0]] as never, ls as never, '2026-12-01');
+    ok(conToken['2026-12-05'][0].token === 'TOK-2'
+       && conDocumento(conToken, true)['2026-12-05'][0].token === 'TOK-2'
+       && !('token' in conDocumento(conToken, false)['2026-12-05'][0])
+       && conDocumento(conToken, false)['2026-12-05'][0].folio === conToken['2026-12-05'][0].folio,
+       'lo cotizado del día lleva el documento solo a quien lo puede ver; a los demás, la misma fila sin el token');
+    ok(puede(ROL.encargado, 'verCotizacion') && !puede(ROL.encargado, 'presupuestos')
+       && !puede(ROL.anfitrion, 'verCotizacion') && puede(ROL.pagos, 'verCotizacion'),
+       'la encargada de turno ve el documento de una cotización sin entrar a Cotizaciones; la anfitriona, no');
   }
 
   // **Sin IVA** (2026-11-30): cada precio vale lo escrito, también el "+ IVA",

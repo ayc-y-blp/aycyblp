@@ -60,6 +60,12 @@ export const NO_CABEN = {
   // del formulario aparece recién al poner un monto. Cada pago es su renglón y
   // sus botones de 36px: sin bajarlos, no cabe.
   'ficha-reserva-pagos': 707,
+  // **Los ajustes uno por uno** (2026-12-08, lo pidió el cliente): la tarjeta
+  // de Luis en el Informe con la lista de *Ajustes* abierta. La lista suma unos
+  // 95px mientras está abierta (cuatro ajustes); el resto es de lo que trae Luis
+  // en el ejemplo —cinco días sin marcar, cada uno con su botón, y la boleta—.
+  // Se pliega con su botón: plegada, la tarjeta vuelve a lo de antes.
+  'ficha-informe-ajustes': 788,
   // **El cotizador en su marco** (2026-11-25, lo pidió el cliente: *"en un marco
   // y en un campo bien visible, que aquí estoy dentro de un configurador"*), y el
   // link en su propia fila: 629 → 677px. Sin juntar el link con otra cosa —lo que
@@ -365,6 +371,13 @@ export const ESCENAS = {
     await clic(p.locator('main button[aria-expanded="false"]', { hasText: 'Grupo Sofía Paredes' }));
   },
   'ficha-persona-del-informe': personaDelInforme,
+  // **Los ajustes, uno por uno** (2026-12-08): la tarjeta de Luis, con sus
+  // jornadas desglosadas y la lista de *Ajustes* abierta.
+  'ficha-informe-ajustes': async () => {
+    await ir('/informe'); await clic(p.getByRole('group', { name: 'Periodo' }).getByRole('button', { name: 'Mes', exact: true })); await p.waitForTimeout(1300);
+    await clic(p.locator('main button[aria-expanded="false"]:visible', { hasText: 'Luis Contreras' }));
+    await clic(p.locator('[data-ajustes] button:visible'));
+  },
   'ficha-cliente-nuevo': async () => { await ir('/clientes'); await clic(boton(/Nuevo cliente/)); },
   // **El recontacto y las notas en la ficha del cliente** (2026-11-25): Gonzalo
   // Contreras, con dos cotizaciones, la última nota y *📝 Anotar* en cada una.

@@ -11,7 +11,7 @@ import { HOJA_PRESUPUESTOS, HOJA_LINEAS, folioDe } from '@/lib/presupuestos';
 import { exigir, exigirVer, quienEs } from '@/lib/permisos';
 import { marcasDePago } from '@/lib/plata';
 import { conCliente } from '@/lib/cotizar';
-import { cotizadoPorDia } from '@/lib/cotizadoDelDia';
+import { cotizadoPorDia, conDocumento } from '@/lib/cotizadoDelDia';
 import { ROL, esSuya, puede, type Rol } from '@/lib/auth';
 import { empujarDia } from '@/lib/crm-escribir';
 import { anotar, fichaDeReserva } from '@/lib/datos';
@@ -128,6 +128,12 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HO
     // encargado de turno, el contacto de hoy en adelante.
     const quien = await quienEs(req);
     const alcance = alcanceDeContacto(quien.rol, quien.gerencia);
+    // **El documento de la cotización de cada reserva** (2026-12-08,
+    // `verCotizacion`): su token, para *👁 Ver la cotización* y *📝 Ver el
+    // contrato* a quien no entra a Cotizaciones. De la misma tanda.
+    const veDocumento = puede(quien.rol as Rol, 'verCotizacion');
+    const documentoDe: Record<string, string> = {};
+    if (veDocumento) for (const p of presupuestos) if (p.idReserva && p.token) documentoDe[p.idReserva] = p.token;
     const h = hoy();
     // **Los pagos en etapas de cada reserva a mano** (2026-12-02,
     // `lib/pagosReserva.ts`), a quien ve la plata de esa reserva: la misma
@@ -155,11 +161,11 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HO
       // Qué reservas vienen de una cotización: esas no se sueltan acá, se
       // cancelan desde su cotización.
       deCotizacion: Object.fromEntries(deCot),
-      vendedorDe, folioDeReserva, empresaDeReserva, socioDeReserva, empresa,
+      vendedorDe, folioDeReserva, empresaDeReserva, socioDeReserva, empresa, documentoDe,
       // **Las cotizaciones en curso de cada día, con quién las gestiona**
       // (2026-12-01, `lib/cotizadoDelDia.ts`): para todos los que ven el día,
       // también quien no entra a Cotizaciones. De lo que la tanda ya traía.
-      cotizado: cotizadoPorDia(presupuestos.map((p) => conCliente(p, clientes)), lineasCot, h),
+      cotizado: conDocumento(cotizadoPorDia(presupuestos.map((p) => conCliente(p, clientes)), lineasCot, h), veDocumento),
       abreCotizaciones: puede(quien.rol as Rol, 'presupuestos'),
       // **Las tareas que te tocan** (2026-11-26, `lib/tareas.ts`): solo la
       // cuenta, para el aviso de la portada. `Tareas` viene en la tanda.

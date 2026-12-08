@@ -486,6 +486,13 @@ for (const n of ['Luis Contreras', 'Rosa Espinoza', 'Matías Pérez', 'Javiera T
 turno('2026-11-07', 'Felipe Cortés', 'No', 0);
 turno('2026-11-07', 'Hernán Bravo', 'Sí', 0);
 TURNOS.find((x) => x.fecha === '2026-11-07' && x.trabajador === 'Luis Contreras').horasExtra = 2;
+// **Ajustes de ejemplo** (2026-12-08): el Informe los desglosa uno por uno
+// (*− 2 descuentos · + 2 sumas*, que abre cada uno con su motivo). Antes el
+// ejemplo no tenía ninguno y ese botón no se medía.
+TURNOS.find((x) => x.fecha === '2026-11-01' && x.trabajador === 'Luis Contreras').ajustes =
+  [{ monto: -20000, motivo: 'Adelanto · Transferencia' }, { monto: 5000, motivo: 'Feriado' }];
+TURNOS.find((x) => x.fecha === '2026-11-07' && x.trabajador === 'Luis Contreras').ajustes =
+  [{ monto: -5000, motivo: 'Llegó tarde' }, { monto: 8000, motivo: 'Se quedó a ordenar la bodega después del cierre' }];
 // Domingo 8: falta marcar a dos.
 for (const n of ['Luis Contreras', 'Rosa Espinoza', 'Matías Pérez', 'Antonia Reyes']) turno('2026-11-08', n, 'Sí', 12000);
 turno('2026-11-08', 'Hernán Bravo', 'Sí', 0);

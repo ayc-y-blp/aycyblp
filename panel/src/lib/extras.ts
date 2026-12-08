@@ -354,7 +354,9 @@ export function diasDeColaborador(
       && e.estado === VINO.si && !(cerrado && !cerrado(e.fecha)))
     .map((e) => ({
       fecha: e.fecha, que: e.actividad, base: e.monto || 0, extra: 0, horas: 0,
-      ajuste: e.ajuste || 0, motivo: e.motivo || '', total: costoDeExtra(e), propina: 0
+      ajuste: e.ajuste || 0, motivo: e.motivo || '', total: costoDeExtra(e), propina: 0,
+      // Uno por uno; una línea vieja sin la lista vale como uno solo.
+      ajustes: e.ajustes ?? (e.ajuste ? [{ monto: e.ajuste, motivo: e.motivo || '' }] : [])
     }))
     .sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
