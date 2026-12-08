@@ -224,3 +224,26 @@ export function sueltos(
   }
   return [...salida.values()];
 }
+
+/**
+ * **Unir dos fichas** (2026-12-08, lo pidió el cliente: *"existe Christopher
+ * Acevedo de forma correcta y existe Cristipher Acevedo de forma incorrecta,
+ * pero está ingresado en turnos… ¿puedes unificar estas entradas?"*). Eran dos
+ * fichas, y *Es…* solo reengancha un nombre que no tiene ficha.
+ *
+ * *Unir con…* pasa todo lo guardado de `de` a `a` —el mismo arrastre de un
+ * cambio de nombre (`DONDE`)— y después borra la ficha de `de`. La ficha que
+ * queda no cambia: lo de la ficha borrada (teléfono, cuenta, pago) no se copia.
+ *
+ * Devuelve los dos nombres como están escritos en la lista, o qué falta.
+ */
+export function fichasAUnir(lista: string[], de: string, a: string): { de: string; a: string } | { error: string } {
+  const enLista = (x: string) => lista.find((n) => normalizar(n) === normalizar(x));
+  const d = enLista(de);
+  const b = enLista(a);
+  if (!de.trim() || !a.trim()) return { error: 'Falta el nombre.' };
+  if (!d) return { error: `${de} ya no está en la lista.` };
+  if (!b) return { error: `${a} no está en la lista.` };
+  if (normalizar(d) === normalizar(b)) return { error: 'Es la misma ficha: elige otra.' };
+  return { de: d, a: b };
+}

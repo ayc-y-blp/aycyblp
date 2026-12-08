@@ -308,6 +308,7 @@ revisan antes de cada cambio en esta carpeta.
   | Volver a donde se estaba, y traer a la vista lo que se abre | `Movimientos` (en el layout), con `data-lugar` (la fecha de un día), `se-abre` / `se-abrio` (`marcoTarjeta`), `data-plegable` y `data-se-abre`; una pantalla que esconde días los abre con `alVolverA()` |
   | Cuál planilla se va a tocar, y si es producción o una versión de prueba | `CualBase` (*Dejar la base en cero*, *Importar del CRM* y *Traer los datos de producción*, que la pone dos veces: desde y a) |
   | Elegir el periodo —mes, semana, día, todo o dos fechas—, moverse con ◀ ▶ y por qué fecha se cuenta | `ElegirPeriodo`: un marco dorado con las tres cosas juntas (Cotizaciones → *Lista*, Estadísticas, Vendedores, Informe y, desde el 2026-11-24, los calendarios de Reservas y de Cotizaciones: *Lo que viene · Semana · Mes*, con la cuenta de `lib/periodoCalendario.ts`) |
+  | Una persona en dos fichas: pasar lo guardado a la buena y borrar la otra | `UnirFicha` (*⇄ Unir con…*, en la fila *Datos* de la ficha abierta, Equipo y Extras), con `/api/equipo/unir` y `fichasAUnir()` de `lib/renombrar.ts`; un nombre **sin** ficha se reengancha con `ReengancharSuelto` (*Es…*) |
   | Ver los días como un calendario: el mes (o la semana) en siete columnas, cada día en corto y su tarjeta bajo la semana | `CalendarioMes` (Reservas y Cotizaciones): cada pantalla le dice qué va en la celda (`CeldaDia`) y qué tarjeta se abre; las semanas salen de `semanasDelMes()` y `semanaEnFila()` (`lib/vistaCalendario.ts`) |
   | Elegir entre los días con algo y el calendario, y que la cuenta lo recuerde | `BotonVistaCalendario` (*☰ Días con algo · 📅 Calendario*; *☰ Con algo · 📅 Mes* entre 1024 y 1279px), que guarda con `/api/vista` |
 | Elegir mes o semana en un link personal (sin JavaScript) | `ElegirPeriodoLink` de `mi/[token]/Periodo.tsx`: el mismo marco dorado, hecho con enlaces (trabajador, colaborador, vendedor y socio) |
@@ -387,6 +388,47 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## *⇄ Unir con…*: la misma persona en dos fichas (2026-12-08)
+
+Lo pidió el cliente con dos fotos de Equipo: *"existe Christopher Acevedo de
+forma correcta y existe Cristipher Acevedo de forma incorrecta, pero está
+ingresado en turnos… ¿puedes unificar estas entradas?"*. Eran **dos fichas**:
+*Es…* no servía, porque reengancha solo un nombre que no tiene ficha, y
+renombrar una con el nombre de la otra se rechaza. Eligió, con alternativas,
+**el botón en el panel** en vez de arreglarlo a mano día por día.
+
+- ***⇄ Unir con…*** (`UnirFicha`), en la fila *Datos* de la ficha abierta, en
+  **Equipo** (trabajadores) y en **Extras** (colaboradores): la misma pieza.
+  Se abre en la ficha **que sobra**; con el buscador se elige la buena.
+- **La ventana dice qué va a pasar** y se confirma con *Unir y borrar la ficha
+  de …* (borra una ficha y cambia un nombre que otros usan: se confirma a
+  mano): sus turnos, ajustes, pagos y boletas —o sus días, pagos y boletas, un
+  colaborador— pasan a la buena, y **la ficha que sobra se borra** (su link
+  personal deja de abrir). **La buena queda como está**: lo de la otra
+  (teléfono, cuenta, pago) no se copia, y lo dice.
+- **Lo que se pasa es el mismo arrastre de un cambio de nombre** (`DONDE` de
+  `lib/renombrar.ts`), también en días cerrados. **Primero se pasa y después
+  se borra**: si lo segundo fallara, la ficha queda sin nada y se saca con
+  *Quitar*. Si la persona estaba con las dos fichas el mismo día, la ventana
+  dice qué días, como *Es…*.
+- **La ventana se dibuja en la raíz de la página** (`createPortal`, como la
+  de `AyudaCorta`). El botón vive dentro de `caja-campos`, que mide su propio
+  ancho (`container-type: inline-size`), y en algunos navegadores eso la vuelve
+  el marco de lo `fixed` de adentro: en la versión de prueba, la ventana quedó
+  encerrada en la fila *Datos* (lo marcó el cliente con una foto). En el
+  Chromium de las pruebas no pasa solo: se comprobó forzándolo con
+  `contain: layout`. **Una ventana nueva que se abra desde dentro de una
+  `caja-campos` va con portal.**
+- `/api/equipo/unir` comprueba que las dos estén en la lista y no sean la
+  misma (`fichasAUnir()`, con pruebas), con el permiso que cambia esa lista
+  (`equipo` o `extras`), y deja *Unió dos fichas* en la bitácora con lo que
+  pasó.
+- **Lecturas de Google**: abrir la pantalla, ninguna más. Unir, las pestañas
+  donde vive el nombre (las mismas de un cambio de nombre). **Permisos y
+  columnas**: nada nuevo.
+- **Ayuda**: el `?` de Equipo y el de Extras. Escenas nuevas en `ESCENAS`:
+  `v-unir-ficha` y `v-unir-colaborador`.
 
 ## La vista Calendario: los días con algo o el mes entero (2026-12-08)
 

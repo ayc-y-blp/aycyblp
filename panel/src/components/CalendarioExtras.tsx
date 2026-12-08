@@ -51,6 +51,7 @@ import { usarSoloMira } from './SesionCliente';
 import Campo from './Campo';
 import { bancoVacio, sePuedeTransferir, type Banco } from '@/lib/banco';
 import CampoTelefono from './CampoTelefono';
+import UnirFicha from './UnirFicha';
 import { diasDelMes, sumarMeses, mesDe, mesEnPalabras, diaSemana, hoy,
          enPalabras } from '@/lib/fechas';
 
@@ -263,6 +264,15 @@ export default function CalendarioExtras({ dia }: { dia?: string } = {}) {
           </span>
         )}
         <AvisoGuardado estado={estado} error={falla} onReintentar={() => fichas.reintentar(c.nombre)} />
+        {/* **⇄ Unir con…** (2026-12-08): la misma persona en dos fichas. */}
+        {!soloMira && c.nombre.trim() && !(escrito !== undefined && escrito.trim() !== c.nombre) && (
+          <UnirFicha tipo="colaborador" de={c.nombre}
+            veces={extras.filter((e) => normalizar(e.colaborador) === normalizar(c.nombre)).length}
+            onListo={() => { setAbierta(null); void cargar(); }}
+            opciones={(colaboradores ?? []).filter((x) => x.nombre.trim() && normalizar(x.nombre) !== normalizar(c.nombre))
+              .sort(porNombre).map((x) => ({ id: x.nombre, nombre: x.nombre,
+                detalle: [x.actividad, x.activo ? '' : 'desactivado'].filter(Boolean).join(' · ') }))} />
+        )}
       </>
     );
   };
