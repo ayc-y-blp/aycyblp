@@ -2066,9 +2066,9 @@ filas"*.
   Sueldo*, *📋 Propina* y *📋 Total*. Abajo, a todo el ancho y partiendo donde
   parte el nombre: *○ $… por confirmar · N días sin cerrar* y *⚠ N sin marcar:
   no suman · Marcar →*. Sin avisos, la tarjeta es una sola fila. Antes eran
-  hasta cuatro renglones. **Desde la tarde del mismo día los avisos van a la
-  derecha, cada uno bajo su columna**: ver "El Informe: los avisos, a la
-  derecha bajo sus columnas".
+  hasta cuatro renglones. **Desde la tarde del mismo día, en el computador, el
+  rojo parte bajo el nombre y el ámbar termina bajo el Total**: ver "El
+  Informe: el rojo bajo el nombre y el ámbar bajo el Total".
 - **Los dos avisos se distinguen por color y por forma**: *por confirmar* es
   `MarcaDia` (pastilla ámbar con ○: espera que cierren el día, no se aprieta);
   *sin marcar* es un botón rojo con ⚠ y *Marcar →*, que lleva al primero de esos
@@ -2122,43 +2122,40 @@ filas"*.
   - Una pantalla nueva en `PANTALLAS`, `informe-semana`, y el Informe en los
     otros anchos (1440, 1024, 393 y 360px).
 
-## El Informe: los avisos, a la derecha bajo sus columnas (2026-12-08)
+## El Informe: el rojo bajo el nombre y el ámbar bajo el Total (2026-12-08)
 
-Lo pidió el cliente con una foto de la fila de Bruno Serendero: *"están mal
-posicionados los avisos, deben orientarse a las columnas, tal vez mejor
-orientada hacia derecha y no deben chocar las cajas de los montos arriba"*. Se
-le mostraron dos maquetas y una tercera opción, y eligió **A, a la derecha**.
+Lo pidió el cliente con dos fotos, el mismo día. Primero, de la fila de Bruno
+Serendero: *"están mal posicionados los avisos, deben orientarse a las columnas,
+tal vez mejor orientada hacia derecha y no deben chocar las cajas de los montos
+arriba"*. Se le mostraron dos maquetas y eligió **A, a la derecha**: el rojo
+bajo el borde de Sueldo y el ámbar bajo el del Total. Al verlo en la versión de
+prueba, con otra foto: *"mover el… sin marcar a la izquierda, bajo el nombre,
+bien alineada"*. Como la foto decía *⚠ 2 sin marcar* y *○ 3 días sin cerrar*,
+se le preguntó cuál, con una maqueta de cada uno, y eligió **el rojo**.
 
-- **Lo que pasaba**: la segunda línea partía bajo el nombre y subía 4px
-  (`-mt-1`), así que los avisos quedaban a 0 o 1px de las cajas de arriba, y el
-  rojo se corría según el largo del ámbar. No seguían ninguna columna.
-- **Ahora, en el computador**, *⚠ N sin marcar · Marcar →* termina bajo el borde
-  derecho de **Sueldo** (en una lista de una sola columna, como
-  Extras, bajo el de *Datos bancarios*), y *○ $… por confirmar · N días sin
-  cerrar* bajo el del **Total**, junto a la plata. Van a 8px de las cajas.
-- **Cómo calzan en todas las filas**: cada aviso tiene su casilla en la segunda
-  línea, contada desde la derecha. La del ámbar mide lo mismo que el último
-  concepto, el Total y sus espacios (26.25rem con dos columnas y 27.75 con una;
-  27.25 y 28.75 desde 1200px); la del rojo ocupa lo que queda y lo deja contra
-  su borde derecho. Así calzan también en las filas sin botones (*—*) y aunque
-  falte el otro aviso.
-- **Cuando el Total baja a su propia fila** (dos columnas, entre 1024 y unos
-  1090px; ya pasaba antes de este cambio), los dos avisos no caben lado a lado
-  bajo sus columnas: cada uno va en su renglón, el rojo bajo Sueldo y el ámbar
-  bajo el Total. Lo decide la fila por **su propio ancho**: un container query
-  con nombre, `fila-informe`, en `globals.css` (`.avisos-informe`). La fila
-  necesita 65.75rem (el nombre, 10rem; los botones, 42.25rem; el Total,
-  13.5rem), así no depende de la barra de desplazamiento de cada computador.
+- **Lo que pasaba**: la segunda línea subía 4px (`-mt-1`), así que los avisos
+  quedaban a 0 o 1px de las cajas de arriba, y el rojo se corría según el largo
+  del ámbar.
+- **Ahora, en el computador**:
+  - *⚠ N sin marcar · Marcar →* parte justo donde parte el nombre (52px: el
+    signo +, su espacio y el margen), en todas las filas;
+  - *○ $… por confirmar · N días sin cerrar* termina bajo el borde derecho del
+    **Total**, junto a la plata.
+  - Los dos van a 8px de las cajas.
+- **Calzan sin cuentas**: el rojo va al principio de la línea y el ámbar al
+  final (`pr-4`, el mismo margen del Total). Así calzan también en las filas
+  sin botones (*—*), cuando falta el otro aviso y cuando el Total baja a su
+  propia fila (dos columnas, entre 1024 y unos 1090px; ya pasaba antes).
 - **El celular no cambia**: los avisos siguen bajo el nombre, antes de los
   botones, con el ámbar primero. Las capturas de 393px antes y después son
   iguales, pixel por pixel, en Equipo y Extras.
-- **Lo mide una prueba**: los dos avisos llevan `data-columna` (*sin marcar* y
-  *por confirmar*, con `data-eje="der"`), así `revisarColumnas()` falla si uno
-  se corre entre las filas de la misma lista.
+- **Lo mide una prueba**: los dos avisos llevan `data-columna` (*sin marcar*
+  por su borde izquierdo; *por confirmar*, con `data-eje="der"`), así
+  `revisarColumnas()` falla si uno se corre entre las filas de la misma lista.
 - **Medido** de 393 a 1440px (y 1147 y 1010, el notebook del cliente con zoom
-  110 y 125%): en cada fila, cada aviso termina a menos de 2px del borde de su
-  columna, ninguno pisa una caja ni al otro, quedan a 8px o más de las cajas, y
-  ninguna página se desliza de lado.
+  110 y 125%): el rojo parte en el mismo pixel que el nombre y el ámbar termina
+  en el mismo que el Total, en Equipo y en Extras; ninguno pisa una caja ni al
+  otro, quedan a 8px o más de las cajas, y ninguna página se desliza de lado.
 - **La tarjeta abierta de Luis, en el ejemplo, pasó de 788 a 796px**
   (`ficha-informe-ajustes`, ya anotada en `NO_CABEN` porque no cabía en
   1280×650): la segunda línea dejó de subir 4px sobre las cajas. Lo pidió el
@@ -6877,7 +6874,7 @@ maqueta y eligió esa.
   cada uno con su botón, y la boleta). Plegada, vuelve a lo de antes; la
   tarjeta de otra persona (`ficha-persona-del-informe`) sigue en 638px. **Desde
   la tarde del mismo día mide 796px**: los avisos van a 8px de las cajas (ver
-  "El Informe: los avisos, a la derecha bajo sus columnas").
+  "El Informe: el rojo bajo el nombre y el ámbar bajo el Total").
 - Ninguna lectura, permiso ni columna. La ayuda del Informe lo dice, y se
   rehicieron sus fotos.
 

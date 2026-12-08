@@ -559,8 +559,9 @@ function LineaPersona({
           que vino*); abajo, *○ por confirmar* (`MarcaDia`, ámbar: espera que
           cierren el día) y *⚠ sin marcar* (rojo, un botón: no suma hasta que
           alguien marque si vino). Antes eran cuatro renglones y los dos avisos
-          del mismo ámbar. Desde la tarde del mismo día los dos van a la
-          derecha, cada uno bajo su columna (ver la segunda línea, más abajo).
+          del mismo ámbar. Desde la tarde del mismo día, en el computador, el
+          rojo parte bajo el nombre y el ámbar termina bajo el Total (ver la
+          segunda línea, más abajo).
 
           **Y el número no se sale de su botón** (el mismo día: *"además se te
           pasa el número, controlar bien"*, con *Sueldo $1.200.000* pisando el
@@ -572,7 +573,7 @@ function LineaPersona({
           celular** (antes era desde 768): ahí la letra sube dos puntos y los
           montos no cabían en sus columnas, así que los botones de copiar bajan
           a su propia fila y se reparten el ancho. */}
-      <div className="fila-informe flex flex-col lg:flex-row lg:flex-wrap lg:items-center">
+      <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center">
       <div className="order-1 flex min-w-0 flex-col lg:min-w-[10rem] lg:flex-1">
       {/* El anillo del foco va **adentro** del botón (`ring-inset`) y solo con
           el teclado: el de siempre del navegador se montaba sobre los botones
@@ -709,47 +710,39 @@ function LineaPersona({
         {!conCopiar && aTransferir > 0 && estadoPill(estado, faltaTotal)}
       </span>
 
-      {/* **La segunda línea: los avisos, a la derecha y bajo sus columnas**
-          (2026-12-08, lo pidió el cliente con una foto: *"están mal
+      {/* **La segunda línea: el rojo bajo el nombre y el ámbar bajo el Total**
+          (2026-12-08, lo pidió el cliente con dos fotos). Primero: *"están mal
           posicionados los avisos, deben orientarse a las columnas, tal vez
           mejor orientada hacia derecha y no deben chocar las cajas de los
-          montos arriba"*; eligió la maqueta A). Antes partían bajo el nombre,
-          el rojo se corría según el largo del ámbar y la línea subía 4px hasta
-          tocar las cajas. En el computador:
-          - *⚠ sin marcar* termina bajo el borde derecho de la columna antes
-            del último concepto: Sueldo (con una sola columna, *Datos
-            bancarios*);
+          montos arriba"* (antes la línea subía 4px hasta tocar las cajas y el
+          rojo se corría según el largo del ámbar). Y al verlo: *"mover el…
+          sin marcar a la izquierda, bajo el nombre, bien alineada"*. En el
+          computador:
+          - *⚠ sin marcar* parte justo donde parte el nombre (52px: el signo
+            +, su espacio y el margen), en todas las filas;
           - *○ por confirmar* termina bajo el borde derecho del Total, junto a
-            la plata.
-          Cada uno tiene su casilla contada desde la derecha —la del ámbar, de
-          ancho fijo: el último concepto, el Total y sus espacios—, así calzan
-          en todas las filas, también en las que no tienen botones y aunque
-          falte el otro aviso. Van a 8px de las cajas. Si el Total baja a su
-          propia fila (dos columnas, entre 1024 y unos 1090px), cada aviso va en
-          su renglón: lo decide la fila por su ancho (`.avisos-informe` en
-          `globals.css`). En el celular siguen bajo el nombre, antes de los
-          botones, en el mismo orden.
+            la plata: los dos son el último borde de la línea (`pr-4`), también
+            cuando el Total baja a su propia fila (entre 1024 y unos 1090px).
+          Van a 8px de las cajas. En el celular siguen bajo el nombre, antes de
+          los botones, con el ámbar primero, como antes.
 
           *Los sin marcar, a la vista y con su camino* (2026-11-12, lo pidió el
           cliente): no suman al total hasta que el encargado de turno marque si
           vino, y el botón lleva al primero de esos días. Va fuera del botón que
           abre la línea: un enlace dentro de un botón no es HTML válido. */}
       {((porCerrar && porCerrar.dias > 0) || (!abierta && fuera.sinMarcar.length > 0)) && (
-        <div data-cols={columnas?.length === 1 ? '1' : '2'}
-          className="avisos-informe order-2 flex flex-wrap items-center gap-2 px-3 pb-2.5 sm:px-4 sm:pb-3
-                     lg:order-4 lg:basis-full lg:flex-nowrap lg:gap-0 lg:pb-2 lg:pl-[52px] lg:pr-4 lg:pt-1.5">
-          <span className="contents lg:flex lg:min-w-0 lg:flex-1 lg:justify-end">
+        <div className="order-2 flex flex-wrap items-center gap-2 px-3 pb-2.5 sm:px-4 sm:pb-3
+                        lg:order-4 lg:basis-full lg:flex-nowrap lg:gap-3 lg:pb-2 lg:pl-[52px] lg:pr-4 lg:pt-1.5">
+          <span className="contents lg:flex lg:min-w-0 lg:flex-1">
             {!abierta && fuera.sinMarcar.length > 0 && (
-              <a href={`${marcarEn}?dia=${fuera.sinMarcar[0]}`} data-sin-marcar data-columna="sin marcar" data-eje="der"
+              <a href={`${marcarEn}?dia=${fuera.sinMarcar[0]}`} data-sin-marcar data-columna="sin marcar"
                 className="tecla boton order-2 min-h-[40px] whitespace-nowrap border-2 border-rojo-fuerte/70 bg-rojo/10 font-semibold text-rojo-texto
                            lg:min-h-[36px] lg:text-[13px]">
                 <span>⚠ {fuera.sinMarcar.length} {palabraSinMarcar}: no {fuera.sinMarcar.length === 1 ? 'suma' : 'suman'} · Marcar →</span>
               </a>
             )}
           </span>
-          <span className={`contents lg:flex lg:shrink-0 lg:justify-end ${columnas?.length === 1
-            ? 'lg:w-[27.75rem] min-[1200px]:w-[28.75rem]'
-            : 'lg:w-[26.25rem] min-[1200px]:w-[27.25rem]'}`}>
+          <span className="contents lg:flex lg:shrink-0 lg:justify-end">
             {porCerrar && porCerrar.dias > 0 && (
               <span data-columna="por confirmar" data-eje="der" className="order-1 flex max-w-full">
                 {/* En el celular la columna es angosta: la pastilla se dobla en
