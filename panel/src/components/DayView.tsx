@@ -595,7 +595,7 @@ export default function DayView(
   // pasada y corre en la segunda, y React tumba la página entera con el
   // error #310 — que es exactamente lo que pasó con estos dos.
   const plan = useMemo(
-    () => (equipo ? planDelDia(equipo.turnos, equipo.puestos, fecha, personasDelDia) : []),
+    () => (equipo ? planDelDia(equipo.turnos, equipo.puestos, fecha, personasDelDia, hoy()) : []),
     [equipo, fecha, personasDelDia]
   );
 

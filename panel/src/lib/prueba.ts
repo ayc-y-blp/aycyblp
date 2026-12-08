@@ -1874,6 +1874,16 @@ ok(resumen.faltan === 4 + 2,
 ok(resumenEquipo(turnos, conRazon, '2026-12-25', 44).total === 0,
    'un día sin nadie asignado no toma turnos de otro día');
 
+// **Un día que ya pasó no avisa que falta gente** (2026-12-08, lo pidió el cliente).
+ok(resumenEquipo(turnos, conRazon, '2026-11-14', 44, '2026-11-15').faltan === 0
+   && resumenEquipo(turnos, conRazon, '2026-11-14', 44, '2026-11-15').faltantes.length === 0,
+   'un día pasado no dice que faltan: ya no se puede sumar a nadie');
+ok(resumenEquipo(turnos, conRazon, '2026-11-14', 44, '2026-11-14').faltan === 6,
+   'hoy sí avisa: todavía se puede llamar a alguien');
+ok(resumenEquipo(turnos, conRazon, '2026-11-14', 44, '2026-11-15').total === 3
+   && planDelDia(turnos, conRazon, '2026-11-14', 44, '2026-11-15')[0].asignados.length === 1,
+   'y lo asignado se sigue viendo igual');
+
 /* ---------- quién quedó sin ficha ---------- */
 const equipo: Trabajador[] = [
   { nombre: 'Ana Pérez', telefono: '', puesto: 'Garzón', activo: true, token: '',
