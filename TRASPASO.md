@@ -1413,6 +1413,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *+ Agregar cotización* arriba. En el celular, la línea plegada del día lo
   dice también. Ninguna columna, permiso ni lectura. PR #478. Ver
   `panel/CLAUDE.md`, "Reservas: lo cotizado completo…".
+- **El Informe: columnas fijas, 👤 Ficha y el día por día** (08-12-2026, lo
+  pidió el cliente con fotos; eligió la maqueta): cada concepto en su columna,
+  también cuando falta; *👤 Ficha* abre la ficha de Equipo o Extras; y *Día por
+  día*, plegado, dice cada día cerrado con su monto y suma el total. El
+  buscador ya no se sale de lado. Ningún permiso, columna ni lectura. PR #481.
+  Ver `panel/CLAUDE.md`, "El Informe: columnas fijas…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
