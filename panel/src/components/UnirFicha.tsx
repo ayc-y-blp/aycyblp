@@ -15,6 +15,7 @@
  * fila *Datos* de la ficha abierta.
  */
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import Dialogo from './Dialogo';
 import BuscarEnLista, { type OpcionLista } from './BuscarEnLista';
 import FechaDia from './FechaDia';
@@ -76,7 +77,12 @@ export default function UnirFicha({ tipo, de, veces, opciones, onListo }: {
         onClick={() => { setAbierto(true); setError(''); }}>
         ⇄ Unir con…
       </button>
-      {abierto && (
+      {/* **La ventana va en la raíz de la página** (`createPortal`, como la de
+          `AyudaCorta`): el botón vive dentro de `caja-campos`, que mide su
+          propio ancho (`container-type`), y en algunos navegadores eso la vuelve
+          el marco de lo `fixed` de adentro. Así la ventana quedaba encerrada en
+          la fila *Datos* (lo marcó el cliente con una foto, 2026-12-08). */}
+      {abierto && typeof document !== 'undefined' && createPortal(
         <Dialogo titulo={`Unir la ficha de ${de}`} onCerrar={cerrar}>
           {repetidos ? (
             <div className={`${marcoGrupo('ambar')} p-3`} role="status">
@@ -128,7 +134,8 @@ export default function UnirFicha({ tipo, de, veces, opciones, onListo }: {
               </>
             )}
           </div>
-        </Dialogo>
+        </Dialogo>,
+        document.body
       )}
     </>
   );

@@ -412,6 +412,14 @@ renombrar una con el nombre de la otra se rechaza. Eligió, con alternativas,
   se borra**: si lo segundo fallara, la ficha queda sin nada y se saca con
   *Quitar*. Si la persona estaba con las dos fichas el mismo día, la ventana
   dice qué días, como *Es…*.
+- **La ventana se dibuja en la raíz de la página** (`createPortal`, como la
+  de `AyudaCorta`). El botón vive dentro de `caja-campos`, que mide su propio
+  ancho (`container-type: inline-size`), y en algunos navegadores eso la vuelve
+  el marco de lo `fixed` de adentro: en la versión de prueba, la ventana quedó
+  encerrada en la fila *Datos* (lo marcó el cliente con una foto). En el
+  Chromium de las pruebas no pasa solo: se comprobó forzándolo con
+  `contain: layout`. **Una ventana nueva que se abra desde dentro de una
+  `caja-campos` va con portal.**
 - `/api/equipo/unir` comprueba que las dos estén en la lista y no sean la
   misma (`fichasAUnir()`, con pruebas), con el permiso que cambia esa lista
   (`equipo` o `extras`), y deja *Unió dos fichas* en la bitácora con lo que
