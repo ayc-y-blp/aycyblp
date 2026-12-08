@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 07-12-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 08-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1511,9 +1511,13 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   nuevo `verCotizacion` (encargado de turno hacia arriba): *👁 Ver* en la lista
   de las cotizaciones del día y *👁 Ver la cotización · 📝 Ver el contrato* en
   la reserva de una ganada, en solo lectura. Arregla el *Abrir la cotización*
-  que la mandaba a *Esta parte no es tuya*. Ninguna lectura ni columna. PR
-  #491. Ver `panel/CLAUDE.md`, "El Informe: las jornadas con sus días…" y "La
-  encargada de turno ve el documento de una cotización".
+  que la mandaba a *Esta parte no es tuya*. Ninguna lectura ni columna. **PR
+  #491, mergeado el 08-12-2026** con el *"luego mergea"* del cliente;
+  `verificar.sh` dio 15 de 15 después. La tarjeta de Luis del ejemplo, con los
+  ajustes abiertos, mide 788px a 1280×650 y quedó en `NO_CABEN` (la lista suma
+  unos 95px; el resto son sus días sin marcar y la boleta). Ver
+  `panel/CLAUDE.md`, "El Informe: las jornadas con sus días…" y "La encargada
+  de turno ve el documento de una cotización".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
@@ -2324,6 +2328,15 @@ Cada una tiene su sección con fecha en `CLAUDE.md` o `panel/CLAUDE.md`.
 - **El encargado de turno no ve cotizaciones; el vendedor ve todo y toca lo
   suyo; el contacto de los clientes se recorta por rol en el servidor**
   (`lib/privacidad.ts`).
+- **La encargada de turno ve el documento de una cotización, no la
+  cotización** (08-12-2026, lo eligió el cliente entre alternativas: *"Ver el
+  documento"*): permiso aparte, `verCotizacion` (encargado de turno,
+  operaciones, pagos, gerencia y administrador; el vendedor no lo necesita
+  porque ya entra a Cotizaciones). Abre `/presupuesto/<token>` y
+  `/contrato/<token>` en solo lectura: revisa lo acordado sin poder editar ni
+  ver la pantalla de Cotizaciones. El token viaja solo a quien tiene el
+  permiso (`conDocumento()` en `lib/cotizadoDelDia.ts`, y `documentoDe` en
+  `/api/reservas`).
 - **El vendedor ofrece igual o menos que Configuración, nunca más**
   (23-11-2026, lo decidió el cliente: *"aplica regla A tal cual, pero deja la
   opción de solicitar otro monto"*): lo más generoso se pide y lo aprueban la
@@ -2378,10 +2391,18 @@ Cada una tiene su sección con fecha en `CLAUDE.md` o `panel/CLAUDE.md`.
 - **Los `?` chicos se ven de 24px** y se aprietan en 36 (un área invisible
   alrededor): `revisarPlayStation()` los sigue listando, porque mide lo que
   se ve. **(Por confirmar)** si el cliente los quiere más grandes a la vista.
-- **Dos ventanas no caben en 1280×650** y están anotadas en `NO_CABEN`: el
-  equipo del día con el formulario de un ajuste abierto, y su cara de
-  reservas. Las dos crecen con lo que tenga el día; con más gente o más
-  puestos que el ejemplo, la de trabajadores también pasa de una pantalla.
+- **Siete fichas y ventanas no caben en 1280×650** y están anotadas en
+  `NO_CABEN` (al 08-12-2026): el equipo del día con el formulario de un ajuste
+  abierto y su cara de reservas, el paso 3 de cotizar, la ficha de una
+  promoción (las dos condiciones), los pagos de una reserva y la tarjeta del
+  Informe con los ajustes abiertos. Las del día crecen con lo que tenga el día;
+  con más gente o más puestos que el ejemplo, la de trabajadores también pasa
+  de una pantalla.
+- **En la página del día, *Abrir la cotización* del bloque *Liberar* sigue
+  llevando a la encargada de turno a *Esta parte no es tuya*** (08-12-2026):
+  es para marcar ganada, que no es de su rol, y se dejó igual a propósito. El
+  resto de lo cotizado ya le abre el documento (*👁 Ver*). Si el cliente lo
+  marca, se esconde ese botón para quien no tiene `presupuestos`.
 - **Cambiar el nombre de un cliente desde su ficha** reescribe sus reservas
   ganadas sin pasar por la guarda del día cerrado. Ya era así. **(Por
   confirmar)** si importa: es solo el nombre y el contacto.
@@ -2541,7 +2562,7 @@ PR, documentación—, con tuteo y sin voseo.
   chica, comentarios, webhook, ajuste **y las ventanas**. **Antes de cada
   PR.** Tarda unos minutos más desde el 21-11-2026, porque levanta el panel
   de ejemplo.
-- **`npm run ventanas`**: abre las 57 fichas y ventanas del panel de ejemplo
+- **`npm run ventanas`**: abre las 91 fichas y ventanas del panel de ejemplo
   a 1280×650 y falla si una no cabe o tiene un campo corrido. **Una ventana
   o una ficha nueva se agrega a `ESCENAS` de `pruebas/ventanas.mjs` en el
   mismo PR.** Con el panel de ejemplo ya andando, se corre directo y más
