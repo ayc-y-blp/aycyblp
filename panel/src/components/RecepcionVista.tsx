@@ -52,6 +52,7 @@ import type { TextoCambiado, OjoDeReserva } from '@/lib/textoCambiado';
 import { usarSoloMira } from './SesionCliente';
 import type { Ingreso } from '@/lib/fudo';
 import { useEffect, useMemo, useState } from 'react';
+import { nombrarEnFudo, prontoEnFudo, hayLlegadasConMesa } from './fudoNombres';
 import { avisar } from './AvisoFlotante';
 import { enPalabras } from '@/lib/fechas';
 import { ASISTENCIA } from '@/lib/columnas';
@@ -156,6 +157,7 @@ export default function RecepcionVista() {
   const cargar = () => fetch('/api/recepcion').then((r) => r.json()).then((x) => {
     if (x.error) return setError(x.error);
     setError(''); setD(x);
+    nombrarEnFudo(x.fecha, hayLlegadasConMesa(x.reservas));
   }).catch((e) => setError(String(e)));
   useEffect(() => {
     cargar();
@@ -175,6 +177,8 @@ export default function RecepcionVista() {
       const j = await res.json().catch(() => ({}));
       if (j.error) { avisar(j.error, 'atencion'); cargar(); return; }
       avisar(aviso);
+      // Una mesa o una llegada nueva: su nombre va a la mesa de Fudo, si ya está abierta.
+      if (('numeroMesa' in cambios || 'asistencia' in cambios) && d) { prontoEnFudo(); nombrarEnFudo(d.fecha, true); }
     } catch (e) { avisar(String(e), 'atencion'); cargar(); }
     finally { setGuardando(0); }
   }

@@ -13,6 +13,7 @@ import fs from 'node:fs';
 
 interface Venta { id: string; estado: string; creada: string; mesa: number; salon: string; personas: number;
   pagos: { medio: string; monto: number }[]; propina: number; descuento?: number; garzon?: string;
+  cliente?: string; nombreCliente?: string; comentario?: string;
   items: { producto: string; cantidad: number; precio: number; comentario: string }[] }
 
 const PRODUCTOS = [
@@ -30,6 +31,15 @@ const INICIO: Venta[] = [
   { id: '9003', estado: 'IN-COURSE', creada: '2026-11-13T17:05:00Z', mesa: 12, salon: 'Terraza', personas: 8,
     pagos: [], propina: 0, items: [] }
 ];
+
+/** Las fichas de cliente: una que ya existe, para probar que no se duplica. */
+interface Cliente { id: string; nombre: string; telefono: string; email: string }
+const CLIENTES: Cliente[] = [{ id: '501', nombre: 'Martín Araya', telefono: '+56 9 5550 0111', email: '' }];
+const archivoClientes = () => (process.env.PLANILLA_EJEMPLO ?? '/tmp/planilla.json') + '.fudo-clientes.json';
+function clientes(): Cliente[] {
+  try { return JSON.parse(fs.readFileSync(archivoClientes(), 'utf8')); } catch { return structuredClone(CLIENTES); }
+}
+const comoCliente = (c: Cliente) => ({ id: c.id, type: 'Customer', attributes: { name: c.nombre, phone: c.telefono, email: c.email, active: true } });
 
 const archivo = () => (process.env.PLANILLA_EJEMPLO ?? '/tmp/planilla.json') + '.fudo.json';
 function ventas(): Venta[] {
@@ -49,19 +59,23 @@ function comoFudo(lista: Venta[]) {
     });
     if (v.propina) included.push({ id: 'g' + v.id, type: 'Tip', attributes: { amount: v.propina } });
     if (v.descuento) included.push({ id: 'd' + v.id, type: 'Discount', attributes: { percentage: v.descuento, canceled: false } });
+    const ficha = v.cliente ? clientes().find((x) => x.id === v.cliente) : undefined;
+    if (ficha) included.push(comoCliente(ficha));
     if (v.garzon) included.push({ id: 'u' + v.garzon, type: 'User', attributes: { name: v.garzon } });
     v.items.forEach((i, k) => included.push({ id: `i${v.id}-${k}`, type: 'Item',
       attributes: { quantity: i.cantidad, price: i.precio, comment: i.comentario, canceled: false },
       relationships: { product: { data: { id: i.producto, type: 'Product' } } } }));
     return {
       id: v.id, type: 'Sale',
-      attributes: { saleState: v.estado, createdAt: v.creada, people: v.personas, total: v.estado === 'CLOSED' ? 112000 : total },
+      attributes: { saleState: v.estado, createdAt: v.creada, people: v.personas, total: v.estado === 'CLOSED' ? 112000 : total,
+        customerName: v.nombreCliente ?? null, comment: v.comentario ?? null },
       relationships: {
         table: { data: { id: 't' + v.id, type: 'Table' } },
         payments: { data: v.pagos.map((_, k) => ({ id: `p${v.id}-${k}`, type: 'Payment' })) },
         tips: { data: v.propina ? [{ id: 'g' + v.id, type: 'Tip' }] : [] },
         discounts: { data: v.descuento ? [{ id: 'd' + v.id, type: 'Discount' }] : [] },
         waiter: { data: v.garzon ? { id: 'u' + v.garzon, type: 'User' } : null },
+        customer: { data: v.cliente ? { id: v.cliente, type: 'Customer' } : null },
         items: { data: v.items.map((_, k) => ({ id: `i${v.id}-${k}`, type: 'Item' })) }
       }
     };
@@ -90,6 +104,33 @@ export async function pedirFudoFalso(ruta: string, opciones: { method?: string; 
         relationships: { room: { data: { id: 'r' + salon, type: 'Room' } } } })),
       included: ['Barra', 'Salón', 'Terraza', 'Quincho', 'Jardín'].map((x) => ({ id: 'r' + x, type: 'Room', attributes: { name: x } }))
     };
+  }
+  // **Los clientes** (2026-12-08, etapa 2): buscar por texto y crear.
+  if (ruta.startsWith('/customers') && opciones.method === 'POST') {
+    const a = (opciones.body as { data: { attributes: { name: string; phone?: string; email?: string } } }).data.attributes;
+    const todos = clientes();
+    const nuevo = { id: String(501 + todos.length), nombre: a.name, telefono: a.phone ?? '', email: a.email ?? '' };
+    fs.writeFileSync(archivoClientes(), JSON.stringify([...todos, nuevo]));
+    return { data: comoCliente(nuevo) };
+  }
+  if (ruta.startsWith('/customers')) {
+    const q = (new URLSearchParams(ruta.split('?')[1] ?? '').get('filter[@all]') ?? '').replace(/^fts\./, '').toLowerCase();
+    const solo = (t: string) => t.replace(/\D/g, '');
+    return { data: clientes().filter((x) => x.nombre.toLowerCase().includes(q) || x.email.toLowerCase().includes(q)
+      || (!!solo(q) && solo(x.telefono).includes(solo(q)))).map(comoCliente) };
+  }
+  // **Cambiar una venta**: el cliente o el nombre, las personas y la nota.
+  if (ruta.startsWith('/sales/') && opciones.method === 'PATCH') {
+    const d = (opciones.body as { data: { id: string; attributes?: { people?: number; comment?: string; customerName?: string };
+      relationships?: { customer?: { data: { id: string } | null } } } }).data;
+    const v = lista.find((x) => x.id === d.id);
+    if (!v) throw new Error('Fudo respondió 404');
+    if (d.attributes?.people) v.personas = d.attributes.people;
+    if (d.attributes?.comment) v.comentario = d.attributes.comment;
+    if (d.attributes?.customerName) v.nombreCliente = d.attributes.customerName;
+    if (d.relationships?.customer?.data) v.cliente = d.relationships.customer.data.id;
+    fs.writeFileSync(archivo(), JSON.stringify(lista));
+    return { data: { id: v.id, type: 'Sale' } };
   }
   if (ruta.startsWith('/sales/')) {
     const id = ruta.slice(7).split('?')[0];

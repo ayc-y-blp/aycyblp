@@ -1483,6 +1483,16 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   **Por mirar con una venta de verdad**: si el total de Fudo ya trae el
   descuento restado y si la llave deja ver al garzón. PR #488. Ver
   `panel/CLAUDE.md`, "Fudo, etapa 1".
+- **Fudo, etapa 2: el nombre de la reserva en la mesa de Fudo** (08-12-2026,
+  *"sí, parte con la etapa 2 y cliente como ficha de fudo"*): cuando una
+  reserva llegó y su mesa está abierta en Fudo, el panel le pone el cliente
+  (su ficha de Fudo, o una nueva), las personas y una nota; una vez y sin pisar
+  lo del garzón. Lo hace solo desde la Recepción y el día de hoy. **Apagado
+  hasta que el cliente** marque en el rol *Integraciones* de Fudo *Ventas →
+  Actualizar* y *Clientes → Listar* y *Crear*, y ponga **`FUDO_NOMBRES=si`** en
+  Production; sin eso avisa lo que pondría. **Por probar con una mesa de
+  prueba en producción.** Queda la etapa 3. PR #490. Ver `panel/CLAUDE.md`,
+  "Fudo, etapa 2".
 - **El periodo en un teléfono angosto** (08-12-2026, lo eligió el cliente): a
   360px el marco del periodo se salía de lado; bajo 380px *Personalizado* dice
   *Fechas* (Informe y Estadísticas) y *Lo que viene* dice *Viene* (Lista de
@@ -1735,6 +1745,7 @@ detalle de cada una (qué es, en qué entorno, cómo recuperarla) está en
 | `CRON_SECRET` | igual |
 | `COMENTARIOS_SHEET_ID` | solo Production. **Desde el 26-11-2026 solo sirve para traer una vez los comentarios viejos de *Gran Testeo***: los nuevos van a la planilla del panel. Después se puede borrar |
 | `FUDO_API_KEY`, `FUDO_API_SECRET` | las mismas en los dos (desde el 01-12-2026; sin ellas, Fudo queda apagado; una versión de prueba solo lee) |
+| `FUDO_NOMBRES` | opcional, solo Production: con `si`, el panel pone el nombre de la reserva en su mesa abierta de Fudo (desde el 08-12-2026). Hoy no está puesta |
 | `FUDO_CARGA` | opcional, solo Production: con `si`, el panel puede cargar una reserva en su mesa de Fudo. Hoy no está puesta |
 | `CRM_API_KEY` | solo Production (opcional; el CRM está apagado) |
 

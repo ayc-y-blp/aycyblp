@@ -74,7 +74,7 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
   const partes = encontrada?.ventas.map((x) => resumenVenta(x, id)) ?? [];
   const v = partes.length ? resumenVentas(encontrada!.ventas, id) : null;
   const faltan = sinMesa ? [] : encontrada!.faltan;
-  const huella = v ? `${textoDescuentos(v.descuentos)}|${v.total}|${v.propina}|${v.abierta}|${v.pagos.map((p) => p.medio + p.monto).join(',')}` : '';
+  const huella = v ? `${v.aNombreDe}|${textoDescuentos(v.descuentos)}|${v.total}|${v.propina}|${v.abierta}|${v.pagos.map((p) => p.medio + p.monto).join(',')}` : '';
   useEffect(() => { onVenta?.(v); }, [huella]); // eslint-disable-line react-hooks/exhaustive-deps
   // Cerrada y pagada en Fudo, y acá todavía falta cobrarla: un botón toma todo.
   const cobro = v && faltaCon && onTomar && puedeValor && !v.abierta && v.falta === 0 && v.total > 0
@@ -117,6 +117,7 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
               {v.falta > 0 && v.pagado > 0 && <> · falta {pesos(v.falta)}</>}
               {v.propina > 0 && <> · propina {pesos(v.propina)}</>}
               {v.descuentos.length > 0 && <span data-descuento-fudo className="font-semibold text-ambar-texto"> · 🏷{'\u00a0'}descuento en Fudo {textoDescuentos(v.descuentos)}</span>}
+              {v.aNombreDe && <span data-nombre-fudo className="text-hueso/80"> · 👤{'\u00a0'}a nombre de {v.aNombreDe}</span>}
               {v.garzon && <span className="text-hueso/80"> · atiende {v.garzon}</span>}
               {v.cargados > 0 && <span className="text-verde-texto"> · ✓ cargada desde el panel</span>}
             </span>

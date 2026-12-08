@@ -9301,6 +9301,55 @@ console.log('\nA quién falta pagarle (2026-12-01)');
      'Fudo: los descuentos de la venta sin el anulado, en palabras, y quién atiende');
   ok(FV.leerVentas({ data: [{ id: '21', type: 'Sale', attributes: {} }] } as never)[0].descuentos.length === 0,
      'Fudo: una venta sin descuentos ni garzón se lee igual');
+  /* Etapa 2: el nombre de la reserva en la mesa de Fudo (2026-12-08). */
+  {
+    const FN = await import('./fudoNombres.ts');
+    const leida = FV.leerVentas({
+      data: [{ id: '30', type: 'Sale', attributes: { saleState: 'IN-COURSE', comment: 'sin gluten', customerName: null },
+        relationships: { customer: { data: { id: 'c9', type: 'Customer' } } } }],
+      included: [{ id: 'c9', type: 'Customer', attributes: { name: 'Ana Soto' } }]
+    } as never)[0];
+    ok(leida.cliente?.nombre === 'Ana Soto' && leida.comentario === 'sin gluten' && leida.nombreCliente === ''
+       && FV.resumenVenta(leida).aNombreDe === 'Ana Soto',
+       'Fudo: de una venta se lee su cliente, su nota y a nombre de quién está');
+    const rs = [
+      res({ id: 'MANUAL-1', nombre: 'Ana', numeroMesa: '7', personas: 6, llegaron: 5, empresaReserva: 'El Peumo', telefono: '+56 9 5550 0111' }),
+      res({ id: 'MANUAL-2', nombre: 'Luis', numeroMesa: '8', asistencia: '' }),
+      res({ id: 'MANUAL-3', nombre: 'Eva', numeroMesa: '9' }),
+      res({ id: 'MANUAL-4', nombre: 'Tito', numeroMesa: '7' }),
+      res({ id: 'MANUAL-5', nombre: 'Rosa', numeroMesa: '10, 11' }),
+      res({ id: 'MANUAL-6', nombre: 'Cerrada', numeroMesa: '12' })
+    ] as never as Parameters<typeof FN.paraNombrar>[0];
+    const vs = [
+      v({ id: 'a', mesa: 7, estado: 'IN-COURSE', personas: 2 }), v({ id: 'b', mesa: 8, estado: 'IN-COURSE' }),
+      v({ id: 'c', mesa: 9, estado: 'IN-COURSE', nombreCliente: 'Otro' }),
+      v({ id: 'd', mesa: 10, estado: 'IN-COURSE', comentario: 'cumpleaños' }), v({ id: 'e', mesa: 11, estado: 'IN-COURSE', cliente: { id: '4', nombre: '' } }),
+      v({ id: 'f', mesa: 12, estado: 'CLOSED' })
+    ];
+    const plan = FN.paraNombrar(rs, vs, (x) => (x.id === 'MANUAL-1' ? 10 : 0));
+    ok(plan.length === 2 && plan[0].reserva.nombre === 'Ana' && plan[0].venta.id === 'a' && plan[0].personas === 5
+       && plan[0].nota === 'Reserva: Ana · 5 pers. · El Peumo · descuento 10%',
+       'Fudo: se nombra la mesa abierta de quien llegó, con sus personas y su nota; la misma mesa no se nombra dos veces');
+    ok(plan[1].reserva.nombre === 'Rosa' && plan[1].venta.id === 'd' && plan[1].personas === null && plan[1].nota === '',
+       'Fudo: con varias mesas no se tocan las personas, y la nota que escribió el garzón se queda');
+    ok(!plan.some((x) => ['b', 'c', 'e', 'f'].includes(x.venta.id)),
+       'Fudo: no se nombra la de quien no llegó, la que ya tiene nombre o cliente, ni una cerrada');
+    const fichas = [{ id: '1', nombre: 'Ana', telefono: '', email: '' }, { id: '2', nombre: 'Ana Otra', telefono: '9 5550 0111', email: '' },
+      { id: '3', nombre: 'Eva', telefono: '+56911112222', email: '' }];
+    ok(FN.fichaDeFudo({ nombre: 'Ana', telefono: '+56 9 5550 0111', email: '' }, fichas)?.id === '2'
+       && FN.fichaDeFudo({ nombre: 'Ana', telefono: '+56 9 7777 0000', email: '' }, fichas)?.id === '1'
+       && FN.fichaDeFudo({ nombre: 'Eva', telefono: '+56 9 3333 0000', email: '' }, fichas) === null
+       && FN.fichaDeFudo({ nombre: 'eva', telefono: '', email: '' }, fichas)?.id === '3',
+       'Fudo: la ficha se reconoce por el teléfono; por el nombre solo si a una de las dos le falta el contacto');
+    const cc = FN.cuerpoCliente({ nombre: ' Ana ', telefono: '123', email: 'ana@x.cl' }).data.attributes as Record<string, unknown>;
+    ok(cc.name === 'Ana' && cc.phone === undefined && cc.email === 'ana@x.cl' && cc.origin === 'RESERVATION',
+       'Fudo: la ficha nueva lleva el nombre y solo el contacto que sirve');
+    const conFicha = FN.cuerpoVenta(plan[0], '77').data as Record<string, any>;
+    const sinFicha = FN.cuerpoVenta(plan[1], null).data as Record<string, any>;
+    ok(conFicha.relationships.customer.data.id === '77' && conFicha.attributes.customerName === undefined && conFicha.attributes.people === 5
+       && sinFicha.relationships === undefined && sinFicha.attributes.customerName === 'Rosa' && sinFicha.attributes.comment === undefined,
+       'Fudo: la venta queda con la ficha, o con el nombre escrito si no hay ficha; nunca las dos');
+  }
   const dz = [{ porcentaje: 10, monto: 0 }];
   const vd = [v({ id: 'a', mesa: 12, total: 100000, descuentos: dz }), v({ id: 'b', mesa: 5, total: 100000, descuentos: dz }),
     v({ id: 'e', mesa: 20, total: 45000, descuentos: [{ porcentaje: 0, monto: 5000 }] }), v({ id: 'f', mesa: 21, total: 45000 })];

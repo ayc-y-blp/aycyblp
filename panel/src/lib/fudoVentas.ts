@@ -64,6 +64,13 @@ export interface VentaFudo {
   descuentos: DescuentoFudo[];
   /** Quién atiende la mesa en Fudo, si la llave lo deja ver. */
   garzon: string;
+  /**
+   * **De quién es la mesa en Fudo** (2026-12-08, `fudoNombres.ts`): la ficha
+   * de cliente de la venta, o el nombre escrito a mano; y la nota de la venta.
+   */
+  cliente?: { id: string; nombre: string } | null;
+  nombreCliente?: string;
+  comentario?: string;
   /** Los ítems: lo que se pidió. */
   items: { producto: string; cantidad: number; precio: number; comentario: string; anulado: boolean }[];
 }
@@ -123,6 +130,10 @@ export function leerVentas(respuesta: { data?: Recurso[] | Recurso; included?: R
       .map((d) => ({ porcentaje: numero(d.attributes?.percentage), monto: Math.round(numero(d.attributes?.amount)) }))
       .filter((d) => d.porcentaje > 0 || d.monto > 0);
     const garzon = texto(refs(v, 'waiter').map((w) => buscar(w.type, w.id))[0]?.attributes?.name);
+    // Con la ficha sin incluir (la llave no deja ver clientes), queda su id:
+    // alcanza para saber que la venta ya es de alguien.
+    const ficha = refs(v, 'customer')[0];
+    const cliente = ficha ? { id: ficha.id, nombre: texto(buscar(ficha.type, ficha.id)?.attributes?.name) } : null;
     return {
       id: texto(v.id),
       estado: texto(a.saleState) || 'IN-COURSE',
@@ -135,6 +146,9 @@ export function leerVentas(respuesta: { data?: Recurso[] | Recurso; included?: R
       propina,
       descuentos,
       garzon,
+      cliente,
+      nombreCliente: texto(a.customerName),
+      comentario: texto(a.comment),
       items
     };
   });
@@ -249,6 +263,8 @@ export interface ResumenVenta {
   descuentos: DescuentoFudo[];
   /** Quién atiende en Fudo; con varias mesas, todos. */
   garzon: string;
+  /** A nombre de quién está en Fudo: su ficha de cliente o el nombre escrito. */
+  aNombreDe: string;
 }
 
 /** Una mesa del local, como está en Fudo. */
@@ -306,7 +322,8 @@ export function resumenVentas(ventas: VentaFudo[], idReserva = ''): ResumenVenta
     pagos: [...porMedio].map(([medio, monto]) => ({ medio, monto })),
     propina: suma('propina'), cargados: suma('cargados'),
     descuentos: partes.flatMap((p) => p.descuentos),
-    garzon: [...new Set(partes.map((p) => p.garzon).filter(Boolean))].join(', ')
+    garzon: [...new Set(partes.map((p) => p.garzon).filter(Boolean))].join(', '),
+    aNombreDe: [...new Set(partes.map((p) => p.aNombreDe).filter(Boolean))].join(', ')
   };
 }
 
@@ -328,7 +345,8 @@ export function resumenVenta(v: VentaFudo, idReserva = ''): ResumenVenta {
     propina: Math.round(v.propina),
     cargados: marca ? v.items.filter((i) => !i.anulado && i.comentario.startsWith(marca)).length : 0,
     descuentos: v.descuentos ?? [],
-    garzon: v.garzon ?? ''
+    garzon: v.garzon ?? '',
+    aNombreDe: v.cliente?.nombre || v.nombreCliente || ''
   };
 }
 
