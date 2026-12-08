@@ -261,6 +261,8 @@ export default function DayView(
   /** El nombre comercial, para firmar los WhatsApp (`saludoAlCliente()`). */
   const [empresa, setEmpresa] = useState('');
   const [deCotizacionIds, setDeCotizacionIds] = useState<Record<string, string>>({});
+  /** El token del documento de la cotización de cada reserva (2026-12-08, `verCotizacion`). */
+  const [documentoDe, setDocumentoDe] = useState<Record<string, string>>({});
   /**
    * **Todos los bloques del día parten plegados** (2026-12-06, lo pidió el
    * cliente con una foto: *"haz todo colapsable"*, *"todos plegados pero que se
@@ -444,6 +446,7 @@ export default function DayView(
         if (d.capacidadMaxima) setCapacidadMaxima(d.capacidadMaxima);
         setEmpresa(d.empresa ?? '');
         if (d.deCotizacion) setDeCotizacionIds(d.deCotizacion);
+        setDocumentoDe(d.documentoDe ?? {});
         setPagosDe(d.pagos ?? {});
         setEnCurso({ filas: d.cotizado?.[fecha] ?? [], abre: !!d.abreCotizaciones });
         setOrigen({ vendedor: d.vendedorDe ?? {}, folio: d.folioDeReserva ?? {}, empresa: d.empresaDeReserva ?? {},
@@ -1218,13 +1221,35 @@ export default function DayView(
                 ) : /^\d+$/.test(r.id) ? <>🛒 Compró en Shopify</> : <>✍ Anotada a mano</>}
                 {cuandoSeReservo(r.creada) && <span className="text-hueso/70"> · {cuandoSeReservo(r.creada)}</span>}
               </span>
-              <div className="flex flex-wrap justify-end gap-2">
-                {idCotizacion ? (
+              <div className={`flex flex-wrap justify-end gap-2 ${
+                idCotizacion && !puede(rol as Rol, 'presupuestos') ? 'max-sm:w-full' : ''}`}>
+                {idCotizacion && puede(rol as Rol, 'presupuestos') ? (
                   // Al Envío: los cobros de una ganada (2026-11-26, `lib/pasos.ts`).
                   <a href={linkACotizacion(idCotizacion, PASO.envio)}
                     className="tecla boton boton-relleno min-h-[44px] whitespace-nowrap">
                     Abrir la cotización N° {folio} →
                   </a>
+                ) : idCotizacion ? (
+                  // **Quien no entra a Cotizaciones ve el documento** (2026-12-08,
+                  // lo pidió el cliente: la encargada de turno *"poder revisar
+                  // qué se acordó dentro"*; `verCotizacion`). Antes le salía
+                  // *Abrir la cotización*, que la mandaba a *Esta parte no es
+                  // tuya*. Sin el permiso (la anfitriona), nada.
+                  // En el celular, los dos en una fila, repartidos, con la palabra corta.
+                  documentoDe[r.id] ? (
+                    <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+                      <a href={`/presupuesto/${documentoDe[r.id]}`} target="_blank" rel="noopener noreferrer"
+                        aria-label={`Ver la cotización N° ${folio}`}
+                        className="tecla boton min-h-[44px] whitespace-nowrap">
+                        👁 <span className="sm:hidden">Cotización</span><span className="max-sm:hidden">Ver la cotización N° {folio}</span>
+                      </a>
+                      <a href={`/contrato/${documentoDe[r.id]}`} target="_blank" rel="noopener noreferrer"
+                        aria-label="Ver el contrato"
+                        className="tecla boton min-h-[44px] whitespace-nowrap">
+                        📝 <span className="sm:hidden">Contrato</span><span className="max-sm:hidden">Ver el contrato</span>
+                      </a>
+                    </div>
+                  ) : null
                 ) : mia && r.liberada ? (
                   // Se cayó por cupo: lo que queda es avisarle.
                   <AvisarCaida r={r} />

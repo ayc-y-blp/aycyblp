@@ -4,7 +4,7 @@ import { HOJA_FECHAS, HOJA_RESERVAS } from '@/lib/columnas';
 import { HOJA_CONFIG } from '@/lib/config';
 import { HOJA_LINEAS, HOJA_PRESUPUESTOS, folioDe, cuentaComoPosible, estaMandada, estadoNormal, ESTADO_PRESUPUESTO,
          type Presupuesto } from '@/lib/presupuestos';
-import { cotizadoPorDia } from '@/lib/cotizadoDelDia';
+import { cotizadoPorDia, conDocumento } from '@/lib/cotizadoDelDia';
 import { avisosDelSitio } from '@/lib/promociones';
 import { avisosSinConfirmar } from '@/lib/envio';
 import { HOJA_CLIENTES } from '@/lib/clientes';
@@ -229,7 +229,8 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PR
     // `Clientes` ya venían en la tanda: ninguna lectura más.
     const cotizado = await (async () => {
       const [pres, clientes, lineas] = await Promise.all([leerPresupuestos(), leerClientes(), leerLineasPresupuesto()]);
-      return cotizadoPorDia(pres.map((p) => conCliente(p, clientes)), lineas, hoy(), veSinMandar ? sinMandarDe : undefined);
+      return conDocumento(cotizadoPorDia(pres.map((p) => conCliente(p, clientes)), lineas, hoy(), veSinMandar ? sinMandarDe : undefined),
+        puede(rol as Rol, 'verCotizacion'));
     })().catch(() => ({}));
     return NextResponse.json({ ocupacion, config: cfg, firma: firmaDe(reservas, fechas), exclusivos, cuentas, condiciones, acuerdos, caja, delSitio, sinConfirmar,
       cotizado, abreCotizaciones: puede(rol as Rol, 'presupuestos') });

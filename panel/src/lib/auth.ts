@@ -381,6 +381,21 @@ export const PERMISOS = {
   // armar el equipo y sale de la ocupación, no de este permiso.
   presupuestos: [ROL.admin, ROL.operaciones, ROL.pagos, ROL.gerencia, ROL.vendedor],
   /**
+   * **Ver el documento de una cotización, sin tocarla** (2026-12-08, lo pidió
+   * el cliente: *"la encargada de turno necesita ver las cotizaciones en
+   * reservas tbn, poder revisar qué se acordó dentro"*; eligió el documento
+   * entre tres). La hoja que vio el cliente —menús, qué incluye, bebestibles,
+   * precios— y el contrato —horario y acuerdos—, en solo lectura, desde la
+   * lista de las cotizaciones de un día y desde la reserva que nació de una.
+   *
+   * **No le abre Cotizaciones**: las notas internas, los pagos, las comisiones
+   * y editar siguen en `presupuestos`, que el encargado de turno no tiene desde
+   * el 2026-11-13. Lo único que viaja es el token del documento, el mismo link
+   * que ya tiene el cliente. **El vendedor no lo necesita**: entra a
+   * Cotizaciones, y su lista de permisos sigue siendo la corta.
+   */
+  verCotizacion: [ROL.admin, ROL.encargado, ROL.operaciones, ROL.pagos, ROL.gerencia],
+  /**
    * **El show ecuestre bajo el mínimo** (2026-11-20, lo pidió el cliente). En
    * un día privado o exclusivo con menos personas que `showGratisDesde`, el
    * show, si va, se cobra al menos `showMinimo` + IVA (`reglaShowDe()` en

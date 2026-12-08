@@ -155,6 +155,21 @@ export function enCorto(f: Fecha): string {
   return `${DIAS[diaSemana(f)].slice(0, 3)} ${d} ${MESES[m - 1].slice(0, 3)}`;
 }
 
+/**
+ * **Una lista de días, corta** (2026-12-08, lo pidió el cliente: *"desglosar
+ * jornadas (lun 17, mar 18, sáb 22)"*): *"sáb 31 oct · dom 1 nov · sáb 7"*. El
+ * mes va solo en el primer día y cuando cambia.
+ */
+export function diasEnCorto(fechas: Fecha[]): string {
+  let mes = '';
+  return fechas.map((f) => {
+    const [d, n, m] = enCorto(f).split(' ');
+    const conMes = f.slice(0, 7) !== mes;
+    mes = f.slice(0, 7);
+    return conMes ? `${d} ${n} ${m}` : `${d} ${n}`;
+  }).join(' · ');
+}
+
 const LARGO_DE_MES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 /**

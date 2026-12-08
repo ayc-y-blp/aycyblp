@@ -365,6 +365,13 @@ export const ESCENAS = {
     await clic(p.locator('main button[aria-expanded="false"]', { hasText: 'Grupo Sofía Paredes' }));
   },
   'ficha-persona-del-informe': personaDelInforme,
+  // **Los ajustes, uno por uno** (2026-12-08): la tarjeta de Luis, con sus
+  // jornadas desglosadas y la lista de *Ajustes* abierta.
+  'ficha-informe-ajustes': async () => {
+    await ir('/informe'); await clic(p.getByRole('group', { name: 'Periodo' }).getByRole('button', { name: 'Mes', exact: true })); await p.waitForTimeout(1300);
+    await clic(p.locator('main button[aria-expanded="false"]:visible', { hasText: 'Luis Contreras' }));
+    await clic(p.locator('[data-ajustes] button:visible'));
+  },
   'ficha-cliente-nuevo': async () => { await ir('/clientes'); await clic(boton(/Nuevo cliente/)); },
   // **El recontacto y las notas en la ficha del cliente** (2026-11-25): Gonzalo
   // Contreras, con dos cotizaciones, la última nota y *📝 Anotar* en cada una.
