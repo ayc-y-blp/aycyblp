@@ -8140,6 +8140,21 @@ dos cosas que seguían pidiendo un motivo escrito.
 - **El teléfono y el correo se nombran sin su valor** (*cambió el teléfono*):
   la lista queda en la bitácora, y el contacto de un cliente no lo ve
   cualquier cuenta (`privacidad.ts`). Hay una prueba que lo fija.
+- **También la mesa, la empresa, los precios con ✎, el show y el
+  descuento** (2026-12-08, lo marcó el cliente con una foto: *"puedo elegir la
+  mesa, pero luego no me deja confirmar esta corrección y guardar
+  corrección"*). La lista no los comparaba, así que elegir la mesa la dejaba
+  en *Todavía no cambiaste nada* y la casilla no se podía marcar. Ahora dice
+  *se le pone la mesa 11* (*de la mesa 11 a las mesas 11 y 12*, *se quita la
+  mesa 11*; las mismas mesas en otro orden no es un cambio), *empresa: …*,
+  *precio de Tradiciones a $44.000 (era el de la lista)*, *show a la carta: 4
+  × $8.000* y *descuento de 10% (Convenio)* (*, queda por aprobar* si no es
+  estándar; la nota del descuento, sin su valor). Los precios se comparan con
+  el mismo filtro con que se guardan (`preciosQueQuedan()`), y el descuento,
+  solo si se va a guardar. Los campos nuevos de `ReservaEnCorreccion` son
+  opcionales: lo que no se manda no se compara.
+- **Una pieza que guarda un dato nuevo del formulario entra también en la
+  lista**: si no, en un día cerrado ese dato no se puede corregir.
 - **Se compara lo guardado con lo que el formulario va a escribir**, con los
   menús compuestos igual en los dos lados (`componerMenu()`): la lista dice lo
   que de verdad queda en la planilla, sin cambios de puro formato.

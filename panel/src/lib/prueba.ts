@@ -7125,6 +7125,49 @@ console.log('\nLas estadísticas del equipo');
      'la asistencia de un día cerrado se nombra de lo que estaba a lo que queda');
   ok(!/1111|ejemplo\.cl/.test([...C.cambiosDeLaReserva(r0, { ...r0, telefono: '', email: '' }), C.cambioDeBorrarReserva(r0)].join()),
      'corrección de una reserva: el teléfono y el correo nunca van escritos en la lista');
+  // La mesa, la empresa, los precios con ✎, el show y el descuento (2026-12-08,
+  // lo marcó el cliente: elegir la mesa dejaba *Todavía no cambiaste nada*).
+  const r1 = { ...r0, mesa: '', empresa: '', preciosEscritos: {}, show: null,
+               descuentoPedido: { pct: 0, motivo: '', nota: '' } };
+  ok(C.cambiosDeLaReserva(r1, { ...r1 }).length === 0
+     && C.cambiosDeLaReserva(r1, { ...r1, mesa: ' ', preciosEscritos: {}, show: { cuantos: 0, precio: 8000 } }).length === 0,
+     'corrección de una reserva: sin mesa, sin precios ni show de los dos lados, la lista sigue vacía');
+  ok(C.cambiosDeLaReserva(r1, { ...r1, mesa: '11' }).join() === 'Reserva de Gonzalo Contreras: se le pone la mesa 11',
+     'corrección de una reserva: elegir la mesa es un cambio');
+  ok(C.cambiosDeLaReserva({ ...r1, mesa: '11' }, { ...r1, mesa: '11, 12' }).join()
+       === 'Reserva de Gonzalo Contreras: de la mesa 11 a las mesas 11 y 12'
+     && C.cambiosDeLaReserva({ ...r1, mesa: '12, 11' }, { ...r1, mesa: '11, 12' }).length === 0
+     && C.cambiosDeLaReserva({ ...r1, mesa: 'Terraza 3' }, { ...r1, mesa: '' }).join()
+       === 'Reserva de Gonzalo Contreras: se quita la mesa Terraza 3',
+     'corrección de una reserva: cambiar o quitar la mesa; las mismas mesas en otro orden no cambian');
+  ok(C.cambiosDeLaReserva(r1, { ...r1, empresa: 'Constructora Andes' }).join()
+       === 'Reserva de Gonzalo Contreras: empresa: Constructora Andes'
+     && C.cambiosDeLaReserva({ ...r1, empresa: 'Andes' }, { ...r1, empresa: '' }).join().endsWith('se borró la empresa (Andes)'),
+     'corrección de una reserva: la empresa, con su valor');
+  ok(C.cambiosDeLaReserva({ ...r1, preciosEscritos: { 'Niños': 20000 } }, { ...r1, preciosEscritos: { Tradiciones: 44000 } }).join(' / ') === [
+    'Reserva de Gonzalo Contreras: precio de Niños vuelve al de la lista (era $20.000)',
+    'Reserva de Gonzalo Contreras: precio de Tradiciones a $44.000 (era el de la lista)'
+  ].join(' / ') && C.cambiosDeLaReserva({ ...r1, preciosEscritos: { Tradiciones: 44000 } }, { ...r1, preciosEscritos: { tradiciones: 40000 } }).join()
+       === 'Reserva de Gonzalo Contreras: precio de Tradiciones de $44.000 a $40.000',
+     'corrección de una reserva: los precios escritos con ✎, por menú');
+  ok(C.cambiosDeLaReserva(r1, { ...r1, show: { cuantos: 4, precio: 8000 } }).join()
+       === 'Reserva de Gonzalo Contreras: show a la carta: 4 × $8.000'
+     && C.cambiosDeLaReserva({ ...r1, show: { cuantos: 4, precio: 8000 } }, { ...r1, show: { cuantos: 6, precio: 8000 } }).join()
+       .endsWith('show a la carta de 4 × $8.000 a 6 × $8.000')
+     && C.cambiosDeLaReserva({ ...r1, show: { cuantos: 4, precio: 8000 } }, r1).join().endsWith('sin show a la carta (era 4 × $8.000)'),
+     'corrección de una reserva: el show de quien come a la carta');
+  ok(C.cambiosDeLaReserva(r1, { ...r1, descuentoPedido: { pct: 10, motivo: 'Convenio', nota: '' } }).join()
+       === 'Reserva de Gonzalo Contreras: descuento de 10% (Convenio)'
+     && C.cambiosDeLaReserva(r1, { ...r1, descuentoPedido: { pct: 20, motivo: 'Reclamo', nota: '', porAprobar: true } }).join()
+       .endsWith('descuento de 20% (Reclamo), queda por aprobar')
+     && C.cambiosDeLaReserva({ ...r1, descuentoPedido: { pct: 10, motivo: 'Convenio', nota: '' } }, r1).join()
+       .endsWith('se quita el descuento de 10%')
+     && C.cambiosDeLaReserva({ ...r1, descuentoPedido: { pct: 10, motivo: 'Convenio', nota: 'a' } },
+                             { ...r1, descuentoPedido: { pct: 10, motivo: 'Cortesía', nota: 'b' } }).join(' / ')
+       === 'Reserva de Gonzalo Contreras: motivo del descuento: Cortesía / Reserva de Gonzalo Contreras: cambió la nota del descuento',
+     'corrección de una reserva: el descuento se pone, se quita o cambia su motivo; la nota, sin su valor');
+  ok(C.cambiosDeLaReserva(r0, { ...r0, mesa: '11' }).length === 1 && C.cambiosDeLaReserva(r0, { ...r0 }).length === 0,
+     'corrección de una reserva: lo que no se manda de un lado no inventa cambios');
 
   // Una cotización ganada cuya reserva está en un día cerrado (2026-11-21).
   const q0: Parameters<typeof C.cambiosDeLaCotizacion>[0] = {

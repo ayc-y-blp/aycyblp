@@ -230,11 +230,13 @@ export default function ReservaForm({
     if (reserva?.monto != null && reserva.monto === sugerido) setMontoManual('');
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Los precios que no son el de la lista, para guardarlos.
-  const preciosAGuardar = textoPrecios(Object.fromEntries(Object.entries(precioPropio)
-    // Lo agregado a la mesa usa los mismos precios: no se pierde.
-    .filter(([n, v]) => n !== A_LA_CARTA
-      && ((cuenta[n] ?? 0) > 0 || leerAgregados(reserva?.agregados).some((a) => canonizar(a.menu) === canonizar(n)))
-      && v !== precioDeLista(n))));
+  const preciosQueQuedan = (precios: Record<string, number>, c: Record<string, number>) =>
+    Object.fromEntries(Object.entries(precios)
+      // Lo agregado a la mesa usa los mismos precios: no se pierde.
+      .filter(([n, v]) => n !== A_LA_CARTA
+        && ((c[n] ?? 0) > 0 || leerAgregados(reserva?.agregados).some((a) => canonizar(a.menu) === canonizar(n)))
+        && v !== precioDeLista(n)));
+  const preciosAGuardar = textoPrecios(preciosQueQuedan(precioPropio, cuenta));
 
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
@@ -247,18 +249,36 @@ export default function ReservaForm({
   const cambios = useMemo(() => {
     if (!diaCerrado) return [];
     const tapado = !!reserva?.contactoTapado;
+    // **También la mesa, la empresa, los precios con ✎, el show y el
+    // descuento** (2026-12-08, lo marcó el cliente: elegir la mesa dejaba la
+    // lista vacía y no se podía guardar la corrección). Cada uno, como se
+    // guarda: los precios con el mismo filtro de `preciosAGuardar`, el show
+    // con `showCuantos`, y el descuento solo si se va a guardar.
+    const ini = descuentoInicial(reserva);
+    const descuentoAntes = { pct: porcentajePedido(ini.descuento), motivo: ini.motivo, nota: ini.nota };
     const despues = {
       fecha: f.fecha, nombre: f.nombre, menu: componerMenu(cuenta), personas,
       monto: monto > 0 ? monto : null, estadoPago: f.estadoPago, abonado: abonoQueQueda, notaPago: f.notaPago,
-      telefono: tapado ? reserva?.telefono : f.telefono, email: tapado ? reserva?.email : f.email
+      telefono: tapado ? reserva?.telefono : f.telefono, email: tapado ? reserva?.email : f.email,
+      mesa: f.numeroMesa, empresa: f.empresaReserva,
+      preciosEscritos: preciosQueQuedan(precioPropio, cuenta),
+      show: showAparte({ cuantos: showCuantos, precio: aMonto(showPrecio) }),
+      descuentoPedido: puedeDescontar && cambioDescuento
+        ? { pct: dElegido, motivo: desc.motivo, nota: desc.nota,
+            porAprobar: dElegido > 0 && !valeAlGuardar(dElegido, descuentos, puedeAprobar) }
+        : descuentoAntes
     };
     return cambiosDeLaReserva(reserva ? {
       fecha: reserva.fecha, nombre: reserva.nombre, menu: componerMenu(cuentaInicial.current),
       personas: reserva.personas, monto: reserva.monto,
       estadoPago: reserva.estadoPago || ESTADO_PAGO.pendiente, abonado: reserva.abonado ?? null,
-      notaPago: reserva.notaPago, telefono: reserva.telefono, email: reserva.email
+      notaPago: reserva.notaPago, telefono: reserva.telefono, email: reserva.email,
+      mesa: reserva.numeroMesa ?? '', empresa: reserva.empresaReserva ?? '',
+      preciosEscritos: preciosQueQuedan(leerPrecios(reserva.precios), cuentaInicial.current),
+      show: showGuardado, descuentoPedido: descuentoAntes
     } : null, despues);
-  }, [diaCerrado, reserva, f, cuenta, personas, monto, abonoQueQueda]);
+  }, [diaCerrado, reserva, f, cuenta, personas, monto, abonoQueQueda, precioPropio, showCuantos, showPrecio, // eslint-disable-line react-hooks/exhaustive-deps
+      desc, dElegido, cambioDescuento, puedeDescontar, puedeAprobar, descuentos]);
   // La casilla confirma **esa** lista: si cambia, se suelta sola.
   const [confirmado, setConfirmado] = useState(false);
   const huella = cambios.join('\n');
