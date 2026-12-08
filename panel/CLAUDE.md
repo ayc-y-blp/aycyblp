@@ -435,7 +435,9 @@ con alternativas, **las dos cosas, en todo el panel**.
     búsqueda fija de arriba. Al plegar algo cuyo comienzo quedó arriba, fuera
     de la vista, se trae de vuelta.
   - **Algo nuevo que se abre** lleva `marcoTarjeta`, `BloquePlegable` o
-    `data-se-abre`, y queda cubierto.
+    `data-se-abre`, y queda cubierto. **No se le escribe un `scrollIntoView`
+    propio**: el Informe y Vendedores tenían el suyo (el del Informe, solo en el
+    computador) y se sacaron, porque los dos movimientos se pisaban.
 - **Las ventanas se abren al medio si caben** (`Dialogo`, `margenDeVentana()`):
   si no caben, arriba como antes. Lo que llega en el primer momento las vuelve
   a centrar; después, al crecer, suben lo justo para seguir entrando y al

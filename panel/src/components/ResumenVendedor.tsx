@@ -244,12 +244,7 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
     cargar(u, '', true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Al abrir una tarjeta más abajo, la de arriba se cierra y la página salta:
-  // si la abierta quedó arriba de la pantalla, se trae a la vista.
-  useEffect(() => {
-    if (!usuario || esVendedor) return;
-    const el = document.getElementById(`v-${usuario}`);
-    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
-  }, [usuario, datos?.usuario, esVendedor]);
+  // la abierta la trae a la vista `Movimientos` (2026-12-08), como en todo el panel.
 
   const fichas = usarGuardadoPorFicha<Partial<FichaVendedor>>(async (u, cambios) => {
     const r = await fetch('/api/vendedores', {
