@@ -1471,6 +1471,18 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   dice *$0 por confirmar*. Dos pruebas nuevas: una columna vacía en todas las
   filas y el peor monto en cada botón. Ninguna lectura, permiso ni columna.
   PR #486. Ver `panel/CLAUDE.md`, "El Informe: dos filas…".
+- **Fudo, etapa 1: los descuentos y el garzón, leídos** (08-12-2026, lo pidió
+  el cliente: *"quiero integrarme más con Fudo"*; de tres etapas dijo *"sí,
+  parte con la etapa 1"*): *La venta en Fudo* dice el descuento dado en Fudo y
+  quién atiende, y *El día en Fudo* avisa en ámbar las mesas con un descuento
+  que el panel no tiene igual; no frena. Solo lee. **Quedan las etapas 2**
+  (el nombre de la reserva, las personas y una nota en la mesa de Fudo: pide
+  un permiso de modificar ventas en el rol *Integraciones*) **y 3** (cargar los
+  menús y aplicar el descuento: pide *Crear adiciones*, *Modificar precio al
+  adicionar*, el permiso de descuentos y un tipo de descuento creado en Fudo).
+  **Por mirar con una venta de verdad**: si el total de Fudo ya trae el
+  descuento restado y si la llave deja ver al garzón. PR #488. Ver
+  `panel/CLAUDE.md`, "Fudo, etapa 1".
 - **El periodo en un teléfono angosto** (08-12-2026, lo eligió el cliente): a
   360px el marco del periodo se salía de lado; bajo 380px *Personalizado* dice
   *Fechas* (Informe y Estadísticas) y *Lo que viene* dice *Viene* (Lista de

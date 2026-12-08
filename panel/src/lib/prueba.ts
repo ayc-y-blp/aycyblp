@@ -9207,7 +9207,7 @@ console.log('\nA quién falta pagarle (2026-12-01)');
   const FC = await import('./fudoCierre.ts');
   type V = import('./fudoVentas.ts').VentaFudo;
   const v = (x: Partial<V>): V => ({ id: '1', estado: 'CLOSED', creada: '2026-11-28T17:00:00Z', mesa: 0, salon: 'Salón',
-    personas: 2, total: 0, pagos: [], propina: 0, items: [], ...x });
+    personas: 2, total: 0, pagos: [], propina: 0, descuentos: [], garzon: '', items: [], ...x });
   const menusF = [{ nombre: 'Tradiciones', precioEnLinea: 44000, precioEnLocal: 49000 }] as unknown as Parameters<typeof FC.cierreFudo>[2];
   const res = (x: Record<string, unknown>) => ({ ...r({ fecha: '2026-11-28', asistencia: 'Sí', estadoPago: 'pending',
     tipoPago: '', menu: '2 × Tradiciones', personas: 2 }), ...x }) as unknown as Parameters<typeof FC.cierreFudo>[0][number];
@@ -9276,6 +9276,32 @@ console.log('\nA quién falta pagarle (2026-12-01)');
      'un evento en dos mesas: lo esperado se compara con la suma de las dos ventas');
   const falta = FC.cierreFudo([res({ id: 'MANUAL-7', nombre: 'Evento', numeroMesa: '12, 33' })], ventasF.slice(0, 1), menusF, { presupuestos: [], lineas: [] });
   ok(falta.sinVenta.length === 1 && falta.frenan === 1, 'y una de sus mesas sin venta no deja cerrar');
+  // Los descuentos dados en Fudo (2026-12-08): se leen, se dicen y se avisan.
+  const conDesc = FV.leerVentas({
+    data: [{ id: '20', type: 'Sale', attributes: { saleState: 'CLOSED', createdAt: '2026-11-28T17:00:00Z', total: 90000 },
+      relationships: { discounts: { data: [{ id: 'd1', type: 'Discount' }, { id: 'd2', type: 'Discount' }, { id: 'd3', type: 'Discount' }] },
+        waiter: { data: { id: 'u1', type: 'User' } } } }],
+    included: [
+      { id: 'd1', type: 'Discount', attributes: { percentage: 10, amount: 10000 } },
+      { id: 'd2', type: 'Discount', attributes: { percentage: 50, canceled: true } },
+      { id: 'd3', type: 'Discount', attributes: { amount: 5000 } },
+      { id: 'u1', type: 'User', attributes: { name: 'Paula' } }
+    ]
+  } as never);
+  ok(conDesc[0].descuentos.length === 2 && conDesc[0].garzon === 'Paula'
+     && FV.textoDescuentos(conDesc[0].descuentos) === '10% ($10.000) + $5.000' && FV.textoDescuentos([{ porcentaje: 15, monto: 0 }]) === '15%'
+     && FV.textoDescuentos([]) === '',
+     'Fudo: los descuentos de la venta sin el anulado, en palabras, y quién atiende');
+  ok(FV.leerVentas({ data: [{ id: '21', type: 'Sale', attributes: {} }] } as never)[0].descuentos.length === 0,
+     'Fudo: una venta sin descuentos ni garzón se lee igual');
+  const dz = [{ porcentaje: 10, monto: 0 }];
+  const vd = [v({ id: 'a', mesa: 12, total: 100000, descuentos: dz }), v({ id: 'b', mesa: 5, total: 100000, descuentos: dz }),
+    v({ id: 'e', mesa: 20, total: 45000, descuentos: [{ porcentaje: 0, monto: 5000 }] }), v({ id: 'f', mesa: 21, total: 45000 })];
+  const cd = FC.cierreFudo([res({ id: 'MANUAL-1', nombre: 'Ana', numeroMesa: '12' }), res({ id: 'MANUAL-2', nombre: 'Luis', numeroMesa: '5' })],
+    vd, menusF, { presupuestos: [{ id: 'P1', idReserva: 'MANUAL-2', descuento: 10 }] as never, lineas: [] });
+  ok(cd.descuentos.length === 2 && cd.descuentos[0].nombres === 'Ana' && cd.descuentos[0].enPanel === 0 && cd.descuentos[0].enFudo === '10%'
+     && cd.descuentos[1].nombres === '' && cd.descuentos[1].enFudo === '$5.000' && cd.frenan === 0,
+     'El día en Fudo: avisa el descuento que el panel no tiene (o de una venta sin reserva), no el que calza, y no frena');
   const mesas = FV.leerMesas({
     data: [
       { id: 'a', type: 'Table', attributes: { number: 12 }, relationships: { room: { data: { id: 'r1', type: 'Room' } } } },

@@ -2488,6 +2488,45 @@ se corrige**.
   vuelven al reabrir. **El aviso de un día cerrado no se vio en pantalla** (el
   Fudo de mentira solo tiene ese viernes): lo cubren las pruebas de lógica.
 
+## Fudo, etapa 1: los descuentos y el garzón, leídos (2026-12-08)
+
+Lo pidió el cliente: *"quiero integrarme más con Fudo… si se dio en Fudo un
+descuento, que este descuento también se refleje ya en el panel cuando uno hace
+el cierre de reservas y día"*. Se le propusieron tres etapas —leer los
+descuentos; escribir el nombre, las personas y una nota en la mesa; cargar los
+menús y aplicar el descuento— y dijo *"sí, parte con la etapa 1"*. **Esta etapa
+solo lee: no cambia nada en Fudo ni pide permisos nuevos.**
+
+- **Qué se lee** (`leerVentas()`): de cada venta, sus descuentos sin los
+  anulados —el porcentaje, el monto, o los dos, según lo que mande Fudo
+  (`DescuentoFudo`)— y el nombre de quien atiende (`garzon`).
+- **En *La venta en Fudo*** (`FudoMesa`): *🏷 descuento en Fudo 10%* en ámbar, y
+  *atiende Paula*. Con varias mesas, los de todas.
+- **En *El día en Fudo*** (`cierreFudo()` → `descuentos`): una lista ámbar,
+  *Con descuento en Fudo*, con las mesas cuyo descuento **el panel no tiene
+  igual**: la reserva no lleva descuento, lleva otro porcentaje, o la venta no
+  es de una reserva. El del panel es el mayor entre el descuento de la reserva
+  ya aprobado (`descuentoVigente()`) y el de su cotización, sobre el total o en
+  una línea. **No frena el cierre**: se avisa.
+- **Si la llave no los deja ver, lo demás sigue** (`pedirVentas()` en
+  `fudoApi.ts`): los descuentos y el garzón se piden junto con lo de siempre;
+  si Fudo rechaza la llamada (403 o 400), se prueba cada uno solo, una vez por
+  instancia, y se sigue con los que sirven. La lectura de las ventas, de la que
+  depende el cierre del día, no puede caerse por esto.
+- **Lo que no se sabe todavía**: si el *total* de Fudo ya viene con el
+  descuento restado, y si la llave de producción deja ver al garzón. Se mira
+  con una venta de verdad que tenga descuento; por eso la ayuda no lo afirma.
+- **Lo que la API permite para las etapas que siguen** (su especificación,
+  vuelta a leer ese día): `PATCH /sales/{id}` cambia el nombre del cliente
+  (`customerName`), las personas, el comentario, la mesa, el garzón y el
+  cliente; `POST /discounts` aplica un descuento a una venta o a un ítem, **y
+  pide un tipo de descuento creado en Fudo** (`discountTemplate`); `POST
+  /customers` crea un cliente. **Sigue sin dejar abrir una venta ni registrar
+  su pago.**
+- **Ningún permiso, columna ni lectura de Google más.** Ayudas al día:
+  `fudoMesa` y `fudoDelDia`. El Fudo de ejemplo trae la mesa 11 (con reserva) con
+  5% y la mesa 5 (sin reserva) con 10%, y su garzón.
+
 ## Fudo, conectado por su API (2026-12-01)
 
 Lo pidió el cliente al preguntar si Fudo tenía API: *"conectarse mediante la

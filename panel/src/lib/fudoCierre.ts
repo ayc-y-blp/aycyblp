@@ -18,7 +18,8 @@ import type { Menu } from './menus.ts';
 import type { Presupuesto, LineaPresupuesto } from './presupuestos.ts';
 import { ASISTENCIA } from './columnas.ts';
 import { ocupaLugar } from './ocupacion.ts';
-import { itemsParaFudo, ventasDeLaReserva, resumenVenta, type VentaFudo } from './fudoVentas.ts';
+import { itemsParaFudo, ventasDeLaReserva, resumenVenta, textoDescuentos, type VentaFudo } from './fudoVentas.ts';
+import { descuentoVigente } from './rectificacion.ts';
 
 type ReservaDelDia = Parameters<typeof itemsParaFudo>[0] & Pick<Reserva, 'nombre' | 'asistencia' | 'fila' | 'valorFinal'> & { numeroMesa?: string };
 
@@ -42,6 +43,13 @@ export interface CierreFudo {
   sinVentaConValor: { id: string; fila: number; nombre: string; mesa: string; motivo: 'mesa' | 'venta' | 'ambigua'; valorFinal: number }[];
   /** Mesas donde Fudo cobró menos que lo esperado por sus reservas. Se avisa; no frena. */
   cobroMenos: { mesa: string; nombres: string; esperado: number; enFudo: number }[];
+  /**
+   * **Mesas con un descuento en Fudo que el panel no tiene igual**
+   * (2026-12-08): la reserva no lleva descuento, o lleva otro, o la venta no
+   * es de ninguna reserva. Se avisa; no frena. Un descuento que el panel ya
+   * tiene con el mismo porcentaje no se lista.
+   */
+  descuentos: { mesa: string; nombres: string; enFudo: string; enPanel: number }[];
   /** Lo vendido a quien llegó sin reserva. */
   sinReserva: { mesas: number; total: number };
   /** Cuántas cosas no dejan cerrar: las mesas abiertas y las reservas sin venta. */
@@ -62,7 +70,7 @@ export function cierreFudo(
   // **Lo esperado se compara por grupo de ventas**: una reserva repartida en
   // varias mesas suma sus ventas, y dos reservas que comparten mesa suman lo
   // esperado. Los grupos que se tocan se juntan.
-  type Grupo = { ventas: Map<string, VentaFudo>; esperado: number; nombres: string[] };
+  type Grupo = { ventas: Map<string, VentaFudo>; esperado: number; nombres: string[]; descuento: number };
   let grupos: Grupo[] = [];
   for (const r of llegaron) {
     const e = ventasDeLaReserva(r.numeroMesa, vivas);
@@ -79,12 +87,17 @@ export function cierreFudo(
     const p = cotizaciones.presupuestos.find((x) => x.idReserva === r.id);
     const plan = itemsParaFudo(r, menus, p ? { p, lineas: cotizaciones.lineas } : undefined);
     const esperado = plan.rojo ? 0 : plan.items.reduce((n, i) => n + i.cantidad * i.precio, 0);
-    const nuevo: Grupo = { ventas: new Map(e.ventas.map((v) => [v.id, v])), esperado, nombres: [r.nombre] };
+    // El descuento que el panel conoce: el de la reserva (ya aprobado) o el
+    // de su cotización, sobre el total o en alguna línea.
+    const deLineas = p ? Math.max(0, ...cotizaciones.lineas.filter((l) => l.presupuesto === p.id).map((l) => Number(l.descuento) || 0)) : 0;
+    const descuento = Math.max(descuentoVigente(r), Number(p?.descuento) || 0, deLineas);
+    const nuevo: Grupo = { ventas: new Map(e.ventas.map((v) => [v.id, v])), esperado, nombres: [r.nombre], descuento };
     const tocan = grupos.filter((g) => e.ventas.some((v) => g.ventas.has(v.id)));
     for (const g of tocan) {
       for (const [id, v] of g.ventas) nuevo.ventas.set(id, v);
       nuevo.esperado += g.esperado;
       nuevo.nombres = [...g.nombres, ...nuevo.nombres];
+      nuevo.descuento = Math.max(nuevo.descuento, g.descuento);
     }
     grupos = [...grupos.filter((g) => !tocan.includes(g)), nuevo];
   }
@@ -95,6 +108,16 @@ export function cierreFudo(
     .map((x) => ({ mesa: [...x.g.ventas.values()].map((v) => resumenVenta(v).mesa).join(' + '), nombres: x.g.nombres.join(', '),
       esperado: Math.round(x.g.esperado), enFudo: x.enFudo }));
   const sueltas = vivas.filter((v) => !conReserva.has(v.id));
+  const descuentos: CierreFudo['descuentos'] = [];
+  for (const v of vivas) {
+    const ds = v.descuentos ?? [];
+    if (!ds.length) continue;
+    const g = grupos.find((x) => x.ventas.has(v.id));
+    const enPanel = g?.descuento ?? 0;
+    // Calza si el panel tiene ese mismo porcentaje y Fudo dio uno solo.
+    if (g && enPanel > 0 && ds.length === 1 && ds[0].porcentaje === enPanel) continue;
+    descuentos.push({ mesa: resumenVenta(v).mesa || 'sin mesa', nombres: g ? g.nombres.join(', ') : '', enFudo: textoDescuentos(ds), enPanel });
+  }
   const abiertas = vivas.filter((v) => v.estado === 'IN-COURSE')
     .map((v) => ({ mesa: resumenVenta(v).mesa || 'sin mesa', total: Math.round(v.total) }));
   return {
@@ -102,7 +125,7 @@ export function cierreFudo(
     total: Math.round(vivas.reduce((n, v) => n + v.total, 0)),
     pagos: [...porMedio].map(([medio, monto]) => ({ medio, monto: Math.round(monto) })).sort((a, b) => b.monto - a.monto),
     propina: Math.round(vivas.reduce((n, v) => n + v.propina, 0)),
-    abiertas, sinVenta, sinVentaConValor, cobroMenos,
+    abiertas, sinVenta, sinVentaConValor, cobroMenos, descuentos,
     sinReserva: { mesas: sueltas.length, total: Math.round(sueltas.reduce((n, v) => n + v.total, 0)) },
     frenan: abiertas.length + sinVenta.length
   };
