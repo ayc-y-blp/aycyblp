@@ -544,43 +544,55 @@ function LineaPersona({
       )}
       {/* **En el computador, una línea por persona** (2026-11-21, lo pidió el
           cliente: *"se ven solo 3 trabajadores en una pantalla"*). Desde 1024px
-          la fila cerrada tiene menos aire y letra un punto más chica, el monto
-          va al lado de su estado, y desde 1280px el aviso de los días sin
-          marcar sube a la línea del nombre en vez de ocupar una fila propia.
-          En el celular, el orden de siempre: nombre, copiar, aviso. */}
-      <div className="flex flex-col md:flex-row md:flex-wrap md:items-center xl:flex-nowrap">
+          la fila cerrada tiene menos aire y letra un punto más chica, y el
+          monto va al lado de su estado. En el celular: el nombre, los avisos
+          y los botones de copiar.
+
+          **Dos líneas: el nombre arriba y los avisos juntos abajo** (2026-12-08,
+          lo pidió el cliente con una foto: *"dejalo con un total de dos lineas,
+          los dos avisos en fila 2, distingue mejor por color del aviso aparte
+          de la forma"*). Arriba, el nombre con su detalle (*Por turno · 1 día
+          que vino*); abajo, *○ por confirmar* (`MarcaDia`, ámbar: espera que
+          cierren el día) y *⚠ sin marcar* (rojo, un botón: no suma hasta que
+          alguien marque si vino). Antes eran cuatro renglones y los dos avisos
+          del mismo ámbar.
+
+          **Y el número no se sale de su botón** (el mismo día: *"además se te
+          pasa el número, controlar bien"*, con *Sueldo $1.200.000* pisando el
+          borde). Con los avisos abajo, la primera fila es del nombre y de los
+          botones: las columnas de copiar pasan de 172 a 208px (200 bajo 1200px)
+          y el total de 176 a 208, que alcanzan para *$12.345.678*. Entre 1024 y 1199px *🏦 Datos
+          bancarios* dice *🏦 Datos*, para que las dos filas quepan también en el
+          notebook con el zoom al 110%. **Bajo 1024px la tarjeta va como en el
+          celular** (antes era desde 768): ahí la letra sube dos puntos y los
+          montos no cabían en sus columnas, así que los botones de copiar bajan
+          a su propia fila y se reparten el ancho. */}
+      <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center">
+      <div className="order-1 flex min-w-0 flex-col lg:min-w-[10rem] lg:flex-1">
       {/* El anillo del foco va **adentro** del botón (`ring-inset`) y solo con
           el teclado: el de siempre del navegador se montaba sobre los botones
           de copiar de al lado (2026-11-12). */}
       <button type="button" onClick={onAbrir} aria-expanded={abierta}
         className="tecla flex w-full items-start gap-2.5 rounded-2xl px-3 pb-1.5 pt-2.5 text-left
                    focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-oro
-                   sm:gap-3 sm:px-4 sm:pb-2 sm:pt-3 order-1 md:min-w-[11rem] md:flex-1 md:items-center md:pb-2.5 md:pt-2.5
+                   sm:gap-3 sm:px-4 sm:pb-2 sm:pt-3 lg:items-center
                    lg:py-1.5">
         <SignoAbrir abierta={abierta} tamano="mt-0.5 h-6 w-6 text-[14px] sm:h-7 sm:w-7 lg:mt-0 lg:h-6 lg:w-6" />
         <span className="min-w-0 flex-1">
-          <span className="block break-words text-[16px] font-bold leading-tight sm:text-[17px] lg:text-[15px]">{nombre}</span>
           {/* **Falta su cuenta, como aviso y no como botón** (2026-11-21, lo
               pidió el cliente): la misma pastilla fina de Vendedores, Equipo y
-              Extras, en el renglón del detalle. Antes iba en el lugar de los
-              botones de copiar, con borde grueso, y se leía como algo que se
-              aprieta. Solo cuando hay algo que transferirle. */}
-          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-hueso/65">
-            <span>
+              Extras, al lado del detalle. Solo cuando hay algo que
+              transferirle. */}
+          <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="break-words text-[16px] font-bold leading-tight sm:text-[17px] lg:text-[15px]">{nombre}</span>
+            <span className="text-[13px] text-hueso/65">
               {detalle}
               {fuera.noVino.length > 0 && <> · {fuera.noVino.length} no vino</>}
             </span>
             {faltaCuenta && <Pastilla tipo="falta">falta su cuenta</Pastilla>}
-            {porCerrar && porCerrar.dias > 0 && (
-              // En el celular la columna del nombre es angosta: la pastilla se
-              // dobla dentro de ella en vez de salirse de la tarjeta.
-              <MarcaDia estado="porCerrar" className="max-w-full !whitespace-normal">
-                {enPesos(porCerrar.monto)} por confirmar · {porCerrar.dias} {porCerrar.dias === 1 ? 'día' : 'días'} sin cerrar
-              </MarcaDia>
-            )}
           </span>
         </span>
-        <span className="flex shrink-0 flex-col items-end gap-1 md:hidden">
+        <span className="flex shrink-0 flex-col items-end gap-1 lg:hidden">
           <span className="text-[17px] font-bold tabular-nums sm:text-[19px]">
             {aTransferir > 0 ? enPesos(aTransferir) : '—'}
           </span>
@@ -588,24 +600,7 @@ function LineaPersona({
             partes.reduce((s, o) => s + o.parte.falta, 0))}
         </span>
       </button>
-
-      {/* **Los sin marcar, a la vista y con su camino** (2026-11-12, lo
-          pidió el cliente): no suman al total hasta que el encargado de turno
-          marque si vino, y el botón lleva al primero de esos días. Va fuera
-          del botón que abre la línea: un enlace dentro de un botón no es
-          HTML válido. En el celular va al final de la fila; de 768 a 1279px,
-          en una línea propia bajo el nombre; desde 1280px, al lado del nombre. */}
-      {!abierta && fuera.sinMarcar.length > 0 && (
-        <div className="order-3 px-3 pb-2.5 sm:px-4 sm:pb-3 md:order-4 md:basis-full md:pl-14 lg:pb-2 lg:pl-[52px]
-                        xl:order-1 xl:basis-auto xl:shrink-0 xl:p-0 xl:pr-3">
-          <a href={`${marcarEn}?dia=${fuera.sinMarcar[0]}`}
-            className="tecla boton min-h-[40px] border-2 border-ambar/60 bg-ambar/10 font-semibold text-ambar-texto
-                       lg:min-h-[36px] lg:text-[13px]">
-            {/* Entre 1280 y 1535px va sin *no suman*: con el total copiable la fila no cabía (2026-12-01). */}
-            <span>⚠ {fuera.sinMarcar.length} {palabraSinMarcar}<span className="xl:hidden 2xl:inline">: no {fuera.sinMarcar.length === 1 ? 'suma' : 'suman'}</span> · Marcar →</span>
-          </a>
-        </div>
-      )}
+      </div>
 
       {/* Los de copiar, a la vista con la línea cerrada: es lo que se hace
           el lunes, persona tras persona. Solo lo que falta pagar. **Cada
@@ -622,23 +617,25 @@ function LineaPersona({
           *🏦 Datos bancarios* y después lo que se copia: Sueldo, Propina y el
           Total, que en el computador es el número de la columna de la derecha. */}
       {conCopiar && (
-        <div className={`order-2 flex flex-wrap items-center gap-2 px-3 pb-2.5 sm:px-4 sm:pb-3 md:flex-nowrap md:py-2.5 md:pl-0 lg:py-1.5 ${
-          columnas ? `md:grid ${columnas.length > 1 ? 'md:grid-cols-[8rem_10rem_10.75rem_10.75rem]' : 'md:grid-cols-[8rem_10rem_12rem]'}` : ''}`}>
-          <span className="hidden md:flex md:justify-end" data-columna="aviso" data-eje="der">{estadoPill(estado, faltaTotal)}</span>
+        <div className={`order-3 flex flex-wrap items-center gap-2 px-3 pb-2.5 sm:px-4 sm:pb-3 lg:order-2 lg:shrink-0 lg:flex-nowrap lg:pl-0 lg:pr-3 lg:py-1.5 ${
+          columnas ? `lg:grid ${columnas.length > 1
+            ? 'lg:grid-cols-[8rem_7rem_12.5rem_12.5rem] min-[1200px]:grid-cols-[8rem_10rem_13rem_13rem]'
+            : 'lg:grid-cols-[8rem_7rem_14rem] min-[1200px]:grid-cols-[8rem_10rem_14.5rem]'}` : ''}`}>
+          <span className="hidden lg:flex lg:justify-end" data-columna="aviso" data-eje="der">{estadoPill(estado, faltaTotal)}</span>
           {/* Sin nada por transferir, su lugar queda vacío. */}
-          {columnas && !partes.some((o) => o.parte.falta > 0) && <span aria-hidden className="hidden md:block" />}
+          {columnas && !partes.some((o) => o.parte.falta > 0) && <span aria-hidden className="hidden lg:block" />}
           {partes.some((o) => o.parte.falta > 0) && (
-            <button type="button" onClick={onCopiarDatos} data-columna="datos"
+            <button type="button" onClick={onCopiarDatos} data-columna="datos" title="Copiar los datos bancarios"
               className="tecla flex min-h-[40px] basis-full items-center justify-center gap-2
                          whitespace-nowrap rounded-xl border-2 border-hueso/30 bg-panel px-3 text-[14px]
-                         font-bold text-hueso/85 hover:border-oro sm:min-h-[44px] md:basis-auto">
-              <span aria-hidden>🏦</span> Datos bancarios
+                         font-bold text-hueso/85 hover:border-oro sm:min-h-[44px] lg:basis-auto">
+              <span aria-hidden>🏦</span> <span>Datos<span className="lg:max-[1199px]:hidden"> bancarios</span></span>
             </button>
           )}
           {(columnas ?? partes.map((o) => o.concepto))
             .map((c) => partes.find((o) => o.concepto === c && o.parte.debe > 0) ?? c)
             .map((o) => typeof o === 'string' ? (
-            <span key={o} aria-hidden className="hidden md:block" />
+            <span key={o} aria-hidden className="hidden lg:block" />
           ) : o.parte.falta <= 0 ? (
             // Ya pagada: se queda en la línea como pastilla verde, para que
             // cada persona muestre siempre sus dos partes y se vea de un
@@ -646,23 +643,26 @@ function LineaPersona({
             <span key={o.concepto} data-columna={o.concepto}
               className="flex min-h-[40px] flex-1 items-center justify-center gap-1.5
                          whitespace-nowrap rounded-xl border-2 border-verde/50 bg-verde/[0.06] px-3
-                         text-[14px] font-bold text-verde-texto sm:min-h-[44px] md:flex-none">
+                         text-[14px] font-bold text-verde-texto sm:min-h-[44px] lg:flex-none">
               ✓ {o.concepto}
             </span>
           ) : (
             <button key={o.concepto} type="button" onClick={() => onCopiar(o)} data-columna={o.concepto}
               className={`tecla flex min-h-[40px] flex-1 items-center justify-center gap-1.5
                          whitespace-nowrap rounded-xl border-2 px-2 text-[14px] font-bold sm:gap-2 sm:px-3
-                         sm:min-h-[44px] md:flex-none ${columnas ? 'md:justify-between md:px-2.5' : ''} ${tinteDe(o.concepto).caja}`}>
-              <span aria-hidden>📋</span>
-              <span className={tinteDe(o.concepto).texto}>{o.concepto}</span>
+                         sm:min-h-[44px] lg:flex-none ${columnas ? 'lg:justify-between lg:px-2.5' : ''} ${tinteDe(o.concepto).caja}`}>
+              {/* El 📋 y el nombre juntos a la izquierda; el monto, a la derecha. */}
+              <span className="flex items-center gap-1.5 sm:gap-2">
+                <span aria-hidden>📋</span>
+                <span className={tinteDe(o.concepto).texto}>{o.concepto}</span>
+              </span>
               <span className="tabular-nums text-hueso/75">{enPesos(o.parte.falta)}</span>
             </button>
           ))}
           {faltaTotal > 0 && onCopiarTotal && (
             <button type="button" onClick={() => onCopiarTotal(faltaTotal)}
               className="tecla flex min-h-[40px] basis-full items-center justify-center gap-2 whitespace-nowrap rounded-xl
-                         border-2 border-hueso/40 bg-panel px-3 text-[14px] font-bold hover:border-oro sm:min-h-[44px] md:hidden">
+                         border-2 border-hueso/40 bg-panel px-3 text-[14px] font-bold hover:border-oro sm:min-h-[44px] lg:hidden">
               <span aria-hidden>📋</span> Total <span className="tabular-nums text-hueso/75">{enPesos(faltaTotal)}</span>
             </button>
           )}
@@ -679,22 +679,50 @@ function LineaPersona({
           largo todavía, la columna se ensancha y los empuja en vez de pisarlos. */}
       {/* Con el aviso ya a la izquierda (2026-12-01), la columna solo lleva el
           total: mide lo del botón, de ancho fijo para que las filas calcen. */}
-      <span className={`hidden shrink-0 flex-col items-end gap-1 py-3 pl-2 pr-4 md:order-3 md:flex
-                       md:min-w-[10rem] ${conCopiar ? 'lg:min-w-0' : 'lg:min-w-[16.5rem]'} lg:flex-row-reverse lg:items-center lg:justify-start lg:gap-2 lg:py-1.5`}>
+      <span className={`hidden shrink-0 flex-col items-end gap-1 py-3 pl-2 pr-4 lg:order-3 lg:ml-auto lg:flex lg:pl-0
+                       ${conCopiar ? 'lg:min-w-0' : 'lg:min-w-[16.5rem]'} lg:flex-row-reverse lg:items-center lg:justify-start lg:gap-2 lg:py-1.5`}>
         {conCopiar && faltaTotal > 0 && onCopiarTotal ? (
           <button type="button" onClick={() => onCopiarTotal(faltaTotal)} title="Copiar el total que falta transferir" data-columna="total"
             className="tecla flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border-2
-                       border-hueso/40 bg-panel px-2.5 text-[17px] font-bold tabular-nums hover:border-oro md:w-[11rem] md:justify-between">
-            <span aria-hidden className="text-[14px]">📋</span>
-            <span className="text-[14px]">Total</span> {enPesos(faltaTotal)}
+                       border-hueso/40 bg-panel px-2.5 text-[17px] font-bold tabular-nums hover:border-oro lg:w-[12.5rem] lg:justify-between min-[1200px]:w-[13rem]">
+            <span className="flex items-center gap-2 text-[14px]"><span aria-hidden>📋</span> <span>Total</span></span>
+            <span>{enPesos(faltaTotal)}</span>
           </button>
         ) : (
-          <span className={`text-[19px] font-bold tabular-nums lg:text-right lg:text-[17px] ${conCopiar ? 'md:w-[11rem] md:text-right md:pr-2.5' : 'lg:min-w-[6.5rem]'}`}>
+          <span className={`text-[19px] font-bold tabular-nums lg:text-right lg:text-[17px] ${conCopiar ? 'lg:w-[12.5rem] lg:text-right lg:pr-2.5 min-[1200px]:w-[13rem]' : 'lg:min-w-[6.5rem]'}`}>
             {aTransferir > 0 ? enPesos(aTransferir) : '—'}
           </span>
         )}
         {!conCopiar && aTransferir > 0 && estadoPill(estado, faltaTotal)}
       </span>
+
+      {/* **La segunda línea: los dos avisos, juntos.** *Los sin marcar, a la
+          vista y con su camino* (2026-11-12, lo pidió el cliente): no suman al
+          total hasta que el encargado de turno marque si vino, y el botón lleva
+          al primero de esos días. Va fuera del botón que abre la línea: un
+          enlace dentro de un botón no es HTML válido. Parte donde parte el
+          nombre (a la altura del signo +, más su espacio) y ocupa la fila
+          entera, debajo de los botones de copiar. En el celular parte donde
+          parten los botones, para que el rojo no toque el borde. */}
+      {((porCerrar && porCerrar.dias > 0) || (!abierta && fuera.sinMarcar.length > 0)) && (
+        <div className="order-2 flex flex-wrap items-center gap-2 px-3 pb-2.5 sm:px-4 sm:pb-3
+                        lg:order-4 lg:basis-full lg:-mt-1 lg:pb-2 lg:pl-[52px]">
+          {porCerrar && porCerrar.dias > 0 && (
+            // En el celular la columna es angosta: la pastilla se dobla en vez
+            // de salirse de la tarjeta.
+            <MarcaDia estado="porCerrar" className="max-w-full !whitespace-normal lg:!whitespace-nowrap">
+              {enPesos(porCerrar.monto)} por confirmar · {porCerrar.dias} {porCerrar.dias === 1 ? 'día' : 'días'} sin cerrar
+            </MarcaDia>
+          )}
+          {!abierta && fuera.sinMarcar.length > 0 && (
+            <a href={`${marcarEn}?dia=${fuera.sinMarcar[0]}`} data-sin-marcar
+              className="tecla boton min-h-[40px] whitespace-nowrap border-2 border-rojo-fuerte/70 bg-rojo/10 font-semibold text-rojo-texto
+                         lg:min-h-[36px] lg:text-[13px]">
+              <span>⚠ {fuera.sinMarcar.length} {palabraSinMarcar}: no {fuera.sinMarcar.length === 1 ? 'suma' : 'suman'} · Marcar →</span>
+            </a>
+          )}
+        </div>
+      )}
       </div>
 
       {abierta && (

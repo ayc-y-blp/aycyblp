@@ -1462,6 +1462,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   Ningún permiso ni columna. PR #485. **Falta que el cliente lo use en
   producción** con Cristipher → Christopher. Ver `panel/CLAUDE.md`, "*⇄ Unir
   con…*".
+- **El Informe en dos filas, con el número dentro de su botón** (08-12-2026,
+  lo pidió el cliente con dos fotos): arriba el nombre y los botones de copiar,
+  abajo los avisos (*○ por confirmar* en ámbar y *⚠ sin marcar* en rojo); las
+  columnas de copiar y el total, más anchas, alcanzan para *$12.345.678*. Bajo
+  1024px la tarjeta va como en el celular. Ninguna lectura, permiso ni columna.
+  PR #486. Ver `panel/CLAUDE.md`, "El Informe: dos filas…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

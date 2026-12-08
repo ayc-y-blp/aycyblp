@@ -2051,6 +2051,50 @@ en otra cosa"*), contando **desde el lunes siguiente**.
   Mi panel, para todos. **Ningún permiso ni columna.**
 - **Ayuda**: el `?` de Reservas, de Cotizaciones y de Mi panel.
 
+## El Informe: dos filas, los avisos abajo y el número dentro de su botón (2026-12-08)
+
+Lo pidió el cliente con una foto de una tarjeta del Informe: *"dejalo con un
+total de dos lineas, los dos avisos en fila 2, distingue mejor por color del
+aviso aparte de la forma"*, y con otra: *"además se te pasa el número,
+controlar bien"* (*Sueldo $1.200.000* y *Total $1.200.000* pisaban el borde de
+su botón). Y al verlo: *"en la horizontal tienes mucho más espacio ahora con dos
+filas"*.
+
+- **Fila 1, el nombre y los botones; fila 2, los avisos**
+  (`LineaPersona`, en `InformeEquipo.tsx`). Arriba: el nombre con su detalle
+  (*Por turno · 2 días que vino*), el estado, *🏦 Datos bancarios*, *📋
+  Sueldo*, *📋 Propina* y *📋 Total*. Abajo, a todo el ancho y partiendo donde
+  parte el nombre: *○ $… por confirmar · N días sin cerrar* y *⚠ N sin marcar:
+  no suman · Marcar →*. Sin avisos, la tarjeta es una sola fila. Antes eran
+  hasta cuatro renglones.
+- **Los dos avisos se distinguen por color y por forma**: *por confirmar* es
+  `MarcaDia` (pastilla ámbar con ○: espera que cierren el día, no se aprieta);
+  *sin marcar* es un botón rojo con ⚠ y *Marcar →*, que lleva al primero de esos
+  días. Antes los dos eran ámbar.
+- **El número no se sale de su botón.** Con los avisos abajo, la primera fila
+  es del nombre y los botones: *📋 Sueldo* y *📋 Propina* pasan de 172 a 208px
+  (200 entre 1024 y 1199px), *Servicio* y *Comisión* de 192 a 232 (224), y el
+  *Total* de 176 a 208 (200). **Alcanzan para *$12.345.678***, medido metiendo
+  ese monto en cada botón a 1024, 1147, 1200, 1262 y 1440px. El 📋 y el nombre
+  del concepto van juntos a la izquierda y el monto a la derecha.
+- **Entre 1024 y 1199px *🏦 Datos bancarios* dice *🏦 Datos*** (el `title`
+  dice entero qué copia), para que las dos filas quepan también en el notebook
+  del cliente con el zoom al 110% (1147px). **Desde unos 1100px son dos
+  filas**; entre 1024 y 1100 el *Total* baja a su renglón, a la derecha.
+- **Bajo 1024px la tarjeta va como en el celular** (antes, la de computador
+  partía en 768): ahí la letra sube dos puntos y los montos no cabían en sus
+  columnas. Nombre y total arriba, los avisos, y los botones de copiar a todo el
+  ancho, uno bajo el otro. En el celular los avisos parten donde parten los
+  botones, para que el rojo no toque el borde.
+- **Medido** de 393 a 1440px (y 1147 y 1010, el notebook con zoom 110 y 125%),
+  con el peor monto: ningún número se sale de su botón, nada queda a menos de
+  15px del borde de la tarjeta y ninguna página se desliza de lado.
+  **Ojo, de antes**: a 360px el marco del periodo (*Personalizado*) se pasa
+  12px del ancho, en el Informe y en las demás pantallas que lo usan; no es de
+  este cambio.
+- Ninguna lectura de Google, permiso ni columna. **Ayuda**: el `?` del Informe
+  dice dónde van los avisos y de qué color, y sus fotos se rehicieron.
+
 ## El Informe: columnas fijas, 👤 Ficha y el día por día (2026-12-08)
 
 Lo pidió el cliente con tres fotos del Informe: *"aquí se deben respetar las
@@ -2058,7 +2102,7 @@ columnas"*, *"agregar botón ficha trabajador en sección informe también"* y
 *"además desglosar bien las jornadas trabajadas con su monto. Puede ser con un
 desplegable u otra versión que usa bien el espacio"*. Eligió la maqueta.
 
-- **Columnas fijas** (desde 768px): aviso · *🏦 Datos bancarios* · *📋
+- **Columnas fijas** (desde 768px; **desde 1024 y más anchas desde el 2026-12-08**, ver "El Informe: dos filas…"): aviso · *🏦 Datos bancarios* · *📋
   Sueldo* · *📋 Propina* · *📋 Total*, cada una de su ancho
   (`md:grid-cols-[8rem_10rem_10.75rem_10.75rem]`, y tres para extras y
   vendedores). **Si a alguien no le toca un concepto, su lugar queda vacío**

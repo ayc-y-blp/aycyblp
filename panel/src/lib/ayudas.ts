@@ -523,6 +523,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       'El filtro Sin marcar dice cuántas personas tienen días en que nadie marcó '
       + 'si vinieron, y deja solo a ellas: esos días no suman, así que mientras '
       + 'haya, los totales están incompletos.',
+      'Los avisos de cada persona van en la segunda fila de su línea: ○ por '
+      + 'confirmar en ámbar, que espera que cierren el día, y ⚠ sin marcar en '
+      + 'rojo, que se aprieta y lleva al primero de esos días.',
       'En la línea de cada persona, 📋 Sueldo, 📋 Propina y 📋 Total copian el '
       + 'monto que falta, solo con números, para pegarlo en la transferencia. '
       + 'Cada uno va en su columna, en todas las filas: si a alguien no le toca '
