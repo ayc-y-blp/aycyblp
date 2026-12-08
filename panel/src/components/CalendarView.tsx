@@ -831,7 +831,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
             return { ...d, presupuestos: c.cotizaciones, presupuestadas: c.posibles };
           }) : deLaSemana, reservas, grupoGrande: cfg.grupoGrande, crm: delSocio,
           faltanEquipo: equipo ? Object.fromEntries(deLaSemana.map((d) => [d.fecha,
-            resumenEquipo(equipo.turnos, equipo.puestos, d.fecha, d.tomadas).faltan])) : {}
+            resumenEquipo(equipo.turnos, equipo.puestos, d.fecha, d.tomadas, hoy()).faltan])) : {}
         });
         const esta = semana === semanaDe(hoy());
         // El mes se anuncia antes de la PRIMERA semana que lo estrena, y no
@@ -924,7 +924,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
                       conEquipo={conEquipo} conDias={conDias}
                       cambio={marcas.delta[d.fecha] ? { delta: marcas.delta[d.fecha], desde: marcas.desde } : undefined}
                       resumen={equipo
-                        ? resumenEquipo(equipo.turnos, equipo.puestos, d.fecha, d.tomadas)
+                        ? resumenEquipo(equipo.turnos, equipo.puestos, d.fecha, d.tomadas, hoy())
                         : null}
                       cotizadoAbierto={verCotizado === d.fecha}
                       onCotizado={abreCotizado(d.fecha)} sinMandar={sinMandarDe(d.fecha)}
@@ -958,7 +958,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false }: {
                 conEquipo={conEquipo} conDias={conDias}
                 cambio={marcas.delta[d.fecha] ? { delta: marcas.delta[d.fecha], desde: marcas.desde } : undefined}
                 resumen={equipo
-                  ? resumenEquipo(equipo.turnos, equipo.puestos, d.fecha, d.tomadas)
+                  ? resumenEquipo(equipo.turnos, equipo.puestos, d.fecha, d.tomadas, hoy())
                   : null}
                 cotizadoAbierto={verCotizado === d.fecha}
                 onCotizado={abreCotizado(d.fecha)} sinMandar={sinMandarDe(d.fecha)}
