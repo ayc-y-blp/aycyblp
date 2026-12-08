@@ -1518,6 +1518,16 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   unos 95px; el resto son sus días sin marcar y la boleta). Ver
   `panel/CLAUDE.md`, "El Informe: las jornadas con sus días…" y "La encargada
   de turno ve el documento de una cotización".
+- **Los avisos del Informe, a la derecha bajo sus columnas** (08-12-2026, lo
+  pidió el cliente con una foto: *"deben orientarse a las columnas… y no deben
+  chocar las cajas de los montos arriba"*; eligió la maqueta A): en el
+  computador, *⚠ sin marcar* termina bajo el borde de Sueldo y *○ por
+  confirmar* bajo el del Total, a 8px de las cajas; si el Total baja a su fila
+  (1024 a unos 1090px), cada uno va en su renglón (container query
+  `fila-informe`). El celular no cambia. La tarjeta de Luis con los ajustes
+  abiertos pasa de 788 a 796px en `NO_CABEN`. Ninguna lectura, permiso ni
+  columna. PR #493. Ver `panel/CLAUDE.md`, "El Informe: los avisos, a la
+  derecha bajo sus columnas".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
