@@ -1471,6 +1471,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   dice *$0 por confirmar*. Dos pruebas nuevas: una columna vacía en todas las
   filas y el peor monto en cada botón. Ninguna lectura, permiso ni columna.
   PR #486. Ver `panel/CLAUDE.md`, "El Informe: dos filas…".
+- **El periodo en un teléfono angosto** (08-12-2026, lo eligió el cliente): a
+  360px el marco del periodo se salía de lado; bajo 380px *Personalizado* dice
+  *Fechas* (Informe y Estadísticas) y *Lo que viene* dice *Viene* (Lista de
+  Cotizaciones). Ninguna lectura, permiso ni columna. PR #487. Ver
+  `panel/CLAUDE.md`, "El periodo en un teléfono angosto".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

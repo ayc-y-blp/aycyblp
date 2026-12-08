@@ -884,6 +884,11 @@ if (!SOLO_MEDIR && !process.argv.slice(2).length && ANCHO >= 1024) {
     for (const [nombre, ruta, preparar] of PANTALLAS.filter(([n]) => CON_NUMEROS.includes(n))) {
       await ir(ruta);
       if (preparar) { await preparar(p); await p.waitForTimeout(700); }
+      // **Nada se sale de lado** (2026-12-08): a 360px el marco del periodo
+      // (*Personalizado*, *Lo que viene*) corría la página 13 a 16px, y nada lo
+      // medía: el texto seguía dentro de su botón.
+      const lado = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (lado > 0) malas.push(`${nombre}: la página se corre ${lado}px de lado`);
       for (const x of await revisarDesborde(p, { peorCaso: true })) malas.push(`${nombre}: ${x}`);
     }
     console.log(`  ${malas.length ? 'FALLA ' : 'ok     '} marco a ${ancho}px${malas.length ? '\n           · ' + malas.join('\n           · ') : ': nada se sale, con los números más largos'}`);

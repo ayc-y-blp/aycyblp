@@ -6707,6 +6707,32 @@ cada vez que se guarda.
   vendedor pide el show a $60.000 y el arriendo a $100.000, la gerencia
   aprueba y la caja dice *mínimo $60.000 (aprobado)*.
 
+## El periodo en un teléfono angosto: la palabra corta (2026-12-08)
+
+A 360px el marco del periodo se salía de lado: *Personalizado* en el Informe y
+en Estadísticas (la fila de cuatro medía 373px), y *Lo que viene · Semana · Mes
+· Todo* en la Lista de Cotizaciones (376px). Se encontró al revisar el Informe;
+el cliente eligió, entre achicar la letra y una palabra más corta, **la palabra**.
+
+- **Bajo 380px, *Personalizado* dice *Fechas* y *Lo que viene* dice *Viene***
+  (lo eligió el cliente entre *Próximas*, *Viene* y *Desde hoy*). La letra
+  sigue en 16px. Es `corto` en `ModoPeriodo` (`ElegirPeriodo`): cada modo puede
+  traer su palabra corta, y el botón conserva la larga como nombre
+  (`aria-label`).
+- **Solo en la Lista**: en Reservas y en el calendario de Cotizaciones *Lo que
+  viene · Semana · Mes* cabe y no cambia.
+- **Medido** a 360, 375, 379, 380 y 393px: ninguna página se desliza de lado.
+  Desde 380px, y en el computador, todo queda como antes.
+- **Lo mide una prueba**: en `npm run ventanas`, el tramo de *otros anchos*
+  (1440, 1024, 393 y 360px) ahora también falla si la página se corre de lado
+  (`scrollWidth` mayor que el ancho). Antes medía solo que el texto no se
+  saliera de su marco, y el botón entero que se salía no lo veía. Con el código
+  de antes falla en la Lista, el Informe y Estadísticas a 360px; con este,
+  pasa.
+- Ninguna lectura de Google, permiso ni columna. **Ayuda**: el `?` del Informe y
+  el de Cotizaciones dicen la palabra corta; sus fotos se sacan a 400px y no
+  cambian.
+
 ## El periodo en un marco: Cotizaciones → Lista, Estadísticas, Vendedores e Informe (2026-11-22)
 
 Lo pidió el cliente con dos fotos de Cotizaciones → *📋 Lista*: *"por

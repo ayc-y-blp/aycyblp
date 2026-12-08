@@ -2083,7 +2083,7 @@ export default function InformeEquipo() {
             cambian: el link de *Pagarle* sigue abriendo un rango. */}
         <ElegirPeriodo
           modos={[{ clave: 'mes', rotulo: 'Mes' }, { clave: 'semana', rotulo: 'Semana' },
-            { clave: 'dia', rotulo: 'Día' }, { clave: 'rango', rotulo: 'Personalizado' }]}
+            { clave: 'dia', rotulo: 'Día' }, { clave: 'rango', rotulo: 'Personalizado', corto: 'Fechas' }]}
           modo={tipo} onModo={(m) => cambiarTipo(m as Tipo)}
           titulo={tipo === 'dia' ? enPalabras(diaElegido) : tipo === 'rango' ? undefined : comoSeLlama(periodo)}
           onMover={(n) => tipo === 'dia' ? setDiaElegido(sumarDias(diaElegido, n))
