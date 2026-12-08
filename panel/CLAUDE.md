@@ -1872,12 +1872,18 @@ desplegable u otra versión que usa bien el espacio"*. Eligió la maqueta.
 
 - **Columnas fijas** (desde 768px): aviso · *🏦 Datos bancarios* · *📋
   Sueldo* · *📋 Propina* · *📋 Total*, cada una de su ancho
-  (`md:grid-cols-[7rem_10rem_10.5rem_10.5rem]`, y tres para extras y
+  (`md:grid-cols-[8rem_10rem_10.75rem_10.75rem]`, y tres para extras y
   vendedores). **Si a alguien no le toca un concepto, su lugar queda vacío**
   y lo de al lado no se corre (antes, sin propina, *Total* se iba a la
   izquierda). El *Total* también tiene ancho fijo desde 768px: en los extras,
   un total más largo corría la fila 11px. Lo mide `revisarColumnas()`
   (`data-columnas="informe · equipo|extras|vendedores"`).
+- **Cada columna mide lo justo para un monto de 7 cifras**, medido metiendo
+  *$1.234.567* en cada botón: el aviso 8rem (*falta $1.234.567*), *Sueldo* y
+  *Propina* 10,75rem, el *Total* 11rem, y *Servicio* / *Comisión* 12rem (en
+  extras y vendedores sobra el lugar de la propina). Solo una propina de más
+  de un millón no cabría. Más ancho no se puede: a 1280px, con el aviso de
+  días sin marcar al lado del nombre, la fila se pasaba de la pantalla.
 - **Entre 768 y 1050px el *Total* va en su propio renglón**, abajo a la
   izquierda, en la misma vertical en todas las filas: no cabe al lado. Ya era
   así antes; lo que cambió es que ahora calza.

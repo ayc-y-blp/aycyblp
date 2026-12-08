@@ -632,7 +632,7 @@ function LineaPersona({
           Total, que en el computador es el número de la columna de la derecha. */}
       {conCopiar && (
         <div className={`order-2 flex flex-wrap items-center gap-2 px-3 pb-2.5 sm:px-4 sm:pb-3 md:flex-nowrap md:py-2.5 md:pl-0 lg:py-1.5 ${
-          columnas ? `md:grid ${columnas.length > 1 ? 'md:grid-cols-[7rem_10rem_10.5rem_10.5rem]' : 'md:grid-cols-[7rem_10rem_10.5rem]'}` : ''}`}>
+          columnas ? `md:grid ${columnas.length > 1 ? 'md:grid-cols-[8rem_10rem_10.75rem_10.75rem]' : 'md:grid-cols-[8rem_10rem_12rem]'}` : ''}`}>
           <span className="hidden md:flex md:justify-end" data-columna="aviso" data-eje="der">{estadoPill(estado, faltaTotal)}</span>
           {/* Sin nada por transferir, su lugar queda vacío. */}
           {columnas && !partes.some((o) => o.parte.falta > 0) && <span aria-hidden className="hidden md:block" />}
@@ -662,7 +662,7 @@ function LineaPersona({
             <button key={o.concepto} type="button" onClick={() => onCopiar(o)} data-columna={o.concepto}
               className={`tecla flex min-h-[40px] flex-1 items-center justify-center gap-1.5
                          whitespace-nowrap rounded-xl border-2 px-2 text-[14px] font-bold sm:gap-2 sm:px-3
-                         sm:min-h-[44px] md:flex-none ${columnas ? 'md:justify-between' : ''} ${tinteDe(o.concepto).caja}`}>
+                         sm:min-h-[44px] md:flex-none ${columnas ? 'md:justify-between md:px-2.5' : ''} ${tinteDe(o.concepto).caja}`}>
               <span aria-hidden>📋</span>
               <span className={tinteDe(o.concepto).texto}>{o.concepto}</span>
               <span className="tabular-nums text-hueso/75">{enPesos(o.parte.falta)}</span>
@@ -693,12 +693,12 @@ function LineaPersona({
         {conCopiar && faltaTotal > 0 && onCopiarTotal ? (
           <button type="button" onClick={() => onCopiarTotal(faltaTotal)} title="Copiar el total que falta transferir" data-columna="total"
             className="tecla flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border-2
-                       border-hueso/40 bg-panel px-2.5 text-[17px] font-bold tabular-nums hover:border-oro md:w-[10.5rem] md:justify-between">
+                       border-hueso/40 bg-panel px-2.5 text-[17px] font-bold tabular-nums hover:border-oro md:w-[11rem] md:justify-between">
             <span aria-hidden className="text-[14px]">📋</span>
             <span className="text-[14px]">Total</span> {enPesos(faltaTotal)}
           </button>
         ) : (
-          <span className={`text-[19px] font-bold tabular-nums lg:text-right lg:text-[17px] ${conCopiar ? 'md:w-[10.5rem] md:text-right md:pr-2.5' : 'lg:min-w-[6.5rem]'}`}>
+          <span className={`text-[19px] font-bold tabular-nums lg:text-right lg:text-[17px] ${conCopiar ? 'md:w-[11rem] md:text-right md:pr-2.5' : 'lg:min-w-[6.5rem]'}`}>
             {aTransferir > 0 ? enPesos(aTransferir) : '—'}
           </span>
         )}
