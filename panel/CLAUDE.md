@@ -2524,8 +2524,8 @@ solo lee: no cambia nada en Fudo ni pide permisos nuevos.**
   /customers` crea un cliente. **Sigue sin dejar abrir una venta ni registrar
   su pago.**
 - **Ningún permiso, columna ni lectura de Google más.** Ayudas al día:
-  `fudoMesa` y `fudoDelDia`. El Fudo de ejemplo trae la mesa 5 con 10% de
-  descuento y su garzón.
+  `fudoMesa` y `fudoDelDia`. El Fudo de ejemplo trae la mesa 11 (con reserva) con
+  5% y la mesa 5 (sin reserva) con 10%, y su garzón.
 
 ## Fudo, conectado por su API (2026-12-01)
 

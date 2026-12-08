@@ -22,7 +22,7 @@ const PRODUCTOS = [
 
 const INICIO: Venta[] = [
   { id: '9001', estado: 'CLOSED', creada: '2026-11-13T16:20:00Z', mesa: 11, salon: 'Salón', personas: 3,
-    pagos: [{ medio: 'Tarjeta débito', monto: 94000 }, { medio: 'Efectivo', monto: 18000 }], propina: 11200,
+    pagos: [{ medio: 'Tarjeta débito', monto: 94000 }, { medio: 'Efectivo', monto: 18000 }], propina: 11200, descuento: 5, garzon: 'Paula',
     items: [{ producto: '101', cantidad: 2, precio: 0, comentario: 'pagado' }, { producto: '104', cantidad: 1, precio: 0, comentario: 'pagado' },
       { producto: '107', cantidad: 6, precio: 3000, comentario: '' }] },
   { id: '9002', estado: 'IN-COURSE', creada: '2026-11-13T16:45:00Z', mesa: 5, salon: 'Salón', personas: 4,
