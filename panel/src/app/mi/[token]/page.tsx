@@ -803,10 +803,16 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
           {porCerrar.dias > 0 && (
             <div className="mt-2 rounded-lg border-2 border-ambar-fuerte/60 bg-ambar/[0.06] p-3 text-[13px]" data-por-confirmar>
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                {/* Sin el *$0* (2026-12-08): a un contratado sus días no le suman
+                    jornada; queda solo cuántos días faltan por cerrar. */}
+                {porCerrar.monto > 0 ? <>
                 <MarcaDia estado="porCerrar">{enPesos(porCerrar.monto)} por confirmar</MarcaDia>
                 <span className="font-semibold text-ambar-texto">
                   {porCerrar.dias === 1 ? '1 día por cerrar' : `${porCerrar.dias} días por cerrar`}
                 </span>
+                </> : (
+                <MarcaDia estado="porCerrar">{porCerrar.dias === 1 ? '1 día por cerrar' : `${porCerrar.dias} días por cerrar`}</MarcaDia>
+                )}
               </p>
               <p className="mt-1.5 text-hueso/80">
                 {porCerrar.dias === 1

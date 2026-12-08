@@ -408,8 +408,10 @@ function LineaPersona({
                   <div className="rounded-xl border-2 border-ambar-fuerte/60 bg-ambar/[0.07] p-3
                                   lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-x-3 lg:px-3 lg:py-2" data-por-confirmar>
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-bold text-ambar-texto lg:text-[14px]">
-                      <MarcaDia estado="porCerrar" className="max-w-full !whitespace-normal">{enPesos(porCerrar.monto)} por confirmar</MarcaDia>
-                      {porCerrar.dias} {porCerrar.dias === 1 ? 'día' : 'días'} sin cerrar
+                      <MarcaDia estado="porCerrar" className="max-w-full !whitespace-normal">
+                        {porCerrar.monto > 0 ? <>{enPesos(porCerrar.monto)} por confirmar</> : <>{porCerrar.dias} {porCerrar.dias === 1 ? 'día' : 'días'} sin cerrar</>}
+                      </MarcaDia>
+                      {porCerrar.monto > 0 && <>{porCerrar.dias} {porCerrar.dias === 1 ? 'día' : 'días'} sin cerrar</>}
                     </p>
                     {(porCerrar.fechas ?? []).length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:justify-end">
@@ -635,7 +637,15 @@ function LineaPersona({
           {(columnas ?? partes.map((o) => o.concepto))
             .map((c) => partes.find((o) => o.concepto === c && o.parte.debe > 0) ?? c)
             .map((o) => typeof o === 'string' ? (
-            <span key={o} aria-hidden className="hidden lg:block" />
+            // **El lugar vacío se nota que está vacío** (2026-12-08, lo pidió el
+            // cliente con una foto: entre *Sueldo* y *Total* quedaba un hueco
+            // en blanco que parecía un error). Recuadro punteado y tenue, sin
+            // borde de botón: no se aprieta.
+            <span key={o} data-columna={o} data-vacio
+              className="hidden min-h-[44px] items-center justify-center rounded-xl border-2 border-dashed
+                         border-hueso/20 text-[13px] text-hueso/55 lg:flex">
+              sin {o.toLowerCase()}
+            </span>
           ) : o.parte.falta <= 0 ? (
             // Ya pagada: se queda en la línea como pastilla verde, para que
             // cada persona muestre siempre sus dos partes y se vea de un
@@ -656,7 +666,7 @@ function LineaPersona({
                 <span aria-hidden>📋</span>
                 <span className={tinteDe(o.concepto).texto}>{o.concepto}</span>
               </span>
-              <span className="tabular-nums text-hueso/75">{enPesos(o.parte.falta)}</span>
+              <span data-monto className="tabular-nums text-hueso/75">{enPesos(o.parte.falta)}</span>
             </button>
           ))}
           {faltaTotal > 0 && onCopiarTotal && (
@@ -686,7 +696,7 @@ function LineaPersona({
             className="tecla flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border-2
                        border-hueso/40 bg-panel px-2.5 text-[17px] font-bold tabular-nums hover:border-oro lg:w-[12.5rem] lg:justify-between min-[1200px]:w-[13rem]">
             <span className="flex items-center gap-2 text-[14px]"><span aria-hidden>📋</span> <span>Total</span></span>
-            <span>{enPesos(faltaTotal)}</span>
+            <span data-monto>{enPesos(faltaTotal)}</span>
           </button>
         ) : (
           <span className={`text-[19px] font-bold tabular-nums lg:text-right lg:text-[17px] ${conCopiar ? 'lg:w-[12.5rem] lg:text-right lg:pr-2.5 min-[1200px]:w-[13rem]' : 'lg:min-w-[6.5rem]'}`}>
@@ -711,7 +721,9 @@ function LineaPersona({
             // En el celular la columna es angosta: la pastilla se dobla en vez
             // de salirse de la tarjeta.
             <MarcaDia estado="porCerrar" className="max-w-full !whitespace-normal lg:!whitespace-nowrap">
-              {enPesos(porCerrar.monto)} por confirmar · {porCerrar.dias} {porCerrar.dias === 1 ? 'día' : 'días'} sin cerrar
+              {/* Sin el *$0* (2026-12-08, lo pidió el cliente): a un contratado
+                  sus días no le suman jornada, y *$0 por confirmar* no dice nada. */}
+              {porCerrar.monto > 0 && <>{enPesos(porCerrar.monto)} por confirmar · </>}{porCerrar.dias} {porCerrar.dias === 1 ? 'día' : 'días'} sin cerrar
             </MarcaDia>
           )}
           {!abierta && fuera.sinMarcar.length > 0 && (
@@ -1431,6 +1443,11 @@ export default function InformeEquipo() {
   const ordenEquipo = enGrupos(visiblesEquipo, (l) => grupoDe(l.trabajador,
     pagoDeFila(l.trabajador, l.total, l.propina).aTransferir,
     sinMarcarDe(fueraEquipo, l.trabajador) + (l.diasPorConfirmar ?? 0)), (l) => l.trabajador);
+  // **Propina, solo si alguien de la lista la tiene** (2026-12-08, lo eligió el
+  // cliente): en un periodo sin propinas la columna era un hueco en blanco en
+  // todas las filas. Sale con la lista que se ve (con su filtro), y si sale, a
+  // quien no le toca le queda su lugar con *sin propina*.
+  const conPropina = visiblesEquipo.some((l) => l.propina > 0);
   const ordenExtras = enGrupos(visiblesExtras, (l) => grupoDe(l.colaborador,
     pagoDeFila(l.colaborador, l.total, 0).aTransferir,
     sinMarcarDe(fueraExtras, l.colaborador) + (l.diasPorConfirmar ?? 0)), (l) => l.colaborador);
@@ -2233,7 +2250,7 @@ export default function InformeEquipo() {
                         : 'La propina se paga aparte del sueldo: son dos transferencias.'}
                       aTransferir={pago.aTransferir} estado={pago.estado}
                       partes={partesDe(l.trabajador, l.total, l.propina, false)}
-                      columnas={[CONCEPTO.sueldo, CONCEPTO.propina]}
+                      columnas={conPropina ? [CONCEPTO.sueldo, CONCEPTO.propina] : [CONCEPTO.sueldo]}
                       dias={diasDeTrabajador(turnos ?? [], l.trabajador, desde, hasta, cerrado)}
                       diaPorDia={{ que: 'Puesto', base: 'Jornada', conPropina: true }}
                       onFicha={verFichaEquipo ? () => void abrirFicha('trabajador', l.trabajador) : undefined}

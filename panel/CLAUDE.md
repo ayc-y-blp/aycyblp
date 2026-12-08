@@ -2092,8 +2092,33 @@ filas"*.
   **Ojo, de antes**: a 360px el marco del periodo (*Personalizado*) se pasa
   12px del ancho, en el Informe y en las demás pantallas que lo usan; no es de
   este cambio.
-- Ninguna lectura de Google, permiso ni columna. **Ayuda**: el `?` del Informe
-  dice dónde van los avisos y de qué color, y sus fotos se rehicieron.
+- **La columna *Propina*, solo si alguien de la lista la tiene** (el mismo
+  día, lo marcó el cliente con una foto de producción: *"no está bonito…
+  respecto al orden de columnas y distribución de espacios"*; eligió la
+  recomendación). En un periodo sin propinas quedaba un hueco en blanco entre
+  *Sueldo* y *Total* en todas las filas. Ahora `conPropina` mira la lista que
+  se ve (con su filtro): sin propinas, la lista tiene una sola columna de
+  copiar y el *Total* va al lado de *Sueldo*. **Si sale y a alguien no le
+  toca, su lugar dice *sin propina*** en un recuadro punteado y tenue
+  (`data-vacio`), que no parece un botón.
+- **Sin el *$0 por confirmar*** (también lo eligió): a un contratado sus días
+  no le suman jornada; el aviso dice solo *○ 1 día sin cerrar*. Igual en la
+  línea abierta, en el link personal (*N días por cerrar*) y en los
+  pendientes de pagos (*N días que nadie cerró*).
+- **Por qué no se vio antes**: en el panel de ejemplo todos tenían propina y
+  nadie tenía un $0, y no se miró una lista con tarjetas llenas y vacías
+  juntas. Ahora **lo mide una prueba**:
+  - **Hernán Bravo, en el ejemplo, no participa en la propina** y tiene un día
+    sin cerrar (el domingo 8): su fila muestra *sin propina* y *○ 1 día sin
+    cerrar*.
+  - **`revisarColumnas()` falla si una columna está vacía (`data-vacio`) en
+    todas las filas** de una lista: la columna sobra.
+  - **`revisarDesborde()` con el peor caso pone *$12.345.678* en cada monto
+    marcado con `data-monto`** (los botones de copiar y el total del Informe)
+    y falla si se sale de su botón. Con el ancho de antes (172px) falla por
+    12px; con el de ahora, pasa.
+  - Una pantalla nueva en `PANTALLAS`, `informe-semana`, y el Informe en los
+    otros anchos (1440, 1024, 393 y 360px).
 
 ## El Informe: columnas fijas, 👤 Ficha y el día por día (2026-12-08)
 

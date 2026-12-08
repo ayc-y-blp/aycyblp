@@ -465,7 +465,10 @@ const GENTE = [
 const TRAB = GENTE.map(([nombre, telefono, puesto, pagoJornada, valorHora, propina, b]) =>
   ({ nombre, telefono, puesto, activo: true, pagoJornada, valorHora, modalidad: 'Por turno', propina, banco: b, token: token() }));
 TRAB.push({ nombre: 'Hernán Bravo', telefono: '+56 9 4011 2209', puesto: 'Parrilla', activo: true, pagoJornada: 0, valorHora: 0, sueldoContrato: 650000,
-  modalidad: 'Contratado', propina: true, banco: banco('Hernán Bravo', '12.345.678-5', 'Banco BCI', 'Cuenta corriente', '11223344'), token: token() });
+  modalidad: 'Contratado', propina: false, banco: banco('Hernán Bravo', '12.345.678-5', 'Banco BCI', 'Cuenta corriente', '11223344'), token: token() });
+// **Hernán, sin propina y con un día sin cerrar** (2026-12-08): en el Informe,
+// la fila con *sin propina* entre las que tienen, y el aviso de un contratado
+// sin el *$0 por confirmar*. Antes todos tenían propina y el hueco no se vio.
 H['Trabajadores'] = eq.aFilasTrabajadores(TRAB);
 const t = (nombre) => TRAB.find((x) => x.nombre === nombre);
 
@@ -481,10 +484,11 @@ for (const f of ['2026-10-31', '2026-11-01']) {
 // Sábado 7: cerrado por el encargado de turno.
 for (const n of ['Luis Contreras', 'Rosa Espinoza', 'Matías Pérez', 'Javiera Tapia', 'Diego Morales', 'Catalina Vergara']) turno('2026-11-07', n, 'Sí', 16500);
 turno('2026-11-07', 'Felipe Cortés', 'No', 0);
-turno('2026-11-07', 'Hernán Bravo', 'Sí', 16500);
+turno('2026-11-07', 'Hernán Bravo', 'Sí', 0);
 TURNOS.find((x) => x.fecha === '2026-11-07' && x.trabajador === 'Luis Contreras').horasExtra = 2;
 // Domingo 8: falta marcar a dos.
 for (const n of ['Luis Contreras', 'Rosa Espinoza', 'Matías Pérez', 'Antonia Reyes']) turno('2026-11-08', n, 'Sí', 12000);
+turno('2026-11-08', 'Hernán Bravo', 'Sí', 0);
 turno('2026-11-08', 'Diego Morales');
 turno('2026-11-08', 'Catalina Vergara');
 // Miércoles 11 (el cumpleaños) y jueves 12: sin cerrar todavía.

@@ -385,6 +385,23 @@ export async function revisarColumnas(page) {
         const d = Math.max(...xs) - Math.min(...xs);
         if (d > 2) malas.push(`«${k}» se corre ${Math.round(d)}px entre las filas de «${lista.dataset.columnas}»`);
       }
+      // **Una columna vacía en todas las filas** (2026-12-08, lo marcó el
+      // cliente con una foto del Informe: entre *Sueldo* y *Total* quedaba el
+      // hueco de *Propina*, que nadie tenía). Un lugar vacío (`data-vacio`) está
+      // bien en algunas filas; en todas, la columna sobra.
+      const vacias = new Map();
+      for (const el of lista.querySelectorAll('[data-columna]')) {
+        if (el.closest('[data-columnas]') !== lista) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        const k = el.dataset.columna;
+        const v = vacias.get(k) ?? { filas: 0, vacias: 0 };
+        v.filas++; if (el.hasAttribute('data-vacio')) v.vacias++;
+        vacias.set(k, v);
+      }
+      for (const [k, v] of vacias) {
+        if (v.filas >= 2 && v.vacias === v.filas) malas.push(`«${k}» está vacía en todas las filas de «${lista.dataset.columnas}»: la columna sobra`);
+      }
     }
     return malas;
   });
@@ -411,6 +428,12 @@ export async function revisarDesborde(page, { peorCaso = false } = {}) {
     };
     const corta = (cs) => ['auto', 'scroll', 'hidden', 'clip'].includes(cs.overflowX);
     if (peorCaso) {
+      // **Un monto en un botón** (`data-monto`, 2026-12-08, lo marcó el
+      // cliente: *Sueldo $1.200.000* pisaba el borde de su botón en el
+      // Informe): el más largo que puede tocar, *$12.345.678*.
+      for (const e of document.querySelectorAll('[data-monto]')) {
+        if (/\$\d/.test(e.textContent)) e.textContent = '$12.345.678';
+      }
       for (const e of document.querySelectorAll('[data-numero]')) {
         const t = e.textContent.trim();
         if (t.includes('/') || !/\d/.test(t)) continue;

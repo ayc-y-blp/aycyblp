@@ -1466,7 +1466,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   lo pidió el cliente con dos fotos): arriba el nombre y los botones de copiar,
   abajo los avisos (*○ por confirmar* en ámbar y *⚠ sin marcar* en rojo); las
   columnas de copiar y el total, más anchas, alcanzan para *$12.345.678*. Bajo
-  1024px la tarjeta va como en el celular. Ninguna lectura, permiso ni columna.
+  1024px la tarjeta va como en el celular. *Propina* sale solo si alguien de la
+  lista la tiene (si no le toca a uno, *sin propina* punteado), y el aviso ya no
+  dice *$0 por confirmar*. Dos pruebas nuevas: una columna vacía en todas las
+  filas y el peor monto en cada botón. Ninguna lectura, permiso ni columna.
   PR #486. Ver `panel/CLAUDE.md`, "El Informe: dos filas…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).

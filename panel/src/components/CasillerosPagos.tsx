@@ -112,8 +112,10 @@ export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPaga
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[13px]" data-por-confirmar>
           <MarcaDia estado="porCerrar" />
           <span className="text-hueso/80">
-            <b className="text-ambar-texto">{enPesos(sinCerrar.monto)} por confirmar</b>
-            {' '}en {sinCerrar.dias.length === 1 ? 'un día' : `${sinCerrar.dias.length} días`} que nadie cerró
+            {/* Sin el *$0* (2026-12-08): con solo contratados, no hay monto. */}
+            {sinCerrar.monto > 0 ? <><b className="text-ambar-texto">{enPesos(sinCerrar.monto)} por confirmar</b>
+            {' '}en {sinCerrar.dias.length === 1 ? 'un día' : `${sinCerrar.dias.length} días`} que nadie cerró</>
+              : <><b className="text-ambar-texto">{sinCerrar.dias.length === 1 ? 'Un día' : `${sinCerrar.dias.length} días`} que nadie cerró</b></>}
             {' '}({sinCerrar.dias.slice(0, 4).map((f) => enCorto(f)).join(', ')}{sinCerrar.dias.length > 4 ? '…' : ''}): no se paga hasta {sinCerrar.dias.length === 1 ? 'cerrarlo' : 'cerrarlos'}.
           </span>
           <a href="/turnos" className="font-semibold text-oro hover:underline">Ir a Turnos →</a>
