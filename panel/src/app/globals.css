@@ -331,6 +331,37 @@ button:active:not(:disabled), .tecla:active:not(:disabled) {
   .pie-botones { gap: .375rem; }
 }
 .pie-botones > .pie-hueco { flex: 1; }
+/*
+ * **El Total del Informe nunca baja a una tercera fila** (2026-12-08, lo pidió
+ * el cliente: *"ajústalo para que el total no quede en tercera fila nunca"*;
+ * eligió la maqueta A, *"pero falta 49000 y sin pagar podría pasar a segunda
+ * fila también"*). Con dos columnas (Sueldo y Propina), la línea de cada
+ * persona necesita 65.75rem —el nombre, 10rem; el estado, *🏦 Datos* y los
+ * dos botones, 42.25rem; el Total, 13.5rem—, y en ventanas de 1024 a unos
+ * 1090px no los tiene: el Total bajaba bajo la Propina. Ahí, y solo ahí:
+ * - el estado (*sin pagar*, *falta $…*, *✓ pagado*) baja a la segunda línea,
+ *   partiendo donde parte *🏦* (37.5rem antes del borde: los botones, el
+ *   Total y sus espacios);
+ * - *🏦* va sin la palabra (el `title` dice qué copia) y Sueldo, Propina y
+ *   Total sin el 📋, de 11rem. Alcanza para *$12.345.678*.
+ * La fila mira **su propio ancho** (container query con nombre: las de abajo
+ * no la ven), así no depende de la barra de desplazamiento de cada
+ * computador. En el celular no rige.
+ */
+.fila-informe { container: fila-informe / inline-size; }
+@media (min-width: 1024px) {
+  @container fila-informe (max-width: 65.74rem) {
+    .copiar-informe[data-cols="2"] { grid-template-columns: 2.75rem 11rem 11rem; }
+    .copiar-informe[data-cols="2"] > .estado-arriba,
+    .copiar-informe[data-cols="2"] .palabra-datos,
+    .copiar-informe[data-cols="2"] .icono-copiar,
+    .total-informe[data-cols="2"] .icono-copiar { display: none; }
+    .total-informe[data-cols="2"] > button { width: 11rem; }
+    .avisos-informe[data-cols="2"][data-solo-estado],
+    .avisos-informe[data-cols="2"] .estado-abajo { display: flex; }
+    .avisos-informe[data-cols="2"] > .avisos-derecha { width: 37.5rem; justify-content: space-between; }
+  }
+}
 @container (max-width: 21rem) {
   .pie-botones { display: grid; grid-template-columns: 1fr 1fr; }
   .pie-botones > .pie-hueco { display: none; }

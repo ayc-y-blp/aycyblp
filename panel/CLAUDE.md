@@ -2066,7 +2066,9 @@ filas"*.
   Sueldo*, *📋 Propina* y *📋 Total*. Abajo, a todo el ancho y partiendo donde
   parte el nombre: *○ $… por confirmar · N días sin cerrar* y *⚠ N sin marcar:
   no suman · Marcar →*. Sin avisos, la tarjeta es una sola fila. Antes eran
-  hasta cuatro renglones.
+  hasta cuatro renglones. **Desde la tarde del mismo día, en el computador, el
+  rojo parte bajo el nombre y el ámbar termina bajo el Total**: ver "El
+  Informe: el rojo bajo el nombre y el ámbar bajo el Total".
 - **Los dos avisos se distinguen por color y por forma**: *por confirmar* es
   `MarcaDia` (pastilla ámbar con ○: espera que cierren el día, no se aprieta);
   *sin marcar* es un botón rojo con ⚠ y *Marcar →*, que lleva al primero de esos
@@ -2080,7 +2082,9 @@ filas"*.
 - **Entre 1024 y 1199px *🏦 Datos bancarios* dice *🏦 Datos*** (el `title`
   dice entero qué copia), para que las dos filas quepan también en el notebook
   del cliente con el zoom al 110% (1147px). **Desde unos 1100px son dos
-  filas**; entre 1024 y 1100 el *Total* baja a su renglón, a la derecha.
+  filas**; entre 1024 y 1100 el *Total* bajaba a su renglón, a la derecha
+  (desde la tarde del mismo día ya no: ver "El Informe: el rojo bajo el nombre
+  y el ámbar bajo el Total").
 - **Bajo 1024px la tarjeta va como en el celular** (antes, la de computador
   partía en 768): ahí la letra sube dos puntos y los montos no cabían en sus
   columnas. Nombre y total arriba, los avisos, y los botones de copiar a todo el
@@ -2119,6 +2123,71 @@ filas"*.
     12px; con el de ahora, pasa.
   - Una pantalla nueva en `PANTALLAS`, `informe-semana`, y el Informe en los
     otros anchos (1440, 1024, 393 y 360px).
+
+## El Informe: el rojo bajo el nombre y el ámbar bajo el Total (2026-12-08)
+
+Lo pidió el cliente con dos fotos, el mismo día. Primero, de la fila de Bruno
+Serendero: *"están mal posicionados los avisos, deben orientarse a las columnas,
+tal vez mejor orientada hacia derecha y no deben chocar las cajas de los montos
+arriba"*. Se le mostraron dos maquetas y eligió **A, a la derecha**: el rojo
+bajo el borde de Sueldo y el ámbar bajo el del Total. Al verlo en la versión de
+prueba, con otra foto: *"mover el… sin marcar a la izquierda, bajo el nombre,
+bien alineada"*. Como la foto decía *⚠ 2 sin marcar* y *○ 3 días sin cerrar*,
+se le preguntó cuál, con una maqueta de cada uno, y eligió **el rojo**.
+
+- **Lo que pasaba**: la segunda línea subía 4px (`-mt-1`), así que los avisos
+  quedaban a 0 o 1px de las cajas de arriba, y el rojo se corría según el largo
+  del ámbar.
+- **Ahora, en el computador**:
+  - *⚠ N sin marcar · Marcar →* parte justo donde parte el nombre (52px: el
+    signo +, su espacio y el margen), en todas las filas;
+  - *○ $… por confirmar · N días sin cerrar* termina bajo el borde derecho del
+    **Total**, junto a la plata.
+  - Los dos van a 8px de las cajas.
+- **Calzan sin cuentas**: el rojo va al principio de la línea y el ámbar al
+  final (`pr-4`, el mismo margen del Total). Así calzan también en las filas
+  sin botones (*—*) y cuando falta el otro aviso.
+- **El Total nunca baja a una tercera fila** (el mismo día, lo pidió el
+  cliente: *"ajústalo para que el total no quede en tercera fila nunca"*; de
+  dos maquetas eligió la A, *"pero falta 49000 y sin pagar podría pasar a
+  segunda fila también"*). Con dos columnas (Sueldo y Propina), la línea
+  necesita 65.75rem —el nombre, 10rem; el estado, *🏦 Datos* y los dos botones,
+  42.25rem; el Total, 13.5rem—, y en ventanas de 1024 a unos 1090px no los
+  tiene: el Total bajaba bajo la Propina. **Ahí, y solo ahí**:
+  - el estado (*sin pagar*, *falta $…*, *✓ pagado*) baja a la segunda línea,
+    partiendo donde parte *🏦*;
+  - *🏦* va sin la palabra (su `title` dice qué copia), y Sueldo, Propina y
+    Total van sin el 📋, de 11rem. Alcanza para *$12.345.678*.
+  - Por eso, en ese ancho, toda fila con botones tiene segunda línea: la que
+    no tiene avisos lleva solo el estado (`data-solo-estado`, escondida en los
+    demás anchos).
+  La fila lo decide por **su propio ancho**: un container query con nombre,
+  `fila-informe`, en `globals.css` (`.copiar-informe`, `.total-informe`,
+  `.avisos-informe`, con `data-cols="2"`). Así no depende de la barra de
+  desplazamiento de cada computador. Una lista de una columna (Extras) cabe
+  siempre y no cambia. Se le mostraron dos maquetas a 1024px: la A, y una B que
+  dejaba los 📋 pero angostaba el nombre (se doblaba en 2 a 4 renglones).
+- **El celular no cambia**: los avisos siguen bajo el nombre, antes de los
+  botones, con el ámbar primero. Las capturas de 393px antes y después son
+  iguales, pixel por pixel, en Equipo y Extras.
+- **Lo mide una prueba**: los dos avisos llevan `data-columna` (*sin marcar*
+  por su borde izquierdo; *por confirmar*, con `data-eje="der"`), así
+  `revisarColumnas()` falla si uno se corre entre las filas de la misma lista.
+- **Medido** de 393 a 1440px (y 1147 y 1010, el notebook del cliente con zoom
+  110 y 125%): el rojo parte en el mismo pixel que el nombre y el ámbar termina
+  en el mismo que el Total, en Equipo y en Extras; el estado bajado parte en el
+  mismo que *🏦*; el Total nunca baja de fila, tampoco con *$12.345.678* en
+  cada botón; ninguno pisa una caja ni al otro, quedan a 8px o más de las
+  cajas, y ninguna página se desliza de lado. **Desde 1100px y en el celular,
+  las capturas son iguales pixel por pixel** a las de antes de este último
+  ajuste.
+- **La tarjeta abierta de Luis, en el ejemplo, pasó de 788 a 796px**
+  (`ficha-informe-ajustes`, ya anotada en `NO_CABEN` porque no cabía en
+  1280×650): la segunda línea dejó de subir 4px sobre las cajas. Lo pidió el
+  cliente (*"no deben chocar"*), así que se anotó la medida nueva con su porqué.
+  `ficha-persona-del-informe` sigue cabiendo.
+- La ayuda del Informe dice dónde va cada aviso en el computador. Las fotos de
+  la ayuda no cambian: se sacan a 400px.
 
 ## El Informe: columnas fijas, 👤 Ficha y el día por día (2026-12-08)
 
@@ -6828,7 +6897,9 @@ maqueta y eligió esa.
   788px**, anotada en `NO_CABEN`. La lista suma unos 95px mientras está
   abierta; el resto es lo que trae Luis en el ejemplo (cinco días sin marcar,
   cada uno con su botón, y la boleta). Plegada, vuelve a lo de antes; la
-  tarjeta de otra persona (`ficha-persona-del-informe`) sigue en 638px.
+  tarjeta de otra persona (`ficha-persona-del-informe`) sigue en 638px. **Desde
+  la tarde del mismo día mide 796px**: los avisos van a 8px de las cajas (ver
+  "El Informe: el rojo bajo el nombre y el ámbar bajo el Total").
 - Ninguna lectura, permiso ni columna. La ayuda del Informe lo dice, y se
   rehicieron sus fotos.
 

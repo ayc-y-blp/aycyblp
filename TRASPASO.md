@@ -1518,6 +1518,20 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   unos 95px; el resto son sus días sin marcar y la boleta). Ver
   `panel/CLAUDE.md`, "El Informe: las jornadas con sus días…" y "La encargada
   de turno ve el documento de una cotización".
+- **Los avisos del Informe: el rojo bajo el nombre y el ámbar bajo el Total**
+  (08-12-2026, lo pidió el cliente con dos fotos: *"deben orientarse a las
+  columnas… y no deben chocar las cajas de los montos arriba"*, y al verlo,
+  *"mover el… sin marcar a la izquierda, bajo el nombre, bien alineada"*;
+  eligió con maquetas): en el computador, *⚠ sin marcar* parte donde parte el
+  nombre y *○ por confirmar* termina bajo el borde del Total, a 8px de las
+  cajas. **Y el Total nunca baja a una tercera fila** (*"ajústalo para que el
+  total no quede en tercera fila nunca"*): en ventanas de 1024 a unos 1090px,
+  *sin pagar* / *falta $…* baja a esa segunda línea bajo 🏦, y 🏦 y los 📋 van
+  sin palabra ni ícono (container query `fila-informe`). El celular y desde
+  1100px no cambian. La tarjeta de Luis con los ajustes abiertos
+  pasa de 788 a 796px en `NO_CABEN`. Ninguna lectura, permiso ni columna. PR
+  #493. Ver `panel/CLAUDE.md`, "El Informe: el rojo bajo el nombre y el ámbar
+  bajo el Total".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

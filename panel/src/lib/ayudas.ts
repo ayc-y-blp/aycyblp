@@ -529,7 +529,10 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'haya, los totales están incompletos.',
       'Los avisos de cada persona van en la segunda fila de su línea: ○ por '
       + 'confirmar en ámbar, que espera que cierren el día, y ⚠ sin marcar en '
-      + 'rojo, que se aprieta y lleva al primero de esos días.',
+      + 'rojo, que se aprieta y lleva al primero de esos días. En el computador el '
+      + 'rojo va a la izquierda, bajo el nombre, y el ámbar a la derecha, bajo '
+      + 'el Total. En una pantalla angosta, sin pagar o falta $… también baja a '
+      + 'esa fila, bajo 🏦, para que el Total no pierda su lugar.',
       'En la línea de cada persona, 📋 Sueldo, 📋 Propina y 📋 Total copian el '
       + 'monto que falta, solo con números, para pegarlo en la transferencia. '
       + 'Cada uno va en su columna, en todas las filas: si a alguien no le toca '
