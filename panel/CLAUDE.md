@@ -312,7 +312,9 @@ revisan antes de cada cambio en esta carpeta.
   | Ver los días como un calendario: el mes (o la semana) en siete columnas, cada día en corto y su tarjeta bajo la semana | `CalendarioMes` (Reservas y Cotizaciones): cada pantalla le dice qué va en la celda (`CeldaDia`) y qué tarjeta se abre; las semanas salen de `semanasDelMes()` y `semanaEnFila()` (`lib/vistaCalendario.ts`) |
   | Elegir entre los días con algo y el calendario, y que la cuenta lo recuerde | `BotonVistaCalendario` (*☰ Días con algo · 📅 Calendario*; *☰ Con algo · 📅 Mes* entre 1024 y 1279px), que guarda con `/api/vista` |
 | Elegir mes o semana en un link personal (sin JavaScript) | `ElegirPeriodoLink` de `mi/[token]/Periodo.tsx`: el mismo marco dorado, hecho con enlaces (trabajador, colaborador, vendedor y socio) |
-  | Un número grande con su nombre, su nota y su comparación (en carrera, cotizado, reservas, ocupación…) | `TarjetaNumero` (Cotizaciones → *Lista*, Estadísticas de reservas y del equipo); en la Lista, en grupos con su marco (`GrupoTarjetas`). El número toma el tamaño que cabe (`numero-cabe`) y el `?` va en la esquina de arriba a la derecha |
+  | Un número grande con su nombre, su nota y su comparación (en carrera, cotizado, reservas, ocupación…) | `TarjetaNumero` (Cotizaciones → *Lista*, Estadísticas de reservas y del equipo, y *📊 Los números* de *Mi panel*); en la Lista, en grupos con su marco (`GrupoTarjetas`). El número toma el tamaño que cabe (`numero-cabe`) y el `?` va en la esquina de arriba a la derecha |
+  | Lo que se debe, según el atraso, y por vendedor | `CobranzaPorAtraso` (los tramos y el reparto por vendedor, bajo la tarjeta *Por cobrar* de la Lista), con `cobrosPorAtraso()` y `tramoDeCobro()` de `lib/listaCotizaciones.ts`; *📊 Los números* de *Mi panel* usa la misma cuenta |
+  | Cuánto cotizó, ganó y debe cada vendedor, lado a lado | `RankingVendedores` (*🏆 Por vendedor*, en la Lista), con `rankingVendedores()` |
   | La comisión de un vendedor: posible (ganadas sin pagar) y garantizada (pagadas y revisadas) | `GrupoComision` (`components/GrupoTarjetas.tsx`), con `ResumenComision`: Cotizaciones → *Lista* y *Vendedores*; el link personal, con sus azulejos y sin `?` |
   | El mínimo de una línea de la cotización —el show ecuestre, el arriendo— y por qué no baja | La caja bajo la línea, ámbar si se impone y gris para quien puede pasar por encima (`🐎` el show, `🏠` el arriendo), en el paso 3 de cotizar |
   | Las condiciones especiales: lo que quedó en su tope, cómo va lo pedido y el botón para pedir (también el show o el arriendo bajo su mínimo y la segunda renovación) | `lineaCondiciones` de la ventana de cotizar (en *El pago* y en *Cambios de fecha y cancelación*), `PedirCondiciones` y el aviso de la bandeja (`BandejaAprobaciones`) |
@@ -388,6 +390,98 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## La gerencia: los números en *Mi panel*, lo por cobrar según el atraso y el ranking (2026-12-16)
+
+Salió de una propuesta que mandó el Claude del panel de Varvacoa, con capturas
+de lo que a ellos les funciona para gestionar ventas, cobranza y compras. Se
+comparó con lo que Brasas ya tiene: los casilleros de pagos, la Agenda, la
+vigencia y *Tu comisión* ya estaban. El cliente eligió, con alternativas, las
+cuatro cosas que faltaban: **la portada de gerencia**, **por cobrar según el
+atraso**, **el ranking por vendedor** y **el tablero por estado**. Además,
+**lo ganado en dos cifras con su nombre**, **los montos con IVA, dicho al
+lado**, y **guardar desde ahora la fecha de cada cambio de estado**. **El
+tablero va después**: primero se le muestran maquetas, porque cambia columnas
+y filas (la regla del ancho).
+
+**La fecha de cada cambio de estado** (`Historial de estado`)
+- Columna nueva al final de `Presupuestos`, que se agrega sola: `Borrador
+  2026-12-16 | Enviada 2026-12-18 | Negociación 2026-12-20`.
+- **La escribe el servidor** en las cuatro funciones que escriben una
+  cotización (`guardarPresupuesto`, `guardarRecontacto`, el importador y
+  `ganarImportadas`), con `historialAlGuardar()` (`lib/presupuestos.ts`, con
+  pruebas). Lo que mande la pantalla se descarta.
+- Un estado que no cambia no suma nada. **La primera vez que una cotización
+  vieja cambia**, el historial parte con lo que ya se sabía: *Enviada* con su
+  día de envío, *Candidato* y *Borrador* con el día en que se creó.
+- `enEsteEstadoDesde()` dice desde qué día está en su estado: es lo que usará
+  el tablero (*hace 12 días*).
+
+**Por cobrar, según el atraso** (Cotizaciones → *Lista*)
+- **La tarjeta *Por cobrar* cuenta lo que se debe a hoy, de todas las
+  fechas**, como *Recontactar*. Antes seguía al periodo, y con *Lo que viene*
+  (como abre la Lista) un evento ya pasado con saldo no salía. Su nota dice
+  cuánto está atrasado, y en ese caso va en rojo.
+- **Al apretarla**, la Lista muestra todas las ganadas con saldo, ordenadas de
+  lo más atrasado a lo que está al día (`ordenarPorAtraso()`), y encima
+  ***⏳ Por cobrar según el atraso*** (`CobranzaPorAtraso`, ámbar):
+  - **cinco tramos** (`tramoDeCobro()`), cada uno filtra la lista:
+    - *Más de 60 días*, *31 a 60 días* y *Hasta 30 días*: desde el día del
+      evento, que ya pasó;
+    - *Saldo vencido*: el evento viene, pero ya pasó el plazo del saldo
+      (`condicionesDe(…).saldoHasta`);
+    - *Al día*.
+  - **Por vendedor**: cuánto debe cada cartera, con su barra roja (atrasado)
+    y celeste (al día). Apretar a uno filtra por esa persona.
+- Los montos van **con IVA**, y lo dice al lado.
+
+**🏆 Por vendedor** (Cotizaciones → *Lista*)
+- `RankingVendedores`, un `BloquePlegable` morado, **plegado** al entrar. Lo
+  ve quien ve al equipo, si no hay un vendedor elegido ni *Mías*, y con dos
+  vendedores o más.
+- Por vendedor (`rankingVendedores()`): lo cotizado (monto y cuántas), lo
+  ganado, la tasa, las perdidas y lo por cobrar con lo atrasado. Va ordenado
+  por lo ganado.
+- **Sigue al periodo elegido**; lo por cobrar es a hoy, como la tarjeta.
+- En el computador es una tabla con columnas fijas (`data-columnas="ranking"`);
+  en el celular, una tarjeta por vendedor. Apretar uno lo elige en *👤 Por
+  vendedor…*.
+
+**📊 Los números** (*Mi panel*)
+- `NumerosGerencia`, un `BloquePlegable` añil **abierto al entrar**, arriba de
+  *Escribir*. Lo ven operaciones, pagos, la gerencia y el administrador (el
+  permiso `estadisticas`). *Equipo / ventas* sale solo si llegan esos datos.
+- **Siete tarjetas en tres grupos** (`TarjetaNumero`, `GrupoTarjetas`):
+  - *Ventas · con IVA*:
+    - *Vendido en noviembre*, por el día en que se ganó;
+    - *Eventos de noviembre*, por la fecha del evento (las dos no se suman:
+      lo eligió el cliente);
+    - *Por cobrar*, con lo atrasado.
+  - *Reservas*: el próximo fin de semana (personas sobre el cupo) y el
+    no-show del mes, con cuántas faltan por marcar.
+  - *Equipo*: lo que costó el equipo sobre lo vendido en el mes, y las tareas
+    atrasadas (de la libreta de abajo, sin otra lectura).
+- **Cada número abre su lista**:
+  - la Lista de cotizaciones ya filtrada (`/presupuestos?lista=ganadas&periodo=todo`,
+    `?lista=ganadas&periodo=2026-11`, `?lista=porCobrar`: `CotizacionesVista`
+    lee `lista` y `periodo`, abre la Lista y limpia la dirección);
+  - el calendario;
+  - las estadísticas;
+  - o la pestaña de la libreta donde están las tareas atrasadas.
+- **La cuenta** vive en `lib/gerencia.ts` (`numerosDeGerencia()`, con pruebas)
+  y usa las funciones de siempre: `cobrosPorAtraso()`, el resumen de
+  Estadísticas para la ocupación y el no-show, y el de Estadísticas del equipo.
+- **`GET /api/gerencia`** llama por dentro a `/api/estadisticas` y a
+  `/api/presupuestos`, dentro de un solo `conLecturas()`: **una lectura de
+  Google** (`npm run lecturas` lo fija en 1).
+
+**Lecturas, permisos y columnas**: `/api/gerencia`, una lectura al abrir *Mi
+panel* (solo para quien tiene `estadisticas`); la Lista, ninguna más. Ningún
+permiso nuevo. Una columna nueva, `Historial de estado`. **Ayuda**:
+`listaPorCobrar` al día; nuevas, `listaCobranza`, `listaRanking` y las siete
+`gerencia…`. **Pantallas** en `ventanas.mjs`: `cotizaciones-lista-por-cobrar` y
+`cotizaciones-lista-ranking`. Los números se miden en `tareas`, que corre como
+administrador.
 
 ## *⇄ Unir con…*: la misma persona en dos fichas (2026-12-08)
 
