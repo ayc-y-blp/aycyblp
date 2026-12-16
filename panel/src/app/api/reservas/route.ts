@@ -11,14 +11,15 @@ import { HOJA_PRESUPUESTOS, HOJA_LINEAS, folioDe } from '@/lib/presupuestos';
 import { exigir, exigirVer, quienEs } from '@/lib/permisos';
 import { marcasDePago } from '@/lib/plata';
 import { conCliente } from '@/lib/cotizar';
-import { cotizadoPorDia, conDocumento } from '@/lib/cotizadoDelDia';
+import { cotizadoPorDia, conDocumento, conUltimaNota } from '@/lib/cotizadoDelDia';
+import { HOJA_NOTAS } from '@/lib/notas';
 import { ROL, esSuya, puede, type Rol } from '@/lib/auth';
 import { empujarDia } from '@/lib/crm-escribir';
 import { anotar, fichaDeReserva } from '@/lib/datos';
 import { leerPresupuestos, leerLineasPresupuesto, leerClientes, leerVendedores, leerTareas, leerComentarios } from '@/lib/datos';
 import { HOJA_VENDEDORES } from '@/lib/vendedores';
 import { HOJA_CLIENTES } from '@/lib/clientes';
-import { leerCobros } from '@/lib/datos';
+import { leerCobros, leerNotas } from '@/lib/datos';
 import { HOJA_COBROS, type Cobro } from '@/lib/cobros';
 import { leerReservas, crearReserva, primerPagoDeReserva, leerMenus, abrirElDiaSiHaceFalta, reservasDeCotizaciones,
          leerFechas, leerConfig } from '@/lib/datos';
@@ -38,17 +39,17 @@ import { esCanje, liberaCupo } from '@/lib/pagos';
 
 export const dynamic = 'force-dynamic';   // nunca cachear: son datos vivos
 
-export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CLIENTES, HOJA_VENDEDORES, HOJA_TAREAS, HOJA_COMENTARIOS, HOJA_COBROS], async function GET(req: Request) {
+export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CLIENTES, HOJA_VENDEDORES, HOJA_TAREAS, HOJA_COMENTARIOS, HOJA_COBROS, HOJA_NOTAS], async function GET(req: Request) {
   const no = await exigirVer(req, 'ver');
   if (no) return no;
   try {
     // Los menus viajan junto a las reservas: las dos vistas que leen esto
     // los necesitan para agrupar, y asi no hay una peticion mas.
-    const [reservas, menus, deCot, presupuestos, lineasCot, clientes, fichas, tareas, comentarios, cobros] = await Promise.all([
+    const [reservas, menus, deCot, presupuestos, lineasCot, clientes, fichas, tareas, comentarios, cobros, notas] = await Promise.all([
       leerReservas(), leerMenus(), reservasDeCotizaciones().catch(() => new Map<string, string>()),
       leerPresupuestos().catch(() => []), leerLineasPresupuesto().catch(() => []), leerClientes().catch(() => []),
       leerVendedores().catch(() => []), leerTareas().catch(() => []), leerComentarios().catch(() => []),
-      leerCobros().catch(() => [])
+      leerCobros().catch(() => []), leerNotas().catch(() => [])
     ]);
     // **Lo acordado en la cotización ganada** (2026-11-20): va dentro de la
     // caja de Fudo, así que el recorte de `privacidad.ts` lo saca junto con
@@ -165,7 +166,7 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HO
       // **Las cotizaciones en curso de cada día, con quién las gestiona**
       // (2026-12-01, `lib/cotizadoDelDia.ts`): para todos los que ven el día,
       // también quien no entra a Cotizaciones. De lo que la tanda ya traía.
-      cotizado: conDocumento(cotizadoPorDia(presupuestos.map((p) => conCliente(p, clientes)), lineasCot, h), veDocumento),
+      cotizado: conDocumento(conUltimaNota(cotizadoPorDia(presupuestos.map((p) => conCliente(p, clientes)), lineasCot, h), presupuestos, notas), veDocumento),
       abreCotizaciones: puede(quien.rol as Rol, 'presupuestos'),
       // **Las tareas que te tocan** (2026-11-26, `lib/tareas.ts`): solo la
       // cuenta, para el aviso de la portada. `Tareas` viene en la tanda.

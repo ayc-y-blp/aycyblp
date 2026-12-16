@@ -32,6 +32,8 @@ import { enPesos } from '@/lib/ocupacion';
 import { linkACotizacion } from '@/lib/pasos';
 import type { FilaCotizada } from '@/lib/cotizadoDelDia';
 import { PastillaSinMandar, PASTILLA } from './Pastilla';
+import { QUIEN_CRM } from '@/lib/notas';
+import { enCorto, esFecha } from '@/lib/fechas';
 
 /** **👤 Quién gestiona** una cotización o una reserva: la misma forma en todas partes. */
 export function Gestiona({ nombre, className = '' }: { nombre?: string; className?: string }) {
@@ -103,6 +105,18 @@ export default function CotizadoDelDia({ filas, puedeAbrir, titulo, onCerrar }: 
             </div>
             {/* Lo cotizado, en un renglón chico (lo pidió el cliente: *"sin gastar espacio de más"*). */}
             {f.productos && <p className="mt-0.5 text-[13px] leading-snug text-hueso/70">{f.productos}</p>}
+            {/* **La última nota, en cursiva** (2026-12-16, lo pidió el cliente: *"el
+                último comentario de la vendedora abajo en letras cursivas"*):
+                completa, para todos los que ven la lista (lo eligió él). */}
+            {f.nota && (
+              <p data-nota className="mt-0.5 whitespace-pre-wrap break-words text-[14px] italic leading-snug text-hueso/80">
+                <span aria-hidden>🗒 </span>{f.nota.texto}
+                <span className="not-italic text-[13px] text-hueso/60">
+                  {' · '}{f.nota.quien === QUIEN_CRM ? 'del CRM antiguo' : f.nota.quien}
+                  {esFecha(f.nota.cuando.slice(0, 10)) ? `, ${enCorto(f.nota.cuando.slice(0, 10))}` : ''}
+                </span>
+              </p>
+            )}
           </li>
         ))}
       </ul>

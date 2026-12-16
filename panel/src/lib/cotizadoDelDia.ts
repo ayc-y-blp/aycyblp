@@ -26,6 +26,7 @@ import { cuentaEnElCalendario, cuentaComoPosible, estadoVisible, estadoNormal, E
          type Presupuesto, type LineaPresupuesto } from './presupuestos.ts';
 import { esFecha, type Fecha } from './fechas.ts';
 import { pasoDelEstado } from './pasos.ts';
+import { notasDelCrm, ultimaNota, type Nota } from './notas.ts';
 
 export interface FilaCotizada {
   /** La alternativa principal: la que se abre. */
@@ -72,10 +73,35 @@ export interface FilaCotizada {
    * `Exclusivo = sí`.
    */
   exclusivo?: boolean;
+  /**
+   * **La última nota de la cotización** (2026-12-16, lo pidió el cliente:
+   * *"quiero que muestres el último comentario de la vendedora abajo en
+   * letras cursivas"*). Eligió, con alternativas, que la vean **todos los que
+   * ven la lista** —también la anfitriona y la encargada de turno— y **completa**.
+   * Es la misma última nota de todas partes (`ultimaNota()`, con la del CRM
+   * antiguo como primera). Solo el texto, quién y cuándo.
+   */
+  nota?: { texto: string; quien: string; cuando: string };
 }
 
 /** Las filas que siguen en curso: sin las ganadas, que solo se muestran. */
 export const enCurso = (filas: FilaCotizada[]) => filas.filter((f) => !f.ganada);
+
+/** Cada fila con la última nota de su grupo de alternativas (`nota`). */
+export function conUltimaNota(
+  cotizado: Record<string, FilaCotizada[]>,
+  presupuestos: { id: string; grupo?: string; idCliente?: string; notas?: string }[],
+  notas: Nota[]
+): Record<string, FilaCotizada[]> {
+  const grupo = new Map(presupuestos.map((p) => [p.id, p.grupo || p.id]));
+  const todas = [...notasDelCrm(presupuestos), ...notas];
+  if (!todas.length) return cotizado;
+  return Object.fromEntries(Object.entries(cotizado).map(([f, filas]) => [f, filas.map((fila) => {
+    const n = ultimaNota(todas, grupo.get(fila.id) ?? fila.id);
+    const texto = String(n?.nota ?? '').trim();
+    return n && texto ? { ...fila, nota: { texto, quien: n.quien, cuando: n.cuando } } : fila;
+  })]));
+}
 
 /** Lo cotizado de cada día, sin el token del documento si la cuenta no lo puede ver. */
 export function conDocumento(cotizado: Record<string, FilaCotizada[]>, puedeVer: boolean): Record<string, FilaCotizada[]> {

@@ -67,6 +67,7 @@ export const AYUDAS: Record<string, Ayuda> = {
     ],
     pasos: [
       'Apreta la fecha de un día para ver quiénes vienen.',
+      '🗒 Nota es la nota del día: si es larga va cortada en dos renglones con …; apriétala (▾ Ver toda) para leerla entera y otra vez para plegarla.',
       'La anfitriona también lo ve, para preparar los días: anota reservas en la página de cualquier día, también uno que ya pasó (si no está cerrado), y de hoy en adelante corrige las anotadas a mano y les asigna la mesa. En una de Shopify, ✎ Editar le deja cambiar el nombre, el teléfono, el día, la mesa, la nota y quiénes vienen: lo comprado va con candado. Lo que costó el equipo y la propina no le salen.',
       'Apreta Equipo al pie de la tarjeta para planificar quién trabaja: la '
       + 'tarjeta se da vuelta y muestra el resumen.',
@@ -989,6 +990,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Cada fila dice quién la gestiona (👤), para saber a quién preguntarle, y debajo lo cotizado. En el calendario de Reservas se abren apretando la pastilla rosada del día.',
       'En el calendario de Reservas, quien cotiza ve también los ✎ borradores y ○ candidatos del día, marcados en su columna de estado: van después de lo mandado y no suman gente posible.',
       'La cotización ganada del día sale al final, con ✓ Ganada en su columna: ya tiene su reserva, así que no cuenta como en curso ni como gente posible. Y la que pidió el día exclusivo —ganada o en curso— lleva 🟣 Exclusivo al lado del nombre.',
+      'Bajo lo cotizado, en cursiva, va la última nota de la cotización (🗒), con quién la anotó y cuándo: lo último que se conversó con el cliente.',
       'Quien no entra a Cotizaciones —la encargada de turno— tiene 👁 Ver en cada fila: abre en otra pestaña la cotización que vio el cliente (menús, qué incluye, bebestibles y precios), sin poder cambiarla. En la reserva de una cotización ganada, 👁 Ver la cotización y 📝 Ver el contrato (horario y acuerdos).'
     ]
   },
