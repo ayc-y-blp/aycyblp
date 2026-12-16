@@ -91,6 +91,8 @@ type Datos = DatosCotizar & {
   avisosLeidos?: string[];
   /** Si su cuenta eligió la vista *Calendario* (2026-12-08); sin fila, no viene. */
   calendario?: boolean;
+  /** Si su cuenta ve la Lista en el tablero por estado (2026-12-16); sin fila, no viene. */
+  tablero?: boolean;
   /** Las cotizaciones del sitio que esta cuenta no ha visto (2026-11-23). */
   delSitio?: AvisoSitio[];
   /** Las listas que esta cuenta no ha confirmado como mandadas (2026-11-25, `lib/envio.ts`). */
@@ -140,9 +142,11 @@ function palabraDelDia(estado: string | undefined): { punto: string; texto: stri
   return { punto: '🟢', texto: 'público', clase: 'text-hueso/65' };
 }
 
-export default function CotizacionesVista({ calendario = false }: {
+export default function CotizacionesVista({ calendario = false, tablero = false }: {
   /** Si la cuenta eligió la vista *Calendario* (2026-12-08): viene de la sesión. */
   calendario?: boolean;
+  /** Si la cuenta ve la Lista en el tablero por estado (2026-12-16): viene de la sesión. */
+  tablero?: boolean;
 } = {}) {
   const [datos, setDatos] = useState<Datos | null>(null);
   const [error, setError] = useState('');
@@ -195,6 +199,8 @@ export default function CotizacionesVista({ calendario = false }: {
    * su cuenta dice otra cosa (lo cambió en otro aparato), manda la cuenta.
    */
   const [vistaCal, setVistaCal] = useState(calendario);
+  /** **La Lista en el tablero por estado** (2026-12-16, `TableroCotizaciones`): como la vista Calendario, de la sesión y después de la cuenta. */
+  const [vistaTablero, setVistaTablero] = useState(tablero);
   const [diaCal, setDiaCal] = useState<string | null>(null);
   const cuentaLeida = useRef(false);
   /** Qué día está abierto en el calendario, para ver sus cotizaciones. */
@@ -228,6 +234,7 @@ export default function CotizacionesVista({ calendario = false }: {
     if (d.error) { setSinPermiso(!!d.permiso); setError(d.error); return null; }
     if (!cuentaLeida.current && typeof d.calendario === 'boolean') {
       cuentaLeida.current = true;
+      if (typeof d.tablero === 'boolean') setVistaTablero(d.tablero);
       if (d.calendario !== vistaCal) {
         setVistaCal(d.calendario);
         setPeriodo((p) => (d.calendario && p.modo === 'viene' ? { modo: 'mes', en: mesDe(d.hoy) } : p));
@@ -1276,7 +1283,10 @@ export default function CotizacionesVista({ calendario = false }: {
             socios={(datos.socios ?? []).map((s) => ({ id: s.id, nombre: s.nombre, activo: s.activo }))}
             fila={(p, detalle) => fila(p, true, detalle)} onDeTodos={() => elegirDe('todos')}
             vendedor={vendedor} onVendedor={setVendedor} inicial={inicioLista}
-            verAgenda={(a) => verAgenda(a)} />
+            verAgenda={(a) => verAgenda(a)}
+            tablero={vistaTablero} onTablero={setVistaTablero}
+            puedeMover={(p) => puedeTocarPresupuesto(datos.rol as Rol, datos.usuario, p.creadoPor)}
+            onAbrir={(p, paso) => setAbierta({ p, paso })} onSeCayo={(p) => setCayendo(p)} onCambio={recargarTodo} />
         );
       })()}
 

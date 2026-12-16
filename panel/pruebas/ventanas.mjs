@@ -204,6 +204,14 @@ export const PANTALLAS = [
   ['cotizaciones-lista-ranking', '/presupuestos?lista=todas&periodo=todo', async (p) => {
     await p.locator('[data-plegar]:visible', { hasText: 'Por vendedor' }).first().click(); await p.waitForTimeout(300);
   }],
+  // **El tablero por estado** (2026-12-16): la Lista en cinco columnas. Aprieta
+  // *▦ Tablero* sin guardarlo en la cuenta, como `verCalendario()`.
+  ['cotizaciones-tablero', '/presupuestos', async (p) => {
+    await p.route('**/api/vista', (r) => r.fulfill({ json: { ok: true } }));
+    await p.locator('button:visible', { hasText: '📋 Lista' }).first().click(); await p.waitForTimeout(300);
+    await p.getByRole('button', { name: '▦ Tablero' }).click(); await p.waitForTimeout(400);
+    await p.unroute('**/api/vista');
+  }],
   // Clientes con *📞 Por contactar* (2026-11-25).
   ['clientes-por-contactar', '/clientes', async (p) => {
     await p.locator('button:visible', { hasText: /^👥 Todos/ }).first().click().catch(() => {});

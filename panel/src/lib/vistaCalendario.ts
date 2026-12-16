@@ -16,7 +16,9 @@
 import { diaSemana, diasDelMes, sumarDias, type Fecha } from './fechas.ts';
 
 /** Las pantallas que tienen las dos vistas. Una clave que no está acá no se guarda. */
-export const PANTALLAS_CALENDARIO = ['reservas', 'cotizaciones'] as const;
+// **`tablero`** (2026-12-16): la Lista de Cotizaciones en el tablero por
+// estado (`TableroCotizaciones`), recordada en la misma celda de la cuenta.
+export const PANTALLAS_CALENDARIO = ['reservas', 'cotizaciones', 'tablero'] as const;
 export type PantallaCalendario = typeof PANTALLAS_CALENDARIO[number];
 
 export const esPantallaCalendario = (x: unknown): x is PantallaCalendario =>

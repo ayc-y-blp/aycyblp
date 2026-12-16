@@ -10015,5 +10015,41 @@ console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)
     'quien no ve el informe no recibe el equipo');
 }
 
-console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
+{
+  console.log('\nEl tablero por estado (2026-12-16)\n');
+  const T = await import('./tablero.ts');
+  const cot = (x: Record<string, unknown>) => ({ id: 'P', grupo: '', estado: 'Enviada', fecha: '2026-12-12', periodo: '',
+    creado: '2026-11-01 10:00', creadoPor: 'Carmen', socio: '', idReserva: '', invitados: 30, validoHasta: '2026-12-01',
+    enviada: '2026-11-05', ultimoSeguimiento: '', descuento: 0, tipoEvento: '', motivo: '', contratoEnviado: '', contrato: '',
+    cliente: 'X', anticipo: null, saldoDias: null, historial: '', ...x } as unknown as Presupuesto);
+  const hoy = '2026-11-13';
+  ok(T.columnaDe(cot({ estado: 'Candidato' }), hoy) === 'candidato' && T.columnaDe(cot({ estado: 'Borrador' }), hoy) === 'borrador'
+     && T.columnaDe(cot({}), hoy) === 'enviada' && T.columnaDe(cot({ estado: 'Negociación' }), hoy) === 'negociacion'
+     && T.columnaDe(cot({ estado: 'Ganada', idReserva: 'R' }), hoy) === 'ganada',
+    'cada estado va en su columna');
+  ok(T.columnaDe(cot({ estado: 'Perdida' }), hoy) === null && T.columnaDe(cot({ fecha: '2026-11-01' }), hoy) === null,
+    'las perdidas, y las que se cayeron solas al pasar el evento, no van en el tablero');
+  ok(T.columnaDe(cot({ validoHasta: '2026-11-10' }), hoy) === 'enviada' && T.esVencida(cot({ validoHasta: '2026-11-10' }), hoy),
+    'una vencida va en Mandadas, marcada');
+  ok(T.diasEnEstado(cot({ historial: 'Borrador 2026-11-01 | Enviada 2026-11-03' }), hoy) === 10
+     && T.diasEnEstado(cot({ historial: '' }), hoy) === 8,
+    'los días en el estado: del historial, o del día de envío si es de antes');
+  ok(T.avisoDeDias(6, 'enviada') === 'normal' && T.avisoDeDias(7, 'enviada') === 'ambar' && T.avisoDeDias(14, 'borrador') === 'rojo'
+     && T.avisoDeDias(30, 'ganada') === 'normal' && T.avisoDeDias(null, 'enviada') === 'normal',
+    'el aviso: ámbar desde 7 días, rojo desde 14; las ganadas no avisan');
+  const m = T.queHaceMover;
+  ok(m('enviada', 'negociacion').tipo === 'directo' && m('negociacion', 'enviada').tipo === 'directo',
+    'Mandada ↔ Negociando cambia al tiro');
+  ok(m('enviada', 'negociacion', { vencida: true }).tipo === 'abrir', 'una vencida se renueva antes de negociar');
+  const ganar = m('negociacion', 'ganada');
+  ok(ganar.tipo === 'abrir' && ganar.paso === 4 && m('borrador', 'enviada').tipo === 'abrir' && m('candidato', 'borrador').tipo === 'abrir',
+    'ganar y mandar abren el Envío; un candidato abre sus productos');
+  ok(m('ganada', 'enviada').tipo === 'abrir' && (m('ganada', 'borrador') as { paso: number }).paso === 5,
+    'una ganada no se mueve: abre su contrato');
+  ok(m('borrador', 'candidato').tipo === 'no' && m('borrador', 'negociacion').tipo === 'no' && m('negociacion', 'borrador').tipo === 'no',
+    'no vuelve a candidato, no se negocia sin mandarla, y lo negociado no vuelve a borrador');
+  ok(m('enviada', 'enviada').tipo === 'nada', 'soltarla en su misma columna no hace nada');
+}
+
+console.log(fallos ?`\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

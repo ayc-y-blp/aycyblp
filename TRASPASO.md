@@ -1547,9 +1547,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   - Columna nueva al final de `Presupuestos`, **`Historial de estado`**: la
     fecha de cada cambio de estado, para el tablero.
   - `/api/gerencia` cuesta una lectura. Ningún permiso nuevo.
-  - **El tablero por estado va después**: las maquetas se le mostraron el
-    16-12-2026 y faltan sus decisiones (columnas, cómo se mueve una tarjeta y
-    desde cuándo avisa ⏱).
+  - **El tablero por estado se hizo después, en su propio PR** (abajo).
   - **PR #494, mergeado el 16-12-2026** con el *"mergea"* del cliente;
     `verificar.sh` dio 15 de 15 después.
   - Ver `panel/CLAUDE.md`, "La gerencia: los números en *Mi panel*…".
@@ -1566,6 +1564,19 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   permiso ni columna. **PR #496, mergeado el 16-12-2026** con el *"mergea"* del
   cliente; `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "Las
   cotizaciones del día: la ganada y la exclusiva".
+- **El tablero por estado de las cotizaciones** (16-12-2026, el cliente eligió
+  con alternativas después de ver la maqueta):
+  - En Cotizaciones → *Lista*, ***☰ Filas · ▦ Tablero***: cinco columnas
+    (Candidatos, Borradores, Mandadas, Negociando y Ganadas) con cuántas trae
+    cada una y su suma con IVA.
+  - Cada tarjeta dice ⏱ los días en su estado: ámbar desde 7 y rojo desde 14.
+  - Se mueve arrastrando o con *Mover ▸*. Mandada ↔ Negociando cambia al tiro,
+    con ↺ Deshacer; mandarla o ganarla abre la cotización en el Envío.
+  - Lo ven todos los que cotizan; el vendedor mueve solo las suyas.
+  - La cuenta recuerda la vista (valor `tablero` en `Vista calendario`).
+  - Ninguna lectura, permiso ni columna nueva.
+  - **PR #498, mergeado el 16-12-2026.**
+  - Ver `panel/CLAUDE.md`, "El tablero por estado de las cotizaciones".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

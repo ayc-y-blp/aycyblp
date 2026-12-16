@@ -14,5 +14,6 @@ export default async function Pagina() {
   const sesion = await leerSesion(
     cookieDe(headers().get('cookie'), COOKIE_SESION), secretoDeSesion(process.env)
   );
-  return <CotizacionesVista calendario={sesion?.calendario?.includes('cotizaciones') === true} />;
+  return <CotizacionesVista calendario={sesion?.calendario?.includes('cotizaciones') === true}
+    tablero={sesion?.calendario?.includes('tablero') === true} />;
 }

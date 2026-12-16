@@ -19,6 +19,7 @@
  *
  * El vendedor ve sus números: sin *Por vendedor*, y las tarjetas de lo suyo.
  */
+import TableroCotizaciones, { BotonVistaTablero } from './TableroCotizaciones';
 import { Gestiona } from './CotizadoDelDia';
 import { gruposPorConfirmar } from '@/lib/envio';
 import { LISTA_FILAS } from './filaCotizacion';
@@ -62,7 +63,8 @@ const DE_LAS_TARJETAS: Partial<Record<FiltroLista, string>> = {
   recontactar: 'las que tienen un día para recontactar, de todas las fechas'
 };
 
-export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, socios, fila, onDeTodos, verAgenda, vendedor, onVendedor, inicial = {} }: {
+export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, socios, fila, onDeTodos, verAgenda, vendedor, onVendedor, inicial = {},
+  tablero = false, onTablero, puedeMover, onAbrir, onSeCayo, onCambio }: {
   ctx: ContextoLista;
   rol: string;
   /** Las que deja ver *Mías / De todos*. */
@@ -86,6 +88,17 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
   onVendedor: (v: string) => void;
   /** El filtro y el periodo con que abre, si viene de otra pantalla (2026-12-16, `?lista=`). */
   inicial?: { filtro?: FiltroLista; periodo?: string };
+  /**
+   * **El tablero por estado** (2026-12-16, `TableroCotizaciones`): si se ve en
+   * columnas, quién mueve cada tarjeta y qué hace abrirla. Sin `onTablero`, la
+   * Lista es solo de filas.
+   */
+  tablero?: boolean;
+  onTablero?: (v: boolean) => void;
+  puedeMover?: (p: Presupuesto) => boolean;
+  onAbrir?: (p: Presupuesto, paso?: number) => void;
+  onSeCayo?: (p: Presupuesto) => void;
+  onCambio?: () => void;
 }) {
   const equipo = veElEquipo(rol);
   // **Pagos hacia arriba abren en *Todas*** (2026-12-08, lo pidió el cliente:
@@ -187,6 +200,7 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
             que dicen los botones. */}
         {/* *Lo que viene · Semana · Mes*, en el orden de los calendarios
             (`MODOS_CALENDARIO`), y *Todo* al final (2026-11-25). */}
+        {onTablero && <BotonVistaTablero tablero={tablero} onCambiar={onTablero} />}
         <ElegirPeriodo
           modos={[{ clave: 'viene', rotulo: 'Lo que viene', corto: 'Viene' }, { clave: 'semana', rotulo: 'Semana' },
             { clave: 'mes', rotulo: 'Mes' }, { clave: 'todo', rotulo: 'Todo' }]}
@@ -311,6 +325,20 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
         </div>
       )}
 
+      {/* **El tablero por estado** (2026-12-16): las columnas en vez de las filas, con el buscador. */}
+      {tablero && onTablero ? (
+        <div className="mt-3">
+          <div className="mb-3 flex items-center gap-2">
+          <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
+            placeholder="Buscar por cliente, N°, tipo de evento o vendedor" aria-label="Buscar cotización"
+            className="min-h-[44px] w-full rounded border border-hueso/20 bg-tinta px-3 text-[15px] focus:border-oro focus:outline-none sm:max-w-md" />
+          <AyudaCorta tema="tablero" />
+          </div>
+          <TableroCotizaciones lista={base.filter((p) => calzaBusqueda(p, busqueda))} ctx={ctx}
+            puedeMover={puedeMover ?? (() => false)} onAbrir={onAbrir ?? (() => {})} onSeCayo={onSeCayo ?? (() => {})}
+            onCambio={onCambio ?? (() => {})} />
+        </div>
+      ) : <>
       {/* 4. Estado, el buscador y la lista. */}
       <div className="mt-3 lg:flex lg:flex-wrap lg:items-center lg:gap-2">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Estado">
@@ -363,6 +391,7 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
           </ul>
         )}
       </div>
+      </>}
     </div>
   );
 }
