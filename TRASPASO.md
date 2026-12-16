@@ -1578,6 +1578,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   - **PR #498, mergeado el 16-12-2026** con el *"mergea"* del cliente;
     `verificar.sh` dio 15 de 15 después.
   - Ver `panel/CLAUDE.md`, "El tablero por estado de las cotizaciones".
+- **La última nota en las cotizaciones del día, y la nota del día plegada**
+  (16-12-2026, lo pidió el cliente con fotos del calendario): en la lista de
+  cotizaciones del día (calendario y página del día), la última nota de cada
+  una en cursiva, completa y para todos los que ven la lista (lo eligió el
+  cliente); y en la tarjeta del calendario, la nota del día en dos renglones
+  con *…*, que se abre al tocarla. Ninguna lectura más, permiso ni columna.
+  **PR #501, mergeado el 16-12-2026** con el *"mergea cuando pasan las
+  pruebas"* del cliente; `verificar.sh` dio 15 de 15 después. Ver
+  `panel/CLAUDE.md`, "La última nota en las cotizaciones del día…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
