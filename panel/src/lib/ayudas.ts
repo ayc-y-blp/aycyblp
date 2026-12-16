@@ -367,6 +367,11 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'el atraso: más de 60 días, 31 a 60, hasta 30 (desde el evento), saldo vencido (el evento viene y ya pasó el plazo del saldo) '
       + 'y al día, cada uno filtra la lista; y cuánto debe cada vendedor. Quien ve al equipo tiene además 🏆 Por vendedor: lo '
       + 'cotizado, lo ganado, la tasa y lo por cobrar de cada uno, en el periodo elegido.',
+      '☰ Filas · ▦ Tablero, al lado del periodo de la Lista, la muestra en cinco columnas: Candidatos, Borradores, Mandadas, '
+      + 'Negociando y Ganadas, cada una con cuántas trae y su suma con IVA. Cada tarjeta dice ⏱ cuántos días lleva en su estado '
+      + '—en ámbar desde 7 y en rojo desde 14— y se abre tocándola. Para moverla, arrástrala a otra columna o aprieta Mover ▸: '
+      + 'de Mandada a Negociando (y de vuelta) cambia al tiro, con ↺ Deshacer; mandarla o ganarla abre la cotización en el Envío, '
+      + 'donde se hace como siempre. Una ganada no se mueve. El panel recuerda en tu cuenta la vista que elegiste.',
       '🆕 Nuevas del sitio, arriba: las que llegaron por la página de promociones y '
       + 'todavía no tienen ningún contacto anotado. Contáctalo y anótalo con '
       + '📝 Anotar el primer contacto: con la primera nota sale de ahí.',
@@ -1658,6 +1663,16 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Una fila por vendedor, el que más ganó arriba. Cotizado es lo mandado que sigue vivo; Ganado, las ganadas; Tasa, ganadas dividido por ganadas más perdidas. Los tres son del periodo de arriba.',
       'Por cobrar es lo que le falta cobrar a hoy, de todas las fechas, con cuánto de eso está atrasado.',
       'Los montos van con IVA. Toca un vendedor para ver solo lo suyo.'
+    ]
+  },
+  // **El tablero por estado** (2026-12-16, `TableroCotizaciones`).
+  tablero: {
+    titulo: 'El tablero',
+    texto: [
+      'Cinco columnas: Candidatos, Borradores, Mandadas, Negociando y Ganadas. Cada una dice cuántas trae y su suma con IVA. Las vencidas van en Mandadas, marcadas.',
+      '⏱ son los días que lleva en ese estado: en ámbar desde 7 y en rojo desde 14. Una ganada no avisa.',
+      'Para moverla, arrástrala a otra columna o aprieta Mover ▸. De Mandada a Negociando, y de vuelta, cambia al tiro y queda ↺ Deshacer. Mandarla, ganarla o volverla a borrador abre la cotización en su paso. Una ganada no se mueve.',
+      'Cada uno mueve las suyas; operaciones, pagos, la gerencia y el administrador, todas. Tocar la tarjeta la abre.'
     ]
   },
   // **📊 Los números de Mi panel** (2026-12-16, `lib/gerencia.ts`).

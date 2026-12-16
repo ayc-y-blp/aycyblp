@@ -162,7 +162,9 @@ export const GET = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_MENUS, HOJA
       // sobre la de la sesión si la cambió en otro aparato. Sin fila (la cuenta
       // de emergencia), no viene y queda la de la sesión.
       ...(cuentaDeSesion(cuentas, quien.usuario)
-        ? { calendario: cuentaDeSesion(cuentas, quien.usuario)?.calendario?.includes('cotizaciones') === true } : {}),
+        ? { calendario: cuentaDeSesion(cuentas, quien.usuario)?.calendario?.includes('cotizaciones') === true,
+            // El tablero por estado de la Lista (2026-12-16), en la misma celda.
+            tablero: cuentaDeSesion(cuentas, quien.usuario)?.calendario?.includes('tablero') === true } : {}),
       sobrecupo,
       // **Los días cerrados** (2026-11-21, lo decidió el cliente: una ganada
       // cuya reserva está en un día cerrado *"también debería poder
@@ -852,10 +854,18 @@ export const PATCH = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_MENUS, HO
         ESTADO_PRESUPUESTO.enviado, ESTADO_PRESUPUESTO.negociacion, ESTADO_PRESUPUESTO.rechazado
       ];
       const estadoAdelante = p.estado !== previo.estado && adelante.includes(estadoNormal(p.estado));
+      // **De Negociando de vuelta a Mandada, todo el link** (2026-12-16, el
+      // tablero por estado lo cambia al tiro con *↺ Deshacer*): las que estaban
+      // negociando vuelven con ella. Un *Sí, la mandé* no arrastra hacia atrás
+      // a una que ya negocia (la condición de abajo).
+      const vuelveAMandada = estadoNormal(previo.estado) === ESTADO_PRESUPUESTO.negociacion
+        && estadoNormal(p.estado) === ESTADO_PRESUPUESTO.enviado;
       for (const otra of otrasAlternativas(previo, lista)) {
         const { fila: _fo, ...o } = otra;
         let cambio = false;
-        if (estadoAdelante && estadoNormal(o.estado) !== estadoNormal(p.estado)
+        if (vuelveAMandada && estadoNormal(o.estado) === ESTADO_PRESUPUESTO.negociacion) {
+          o.estado = p.estado; cambio = true;
+        } else if (estadoAdelante && estadoNormal(o.estado) !== estadoNormal(p.estado)
             && !(estadoNormal(p.estado) === ESTADO_PRESUPUESTO.enviado && estaMandada(o.estado))) {
           o.estado = p.estado;
           if (estadoNormal(p.estado) === ESTADO_PRESUPUESTO.rechazado) o.motivo = p.motivo;

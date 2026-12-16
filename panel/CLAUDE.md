@@ -315,6 +315,7 @@ revisan antes de cada cambio en esta carpeta.
   | Un número grande con su nombre, su nota y su comparación (en carrera, cotizado, reservas, ocupación…) | `TarjetaNumero` (Cotizaciones → *Lista*, Estadísticas de reservas y del equipo, y *📊 Los números* de *Mi panel*); en la Lista, en grupos con su marco (`GrupoTarjetas`). El número toma el tamaño que cabe (`numero-cabe`) y el `?` va en la esquina de arriba a la derecha |
   | Lo que se debe, según el atraso, y por vendedor | `CobranzaPorAtraso` (los tramos y el reparto por vendedor, bajo la tarjeta *Por cobrar* de la Lista), con `cobrosPorAtraso()` y `tramoDeCobro()` de `lib/listaCotizaciones.ts`; *📊 Los números* de *Mi panel* usa la misma cuenta |
   | Cuánto cotizó, ganó y debe cada vendedor, lado a lado | `RankingVendedores` (*🏆 Por vendedor*, en la Lista), con `rankingVendedores()` |
+  | Las cotizaciones por estado, en columnas, y moverlas de una a otra | `TableroCotizaciones` (Cotizaciones → *Lista*, con *☰ Filas · ▦ Tablero* de `BotonVistaTablero`), con `queHaceMover()` y `diasEnEstado()` de `lib/tablero.ts` |
   | La comisión de un vendedor: posible (ganadas sin pagar) y garantizada (pagadas y revisadas) | `GrupoComision` (`components/GrupoTarjetas.tsx`), con `ResumenComision`: Cotizaciones → *Lista* y *Vendedores*; el link personal, con sus azulejos y sin `?` |
   | El mínimo de una línea de la cotización —el show ecuestre, el arriendo— y por qué no baja | La caja bajo la línea, ámbar si se impone y gris para quien puede pasar por encima (`🐎` el show, `🏠` el arriendo), en el paso 3 de cotizar |
   | Las condiciones especiales: lo que quedó en su tope, cómo va lo pedido y el botón para pedir (también el show o el arriendo bajo su mínimo y la segunda renovación) | `lineaCondiciones` de la ventana de cotizar (en *El pago* y en *Cambios de fecha y cancelación*), `PedirCondiciones` y el aviso de la bandeja (`BandejaAprobaciones`) |
@@ -391,6 +392,66 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## El tablero por estado de las cotizaciones (2026-12-16)
+
+La cuarta de las cosas que eligió el cliente de la propuesta del panel de
+Varvacoa (ver "La gerencia: los números…", abajo). Primero se le mostró una
+maqueta, porque cambia columnas y filas (la regla del ancho), y eligió con
+alternativas: **cinco columnas**, **se mueve arrastrando o con *Mover ▸***,
+**⏱ ámbar desde 7 días y rojo desde 14**, y —lo preguntó él: *"¿y quién ve el
+tablero?"*— **lo ven todos los que cotizan, con las reglas de la Lista**.
+
+- **Dónde**: Cotizaciones → *📋 Lista*, con ***☰ Filas · ▦ Tablero***
+  (`BotonVistaTablero`) al lado del periodo. *Filas* es la Lista de siempre.
+  **La cuenta lo recuerda** en la columna `Vista calendario` de `Usuarios`
+  (el valor `tablero`, junto a `reservas` y `cotizaciones`;
+  `PANTALLAS_CALENDARIO`), con `/api/vista`, como el calendario.
+- **Qué trae**: lo mismo que la Lista con el periodo y *De quién* elegidos
+  (`base` de `ListaCotizaciones`: el vendedor, solo lo suyo), y el buscador.
+  No se dibujan la fila de estados, *Mostrando* ni la cobranza; las tarjetas
+  de números y el ranking siguen arriba.
+- **Las columnas** (`COLUMNAS_TABLERO` de `lib/tablero.ts`, con pruebas):
+  ○ *Candidatos* (celeste), ✎ *Borradores* (añil), ✉ *Mandadas* (rosado),
+  🤝 *Negociando* (ámbar) y ✓ *Ganadas* (verde). Cada una con su banda
+  (`BandaGrupo` + `marcoGrupo(tono)`), cuántas trae y **su suma con IVA**.
+  **Una vencida va en *Mandadas***, con *Venció: se renueva en el Envío*. Las
+  perdidas, las no elegidas y las canceladas no van.
+  - En el computador, las cinco lado a lado (`data-columnas-tablero`); una
+    vacía dice *Nada acá*. En el celular, una debajo de la otra, sin las
+    vacías, con las tarjetas de a dos desde 640px.
+- **La tarjeta**: el cliente y su empresa, el total y la gente, la fecha con
+  ***⏱ N días*** en su estado (`diasEnEstado()`, de `Historial de estado`; en
+  ámbar desde 7 y en rojo desde 14 con `avisoDeDias()`; una ganada, los días
+  desde que se ganó, sin color), el 📞 si hay que contactarlo, *👤 quién
+  gestiona* y ***Mover ▸***. **Toda la tarjeta abre la cotización**, en el
+  paso de su estado (`pasoDelEstado()`).
+- **Mover** (`queHaceMover()`): arrastrando a otra columna en el computador, o
+  con *Mover ▸*, que lista a dónde puede ir (→ cambia al tiro, ↗ *abre la
+  cotización*) y *✕ Se cayó…*.
+  - **Mandada ↔ Negociando cambia al tiro** (`PATCH` con solo el estado) y
+    queda ***↺ Deshacer*** unos segundos: es lo único que la ventana de cotizar
+    cambia sin pedir nada más. **Si la mandada venció**, abre el Envío para
+    renovarla.
+  - **Mandarla, ganarla o volverla a borrador abre la cotización** en el paso
+    donde se hace, con un aviso que dice qué apretar ahí (*Compartir*,
+    *Marcar ganada*, *Todavía no se mandó*); un candidato a borrador abre
+    Productos. Así las confirmaciones de siempre no se saltan.
+  - **No se puede**: volver a candidato, pasar a Negociando sin haberla
+    mandado, y de Negociando a borrador. Lo dice un aviso rojo.
+  - **Una ganada no se mueve** (sin *Mover ▸* ni arrastre): se corrige o se
+    cancela en su contrato.
+- **Quién mueve**: la misma regla de siempre (`puedeTocarPresupuesto()`): el
+  vendedor, las suyas; operaciones, pagos, la gerencia y el administrador,
+  todas. El servidor lo comprueba en el `PATCH`.
+- **De paso, en el servidor**: al volver de *Negociación* a *Enviada*, las
+  alternativas que estaban negociando vuelven también (como ya pasaba al
+  revés).
+- **Lecturas de Google**: abrir el tablero, ninguna más; mover, el `PATCH` de
+  siempre; cambiar de vista, la de `/api/vista`. **Permisos y columnas**:
+  nada nuevo (`tablero` va en la celda que ya existía). **Ayuda**: el `?` de
+  Cotizaciones y una nueva, `tablero`, al lado del buscador. **Pantallas** en
+  `ventanas.mjs`: `cotizaciones-tablero`.
+
 ## La gerencia: los números en *Mi panel*, lo por cobrar según el atraso y el ranking (2026-12-16)
 
 Salió de una propuesta que mandó el Claude del panel de Varvacoa, con capturas
@@ -402,7 +463,8 @@ atraso**, **el ranking por vendedor** y **el tablero por estado**. Además,
 **lo ganado en dos cifras con su nombre**, **los montos con IVA, dicho al
 lado**, y **guardar desde ahora la fecha de cada cambio de estado**. **El
 tablero va después**: primero se le muestran maquetas, porque cambia columnas
-y filas (la regla del ancho).
+y filas (la regla del ancho). Se hizo el mismo día: ver "El tablero por estado de las
+cotizaciones".
 
 **La fecha de cada cambio de estado** (`Historial de estado`)
 - Columna nueva al final de `Presupuestos`, que se agrega sola: `Borrador
@@ -579,7 +641,8 @@ recuerde en la cuenta** y **Mes y Semana** como periodos del calendario.
   volver de la página de un día se abre ese día (`alVolverA()`).
 - **Se recuerda en la cuenta**: columna nueva **`Vista calendario`** al final
   de `Usuarios` (las pantallas que la cuenta ve en calendario, separadas por
-  coma: `reservas`, `cotizaciones`). **Se crea sola la primera vez que alguien
+  coma: `reservas`, `cotizaciones`). Desde el 2026-12-16 guarda también `tablero`:
+  la Lista de Cotizaciones vista como tablero. **Se crea sola la primera vez que alguien
   elige el calendario**; mientras nadie lo use, no existe. Va también en la
   sesión (`calendario`, como los avisos cerrados): al entrar se lee de la
   cuenta, y `/api/vista` escribe la celda y vuelve a sellar la sesión. Guardar
