@@ -1180,6 +1180,10 @@ quedaron en las reglas fijas, arriba).
   lugar (`reservaAbierta`).
 - **Siempre parte plegado**: no se recuerda entre visitas. El estado vive en
   `DayView` (`abiertos`, `abrirBloque()`), un bloque a la vez o varios.
+  **Menos *Reservas del día*, que parte abierto** (2026-12-16, lo pidió el
+  cliente con una foto: *"dejar reservas abierto por defecto al entrar en
+  reservas en el día"*): es lo que se viene a ver. Se pliega igual tocando su
+  fila; los demás bloques siguen plegados.
 - **El punto de una línea va pegado al dato de antes** (`EnUnaLinea`): si el
   renglón se dobla, queda al final de la línea y no abriendo la de abajo.
 - **Pruebas**: `ir()` de `pruebas/ventanas.mjs` abre los bloques de la página
