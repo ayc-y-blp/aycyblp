@@ -4587,6 +4587,21 @@ console.log('\nCotizaciones, fase 2');
     ok(JSON.stringify(cotizadoPorDia(conMas as never, ls as never, '2026-12-01')) === JSON.stringify(c),
        'sin sinMandar, lo de siempre: solo lo mandado');
 
+    // **La ganada del día y la exclusiva** (2026-12-16): la ganada sale al
+    // final, sin contar; la exclusiva lleva su marca.
+    const { enCurso } = await import('./cotizadoDelDia.ts');
+    const conGanada = cotizadoPorDia([...lista,
+      { ...base, id: 'P8', grupo: '', creadoPor: 'Jorge', cliente: 'Gana', estado: ESTADO_PRESUPUESTO.aceptado, idReserva: 'MANUAL-1', exclusivo: 'sí' },
+      { ...base, id: 'P9', grupo: '', creadoPor: 'Carmen', cliente: 'Exclu', exclusivo: 'sí' }] as never, ls as never, '2026-12-01');
+    const g5 = conGanada['2026-12-05'];
+    ok(g5.at(-1)?.id === 'P8' && g5.at(-1)?.ganada === true && g5.at(-1)?.exclusivo === true
+       && g5.find((f) => f.id === 'P9')?.exclusivo === true && !g5.find((f) => f.id === 'P2')?.exclusivo
+       && enCurso(g5).every((f) => !f.ganada) && enCurso(g5).length === g5.length - 1,
+       'la ganada del día va al final con su marca, y la exclusiva lleva la suya');
+    ok(cuentaDelDia(g5).cotizaciones === cuentaDelDia(enCurso(g5)).cotizaciones
+       && cuentaDelDia(g5).posibles === cuentaDelDia(enCurso(g5)).posibles,
+       'la ganada no cuenta como cotización ni como gente posible');
+
     // **El documento, a quien lo puede ver** (2026-12-08, `verCotizacion`): la
     // encargada de turno ve la hoja del cliente; la anfitriona, no.
     const { conDocumento } = await import('./cotizadoDelDia.ts');

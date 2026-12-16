@@ -389,6 +389,28 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Las cotizaciones del día: la ganada y la exclusiva (2026-12-16)
+
+Lo pidió el cliente con dos fotos (el bloque *Cotizaciones* de la página del
+día y la lista que se abre bajo la semana en Reservas): *"en ambas secciones
+mostrar la reserva ganada igual y mostrar si una de las cotizaciones (opción o
+ganada) tiene opción exclusiva para identificar rápido cuál es"*. Eligió, con
+alternativas, que en el calendario la ganada salga **solo en la lista**.
+
+- **La ganada del día sale en la lista** (`cotizadoPorDia()`, `ganada: true`),
+  al final, con ***✓ Ganada*** en la columna del estado (`PASTILLA.ganada`).
+  Una por grupo, también en un día que ya pasó. **No cuenta** como cotización
+  ni como gente posible (`cuentaDelDia()`, `enCurso()`): ya tiene su reserva,
+  que ocupa el cupo. La pastilla rosada del calendario no cambia, y **una
+  ganada sola no abre la lista** desde el calendario (`abreCotizado`); en la
+  página del día sale siempre.
+- ***🟣 Exclusivo*** al lado del nombre (`PASTILLA.exclusivo`, el morado del
+  día exclusivo) en la que pidió el día entero: alguna de sus alternativas con
+  `Exclusivo = sí`, ganada o en curso.
+- **La fila del bloque *Cotizaciones*** dice *N en curso · hasta N personas*,
+  y aparte *✓ 1 ganada* y *🟣 1 exclusiva*.
+- **Lecturas de Google, permisos y columnas**: nada. **Ayuda**: `cotizadoDia`.
+
 ## *⇄ Unir con…*: la misma persona en dos fichas (2026-12-08)
 
 Lo pidió el cliente con dos fotos de Equipo: *"existe Christopher Acevedo de

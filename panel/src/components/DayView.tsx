@@ -1859,8 +1859,12 @@ export default function DayView(
           alternativas de 12 personas son 12 posibles, no 36. */}
       {enCurso.filas.length > 0 && (() => {
         const filas = enCurso.filas;
-        const posibles = filas.reduce((n, f) => n + f.personas, 0);
-        const clientes = new Set(filas.map((f) => f.cliente || f.id)).size;
+        // **La ganada sale en la lista, pero no cuenta como en curso** (2026-12-16).
+        const curso = filas.filter((f) => !f.ganada);
+        const ganadas = filas.length - curso.length;
+        const posibles = curso.reduce((n, f) => n + f.personas, 0);
+        const clientes = new Set(curso.map((f) => f.cliente || f.id)).size;
+        const exclusivas = filas.filter((f) => f.exclusivo).length;
         // **Un bloque más, plegado como los otros** (2026-12-06): la misma fila
         // del título que los demás, en rosado, el color de lo cotizado. Cada
         // cotización se abre en Cotizaciones (*Abrir*, en su fila).
@@ -1868,9 +1872,11 @@ export default function DayView(
           <BloquePlegable tono="rosa" icono="🤝" titulo="Cotizaciones" cuantos={filas.length} className="mt-3"
             abierto={abierto('cotizado')} onCambio={(v) => abrirBloque('cotizado', v)}
             resumen={<EnUnaLinea partes={[
-              <span key="e">{filas.length === 1 ? '1 en curso' : `${filas.length} en curso`}</span>,
+              curso.length > 0 && <span key="e">{curso.length === 1 ? '1 en curso' : `${curso.length} en curso`}</span>,
               clientes > 1 && <span key="c">{clientes} clientes</span>,
-              <span key="p">hasta <b className="tabular-nums">{posibles}</b> personas, sin confirmar</span>
+              curso.length > 0 && <span key="p">hasta <b className="tabular-nums">{posibles}</b> personas, sin confirmar</span>,
+              ganadas > 0 && <span key="g" className="font-semibold text-verde-texto">✓ {ganadas === 1 ? '1 ganada' : `${ganadas} ganadas`}</span>,
+              exclusivas > 0 && <span key="x" className="font-semibold text-morado-texto">🟣 {exclusivas === 1 ? '1 exclusiva' : `${exclusivas} exclusivas`}</span>
             ]} />}>
             {/* La lista, con quién gestiona cada una y lo cotizado (2026-12-01):
                 la misma pieza del calendario de Reservas. */}
