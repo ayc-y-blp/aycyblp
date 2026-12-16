@@ -1253,7 +1253,7 @@ export default function CotizacionesVista({ calendario = false }: {
       {vista === 'lista' && (() => {
         const ctx: ContextoLista = {
           hoy, lineas: datos.lineas, cobros: (datos.cobros ?? []).map((c) => ({ presupuesto: c.presupuesto, monto: c.monto })),
-          ganadaEl: datos.ganadaEl ?? {}, todas: datos.presupuestos, comisiones: datos.comisiones,
+          ganadaEl: datos.ganadaEl ?? {}, todas: datos.presupuestos, comisiones: datos.comisiones, condiciones: datos.condiciones,
           seguimiento: { seguimientoDias: datos.seguimiento?.dias ?? 5, avisoEvento: datos.seguimiento?.antesEvento ?? 14 }
         };
         return (

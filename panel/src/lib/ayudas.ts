@@ -1630,8 +1630,26 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
   listaPorCobrar: {
     titulo: 'Por cobrar',
     texto: [
-      'Lo que falta cobrar de las ganadas: su total menos los pagos anotados. Las devoluciones restan.',
-      'Apriétala para ver cuáles son.'
+      'Lo que falta cobrar de las ganadas: su total con IVA menos los pagos anotados. Las devoluciones restan.',
+      'Es la deuda a hoy: no sigue al periodo de arriba, así que también cuenta un evento que ya pasó.',
+      'Apriétala para verla según el atraso y la lista de cuáles son.'
+    ]
+  },
+  listaCobranza: {
+    titulo: 'Por cobrar según el atraso',
+    texto: [
+      'Lo que falta cobrar, en cinco tramos. Al día: el evento no llega y el saldo todavía no vence. Saldo vencido: el evento no llega, pero pasó el día en que había que pagar el saldo.',
+      'Hasta 30 días, 31 a 60 y más de 60: los días desde que pasó el evento.',
+      'Toca un tramo para dejar la lista en ese tramo, y otra vez para soltarlo. Toca un vendedor para ver solo lo suyo.',
+      'Los montos van con IVA, como el total de cada cotización.'
+    ]
+  },
+  listaRanking: {
+    titulo: 'Por vendedor',
+    texto: [
+      'Una fila por vendedor, el que más ganó arriba. Cotizado es lo mandado que sigue vivo; Ganado, las ganadas; Tasa, ganadas dividido por ganadas más perdidas. Los tres son del periodo de arriba.',
+      'Por cobrar es lo que le falta cobrar a hoy, de todas las fechas, con cuánto de eso está atrasado.',
+      'Los montos van con IVA. Toca un vendedor para ver solo lo suyo.'
     ]
   },
   listaPorMes: {

@@ -9905,5 +9905,53 @@ console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)
   ok(enc[enc.length - 1] === 'Historial de estado', 'historial: la columna va al final de Presupuestos');
 }
 
+{
+  // **Lo que falta cobrar, según el atraso, y el ranking por vendedor**
+  // (2026-12-16): los eligió el cliente de lo que hace el panel de Varvacoa.
+  console.log('\nPor cobrar según el atraso y el ranking por vendedor (2026-12-16)\n');
+  const L = await import('./listaCotizaciones.ts');
+  const HOY = '2026-12-16';
+  const cot = (x: Record<string, unknown>) => ({ id: 'P', grupo: '', estado: 'Ganada', fecha: '2026-12-30', periodo: '',
+    creado: '2026-11-01 10:00', creadoPor: 'Carmen', socio: '', idReserva: 'MANUAL-1', invitados: 0, validoHasta: '', enviada: '',
+    ultimoSeguimiento: '', descuento: 0, tipoEvento: '', motivo: '', contratoEnviado: '', contrato: '', cliente: 'X',
+    anticipo: null, saldoDias: null, ...x } as unknown as Presupuesto);
+  const lin = (presupuesto: string, precio: number) =>
+    ({ presupuesto, concepto: 'Tradiciones', cantidad: 1, precio, personas: 0, descuento: 0, ivaIncluido: true } as unknown as LineaPresupuesto);
+  const ps = [
+    cot({ id: 'A', fecha: '2027-01-30' }),                        // al día: el saldo vence el 27 de enero
+    cot({ id: 'B', fecha: '2026-12-18' }),                        // el saldo venció el 15
+    cot({ id: 'C', fecha: '2026-12-01' }),                        // 15 días desde el evento
+    cot({ id: 'D', fecha: '2026-11-01', creadoPor: 'Jorge' }),    // 45 días
+    cot({ id: 'E', fecha: '2026-09-01', creadoPor: 'Jorge' }),    // más de 60
+    cot({ id: 'F', fecha: '2026-12-01' }),                        // pagada entera
+    cot({ id: 'G', estado: 'Enviada', idReserva: '', fecha: '2026-12-20', creadoPor: 'Jorge' }),
+    cot({ id: 'H', estado: 'Perdida', idReserva: '', fecha: '2026-12-20', creadoPor: 'Jorge' })
+  ];
+  const ctx = { hoy: HOY, todas: ps, cobros: [{ presupuesto: 'A', monto: 30000 }, { presupuesto: 'F', monto: 100000 }],
+    lineas: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((id) => lin(id, 100000)),
+    ganadaEl: {}, seguimiento: { seguimientoDias: 5, avisoEvento: 14 }, condiciones: { anticipoPct: 30, saldoDias: 3 } };
+  ok(['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((id) => L.tramoDeCobro(ps.find((p) => p.id === id)!, ctx)).join()
+     === 'alDia,saldoVencido,hasta30,de31a60,mas60,,', 'cada ganada en su tramo; la pagada y la que no se ganó, en ninguno');
+  ok(L.tramoDeCobro(cot({ id: 'B', fecha: '2026-12-19' }), ctx) === 'alDia',
+    'el día en que vence el saldo todavía está al día');
+  const d = L.cobrosPorAtraso(ps, ctx);
+  ok(d.total.monto === 470000 && d.total.n === 5 && d.atrasado.monto === 400000 && d.atrasado.n === 4
+     && d.tramos.alDia.monto === 70000 && d.tramos.mas60.n === 1,
+    'la deuda a hoy: los tramos suman el total, y lo atrasado es todo menos al día');
+  ok(d.vendedores.map((v) => `${v.vendedor}:${v.monto}:${v.atrasado}`).join() === 'Carmen:270000:200000,Jorge:200000:200000',
+    'por vendedor, el que más debe arriba, con cuánto de eso está atrasado');
+  ok(L.ordenarPorAtraso(ps.filter((p) => L.tramoDeCobro(p, ctx)), ctx).map((p) => p.id).join() === 'E,D,C,B,A',
+    'por cobrar: lo más atrasado primero');
+  const rk = L.rankingVendedores(ps, ps, ctx);
+  const carmen = rk.find((f) => f.vendedor === 'Carmen')!;
+  const jorge = rk.find((f) => f.vendedor === 'Jorge')!;
+  ok(rk[0].vendedor === 'Carmen' && carmen.ganado.n === 4 && carmen.ganado.monto === 400000 && carmen.tasa === 100
+     && carmen.porCobrar === 270000,
+    'ranking: el que más ganó arriba, con su tasa y lo que le falta cobrar');
+  ok(jorge.cotizado.n === 1 && jorge.cotizado.monto === 100000 && jorge.ganado.n === 2 && jorge.perdidas === 1
+     && jorge.tasa === 67 && jorge.atrasado === 200000,
+    'ranking: lo mandado, la tasa con las perdidas y lo atrasado de cada uno');
+}
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);
