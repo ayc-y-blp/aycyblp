@@ -988,6 +988,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'De cada cotización cuenta una sola alternativa, la de más gente.',
       'Cada fila dice quién la gestiona (👤), para saber a quién preguntarle, y debajo lo cotizado. En el calendario de Reservas se abren apretando la pastilla rosada del día.',
       'En el calendario de Reservas, quien cotiza ve también los ✎ borradores y ○ candidatos del día, marcados en su columna de estado: van después de lo mandado y no suman gente posible.',
+      'La cotización ganada del día sale al final, con ✓ Ganada en su columna: ya tiene su reserva, así que no cuenta como en curso ni como gente posible. Y la que pidió el día exclusivo —ganada o en curso— lleva 🟣 Exclusivo al lado del nombre.',
       'Quien no entra a Cotizaciones —la encargada de turno— tiene 👁 Ver en cada fila: abre en otra pestaña la cotización que vio el cliente (menús, qué incluye, bebestibles y precios), sin poder cambiarla. En la reserva de una cotización ganada, 👁 Ver la cotización y 📝 Ver el contrato (horario y acuerdos).'
     ]
   },

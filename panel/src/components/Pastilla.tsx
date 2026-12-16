@@ -33,6 +33,8 @@ export const PASTILLA = {
   cotizado: `${BASE} border border-rosa/60 text-rosa-texto`,
   /** Una ganada: ya es reserva. */
   ganada: `${BASE} border border-verde-fuerte bg-verde/15 text-verde-texto`,
+  /** Pidió el día exclusivo (2026-12-16): el morado del día exclusivo (`PuntoDia`). */
+  exclusivo: `${BASE} border border-morado-fuerte bg-morado-fuerte/10 text-morado-texto`,
   /** Algo que espera a alguien. */
   alerta: `${BASE} border-2 border-ambar-fuerte text-ambar-texto`,
   /**

@@ -8,6 +8,9 @@
  * vendedor… para que… siempre saben, ah, mira, aquí está cotizando esta
  * persona… y así me puedo coordinar"*).
  *
+ * **También la ganada del día** (2026-12-16), con *✓ Ganada* en su columna, y
+ * **🟣 Exclusivo** al lado del nombre de la que pidió el día entero.
+ *
  * **Una sola pieza** para donde se abre la pastilla *N cotizaciones · N
  * posibles*: el calendario de Reservas, Turnos y la página del día. Cada fila
  * dice el cliente y su empresa, el N°, la gente, el total, en qué va y
@@ -28,7 +31,7 @@ import AyudaCorta from './AyudaCorta';
 import { enPesos } from '@/lib/ocupacion';
 import { linkACotizacion } from '@/lib/pasos';
 import type { FilaCotizada } from '@/lib/cotizadoDelDia';
-import { PastillaSinMandar } from './Pastilla';
+import { PastillaSinMandar, PASTILLA } from './Pastilla';
 
 /** **👤 Quién gestiona** una cotización o una reserva: la misma forma en todas partes. */
 export function Gestiona({ nombre, className = '' }: { nombre?: string; className?: string }) {
@@ -64,6 +67,9 @@ export default function CotizadoDelDia({ filas, puedeAbrir, titulo, onCerrar }: 
               <span className="min-w-0">
                 <span className="font-semibold">{f.cliente || 'Sin cliente'}</span>{' '}
                 <EmpresaCliente nombre={f.cliente} empresa={f.empresa} />
+                {/* **🟣 Exclusivo, al lado del nombre** (2026-12-16): se ve de
+                    un vistazo cuál pidió el día entero, ganada o en curso. */}
+                {f.exclusivo && <>{' '}<span className={PASTILLA.exclusivo} title="Pidió el día exclusivo">🟣 Exclusivo</span></>}
               </span>
               <span data-columna="numero" className="whitespace-nowrap tabular-nums text-hueso/70">N° {f.folio}</span>
               <span data-columna="personas" className="whitespace-nowrap tabular-nums text-hueso/80">{f.personas} personas</span>
@@ -75,7 +81,9 @@ export default function CotizadoDelDia({ filas, puedeAbrir, titulo, onCerrar }: 
               {/* Lo que sigue sin mandar, con la forma de su pastilla
                   (2026-12-07, `PastillaSinMandar`): no es gente posible. */}
               <span data-columna="estado" className="whitespace-nowrap text-hueso/70">
-                {f.mandada === false
+                {f.ganada
+                  ? <span className={PASTILLA.ganada} title="Ya tiene su reserva">✓ Ganada</span>
+                  : f.mandada === false
                   ? <PastillaSinMandar que={/candidato/i.test(f.estado) ? 'candidato' : 'borrador'} n={1} sinNumero />
                   : f.estado.toLowerCase()}
               </span>
@@ -99,7 +107,7 @@ export default function CotizadoDelDia({ filas, puedeAbrir, titulo, onCerrar }: 
         ))}
       </ul>
       <p className="mt-1 flex items-center gap-1.5 border-t border-hueso/10 pt-2 text-[13px] text-hueso/70">
-        No ocupan cupo todavía. <AyudaCorta tema="cotizadoDia" />
+        {filas.some((f) => f.ganada) ? 'Las en curso no ocupan cupo todavía; la ganada ya tiene su reserva.' : 'No ocupan cupo todavía.'} <AyudaCorta tema="cotizadoDia" />
       </p>
     </div>
   );

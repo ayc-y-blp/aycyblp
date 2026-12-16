@@ -57,7 +57,25 @@ export interface FilaCotizada {
    * `conDocumento()` a los demás.
    */
   token?: string;
+  /**
+   * **La ganada del día, también en la lista** (2026-12-16, lo pidió el
+   * cliente: *"en ambas secciones mostrar la reserva ganada igual"*). Va con
+   * `ganada: true` y **no cuenta** como cotización ni como gente posible: ya
+   * tiene su reserva, que ocupa el cupo. No abre la lista desde el calendario
+   * (lo eligió el cliente: *solo en la lista*).
+   */
+  ganada?: boolean;
+  /**
+   * **Si pidió el día exclusivo** (2026-12-16, lo pidió el cliente: *"mostrar
+   * si una de las cotizaciones (opción o ganada) tiene opción exclusiva para
+   * identificar rápido cuál es"*): alguna de sus alternativas lleva
+   * `Exclusivo = sí`.
+   */
+  exclusivo?: boolean;
 }
+
+/** Las filas que siguen en curso: sin las ganadas, que solo se muestran. */
+export const enCurso = (filas: FilaCotizada[]) => filas.filter((f) => !f.ganada);
 
 /** Lo cotizado de cada día, sin el token del documento si la cuenta no lo puede ver. */
 export function conDocumento(cotizado: Record<string, FilaCotizada[]>, puedeVer: boolean): Record<string, FilaCotizada[]> {
@@ -105,6 +123,7 @@ export function cotizadoPorDia(
     grupos.get(clave)!.push(p);
   }
   const salida: Record<Fecha, FilaCotizada[]> = {};
+  const esExclusivo = (p: Presupuesto) => String(p.exclusivo ?? '').trim().toLowerCase() === 'sí';
   for (const todas of grupos.values()) {
     // Con una mandada, el grupo es lo mandado: solo sus mandadas cuentan.
     const mandadas = todas.filter((p) => cuentaEnElCalendario(p, hoy));
@@ -121,12 +140,29 @@ export function cotizadoPorDia(
       personas: gente(p), alternativas: alts.length,
       min: Math.min(...totales), max: Math.max(...totales),
       estado, productos: productosEnCorto(lineasDe(lineas, p.id)), paso: pasoDelEstado(estado),
-      mandada: mandadas.length > 0, token: p.token || undefined
+      mandada: mandadas.length > 0, token: p.token || undefined,
+      exclusivo: alts.some(esExclusivo) || undefined
     });
   }
-  // Lo mandado primero; dentro, la de más gente.
+  // **Las ganadas, aparte y al final**: una por grupo (las otras alternativas
+  // quedan *No elegida*), también en un día que ya pasó.
+  for (const p of presupuestos) {
+    if (!esFecha(p.fecha) || estadoNormal(p.estado) !== ESTADO_PRESUPUESTO.aceptado) continue;
+    const ls = lineasDe(lineas, p.id);
+    const total = totalDe(ls, p);
+    (salida[p.fecha] ??= []).push({
+      id: p.id, folio: folioDe({ id: p.grupo || p.id }),
+      cliente: String(p.cliente ?? '').trim(), empresa: String(p.empresaCliente ?? '').trim(),
+      vendedor: String(p.creadoPor ?? '').trim(),
+      personas: gentePosible(p, ls), alternativas: 1, min: total, max: total,
+      estado: ESTADO_PRESUPUESTO.aceptado, productos: productosEnCorto(ls), paso: pasoDelEstado(ESTADO_PRESUPUESTO.aceptado),
+      mandada: true, token: p.token || undefined, ganada: true, exclusivo: esExclusivo(p) || undefined
+    });
+  }
+  // Lo mandado primero, las ganadas al final; dentro, la de más gente.
   for (const f of Object.keys(salida)) {
-    salida[f].sort((a, b) => Number(b.mandada) - Number(a.mandada) || b.personas - a.personas
+    salida[f].sort((a, b) => Number(!!a.ganada) - Number(!!b.ganada)
+      || Number(b.mandada) - Number(a.mandada) || b.personas - a.personas
       || a.cliente.localeCompare(b.cliente, 'es'));
   }
   return salida;
@@ -141,7 +177,7 @@ export function cotizadoPorDia(
 export function cuentaDelDia(filas: FilaCotizada[]): {
   cotizaciones: number; posibles: number; borradores: number; candidatos: number;
 } {
-  const mandadas = filas.filter((f) => f.mandada !== false);
+  const mandadas = filas.filter((f) => f.mandada !== false && !f.ganada);
   const sinMandar = filas.filter((f) => f.mandada === false);
   const candidato = (f: FilaCotizada) => estadoNormal(f.estado) === ESTADO_PRESUPUESTO.candidato;
   return {
