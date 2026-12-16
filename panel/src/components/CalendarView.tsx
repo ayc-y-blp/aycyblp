@@ -27,7 +27,7 @@ import FiltroOrigen from './FiltroOrigen';
 import MarcoVer from './MarcoVer';
 import DiaCompacto from './DiaCompacto';
 import CotizadoDelDia from './CotizadoDelDia';
-import { cuentaDelDia, type FilaCotizada } from '@/lib/cotizadoDelDia';
+import { cuentaDelDia, enCurso, type FilaCotizada } from '@/lib/cotizadoDelDia';
 import { BotonMias, BotonTodos } from './BotonMias';
 import BotonPorVendedor from './BotonPorVendedor';
 import { veElEquipo } from '@/lib/listaCotizaciones';
@@ -524,14 +524,14 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
   }, [cotizado, dias]);
   const vendedoresVistos = useMemo(() => {
     const m = new Map<string, number>();
-    for (const x of filasVistas) if (x.vendedor) m.set(x.vendedor, (m.get(x.vendedor) ?? 0) + 1);
+    for (const x of enCurso(filasVistas)) if (x.vendedor) m.set(x.vendedor, (m.get(x.vendedor) ?? 0) + 1);
     return [...m].sort((a, b) => a[0].localeCompare(b[0], 'es'))
       .map(([v, n]) => ({ id: v, nombre: v, detalle: `${n} ${n === 1 ? 'cotización' : 'cotizaciones'}` }));
   }, [filasVistas]);
   const diasVisibles = useMemo(() => {
     const hoyChile = hoy();
     return (dias ?? []).filter((d) => {
-      const hay = (cotizadoVisto[d.fecha]?.length ?? 0) > 0;
+      const hay = enCurso(cotizadoVisto[d.fecha] ?? []).length > 0;
       // **Con *Mías* o un vendedor, un día que solo estaba por lo cotizado
       // —sin cupo, sin reservas y sin equipo— sale si le queda algo**, como
       // en Cotizaciones: si no, quedaba una tarjeta vacía.
@@ -585,7 +585,9 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
     return c.borradores || c.candidatos ? { borradores: c.borradores, candidatos: c.candidatos, tuyas: !veElEquipo(rol) } : undefined;
   };
   /** Abrir la lista del día: solo si le queda algo con el filtro puesto. */
-  const abreCotizado = (fecha: string) => (cotizadoVisto[fecha]?.length && !(deDonde && deDonde !== 'cotizacion')
+  // Abre con lo que sigue en curso: una ganada sola no abre la lista desde el
+  // calendario (lo eligió el cliente, 2026-12-16); sale al abrirla y en el día.
+  const abreCotizado = (fecha: string) => (enCurso(cotizadoVisto[fecha] ?? []).length && !(deDonde && deDonde !== 'cotizacion')
     ? () => setVerCotizado((v) => (v === fecha ? '' : fecha)) : undefined);
 
   /**
