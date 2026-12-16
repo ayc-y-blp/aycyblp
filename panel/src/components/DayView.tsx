@@ -270,8 +270,11 @@ export default function DayView(
    * importante en su fila del título (`BloquePlegable`) y se abre tocándola;
    * un toque en la misma fila lo pliega. Al entrar de nuevo, plegados otra vez.
    * Las cotizaciones en curso ya partían cerradas (2026-11-12).
+   * **Menos *Reservas del día*, que parte abierto** (2026-12-16, lo pidió el
+   * cliente: *"dejar reservas abierto por defecto al entrar en reservas en el
+   * día"*): es lo que se viene a ver. Se pliega igual con su fila.
    */
-  const [abiertos, setAbiertos] = useState<Partial<Record<BloqueDelDia, boolean>>>({});
+  const [abiertos, setAbiertos] = useState<Partial<Record<BloqueDelDia, boolean>>>({ reservas: true });
   const abierto = (b: BloqueDelDia) => !!abiertos[b];
   const abrirBloque = (b: BloqueDelDia, v = true) => setAbiertos((a) => ({ ...a, [b]: v }));
   /** La reserva abierta en la lista del día (una a la vez); vacío, ninguna. */
