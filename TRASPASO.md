@@ -1553,6 +1553,19 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   - **PR #494, mergeado el 16-12-2026** con el *"mergea"* del cliente;
     `verificar.sh` dio 15 de 15 después.
   - Ver `panel/CLAUDE.md`, "La gerencia: los números en *Mi panel*…".
+- ***Reservas del día* abre desplegado** en la página del día (16-12-2026, lo
+  pidió el cliente con una foto); los demás bloques siguen plegados. **PR #495,
+  mergeado el 16-12-2026**; `verificar.sh` dio 15 de 15 después.
+- **Las cotizaciones del día: la ganada en la lista y la marca 🟣 Exclusivo**
+  (16-12-2026, lo pidió el cliente con dos fotos): en el bloque *Cotizaciones*
+  de la página del día y en la lista que abre la pastilla del calendario, la
+  ganada sale al final con *✓ Ganada*, y la que tiene alguna alternativa
+  exclusiva lleva *🟣 Exclusivo*. La ganada no cuenta como cotización ni como
+  gente posible; en el calendario sale solo en la lista (lo eligió el cliente):
+  un día con solo una ganada no lleva la pastilla rosada. Ninguna lectura,
+  permiso ni columna. **PR #496, mergeado el 16-12-2026** con el *"mergea"* del
+  cliente; `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "Las
+  cotizaciones del día: la ganada y la exclusiva".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
