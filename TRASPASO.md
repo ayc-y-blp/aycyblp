@@ -1575,7 +1575,8 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   - Lo ven todos los que cotizan; el vendedor mueve solo las suyas.
   - La cuenta recuerda la vista (valor `tablero` en `Vista calendario`).
   - Ninguna lectura, permiso ni columna nueva.
-  - **PR #498, mergeado el 16-12-2026.**
+  - **PR #498, mergeado el 16-12-2026** con el *"mergea"* del cliente;
+    `verificar.sh` dio 15 de 15 después.
   - Ver `panel/CLAUDE.md`, "El tablero por estado de las cotizaciones".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
