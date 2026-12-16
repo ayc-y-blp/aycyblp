@@ -363,6 +363,10 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'hoy y las cotizaciones prometidas que falta mandar. La agenda entera está en 📋 Lista → 🗓 Agenda. '
       + 'Cada cotización tiene sus 🗒 Notas: qué conversaron y cuándo volver a contactarlo (las ven solo su '
       + 'vendedor y la gerencia).',
+      'En 📋 Lista, la tarjeta Por cobrar suma lo que se debe a hoy, de todas las fechas, y al apretarla abre ⏳ Por cobrar según '
+      + 'el atraso: más de 60 días, 31 a 60, hasta 30 (desde el evento), saldo vencido (el evento viene y ya pasó el plazo del saldo) '
+      + 'y al día, cada uno filtra la lista; y cuánto debe cada vendedor. Quien ve al equipo tiene además 🏆 Por vendedor: lo '
+      + 'cotizado, lo ganado, la tasa y lo por cobrar de cada uno, en el periodo elegido.',
       '🆕 Nuevas del sitio, arriba: las que llegaron por la página de promociones y '
       + 'todavía no tienen ningún contacto anotado. Contáctalo y anótalo con '
       + '📝 Anotar el primer contacto: con la primera nota sale de ahí.',
@@ -466,6 +470,10 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'ese botón no sale. Al encargado de pagos le muestra además a quién falta pagarle —solo lo de días cerrados— y, aparte, '
       + '○ por confirmar, lo de días que nadie cerró: se paga cuando se cierren. A la encargada de turno, '
       + '⚠ Ojo: condiciones especiales, en rojo, si una reserva de hoy o de mañana trae lo que incluye o sus bebestibles cambiados.',
+      '📊 Los números (operaciones, pagos, la gerencia y el administrador): lo vendido en el mes —por el día en que se ganó— y '
+      + 'los eventos del mes —por la fecha del evento—, que son dos cifras y no se suman; lo por cobrar, con lo atrasado; el próximo '
+      + 'fin de semana; el no-show del mes; el equipo sobre las ventas y las tareas atrasadas. Los montos van con IVA. Cada tarjeta '
+      + 'se aprieta y abre su lista ya filtrada. Plegar ▲ lo deja en una línea.',
       'La libreta guarda tres cosas. ☐ Tarea: algo que se hace, con su plazo si lo tiene. 📣 Aviso: algo que se lee; '
       + 'cada uno marca 👍 Visto y quien lo mandó ve quiénes lo vieron. 📝 Nota para mí: tu bloc, que solo ves tú.',
       'Cada una lleva debajo su hilo: lo que se fueron diciendo. La libreta se pone al día sola: al volver a la pestaña y cada dos minutos.',

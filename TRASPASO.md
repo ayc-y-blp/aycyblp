@@ -1547,8 +1547,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   - Columna nueva al final de `Presupuestos`, **`Historial de estado`**: la
     fecha de cada cambio de estado, para el tablero.
   - `/api/gerencia` cuesta una lectura. Ningún permiso nuevo.
-  - **El tablero por estado va después: primero se le muestran maquetas al
-    cliente.** PR #494, en preview hasta el *"mergea"*.
+  - **El tablero por estado va después**: las maquetas se le mostraron el
+    16-12-2026 y faltan sus decisiones (columnas, cómo se mueve una tarjeta y
+    desde cuándo avisa ⏱).
+  - **PR #494, mergeado el 16-12-2026** con el *"mergea"* del cliente.
   - Ver `panel/CLAUDE.md`, "La gerencia: los números en *Mi panel*…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
