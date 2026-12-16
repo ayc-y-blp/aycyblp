@@ -9953,5 +9953,52 @@ console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)
     'ranking: lo mandado, la tasa con las perdidas y lo atrasado de cada uno');
 }
 
+{
+  // **Los números de la gerencia en Mi panel** (2026-12-16): cada uno es el
+  // de la pantalla a la que lleva.
+  console.log('\nLos números de la gerencia (2026-12-16)\n');
+  const G = await import('./gerencia.ts');
+  ok(G.proximoFinde('2026-11-13').join() === '2026-11-14,2026-11-15' && G.proximoFinde('2026-11-14').join() === '2026-11-14,2026-11-15'
+     && G.proximoFinde('2026-11-15').join() === '2026-11-15',
+    'el próximo fin de semana: un viernes y un sábado, ese; un domingo, solo ese día');
+  const cot = (x: Record<string, unknown>) => ({ id: 'P', grupo: '', estado: 'Ganada', fecha: '2026-11-28', periodo: '',
+    creado: '2026-10-01 10:00', creadoPor: 'Carmen', socio: '', idReserva: 'R', invitados: 0, validoHasta: '', enviada: '',
+    ultimoSeguimiento: '', descuento: 0, tipoEvento: '', motivo: '', contratoEnviado: '', contrato: '', cliente: 'X',
+    anticipo: null, saldoDias: null, ...x } as unknown as Presupuesto);
+  const lin = (presupuesto: string, precio: number) =>
+    ({ presupuesto, concepto: 'Tradiciones', cantidad: 1, precio, personas: 0, descuento: 0, ivaIncluido: true } as unknown as LineaPresupuesto);
+  const ps = [
+    cot({ id: 'A', fecha: '2026-12-12' }),   // ganada en noviembre, evento en diciembre
+    cot({ id: 'B', fecha: '2026-11-28' }),   // ganada en octubre, evento en noviembre
+    cot({ id: 'C', fecha: '2026-11-07' }),   // ganada en noviembre, evento en noviembre, sin pagar
+    cot({ id: 'D', estado: 'Enviada', idReserva: '', fecha: '2026-11-21' })
+  ];
+  const fila = (x: Record<string, unknown>) => ({ fecha: '2026-11-14', reservadaEl: '2026-11-01', origen: 'directo', ocupa: true,
+    personas: 10, asistencia: '', faltaron: 0, monto: 0, pagado: 0, valorFinal: null, menus: [], ...x });
+  const n = G.numerosDeGerencia({
+    hoy: '2026-11-13', presupuestos: ps,
+    ctx: { lineas: ['A', 'B', 'C', 'D'].map((id) => lin(id, 100000)), cobros: [{ presupuesto: 'A', monto: 100000 }, { presupuesto: 'B', monto: 100000 }],
+      ganadaEl: { A: '2026-11-03', B: '2026-10-20', C: '2026-11-01' }, seguimiento: { seguimientoDias: 5, avisoEvento: 14 },
+      condiciones: { anticipoPct: 30, saldoDias: 3 } },
+    filas: [fila({}), fila({ fecha: '2026-11-15', personas: 30 }), fila({ fecha: '2026-11-08', asistencia: 'si' }),
+      fila({ fecha: '2026-11-07', asistencia: 'no' }), fila({ fecha: '2026-11-01' })] as never,
+    dias: [{ fecha: '2026-11-14', cupo: 50, abierto: true }, { fecha: '2026-11-15', cupo: 50, abierto: true }],
+    equipo: [{ fecha: '2026-11-08', porPuesto: { Garzón: 50000 }, jornadas: {}, propina: 0, personas: 10, reservas: 1, ventas: 200000, ventasAnotadas: 0, reservasConValor: 0 },
+      { fecha: '2026-10-25', porPuesto: { Garzón: 90000 }, jornadas: {}, propina: 0, personas: 10, reservas: 1, ventas: 100000, ventasAnotadas: 0, reservasConValor: 0 }]
+  });
+  ok(n.vendido.n === 2 && n.vendido.monto === 200000 && n.eventos.n === 2 && n.eventos.monto === 200000,
+    'vendido en el mes va por el día en que se ganó; eventos del mes, por la fecha del evento; la mandada no cuenta');
+  ok(n.porCobrar.monto === 100000 && n.porCobrar.atrasado === 100000, 'por cobrar: la deuda a hoy, con lo atrasado');
+  ok(n.finde.dias.join() === '2026-11-14,2026-11-15' && n.finde.personas === 40 && n.finde.cupo === 100 && n.finde.pct === 40,
+    'el fin de semana: personas reservadas contra el cupo de sus días abiertos');
+  ok(n.noShow.marcadas === 2 && n.noShow.noVino === 1 && n.noShow.pct === 50 && n.noShow.sinMarcar === 1,
+    'el no-show del mes: de las marcadas, y las sin marcar aparte');
+  ok(n.equipo?.costo === 50000 && n.equipo.ventas === 200000 && n.equipo.pct === 25,
+    'el equipo sobre las ventas: solo los días del mes');
+  ok(G.numerosDeGerencia({ hoy: '2026-11-13', presupuestos: [], ctx: { lineas: [], cobros: [], ganadaEl: {},
+    seguimiento: { seguimientoDias: 5, avisoEvento: 14 } }, filas: [], dias: [], equipo: null }).equipo === null,
+    'quien no ve el informe no recibe el equipo');
+}
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

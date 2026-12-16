@@ -1652,6 +1652,57 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Los montos van con IVA. Toca un vendedor para ver solo lo suyo.'
     ]
   },
+  // **📊 Los números de Mi panel** (2026-12-16, `lib/gerencia.ts`).
+  gerenciaVendido: {
+    titulo: 'Vendido en el mes',
+    texto: [
+      'Las cotizaciones ganadas este mes, contadas por el día en que se ganaron, sea cuando sea su evento. Con IVA.',
+      'No se suma con Eventos del mes: es otra forma de contar lo mismo.',
+      'Apriétala para ver las ganadas en Cotizaciones → Lista.'
+    ]
+  },
+  gerenciaEventos: {
+    titulo: 'Eventos del mes',
+    texto: [
+      'Las ganadas cuyo evento es este mes, se hayan ganado cuando se hayan ganado. Con IVA.',
+      'Apriétala para ver la Lista de este mes.'
+    ]
+  },
+  gerenciaPorCobrar: {
+    titulo: 'Por cobrar',
+    texto: [
+      'Lo que falta cobrar de las ganadas, a hoy y de todas las fechas, con cuánto de eso está atrasado. Es el mismo número de Cotizaciones → Lista.',
+      'Apriétala para verlo según el atraso.'
+    ]
+  },
+  gerenciaFinde: {
+    titulo: 'Fin de semana',
+    texto: [
+      'El sábado y el domingo que vienen: las personas reservadas contra el cupo de los días abiertos. Un domingo mira solo ese día.',
+      'Apriétala para ir al calendario de Reservas.'
+    ]
+  },
+  gerenciaNoShow: {
+    titulo: 'No-show del mes',
+    texto: [
+      'De las reservas de este mes que ya pasaron y que la recepción marcó, cuántas no vinieron. Las sin marcar van aparte.',
+      'Apriétala para ver las estadísticas de reservas.'
+    ]
+  },
+  gerenciaEquipo: {
+    titulo: 'Equipo sobre ventas',
+    texto: [
+      'Lo que costó el equipo este mes, hasta hoy, como parte de lo vendido en las reservas. Es el número de las estadísticas del equipo, con sus mismos avisos: las ventas son las del panel, no las de Fudo.',
+      'Apriétala para ver el detalle.'
+    ]
+  },
+  gerenciaTareas: {
+    titulo: 'Tareas atrasadas',
+    texto: [
+      'Las tareas abiertas con el plazo ya pasado, de esta misma libreta: las tuyas, las que mandaste y, si ves al equipo, las de los demás.',
+      'Apriétala para bajar a la pestaña donde están.'
+    ]
+  },
   listaPorMes: {
     titulo: 'Ganado mes a mes',
     texto: [

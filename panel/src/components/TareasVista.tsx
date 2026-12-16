@@ -39,6 +39,7 @@ import { respuestaSinVer } from '@/lib/comentarios';
 import { marcoGrupo, marcoTarjeta, BandaGrupo, LISTA_TARJETAS, type TonoGrupo } from './TarjetaLista';
 import CasillerosPagos from './CasillerosPagos';
 import MisVentas, { type DatosVentas } from './MisVentas';
+import NumerosGerencia from './NumerosGerencia';
 import { BOTON_PENDIENTES } from './BotonPendientes';
 import { AvisoOjo } from './OjoCondiciones';
 import type { OjoDeReserva } from '@/lib/textoCambiado';
@@ -319,6 +320,24 @@ export default function TareasVista() {
           </button>
         )}
       </div>
+
+      {/* **📊 Los números** (2026-12-16, la portada de la gerencia): para quien
+          ve las estadísticas, debajo de los pendientes. Las tareas atrasadas
+          salen de esta misma libreta, sin leer nada más. */}
+      {puede(d.yo.rol as Rol, 'estadisticas') && !elegida && (
+        <NumerosGerencia
+          tareas={{ mias: paraMi.filter((t) => estaAtrasada(t, d.hoy)).length,
+            mande: mande.filter((t) => t.tipo === 'tarea' && estaAtrasada(t, d.hoy)).length,
+            equipo: delEquipo.filter((t) => t.tipo === 'tarea' && estaAtrasada(t, d.hoy)).length }}
+          onTareas={() => {
+            const atrasada = (xs: TareaVista[]) => xs.some((t) => estaAtrasada(t, d.hoy));
+            if (!atrasada(paraMi) && atrasada(mande)) elegir('mande');
+            else if (!atrasada(paraMi) && !atrasada(mande) && atrasada(delEquipo)) { setPersona(DEL_EQUIPO); elegir('equipo'); }
+            else elegir('mi');
+            setVerHecho(false);
+            requestAnimationFrame(() => document.querySelector('[role="tabpanel"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+          }} />
+      )}
 
       {/* Escribir, sin ventana (2026-12-02), **debajo de los pendientes**
           (2026-12-03, lo pidió el cliente: *"intercambiar pendientes y

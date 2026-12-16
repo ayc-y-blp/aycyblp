@@ -80,7 +80,10 @@ import ListaCotizaciones from './ListaCotizaciones';
 import { vendedoresDe } from '@/lib/listaCotizaciones';
 import EmpresaCliente from './EmpresaCliente';
 import { alVolverA } from './Movimientos';
-import { veElEquipo, type ContextoLista } from '@/lib/listaCotizaciones';
+import { veElEquipo, type ContextoLista, type FiltroLista } from '@/lib/listaCotizaciones';
+
+/** Los filtros de la Lista que se pueden pedir desde otra pantalla (`?lista=`). */
+const FILTROS_DE_AFUERA: FiltroLista[] = ['ganadas', 'porCobrar', 'enCarrera', 'todas', 'recontactar', 'mandadas'];
 
 type Datos = DatosCotizar & {
   presupuestos: Presupuesto[]; lineas: LineaPresupuesto[];
@@ -145,6 +148,11 @@ export default function CotizacionesVista({ calendario = false }: {
   const [error, setError] = useState('');
   const [sinPermiso, setSinPermiso] = useState(false);
   const [vista, setVista] = useState<'calendario' | 'sinFecha' | 'lista'>('calendario');
+  /**
+   * **La Lista ya filtrada, desde otra pantalla** (2026-12-16, los números de
+   * *Mi panel*): `/presupuestos?lista=porCobrar` o `?lista=ganadas&periodo=2026-12`.
+   */
+  const [inicioLista, setInicioLista] = useState<{ filtro?: FiltroLista; periodo?: string }>({});
   /** Vista gerencia sin el permiso de cotizar: se mira y no se crea nada. */
   const soloMira = usarSoloMira('presupuestos');
   /**
@@ -290,7 +298,14 @@ export default function CotizacionesVista({ calendario = false }: {
     // `?cotizar=nueva`: una cotización nueva sin día, desde *+ Agregar
     // cotización* del calendario de Reservas (2026-12-07).
     else if (cotizar === 'nueva') setAbierta({ p: null });
-    if (p || cliente || esFecha(cotizar) || cotizar === 'nueva') window.history.replaceState(null, '', '/presupuestos');
+    // `?lista=<filtro>&periodo=<AAAA-MM|todo>`: la Lista con ese filtro.
+    const lista = q.get('lista') as FiltroLista | null;
+    if (lista && FILTROS_DE_AFUERA.includes(lista)) {
+      const per = q.get('periodo') ?? '';
+      setInicioLista({ filtro: lista, periodo: per === 'todo' ? '' : /^\d{4}-\d{2}$/.test(per) ? per : undefined });
+      setVista('lista');
+    }
+    if (p || cliente || esFecha(cotizar) || cotizar === 'nueva' || lista) window.history.replaceState(null, '', '/presupuestos');
   }, [datos]);
 
   const porDia = useMemo(() => {
@@ -1260,7 +1275,7 @@ export default function CotizacionesVista({ calendario = false }: {
           <ListaCotizaciones ctx={ctx} rol={datos.rol} visibles={visibles} mias={mias} soloMias={soloMias}
             socios={(datos.socios ?? []).map((s) => ({ id: s.id, nombre: s.nombre, activo: s.activo }))}
             fila={(p, detalle) => fila(p, true, detalle)} onDeTodos={() => elegirDe('todos')}
-            vendedor={vendedor} onVendedor={setVendedor}
+            vendedor={vendedor} onVendedor={setVendedor} inicial={inicioLista}
             verAgenda={(a) => verAgenda(a)} />
         );
       })()}

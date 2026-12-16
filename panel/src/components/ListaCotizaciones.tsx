@@ -62,7 +62,7 @@ const DE_LAS_TARJETAS: Partial<Record<FiltroLista, string>> = {
   recontactar: 'las que tienen un día para recontactar, de todas las fechas'
 };
 
-export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, socios, fila, onDeTodos, verAgenda, vendedor, onVendedor }: {
+export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, socios, fila, onDeTodos, verAgenda, vendedor, onVendedor, inicial = {} }: {
   ctx: ContextoLista;
   rol: string;
   /** Las que deja ver *Mías / De todos*. */
@@ -84,6 +84,8 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
    */
   vendedor: string;
   onVendedor: (v: string) => void;
+  /** El filtro y el periodo con que abre, si viene de otra pantalla (2026-12-16, `?lista=`). */
+  inicial?: { filtro?: FiltroLista; periodo?: string };
 }) {
   const equipo = veElEquipo(rol);
   // **Pagos hacia arriba abren en *Todas*** (2026-12-08, lo pidió el cliente:
@@ -91,7 +93,7 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
   // Todas, y luego filtra por en carrera, ganadas, etc"*): pagos, la gerencia y
   // el administrador miran el periodo entero; quien vende, lo que sigue vivo.
   const filtroInicial: FiltroLista = puede(rol as Rol, 'pagar') ? 'todas' : 'enCarrera';
-  const [filtro, setFiltro] = useState<FiltroLista>(filtroInicial);
+  const [filtro, setFiltro] = useState<FiltroLista>(inicial.filtro ?? filtroInicial);
   const [busqueda, setBusqueda] = useState('');
   /**
    * `'viene'`: lo que viene; `''`: todo; `AAAA-MM`: un mes; `AAAA-MM-DD`: la
@@ -101,7 +103,7 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
   // que viene"*). Hasta ese día partía en el mes en curso (2026-11-22), y lo
   // importado del CRM con su día en diciembre o enero no se veía: estaba en
   // la Agenda y no en la Lista. *Semana*, *Mes* y *Todo* quedan a un toque.
-  const [periodo, setPeriodo] = useState<string>(LO_QUE_VIENE);
+  const [periodo, setPeriodo] = useState<string>(inicial.periodo ?? LO_QUE_VIENE);
   const [porFecha, setPorFecha] = useState<PorFecha>('evento');
   const setVendedor = onVendedor;
   const [socio, setSocio] = useState('');
