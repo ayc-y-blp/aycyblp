@@ -1550,7 +1550,8 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   - **El tablero por estado va después**: las maquetas se le mostraron el
     16-12-2026 y faltan sus decisiones (columnas, cómo se mueve una tarjeta y
     desde cuándo avisa ⏱).
-  - **PR #494, mergeado el 16-12-2026** con el *"mergea"* del cliente.
+  - **PR #494, mergeado el 16-12-2026** con el *"mergea"* del cliente;
+    `verificar.sh` dio 15 de 15 después.
   - Ver `panel/CLAUDE.md`, "La gerencia: los números en *Mi panel*…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
