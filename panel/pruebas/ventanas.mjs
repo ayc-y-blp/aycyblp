@@ -127,6 +127,8 @@ export const ESPACIO_ACEPTADO = {
   'cotizaciones-lista': ['"✕ Se cayó…" y debajo'],
   'cotizaciones-lista-todo': ['"✕ Se cayó…" y debajo'],
   'cotizaciones-lista-recontactar': ['"✕ Se cayó…" y debajo'],
+  'cotizaciones-lista-por-cobrar': ['"✕ Se cayó…" y debajo'],
+  'cotizaciones-lista-ranking': ['"✕ Se cayó…" y debajo'],
   // **El rango, en su línea, bajo los filtros** (2026-12-07): con *Cotizado:
   // Todas · Mías · Por vendedor* la fila de los filtros se llenó y *19 días,
   // hasta…* bajó a su propio renglón. El cliente lo vio así en las capturas y
@@ -194,6 +196,13 @@ export const PANTALLAS = [
   ['cotizaciones-lista-recontactar', '/presupuestos', async (p) => {
     await p.locator('button:visible', { hasText: '📋 Lista' }).first().click(); await p.waitForTimeout(300);
     await p.locator('p:visible', { hasText: /^Recontactar/ }).first().locator('xpath=..').locator('button[aria-pressed]').click(); await p.waitForTimeout(300);
+  }],
+  // **Por cobrar según el atraso** (2026-12-16): la tarjeta *Por cobrar* de la
+  // Lista abre los tramos y el reparto por vendedor.
+  ['cotizaciones-lista-por-cobrar', '/presupuestos?lista=porCobrar'],
+  // **🏆 Por vendedor** (2026-12-16): el ranking de la Lista, abierto, mirando *Todo*.
+  ['cotizaciones-lista-ranking', '/presupuestos?lista=todas&periodo=todo', async (p) => {
+    await p.locator('[data-plegar]:visible', { hasText: 'Por vendedor' }).first().click(); await p.waitForTimeout(300);
   }],
   // Clientes con *📞 Por contactar* (2026-11-25).
   ['clientes-por-contactar', '/clientes', async (p) => {

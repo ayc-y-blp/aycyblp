@@ -65,7 +65,7 @@ import {
   COL_PRESUPUESTOS, leerPresupuestosDe, filaPresupuesto, leerLineasDe, filaLinea,
   normalizarLineas, posiblesPorDia, lineasDe, reservaDesdePresupuesto, totalDe,
   type Presupuesto, type LineaPresupuesto, type Posibles, type LineaEntrante,
-  ESTADO_PRESUPUESTO, estadoNormal
+  ESTADO_PRESUPUESTO, estadoNormal, historialAlGuardar
 } from './presupuestos.ts';
 import { conCliente } from './cotizar.ts';
 import { HOJA_COMENTARIOS, ENCABEZADO_COMENTARIOS, leerComentariosDe, filaDeComentario, nuevoIdComentario,
@@ -1425,8 +1425,10 @@ export async function guardarPresupuesto(p: Omit<Presupuesto, 'fila'>): Promise<
   // solas en una planilla de antes: sin esto se escribirían en ninguna parte.
   const enc = await asegurarColumnas(HOJA_PRESUPUESTOS,
     filas[0] ?? ENCABEZADO_PRESUPUESTOS, ENCABEZADO_PRESUPUESTOS);
-  const fila = filaPresupuesto(enc, p);
   const previo = leerPresupuestosDe(filas).find((x) => x.id === p.id);
+  // **La fecha de cada cambio de estado** (2026-12-16): sale de comparar con
+  // lo que hay en la planilla, nunca de lo que mandó el navegador.
+  const fila = filaPresupuesto(enc, { ...p, historial: historialAlGuardar(previo, p.estado, hoy()) });
   if (previo) await escribirFila(HOJA_PRESUPUESTOS, previo.fila, fila);
   else await agregarFilas(HOJA_PRESUPUESTOS, [fila]);
 }
@@ -1804,7 +1806,12 @@ export async function agregarImportados(
   if (cotizaciones.length) {
     const filas = await asegurarEncabezado(HOJA_PRESUPUESTOS, ENCABEZADO_PRESUPUESTOS);
     const enc = await asegurarColumnas(HOJA_PRESUPUESTOS, filas[0] ?? ENCABEZADO_PRESUPUESTOS, ENCABEZADO_PRESUPUESTOS);
-    await agregarFilas(HOJA_PRESUPUESTOS, cotizaciones.map((p) => filaPresupuesto(enc, p)));
+    // El historial parte el día en que se creó en el CRM, si se sabe: es el
+    // día en que nació en ese estado, no el día de la importación.
+    await agregarFilas(HOJA_PRESUPUESTOS, cotizaciones.map((p) => {
+      const creado = String(p.creado ?? '').slice(0, 10);
+      return filaPresupuesto(enc, { ...p, historial: historialAlGuardar(undefined, p.estado, esFecha(creado) ? creado : hoy()) });
+    }));
   }
 }
 
@@ -1886,7 +1893,8 @@ export async function ganarImportadas(
     const previa = escritas.find((x) => x.id === p.id);
     if (!previa) continue;
     await escribirFila(HOJA_PRESUPUESTOS, previa.fila,
-      filaPresupuesto(enc, { ...p, estado: ESTADO_PRESUPUESTO.aceptado, idReserva, diaAbierto }));
+      filaPresupuesto(enc, { ...p, estado: ESTADO_PRESUPUESTO.aceptado, idReserva, diaAbierto,
+        historial: historialAlGuardar(previa, ESTADO_PRESUPUESTO.aceptado, hoy()) }));
     ganadas++;
   }
   return ganadas;

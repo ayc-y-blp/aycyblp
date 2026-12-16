@@ -363,6 +363,10 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'hoy y las cotizaciones prometidas que falta mandar. La agenda entera está en 📋 Lista → 🗓 Agenda. '
       + 'Cada cotización tiene sus 🗒 Notas: qué conversaron y cuándo volver a contactarlo (las ven solo su '
       + 'vendedor y la gerencia).',
+      'En 📋 Lista, la tarjeta Por cobrar suma lo que se debe a hoy, de todas las fechas, y al apretarla abre ⏳ Por cobrar según '
+      + 'el atraso: más de 60 días, 31 a 60, hasta 30 (desde el evento), saldo vencido (el evento viene y ya pasó el plazo del saldo) '
+      + 'y al día, cada uno filtra la lista; y cuánto debe cada vendedor. Quien ve al equipo tiene además 🏆 Por vendedor: lo '
+      + 'cotizado, lo ganado, la tasa y lo por cobrar de cada uno, en el periodo elegido.',
       '🆕 Nuevas del sitio, arriba: las que llegaron por la página de promociones y '
       + 'todavía no tienen ningún contacto anotado. Contáctalo y anótalo con '
       + '📝 Anotar el primer contacto: con la primera nota sale de ahí.',
@@ -466,6 +470,10 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'ese botón no sale. Al encargado de pagos le muestra además a quién falta pagarle —solo lo de días cerrados— y, aparte, '
       + '○ por confirmar, lo de días que nadie cerró: se paga cuando se cierren. A la encargada de turno, '
       + '⚠ Ojo: condiciones especiales, en rojo, si una reserva de hoy o de mañana trae lo que incluye o sus bebestibles cambiados.',
+      '📊 Los números (operaciones, pagos, la gerencia y el administrador): lo vendido en el mes —por el día en que se ganó— y '
+      + 'los eventos del mes —por la fecha del evento—, que son dos cifras y no se suman; lo por cobrar, con lo atrasado; el próximo '
+      + 'fin de semana; el no-show del mes; el equipo sobre las ventas y las tareas atrasadas. Los montos van con IVA. Cada tarjeta '
+      + 'se aprieta y abre su lista ya filtrada. Plegar ▲ lo deja en una línea.',
       'La libreta guarda tres cosas. ☐ Tarea: algo que se hace, con su plazo si lo tiene. 📣 Aviso: algo que se lee; '
       + 'cada uno marca 👍 Visto y quien lo mandó ve quiénes lo vieron. 📝 Nota para mí: tu bloc, que solo ves tú.',
       'Cada una lleva debajo su hilo: lo que se fueron diciendo. La libreta se pone al día sola: al volver a la pestaña y cada dos minutos.',
@@ -1631,8 +1639,77 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
   listaPorCobrar: {
     titulo: 'Por cobrar',
     texto: [
-      'Lo que falta cobrar de las ganadas: su total menos los pagos anotados. Las devoluciones restan.',
-      'Apriétala para ver cuáles son.'
+      'Lo que falta cobrar de las ganadas: su total con IVA menos los pagos anotados. Las devoluciones restan.',
+      'Es la deuda a hoy: no sigue al periodo de arriba, así que también cuenta un evento que ya pasó.',
+      'Apriétala para verla según el atraso y la lista de cuáles son.'
+    ]
+  },
+  listaCobranza: {
+    titulo: 'Por cobrar según el atraso',
+    texto: [
+      'Lo que falta cobrar, en cinco tramos. Al día: el evento no llega y el saldo todavía no vence. Saldo vencido: el evento no llega, pero pasó el día en que había que pagar el saldo.',
+      'Hasta 30 días, 31 a 60 y más de 60: los días desde que pasó el evento.',
+      'Toca un tramo para dejar la lista en ese tramo, y otra vez para soltarlo. Toca un vendedor para ver solo lo suyo.',
+      'Los montos van con IVA, como el total de cada cotización.'
+    ]
+  },
+  listaRanking: {
+    titulo: 'Por vendedor',
+    texto: [
+      'Una fila por vendedor, el que más ganó arriba. Cotizado es lo mandado que sigue vivo; Ganado, las ganadas; Tasa, ganadas dividido por ganadas más perdidas. Los tres son del periodo de arriba.',
+      'Por cobrar es lo que le falta cobrar a hoy, de todas las fechas, con cuánto de eso está atrasado.',
+      'Los montos van con IVA. Toca un vendedor para ver solo lo suyo.'
+    ]
+  },
+  // **📊 Los números de Mi panel** (2026-12-16, `lib/gerencia.ts`).
+  gerenciaVendido: {
+    titulo: 'Vendido en el mes',
+    texto: [
+      'Las cotizaciones ganadas este mes, contadas por el día en que se ganaron, sea cuando sea su evento. Con IVA.',
+      'No se suma con Eventos del mes: es otra forma de contar lo mismo.',
+      'Apriétala para ver las ganadas en Cotizaciones → Lista.'
+    ]
+  },
+  gerenciaEventos: {
+    titulo: 'Eventos del mes',
+    texto: [
+      'Las ganadas cuyo evento es este mes, se hayan ganado cuando se hayan ganado. Con IVA.',
+      'Apriétala para ver la Lista de este mes.'
+    ]
+  },
+  gerenciaPorCobrar: {
+    titulo: 'Por cobrar',
+    texto: [
+      'Lo que falta cobrar de las ganadas, a hoy y de todas las fechas, con cuánto de eso está atrasado. Es el mismo número de Cotizaciones → Lista.',
+      'Apriétala para verlo según el atraso.'
+    ]
+  },
+  gerenciaFinde: {
+    titulo: 'Fin de semana',
+    texto: [
+      'El sábado y el domingo que vienen: las personas reservadas contra el cupo de los días abiertos. Un domingo mira solo ese día.',
+      'Apriétala para ir al calendario de Reservas.'
+    ]
+  },
+  gerenciaNoShow: {
+    titulo: 'No-show del mes',
+    texto: [
+      'De las reservas de este mes que ya pasaron y que la recepción marcó, cuántas no vinieron. Las sin marcar van aparte.',
+      'Apriétala para ver las estadísticas de reservas.'
+    ]
+  },
+  gerenciaEquipo: {
+    titulo: 'Equipo sobre ventas',
+    texto: [
+      'Lo que costó el equipo este mes, hasta hoy, como parte de lo vendido en las reservas. Es el número de las estadísticas del equipo, con sus mismos avisos: las ventas son las del panel, no las de Fudo.',
+      'Apriétala para ver el detalle.'
+    ]
+  },
+  gerenciaTareas: {
+    titulo: 'Tareas atrasadas',
+    texto: [
+      'Las tareas abiertas con el plazo ya pasado, de esta misma libreta: las tuyas, las que mandaste y, si ves al equipo, las de los demás.',
+      'Apriétala para bajar a la pestaña donde están.'
     ]
   },
   listaPorMes: {

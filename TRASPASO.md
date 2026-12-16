@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 08-12-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 16-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1532,6 +1532,27 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   pasa de 788 a 796px en `NO_CABEN`. Ninguna lectura, permiso ni columna. PR
   #493. Ver `panel/CLAUDE.md`, "El Informe: el rojo bajo el nombre y el ámbar
   bajo el Total".
+- **La gerencia: los números en *Mi panel*, lo por cobrar según el atraso y
+  el ranking por vendedor** (16-12-2026, salió de la propuesta del Claude del
+  panel de Varvacoa; el cliente eligió cuatro cosas con alternativas):
+  - *📊 Los números* en *Mi panel* (operaciones, pagos, gerencia y
+    administrador): vendido y eventos del mes como dos cifras con su nombre,
+    con IVA; por cobrar con lo atrasado; el fin de semana; el no-show; el
+    equipo sobre las ventas y las tareas atrasadas. Cada tarjeta abre su lista
+    filtrada.
+  - La tarjeta *Por cobrar* de la Lista cuenta lo que se debe a hoy, de todas
+    las fechas, y abre *⏳ Por cobrar según el atraso*: tramos y reparto por
+    vendedor.
+  - *🏆 Por vendedor*, el ranking, en la Lista.
+  - Columna nueva al final de `Presupuestos`, **`Historial de estado`**: la
+    fecha de cada cambio de estado, para el tablero.
+  - `/api/gerencia` cuesta una lectura. Ningún permiso nuevo.
+  - **El tablero por estado va después**: las maquetas se le mostraron el
+    16-12-2026 y faltan sus decisiones (columnas, cómo se mueve una tarjeta y
+    desde cuándo avisa ⏱).
+  - **PR #494, mergeado el 16-12-2026** con el *"mergea"* del cliente;
+    `verificar.sh` dio 15 de 15 después.
+  - Ver `panel/CLAUDE.md`, "La gerencia: los números en *Mi panel*…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
@@ -1688,7 +1709,7 @@ real. Los parámetros del negocio viven en la pestaña `Config`, no en Vercel.
 | `Config` | un parámetro | `Clave` · `Valor` (días que se abre, cupo, vigencia, descuentos, anticipo, mínimo del show, datos de la empresa, carpeta de Drive…) | todo |
 | `Menús` (pantalla *Productos*) | un producto del catálogo | `Menú` (nombre, **igual que en Shopify**), `Precio en línea`, `Precio en el local`, `Tipo` (*Menú / Extra / Arriendo / Show*), `Sitio público`, `Cotización`, `Cobro`, `Precio cotización`, `IVA`, `Moneda`, `Activo`, `Bono vendedor`, `Costo`, `Lo cobra`, `Descripción`, `Bebestibles` | Reservas (por nombre), líneas de cotización |
 | `Clientes` | una ficha | `ID` (`C-0001`), `Nombre`, `Empresa del cliente`, `RUT`, `Domicilio`, `Teléfono`, `Correo`, `Giro`, `Creado por` | `Presupuestos.ID Cliente` |
-| `Presupuestos` | una cotización (o una alternativa) | `ID`, `Fecha`, `Estado`, `Válido hasta`, `Token`, `ID Reserva`, `ID Cliente`, `Invitados`, `Grupo` (las alternativas comparten grupo), `Descuento total`, `Documento`, `Anticipo %`, `Anticipo monto`, `Saldo días antes`, `UF`, `Exclusivo`, `Exclusividad`, `Contrato firmado`, `Enviada`, `Comisión vendedor`, `Socio comercial`, `Comisión socio`, `Show bajo el mínimo`, `Recontactar el`, `Redactar antes del`, `Origen` (*Sitio · …*), `Aviso del sitio visto`, `Otras empresas coordinadas`, `Promoción` (la aplicada, su ID), `Creado por`… | `Presupuesto Líneas`, `Cobros`, `Clientes`, `Reservas`, `Notas` |
+| `Presupuestos` | una cotización (o una alternativa) | `ID`, `Fecha`, `Estado`, `Válido hasta`, `Token`, `ID Reserva`, `ID Cliente`, `Invitados`, `Grupo` (las alternativas comparten grupo), `Descuento total`, `Documento`, `Anticipo %`, `Anticipo monto`, `Saldo días antes`, `UF`, `Exclusivo`, `Exclusividad`, `Contrato firmado`, `Enviada`, `Comisión vendedor`, `Socio comercial`, `Comisión socio`, `Show bajo el mínimo`, `Recontactar el`, `Redactar antes del`, `Origen` (*Sitio · …*), `Aviso del sitio visto`, `Otras empresas coordinadas`, `Promoción` (la aplicada, su ID), `Otros links`, `Historial de estado` (`Borrador 2026-12-16 | Enviada 2026-12-18`, desde el 16-12-2026), `Creado por`… | `Presupuesto Líneas`, `Cobros`, `Clientes`, `Reservas`, `Notas` |
 | `Presupuesto Líneas` | una línea de una cotización | `ID Presupuesto`, `Concepto`, `Cantidad`, `Precio unitario`, `Personas`, `Descuento`, `IVA`, `Precio UF`, `Lo cobra` (otra empresa: va aparte del total), `Descripción` y `Bebestibles` (qué incluye en esta cotización; en blanco, el texto del sitio) | `Presupuestos` |
 | `Cobros` | un pago de una cotización o de una reserva anotada a mano | `ID`, `ID Presupuesto`, `Fecha de pago`, `Concepto` (texto libre: *1º anticipo*, *Pago final*…), `Monto`, `Medio`, `Comprobante` (id en Drive), `Revisado por`, `Revisado`, `ID Reserva` (desde el 02-12-2026: el pago de una reserva a mano) | `Presupuestos`, `Reservas` |
 | `Puestos` | un puesto | `Puesto`, `Uno cada N personas` | `Turnos`, `Trabajadores` |

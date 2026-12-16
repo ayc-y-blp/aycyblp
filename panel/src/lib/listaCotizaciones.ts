@@ -27,6 +27,7 @@ import { ROL } from './auth.ts';
 import { esFecha, sumarDias, fechaEnZona, enCorto } from './fechas.ts';
 import { proximoContacto, recontactoDe, cuandoEs, diasEntre } from './agenda.ts';
 import { PASO } from './pasos.ts';
+import { condicionesDe } from './cobros.ts';
 import type { ResumenComision } from './vendedores.ts';
 
 /** Qué se muestra: los estados, y lo que piden las tarjetas. */
@@ -51,6 +52,12 @@ export interface ContextoLista {
    * muestra.
    */
   comisiones?: Record<string, { monto: number; pagada: boolean; porRevisar: boolean }>;
+  /**
+   * El anticipo y el saldo de Configuración (2026-12-16): con ellos se sabe
+   * cuándo vence el saldo de una ganada (`tramoDeCobro()`). Sin el dato, los
+   * de siempre: 30% y 3 días antes.
+   */
+  condiciones?: { anticipoPct: number; saldoDias: number };
 }
 
 /**
@@ -247,6 +254,129 @@ export function resumenLista(base: Presupuesto[], ctx: ContextoLista): ResumenLi
   const cerradas = r.tasa.ganadas + r.tasa.perdidas;
   r.tasa.pct = cerradas ? Math.round((r.tasa.ganadas / cerradas) * 100) : null;
   return r;
+}
+
+/* ---------- Lo que falta cobrar, según el atraso (2026-12-16) ---------- */
+
+/**
+ * **En qué tramo de atraso va lo que falta cobrar de una ganada** (2026-12-16,
+ * lo eligió el cliente de lo que hace el panel de Varvacoa con su cobranza:
+ * *"saldo vencido de eventos por venir, y eventos pasados sin pagar en tres
+ * grupos"*). En Brasas el saldo se paga **antes** del evento (`Saldo días
+ * antes`), así que el atraso no se cuenta desde una entrega:
+ *
+ * - **Al día**: el evento no llega y el saldo todavía no vence.
+ * - **Saldo vencido**: el evento no llega, pero pasó el día del saldo.
+ * - **Hasta 30 días**, **31 a 60** y **más de 60**: días desde el evento.
+ *
+ * Los cinco suman lo de la tarjeta *Por cobrar*. `null` si no falta nada.
+ */
+export type TramoCobro = 'alDia' | 'saldoVencido' | 'hasta30' | 'de31a60' | 'mas60';
+export const TRAMOS_COBRO: { clave: TramoCobro; rotulo: string; nota: string }[] = [
+  { clave: 'mas60', rotulo: 'Más de 60 días', nota: 'desde el evento' },
+  { clave: 'de31a60', rotulo: '31 a 60 días', nota: 'desde el evento' },
+  { clave: 'hasta30', rotulo: 'Hasta 30 días', nota: 'desde el evento' },
+  { clave: 'saldoVencido', rotulo: 'Saldo vencido', nota: 'el evento todavía no llega' },
+  { clave: 'alDia', rotulo: 'Al día', nota: 'el saldo todavía no vence' }
+];
+/** Lo atrasado: todo menos *Al día*. */
+export const esAtrasado = (t: TramoCobro | null) => !!t && t !== 'alDia';
+
+export function tramoDeCobro(p: Presupuesto, ctx: Pick<ContextoLista, 'hoy' | 'lineas' | 'cobros' | 'condiciones'>): TramoCobro | null {
+  const falta = faltaCobrarDe(p, ctx);
+  if (falta <= 0) return null;
+  if (!esFecha(p.fecha) || p.fecha >= ctx.hoy) {
+    const cond = condicionesDe(p, totalDeCotizacion(p, ctx), ctx.condiciones ?? { anticipoPct: 30, saldoDias: 3 });
+    return cond.saldoHasta && cond.saldoHasta < ctx.hoy ? 'saldoVencido' : 'alDia';
+  }
+  const dias = diasEntre(p.fecha, ctx.hoy);
+  return dias <= 30 ? 'hasta30' : dias <= 60 ? 'de31a60' : 'mas60';
+}
+
+export interface CobroPorAtraso {
+  total: { monto: number; n: number };
+  atrasado: { monto: number; n: number };
+  tramos: Record<TramoCobro, { monto: number; n: number }>;
+  /** Por vendedor, el que más debe arriba. */
+  vendedores: { vendedor: string; monto: number; atrasado: number; n: number }[];
+}
+
+/**
+ * **La deuda a hoy**, en sus tramos y por vendedor. **No sigue al periodo**,
+ * como *📞 Recontactar*: un evento de octubre sin pagar se debe también
+ * mirando *Lo que viene* (Varvacoa la llama *la deuda a hoy*).
+ */
+export function cobrosPorAtraso(base: Presupuesto[], ctx: Pick<ContextoLista, 'hoy' | 'lineas' | 'cobros' | 'condiciones'>): CobroPorAtraso {
+  const tramos = Object.fromEntries(TRAMOS_COBRO.map((t) => [t.clave, { monto: 0, n: 0 }])) as CobroPorAtraso['tramos'];
+  const r: CobroPorAtraso = { total: { monto: 0, n: 0 }, atrasado: { monto: 0, n: 0 }, tramos, vendedores: [] };
+  const porVendedor = new Map<string, { monto: number; atrasado: number; n: number }>();
+  for (const p of base) {
+    const t = tramoDeCobro(p, ctx);
+    if (!t) continue;
+    const falta = faltaCobrarDe(p, ctx);
+    r.total.monto += falta; r.total.n++;
+    r.tramos[t].monto += falta; r.tramos[t].n++;
+    if (esAtrasado(t)) { r.atrasado.monto += falta; r.atrasado.n++; }
+    const v = String(p.creadoPor ?? '').trim() || 'Sin vendedor';
+    const x = porVendedor.get(v) ?? { monto: 0, atrasado: 0, n: 0 };
+    x.monto += falta; x.n++; if (esAtrasado(t)) x.atrasado += falta;
+    porVendedor.set(v, x);
+  }
+  r.vendedores = [...porVendedor].map(([vendedor, x]) => ({ vendedor, ...x }))
+    .sort((a, b) => b.monto - a.monto || a.vendedor.localeCompare(b.vendedor, 'es'));
+  return r;
+}
+
+/**
+ * **El orden de *Por cobrar***: lo más atrasado primero —más de 60 días
+ * arriba—, y en el mismo tramo, el evento más antiguo.
+ */
+export function ordenarPorAtraso(lista: Presupuesto[], ctx: ContextoLista): Presupuesto[] {
+  const peso = (p: Presupuesto) => {
+    const t = tramoDeCobro(p, ctx);
+    const k = TRAMOS_COBRO.findIndex((x) => x.clave === t);
+    return k === -1 ? TRAMOS_COBRO.length : k;
+  };
+  return [...lista].sort((a, b) => peso(a) - peso(b) || (a.fecha || '9999').localeCompare(b.fecha || '9999')
+    || String(a.cliente ?? '').localeCompare(String(b.cliente ?? ''), 'es', { sensitivity: 'base' }));
+}
+
+/* ---------- El ranking por vendedor (2026-12-16) ---------- */
+
+export interface FilaRanking {
+  vendedor: string;
+  /** Lo mandado del periodo (Enviada y Negociación que siguen vivas), como la tarjeta *Cotizado*. */
+  cotizado: { monto: number; n: number };
+  ganado: { monto: number; n: number };
+  /** Ganadas ÷ (ganadas + perdidas), como la tarjeta *Tasa de cierre*. */
+  tasa: number | null;
+  perdidas: number;
+  /** Lo que falta cobrar a hoy y cuánto de eso está atrasado (no sigue al periodo). */
+  porCobrar: number;
+  atrasado: number;
+}
+
+/**
+ * **El ranking por vendedor** (2026-12-16, lo eligió el cliente: *"cotizado,
+ * ganado, tasa de cierre y lo que falta cobrar de cada vendedor"*). Las
+ * mismas cuentas de las tarjetas (`resumenLista()`), una fila por vendedor:
+ * lo del periodo sale de `base`, y lo por cobrar, de la deuda a hoy
+ * (`todas`). El que más ganó, arriba.
+ */
+export function rankingVendedores(base: Presupuesto[], todas: Presupuesto[], ctx: ContextoLista): FilaRanking[] {
+  const nombres = new Set<string>();
+  const de = (p: Presupuesto) => String(p.creadoPor ?? '').trim() || 'Sin vendedor';
+  for (const p of base) nombres.add(de(p));
+  const deuda = cobrosPorAtraso(todas, ctx);
+  for (const v of deuda.vendedores) nombres.add(v.vendedor);
+  const filas: FilaRanking[] = [...nombres].map((v) => {
+    const r = resumenLista(base.filter((p) => de(p) === v), { ...ctx, comisiones: undefined });
+    const d = deuda.vendedores.find((x) => x.vendedor === v);
+    return { vendedor: v, cotizado: { monto: r.cotizado.monto, n: r.cotizado.n }, ganado: r.ganado,
+      tasa: r.tasa.pct, perdidas: r.tasa.perdidas, porCobrar: d?.monto ?? 0, atrasado: d?.atrasado ?? 0 };
+  });
+  return filas.sort((a, b) => b.ganado.monto - a.ganado.monto || (b.tasa ?? -1) - (a.tasa ?? -1)
+    || b.cotizado.monto - a.cotizado.monto || a.vendedor.localeCompare(b.vendedor, 'es'));
 }
 
 /** Lo ganado por mes, según el día en que se ganó: los últimos `n`, el más nuevo primero. */
