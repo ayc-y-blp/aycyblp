@@ -30,7 +30,7 @@
  */
 import { PastillaCotizado, PastillaSinMandar } from './Pastilla';
 import { MarcaCambio } from './AlDia';
-import { useState, type CSSProperties, type MouseEvent, type KeyboardEvent } from 'react';
+import { useState, useRef, useLayoutEffect, type CSSProperties, type MouseEvent, type KeyboardEvent } from 'react';
 import { LineaCRM } from './EventosCRM';
 import type { EventosDelDia } from '@/lib/crm';
 import type { Ocupacion } from '@/lib/tipos';
@@ -435,7 +435,7 @@ export default function TarjetaDia({
               reservada{d.tomadas === 1 ? '' : 's'}: hay a quién avisarle.
             </p>
           )}
-          {d.notas && <p className="mt-2 text-[13px] text-hueso/70">{d.notas}</p>}
+          {d.notas && <NotaDelDia texto={d.notas} />}
 
           {/* **Lo cotizado, pegado al pie** (2026-11-26, como en el calendario
               de Cotizaciones; lo pidió el cliente: *"deja la info de
@@ -625,5 +625,35 @@ export default function TarjetaDia({
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * **La nota del día, plegada** (2026-12-16, lo pidió el cliente con una foto
+ * del calendario: *"que la nota del día… empiece, y si es muy larga, que se
+ * corte con puntitos y que se pueda abrir al apretar, con el sentido que las
+ * filas quedan más compactadas, pero que se note que hay una nota"*). Dos
+ * renglones con *🗒 Nota*; si no cabe, termina en *…* y un toque la abre
+ * entera (*▾ Ver toda / ▴ Plegar*). Un toque no abre el día: es de la nota.
+ */
+function NotaDelDia({ texto }: { texto: string }) {
+  const [abierta, setAbierta] = useState(false);
+  const [larga, setLarga] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el && !abierta) setLarga(el.scrollHeight > el.clientHeight + 1);
+  }, [texto, abierta]);
+  const alternar = (e: MouseEvent | KeyboardEvent) => { e.stopPropagation(); if (larga || abierta) setAbierta((a) => !a); };
+  return (
+    <button type="button" data-nota-dia onClick={alternar} aria-expanded={larga || abierta ? abierta : undefined}
+      className={`mt-2 block w-full rounded-md border border-hueso/15 bg-hueso/[0.04] px-2 py-1 text-left text-[13px] leading-snug text-hueso/75 ${larga || abierta ? 'cursor-pointer hover:border-oro/50' : 'cursor-default'}`}>
+      <span ref={ref} className={`whitespace-pre-wrap break-words ${abierta ? 'block' : 'line-clamp-2'}`}>
+        <b className="font-semibold text-hueso/85">🗒 Nota: </b>{texto}
+      </span>
+      {(larga || abierta) && (
+        <span className="mt-0.5 block text-[13px] font-semibold text-oro">{abierta ? '▴ Plegar' : '▾ Ver toda'}</span>
+      )}
+    </button>
   );
 }

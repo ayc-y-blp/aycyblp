@@ -4,7 +4,8 @@ import { HOJA_FECHAS, HOJA_RESERVAS } from '@/lib/columnas';
 import { HOJA_CONFIG } from '@/lib/config';
 import { HOJA_LINEAS, HOJA_PRESUPUESTOS, folioDe, cuentaComoPosible, estaMandada, estadoNormal, ESTADO_PRESUPUESTO,
          type Presupuesto } from '@/lib/presupuestos';
-import { cotizadoPorDia, conDocumento } from '@/lib/cotizadoDelDia';
+import { cotizadoPorDia, conDocumento, conUltimaNota } from '@/lib/cotizadoDelDia';
+import { HOJA_NOTAS } from '@/lib/notas';
 import { avisosDelSitio } from '@/lib/promociones';
 import { avisosSinConfirmar } from '@/lib/envio';
 import { HOJA_CLIENTES } from '@/lib/clientes';
@@ -15,7 +16,7 @@ import { leerReservas, leerFechas, leerConfig, posiblesDeLosDias, leerPresupuest
   leerTrabajadores, leerColaboradores, leerVendedores } from '@/lib/datos';
 import { HOJA_VENDEDORES } from '@/lib/vendedores';
 import { HOJA_CAJA } from '@/lib/caja';
-import { leerCaja, leerTurnos } from '@/lib/datos';
+import { leerCaja, leerTurnos, leerNotas } from '@/lib/datos';
 import { puede, esSuya, type Rol } from '@/lib/auth';
 import { veElEquipo } from '@/lib/listaCotizaciones';
 import { pendientesDeExclusivo, pendientesDeCuenta, pendientesDeCondiciones, pendientesDeAcuerdos,
@@ -63,7 +64,7 @@ export const dynamic = 'force-dynamic';
  * personas. Lo notó el cliente mirando octubre.
  */
 export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_CLIENTES,
-  HOJA_TRABAJADORES, HOJA_COLABORADORES, HOJA_VENDEDORES, HOJA_CAJA, HOJA_TURNOS], async function GET(req: Request) {
+  HOJA_TRABAJADORES, HOJA_COLABORADORES, HOJA_VENDEDORES, HOJA_CAJA, HOJA_TURNOS, HOJA_NOTAS], async function GET(req: Request) {
   const no = await exigirVer(req, 'ver');
   if (no) return no;
   try {
@@ -228,9 +229,11 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PR
     // el calendario (lo decidió el cliente). `Presupuestos`, sus líneas y
     // `Clientes` ya venían en la tanda: ninguna lectura más.
     const cotizado = await (async () => {
-      const [pres, clientes, lineas] = await Promise.all([leerPresupuestos(), leerClientes(), leerLineasPresupuesto()]);
-      return conDocumento(cotizadoPorDia(pres.map((p) => conCliente(p, clientes)), lineas, hoy(), veSinMandar ? sinMandarDe : undefined),
-        puede(rol as Rol, 'verCotizacion'));
+      const [pres, clientes, lineas, notas] = await Promise.all([leerPresupuestos(), leerClientes(), leerLineasPresupuesto(),
+        leerNotas().catch(() => [])]);
+      // **Con la última nota de cada una** (2026-12-16): `Notas` va en la tanda.
+      return conDocumento(conUltimaNota(cotizadoPorDia(pres.map((p) => conCliente(p, clientes)), lineas, hoy(), veSinMandar ? sinMandarDe : undefined),
+        pres, notas), puede(rol as Rol, 'verCotizacion'));
     })().catch(() => ({}));
     return NextResponse.json({ ocupacion, config: cfg, firma: firmaDe(reservas, fechas), exclusivos, cuentas, condiciones, acuerdos, caja, delSitio, sinConfirmar,
       cotizado, abreCotizaciones: puede(rol as Rol, 'presupuestos') });

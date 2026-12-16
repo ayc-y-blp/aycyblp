@@ -4602,6 +4602,21 @@ console.log('\nCotizaciones, fase 2');
        && cuentaDelDia(g5).posibles === cuentaDelDia(enCurso(g5)).posibles,
        'la ganada no cuenta como cotización ni como gente posible');
 
+    // **La última nota, en la lista del día** (2026-12-16): la del grupo, la
+    // más nueva; la del CRM antiguo cuenta si no hay otra.
+    {
+      const { conUltimaNota } = await import('./cotizadoDelDia.ts');
+      const nota = (id: string, presupuesto: string, cuando: string, texto: string) =>
+        ({ id, presupuesto, cliente: '', cuando, quien: 'Carmen', medio: '', nota: texto, fila: 0 });
+      const conNota = conUltimaNota(c, lista as never, [nota('N1', 'G1', '2026-12-02 10:00', 'vieja'),
+        nota('N2', 'G1', '2026-12-03 09:00', 'Llamar el lunes'), nota('N3', 'OTRO', '2026-12-04 09:00', 'ajena')]);
+      const crm = conUltimaNota(c, [...lista.slice(0, 3), { ...lista[3], notas: 'Del CRM (20-11-2026): quiere fecha' }] as never, []);
+      ok(conNota['2026-12-05'][0].nota?.texto === 'Llamar el lunes' && conNota['2026-12-05'][0].nota?.quien === 'Carmen'
+         && !conNota['2026-12-06'][0].nota && crm['2026-12-06'][0].nota?.texto === 'quiere fecha'
+         && JSON.stringify(conUltimaNota(c, lista as never, [])) === JSON.stringify(c),
+         'la lista del día lleva la última nota de su grupo, también la del CRM antiguo');
+    }
+
     // **El documento, a quien lo puede ver** (2026-12-08, `verCotizacion`): la
     // encargada de turno ve la hoja del cliente; la anfitriona, no.
     const { conDocumento } = await import('./cotizadoDelDia.ts');

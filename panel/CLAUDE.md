@@ -567,6 +567,28 @@ permiso nuevo. Una columna nueva, `Historial de estado`. **Ayuda**:
 `cotizaciones-lista-ranking`. Los números se miden en `tareas`, que corre como
 administrador.
 
+## La última nota en las cotizaciones del día, y la nota del día plegada (2026-12-16)
+
+Lo pidió el cliente con fotos del calendario de Reservas.
+
+- **La última nota de cada cotización, en cursiva** (*"quiero que muestres el
+  último comentario de la vendedora abajo en letras cursivas"*), en la lista
+  del día (`CotizadoDelDia`): bajo lo cotizado, *🗒 texto · quién, 12 dic*.
+  Es la misma última nota de todas partes (`ultimaNota()`, con la del CRM
+  antiguo como primera), puesta por `conUltimaNota()` en `/api/ocupacion` y
+  `/api/reservas`. **Eligió, con alternativas, que la vean todos los que ven
+  la lista** —también la anfitriona y la encargada de turno, aunque en
+  Cotizaciones las notas siguen siendo solo de su vendedor y la gerencia— **y
+  completa**, sin cortar.
+- **La nota del día, plegada** en la tarjeta del calendario (*"si es muy
+  larga, que se corte con puntitos y que se pueda abrir al apretar… que se note
+  ya hay una nota del día"*): `NotaDelDia` en `TarjetaDia`, *🗒 Nota:* en dos
+  renglones con *…*; si no cabe, *▾ Ver toda* la abre y *▴ Plegar* la cierra.
+  El toque es de la nota, no abre el día.
+- **Lecturas de Google**: `Notas` se suma a la tanda de las dos rutas
+  (`npm run lecturas` sigue en 1). **Permisos y columnas**: nada nuevo.
+  **Ayuda**: `cotizadoDia` y el `?` del calendario.
+
 ## *⇄ Unir con…*: la misma persona en dos fichas (2026-12-08)
 
 Lo pidió el cliente con dos fotos de Equipo: *"existe Christopher Acevedo de
