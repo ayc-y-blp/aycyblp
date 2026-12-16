@@ -106,14 +106,14 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'trabaja y qué actividades extras hay contratadas.',
       'En el computador, qué preparar y cómo viene el pago van siempre a la vista. '
       + 'Cada bloque —qué preparar (en el celular), las mesas, el equipo, las actividades '
-      + 'extras, las cotizaciones y las reservas— parte plegado, con lo '
+      + 'extras y las cotizaciones— parte plegado, con lo '
       + 'importante en su fila: cuántos, cuánto y, en ámbar, lo que falta. Un '
       + 'toque en cualquier parte de la fila lo abre (Abrir ▼) y otro toque, en '
       + 'la misma fila, lo pliega (Plegar ▲); las reservas tienen además ▴ '
       + 'Plegar al pie. Quien puede cambiar lo que muestra un bloque tiene ✎ '
-      + 'Editar en su fila, y Agregar reserva se aprieta también con las '
-      + 'reservas plegadas. Un aviso de la recepción o un link a una reserva '
-      + 'abre las reservas solo.',
+      + 'Editar en su fila. Las reservas del día parten abiertas, y se pliegan '
+      + 'igual con su fila; Agregar reserva se aprieta también con las '
+      + 'reservas plegadas.',
       'El botón de arriba a la izquierda vuelve a donde venías: ← Mi panel, '
       + '← Turnos, ← Recepción… Si llegaste desde el calendario, ← Calendario, '
       + 'a la misma semana o al mismo mes. Al volver, el día queda al medio de '
