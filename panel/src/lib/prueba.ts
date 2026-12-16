@@ -9872,5 +9872,38 @@ console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)
     'unir: avisa del día en que queda dos veces');
 }
 
+{
+  // **La fecha de cada cambio de estado** (2026-12-16): lo decidió el cliente
+  // para medir después cuánto demora cada etapa.
+  console.log('\nLa fecha de cada cambio de estado (2026-12-16)\n');
+  const Pr = await import('./presupuestos.ts');
+  const prev = (x: Record<string, unknown>) => ({ estado: 'Borrador', historial: '', enviada: '', creado: '', ...x });
+  ok(Pr.historialAlGuardar(undefined, 'Candidato', '2026-12-01') === 'Candidato 2026-12-01',
+    'historial: una nueva parte con su estado');
+  ok(Pr.historialAlGuardar(prev({ historial: 'Borrador 2026-12-01' }), 'Borrador', '2026-12-05') === 'Borrador 2026-12-01',
+    'historial: sin cambio de estado, no se escribe nada');
+  ok(Pr.historialAlGuardar(prev({ historial: 'Borrador 2026-12-01' }), 'Enviada', '2026-12-05')
+     === 'Borrador 2026-12-01 | Enviada 2026-12-05', 'historial: un cambio suma su día al final');
+  ok(Pr.historialAlGuardar(prev({ estado: 'Enviada', enviada: '2026-11-20' }), 'Ganada', '2026-12-05')
+     === 'Enviada 2026-11-20 | Ganada 2026-12-05', 'historial: una de antes mandada se siembra con el día en que se mandó');
+  ok(Pr.historialAlGuardar(prev({ estado: 'Borrador', creado: '2026-11-18 10:30' }), 'Enviada', '2026-12-05')
+     === 'Borrador 2026-11-18 | Enviada 2026-12-05', 'historial: un borrador de antes se siembra con el día en que se creó');
+  ok(Pr.historialAlGuardar(prev({ estado: 'Negociación', enviada: '2026-11-20' }), 'Perdida', '2026-12-05')
+     === 'Perdida 2026-12-05', 'historial: en negociación no se siembra un día que nadie anotó');
+  ok(Pr.historialAlGuardar(prev({ estado: 'Enviado', historial: 'Enviada 2026-12-01' }), 'Enviada', '2026-12-05')
+     === 'Enviada 2026-12-01', 'historial: el nombre viejo del estado es el mismo estado');
+  ok(Pr.historialDe('Borrador 2026-12-01 | basura | Enviada 2026-12-04').map((x) => x.estado + x.dia).join()
+     === 'Borrador2026-12-01,Enviada2026-12-04', 'historial: lo que no se entiende se salta');
+  ok(Pr.enEsteEstadoDesde(prev({ estado: 'Enviada', historial: 'Enviada 2026-12-01 | Negociación 2026-12-03 | Enviada 2026-12-06' }))
+     === '2026-12-06', 'desde cuándo: la última vez que entró a ese estado');
+  ok(Pr.enEsteEstadoDesde(prev({ estado: 'Negociación', enviada: '2026-11-20' })) === '2026-11-20'
+     && Pr.enEsteEstadoDesde(prev({ estado: 'Ganada' }), '2026-12-02') === '2026-12-02'
+     && Pr.enEsteEstadoDesde(prev({ estado: 'Candidato', creado: '2026-11-18 10:30' })) === '2026-11-18'
+     && Pr.enEsteEstadoDesde(prev({ estado: 'Perdida' })) === '',
+    'desde cuándo: sin historial, lo que sí se sabe, o nada');
+  const enc = Pr.ENCABEZADO_PRESUPUESTOS;
+  ok(enc[enc.length - 1] === 'Historial de estado', 'historial: la columna va al final de Presupuestos');
+}
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);
