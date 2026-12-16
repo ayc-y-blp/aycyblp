@@ -308,7 +308,21 @@ export const COL_PRESUPUESTOS = {
    * su token pasa a la que queda, separado con `|`: así el link que el
    * cliente ya tiene sigue abriendo la cotización (`porToken()`).
    */
-  otrosLinks: 'Otros links'
+  otrosLinks: 'Otros links',
+  /**
+   * **La fecha de cada cambio de estado** (2026-12-16, lo decidió el cliente
+   * al leer lo que aprendió el panel de Varvacoa: *"¿guardamos desde ahora la
+   * fecha de cada cambio de estado?"* → *"Sí, desde ahora"*). Una entrada por
+   * cambio, *"Estado AAAA-MM-DD"*, separadas con `|`: *"Borrador 2026-12-02 |
+   * Enviada 2026-12-04 | Ganada 2026-12-15"*. Sirve para medir después cuánto
+   * demora cada etapa, y el tablero la usa para los días de cada tarjeta.
+   *
+   * **La escribe solo `guardarPresupuesto()`** (y las dos de la importación),
+   * comparando con lo que había en la planilla (`historialAlGuardar()`): lo
+   * que mande el navegador no cuenta. Una cotización de antes parte sin
+   * historia y la gana en su primer cambio.
+   */
+  historial: 'Historial de estado'
 } as const;
 
 /** Una fila por línea cotizada. También por nombre de columna. */
@@ -521,6 +535,8 @@ export interface Presupuesto {
   sinIva?: boolean;
   /** Tokens de alternativas borradas que abren esta: ver `COL_PRESUPUESTOS.otrosLinks`. */
   otrosLinks?: string;
+  /** La fecha de cada cambio de estado: ver `COL_PRESUPUESTOS.historial`. */
+  historial?: string;
   exclusividad?: string;
   diaPausado?: string;
   /** La comisión congelada del vendedor: *"285000 · cómo se calculó"*. */
@@ -1269,6 +1285,7 @@ export function leerPresupuestosDe(filas: string[][]): Presupuesto[] {
       promocion: en(f, i.promocion).trim(),
       sinIva: /^s[ií]/i.test(en(f, i.sinIva).trim()),
       otrosLinks: en(f, i.otrosLinks).trim(),
+      historial: en(f, i.historial).trim(),
       comisionSocio: en(f, i.comisionSocio).trim(),
       saldoDias: numeroONulo(en(f, i.saldoDias), 365),
       uf: aPrecio(en(f, i.uf)),
@@ -1357,6 +1374,7 @@ export function filaPresupuesto(
   poner(i.promocion, p.promocion ?? '');
   poner(i.sinIva, p.sinIva ? 'sí' : '');
   poner(i.otrosLinks, p.otrosLinks ?? '');
+  poner(i.historial, p.historial ?? '');
   poner(i.comisionSocio, p.comisionSocio ?? '');
   poner(i.saldoDias, p.saldoDias === null ? '' : String(p.saldoDias));
   poner(i.uf, p.uf ? String(p.uf) : '');
@@ -1380,6 +1398,76 @@ export function filaPresupuesto(
   poner(i.seguimientoDias, p.seguimientoDias === null ? '' : String(p.seguimientoDias));
   poner(i.avisoEvento, p.avisoEvento === null ? '' : String(p.avisoEvento));
   return fila;
+}
+
+/* ---------- La fecha de cada cambio de estado (2026-12-16) ---------- */
+
+/** Un cambio de estado guardado: a qué estado pasó y qué día. */
+export interface PasoDeEstado { estado: string; dia: Fecha }
+
+/** Lee `Historial de estado`. Lo que no se entiende se salta, no revienta. */
+export function historialDe(texto: unknown): PasoDeEstado[] {
+  const salida: PasoDeEstado[] = [];
+  for (const trozo of String(texto ?? '').split('|')) {
+    const m = trozo.trim().match(/^(.*\S)\s+(\d{4}-\d{2}-\d{2})$/);
+    if (m && esFecha(m[2])) salida.push({ estado: estadoNormal(m[1]), dia: m[2] });
+  }
+  return salida;
+}
+
+/**
+ * **El historial que se escribe al guardar** una cotización: el que había en
+ * la planilla, más una entrada si el estado cambió (`hoy` es el día de
+ * Chile). Una cotización nueva parte con su estado.
+ *
+ * **Una de antes, sin historia, se siembra con lo que sí se sabe** en su
+ * primer cambio: el día en que se mandó, si estaba mandada, o el día en que
+ * se creó, si era candidato o borrador. En negociación no se siembra: el día
+ * en que se empezó a negociar no quedó en ninguna parte, y un día inventado
+ * mediría mal la etapa.
+ */
+export function historialAlGuardar(
+  previo: Pick<Presupuesto, 'estado' | 'historial' | 'enviada' | 'creado'> | undefined,
+  estadoNuevo: string, hoy: Fecha
+): string {
+  const e = estadoNormal(estadoNuevo);
+  const base = String(previo?.historial ?? '').trim();
+  if (!e) return base;
+  if (!previo) return `${e} ${hoy}`;
+  const antes = estadoNormal(previo.estado);
+  if (antes === e) return base;
+  const pasos = historialDe(base);
+  if (pasos.length && pasos[pasos.length - 1].estado === e) return base;
+  let sembrado = base;
+  if (!sembrado && antes) {
+    const creado = String(previo.creado ?? '').slice(0, 10);
+    const desde = antes === ESTADO_PRESUPUESTO.enviado ? previo.enviada
+      : antes === ESTADO_PRESUPUESTO.candidato || antes === ESTADO_PRESUPUESTO.borrador ? creado
+      : '';
+    if (esFecha(desde)) sembrado = `${antes} ${desde}`;
+  }
+  return sembrado ? `${sembrado} | ${e} ${hoy}` : `${e} ${hoy}`;
+}
+
+/**
+ * **Desde qué día está en el estado en que está**, para los días de una
+ * tarjeta del tablero. Lo dice el historial; si no lo tiene —una cotización
+ * de antes—, lo que sí se sabe: el día en que se mandó (mandada o en
+ * negociación: es el día más temprano posible), el día en que se ganó (de su
+ * reserva, `ganadaEl`) o el día en que se creó. Vacío si no hay nada.
+ */
+export function enEsteEstadoDesde(
+  p: Pick<Presupuesto, 'estado' | 'historial' | 'enviada' | 'creado'>, ganadaEl = ''
+): Fecha | '' {
+  const e = estadoNormal(p.estado) || ESTADO_PRESUPUESTO.borrador;
+  const pasos = historialDe(p.historial);
+  for (let k = pasos.length - 1; k >= 0; k--) if (pasos[k].estado === e) return pasos[k].dia;
+  const creado = String(p.creado ?? '').slice(0, 10);
+  const desde = e === ESTADO_PRESUPUESTO.enviado || e === ESTADO_PRESUPUESTO.negociacion ? p.enviada
+    : e === ESTADO_PRESUPUESTO.aceptado ? ganadaEl
+    : e === ESTADO_PRESUPUESTO.candidato || e === ESTADO_PRESUPUESTO.borrador ? creado
+    : '';
+  return esFecha(desde) ? desde : '';
 }
 
 export function leerLineasDe(filas: string[][]): LineaPresupuesto[] {

@@ -50,6 +50,9 @@ const TOPE = {
   // Los números de los accesos de *Mi panel* (2026-12-01): llama por dentro a
   // ocupacion, reservas, fechas y presupuestos, todo en una tanda.
   'pendientes': 1,
+  // Los números de la gerencia en *Mi panel* (2026-12-16): llama por dentro a
+  // estadisticas y presupuestos, todo en una tanda.
+  'gerencia': 1,
   'estadisticas': 1                // las estadísticas de reservas (2026-11-19)
 };
 

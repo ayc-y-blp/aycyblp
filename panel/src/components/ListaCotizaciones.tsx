@@ -36,9 +36,10 @@ import { agendaDe, cuentasDeHoy, type ItemAgenda } from '@/lib/agenda';
 import {
   veElEquipo, unaPorGrupo, enRango, rangoDe, pasaFiltro, calzaBusqueda, resumenLista, ganadoPorMes,
   cuentasPorFiltro, proximosPasos, ordenarLista, vendedoresDe, enLoQueViene, LO_QUE_VIENE,
-  ordenarPorRecontacto, cuentasDeRecontacto,
-  type ContextoLista, type FiltroLista, type PorFecha
+  ordenarPorRecontacto, cuentasDeRecontacto, cobrosPorAtraso, tramoDeCobro, ordenarPorAtraso, rankingVendedores,
+  type ContextoLista, type FiltroLista, type PorFecha, type TramoCobro
 } from '@/lib/listaCotizaciones';
+import { CobranzaPorAtraso, RankingVendedores } from './CobranzaYRanking';
 
 /** El mes anterior o el siguiente, como texto `AAAA-MM`. */
 function moverMes(mes: string, n: number): string {
@@ -57,11 +58,11 @@ const ESTADOS: [FiltroLista, string][] = [
   ['ganadas', 'Ganadas'], ['cerradas', 'Perdidas y vencidas'], ['todas', 'Todas']
 ];
 const DE_LAS_TARJETAS: Partial<Record<FiltroLista, string>> = {
-  mandadas: 'lo mandado', porCobrar: 'las ganadas con plata por cobrar',
+  mandadas: 'lo mandado', porCobrar: 'las ganadas con plata por cobrar, de todas las fechas',
   recontactar: 'las que tienen un día para recontactar, de todas las fechas'
 };
 
-export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, socios, fila, onDeTodos, verAgenda, vendedor, onVendedor }: {
+export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, socios, fila, onDeTodos, verAgenda, vendedor, onVendedor, inicial = {} }: {
   ctx: ContextoLista;
   rol: string;
   /** Las que deja ver *Mías / De todos*. */
@@ -83,6 +84,8 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
    */
   vendedor: string;
   onVendedor: (v: string) => void;
+  /** El filtro y el periodo con que abre, si viene de otra pantalla (2026-12-16, `?lista=`). */
+  inicial?: { filtro?: FiltroLista; periodo?: string };
 }) {
   const equipo = veElEquipo(rol);
   // **Pagos hacia arriba abren en *Todas*** (2026-12-08, lo pidió el cliente:
@@ -90,7 +93,7 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
   // Todas, y luego filtra por en carrera, ganadas, etc"*): pagos, la gerencia y
   // el administrador miran el periodo entero; quien vende, lo que sigue vivo.
   const filtroInicial: FiltroLista = puede(rol as Rol, 'pagar') ? 'todas' : 'enCarrera';
-  const [filtro, setFiltro] = useState<FiltroLista>(filtroInicial);
+  const [filtro, setFiltro] = useState<FiltroLista>(inicial.filtro ?? filtroInicial);
   const [busqueda, setBusqueda] = useState('');
   /**
    * `'viene'`: lo que viene; `''`: todo; `AAAA-MM`: un mes; `AAAA-MM-DD`: la
@@ -100,10 +103,12 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
   // que viene"*). Hasta ese día partía en el mes en curso (2026-11-22), y lo
   // importado del CRM con su día en diciembre o enero no se veía: estaba en
   // la Agenda y no en la Lista. *Semana*, *Mes* y *Todo* quedan a un toque.
-  const [periodo, setPeriodo] = useState<string>(LO_QUE_VIENE);
+  const [periodo, setPeriodo] = useState<string>(inicial.periodo ?? LO_QUE_VIENE);
   const [porFecha, setPorFecha] = useState<PorFecha>('evento');
   const setVendedor = onVendedor;
   const [socio, setSocio] = useState('');
+  /** El tramo de atraso elegido en *Por cobrar según el atraso* (2026-12-16), o ninguno. */
+  const [tramo, setTramo] = useState<TramoCobro | ''>('');
 
   const viene = periodo === LO_QUE_VIENE;
   const rango = viene ? null : rangoDe(periodo);
@@ -121,6 +126,17 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
   // todas las fechas.
   const todasDeQuien = useMemo(() => unaPorGrupo(deQuien, ctx), [deQuien, ctx]);
   const recontacto = useMemo(() => cuentasDeRecontacto(todasDeQuien, ctx.hoy), [todasDeQuien, ctx]);
+  // **Por cobrar es la deuda a hoy** (2026-12-16): tampoco sigue al periodo.
+  // Con *Lo que viene* —lo que abre la Lista— un evento ya pasado y sin pagar
+  // no se veía, y es justo el que más importa cobrar.
+  const cobranza = useMemo(() => cobrosPorAtraso(todasDeQuien, ctx), [todasDeQuien, ctx]);
+  // **El ranking por vendedor** (2026-12-16): de lo que se mira, sin el
+  // vendedor elegido —lo elige el ranking—; lo del periodo y la deuda a hoy.
+  const sinVendedor = useMemo(() => (equipo ? visibles : mias).filter((p) => !socio || p.socio === socio), [equipo, visibles, mias, socio]);
+  const ranking = useMemo(() => rankingVendedores(
+    unaPorGrupo(sinVendedor.filter((p) => (viene ? enLoQueViene(p, ctx.hoy) : enRango(p, rango, porFecha))), ctx),
+    unaPorGrupo(sinVendedor, ctx), ctx),
+  [sinVendedor, viene, rango?.desde, rango?.hasta, porFecha, ctx]); // eslint-disable-line react-hooks/exhaustive-deps
   const r = useMemo(() => resumenLista(base, ctx), [base, ctx]);
   const meses = useMemo(() => ganadoPorMes(unaPorGrupo(deQuien, ctx), ctx), [deQuien, ctx]);
   const cuantas = useMemo(() => cuentasPorFiltro(base, ctx), [base, ctx]);
@@ -132,13 +148,16 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
   const deHoy = cuentasDeHoy(agenda);
   const lista = useMemo(() => (filtro === 'recontactar'
     ? ordenarPorRecontacto(todasDeQuien.filter((p) => pasaFiltro(p, filtro, ctx) && calzaBusqueda(p, busqueda)), ctx.hoy)
-    : ordenarLista(base.filter((p) => pasaFiltro(p, filtro, ctx) && calzaBusqueda(p, busqueda)), ctx)),
-  [base, todasDeQuien, filtro, busqueda, ctx]);
+    : filtro === 'porCobrar'
+      ? ordenarPorAtraso(todasDeQuien.filter((p) => pasaFiltro(p, filtro, ctx) && (!tramo || tramoDeCobro(p, ctx) === tramo)
+        && calzaBusqueda(p, busqueda)), ctx)
+      : ordenarLista(base.filter((p) => pasaFiltro(p, filtro, ctx) && calzaBusqueda(p, busqueda)), ctx)),
+  [base, todasDeQuien, filtro, tramo, busqueda, ctx]);
 
   const nombreSocio = (id: string) => socios.find((s) => s.id === id)?.nombre ?? id;
   const esMes = periodo.length === 7;
   const titulo = !rango ? '' : esMes ? mesEnPalabras(periodo) : rangoEnPalabras([rango.desde, rango.hasta]);
-  const alternar = (f: FiltroLista) => setFiltro(filtro === f ? filtroInicial : f);
+  const alternar = (f: FiltroLista) => { setTramo(''); setFiltro(filtro === f ? filtroInicial : f); };
   /** De quién es lo ganado mes a mes: lo que eligió en *De quién*, dicho en el título. */
   const deQuienGanado = [vendedor, socio && nombreSocio(socio)].filter(Boolean).join(' · ')
     || (!equipo || soloMias ? 'Tuyas' : 'Todo el equipo');
@@ -225,9 +244,13 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
             tono={recontacto.atrasadas || recontacto.hoy ? 'border-rojo-fuerte/50 bg-rojo/[0.06] text-rojo-texto'
             : recontacto.total ? 'border-ambar-fuerte/50 bg-ambar/[0.07] text-ambar-texto' : 'border-hueso/20 bg-panel'}
             activa={filtro === 'recontactar'} onClick={() => alternar('recontactar')} />
-          <Tarjeta que="Por cobrar" ayuda="listaPorCobrar" valor={enPesos(r.porCobrar.monto)}
-            nota={`${r.porCobrar.n} ${r.porCobrar.n === 1 ? 'ganada' : 'ganadas'} con saldo`}
-            tono={r.porCobrar.monto ? 'border-ambar-fuerte/50 bg-ambar/[0.07] text-ambar-texto' : 'border-hueso/20 bg-panel'}
+          {/* **La deuda a hoy** (2026-12-16): de todas las fechas, y lo
+              atrasado dicho en la nota. Apretarla abre los tramos. */}
+          <Tarjeta que="Por cobrar" ayuda="listaPorCobrar" valor={enPesos(cobranza.total.monto)}
+            nota={cobranza.atrasado.monto ? `${enPesos(cobranza.atrasado.monto)} atrasado · ${cobranza.total.n} ${cobranza.total.n === 1 ? 'ganada' : 'ganadas'}`
+              : `${cobranza.total.n} ${cobranza.total.n === 1 ? 'ganada' : 'ganadas'} con saldo`}
+            tono={cobranza.atrasado.monto ? 'border-rojo-fuerte/50 bg-rojo/[0.06] text-rojo-texto'
+              : cobranza.total.monto ? 'border-ambar-fuerte/50 bg-ambar/[0.07] text-ambar-texto' : 'border-hueso/20 bg-panel'}
             activa={filtro === 'porCobrar'} onClick={() => alternar('porCobrar')} />
         </GrupoTarjetas>
         <GrupoTarjetas titulo="Resultado" tono="verde" columnas="grid-cols-2" ancho={r.comision ? ANCHO_GRUPO.mitad : ''}>
@@ -279,11 +302,20 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
         </div>
       )}
 
+      {/* **🏆 Por vendedor** (2026-12-16): para quien ve el equipo, mirando
+          a todos (sin un vendedor elegido ni *Mías*) y con dos o más. */}
+      {equipo && !vendedor && !soloMias && ranking.length >= 2 && (
+        <div className="mt-3">
+          <RankingVendedores filas={ranking} onVendedor={(v) => { setVendedor(v); onDeTodos(); }}
+            periodo={viene ? 'Lo que viene' : !periodo ? 'Todo' : titulo.charAt(0).toUpperCase() + titulo.slice(1)} />
+        </div>
+      )}
+
       {/* 4. Estado, el buscador y la lista. */}
       <div className="mt-3 lg:flex lg:flex-wrap lg:items-center lg:gap-2">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Estado">
         {ESTADOS.map(([k, t]) => (
-          <button key={k} type="button" onClick={() => setFiltro(k)} aria-pressed={filtro === k}
+          <button key={k} type="button" onClick={() => { setTramo(''); setFiltro(k); }} aria-pressed={filtro === k}
             className={`boton min-h-[44px] ${filtro === k ? 'border-oro bg-oro/15 font-semibold' : ''}`}>
             {t} <span className="ml-1 tabular-nums text-hueso/60">{cuantas[k]}</span>
           </button>
@@ -291,8 +323,8 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
       </div>
       {DE_LAS_TARJETAS[filtro] && (
         <p className="mt-2 flex flex-wrap items-center gap-2 text-[14px] lg:order-3 lg:mt-0 lg:basis-full">
-          Mostrando {DE_LAS_TARJETAS[filtro]} ({filtro === 'recontactar' ? recontacto.total : cuantas[filtro]}).
-          <button type="button" className="boton min-h-[40px]" onClick={() => setFiltro('enCarrera')}>Ver todo lo en carrera</button>
+          Mostrando {DE_LAS_TARJETAS[filtro]} ({filtro === 'recontactar' ? recontacto.total : filtro === 'porCobrar' ? cobranza.total.n : cuantas[filtro]}).
+          <button type="button" className="boton min-h-[40px]" onClick={() => { setTramo(''); setFiltro('enCarrera'); }}>Ver todo lo en carrera</button>
         </p>
       )}
       <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
@@ -300,6 +332,14 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
         className="mt-2 min-h-[44px] w-full rounded border border-hueso/20 bg-tinta px-3 text-[15px]
                    focus:border-oro focus:outline-none sm:max-w-md lg:order-2 lg:ml-auto lg:mt-0 lg:w-80 lg:flex-none" />
       </div>
+
+      {/* **⏳ Por cobrar según el atraso** (2026-12-16), al apretar *Por cobrar*. */}
+      {filtro === 'porCobrar' && cobranza.total.n > 0 && (
+        <div className="mt-3">
+          <CobranzaPorAtraso d={cobranza} tramo={tramo} onTramo={setTramo} porVendedor={equipo && !vendedor}
+            onVendedor={(v) => { setVendedor(v); onDeTodos(); }} />
+        </div>
+      )}
 
       <div className="mt-3">
         {filtro === 'agenda' ? verAgenda(agenda) : lista.length === 0 ? (
