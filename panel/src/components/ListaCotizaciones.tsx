@@ -206,43 +206,40 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
 
   return (
     <div>
-      {/* 1. De quién y cuándo. */}
-      <div className="flex flex-wrap items-center gap-2">
-        {equipo && (
-          <div className="flex flex-wrap gap-2" role="group" aria-label="De quién">
-            <BotonPorVendedor vendedor={vendedor} onSoltar={() => setVendedor('')} opciones={vendedoresDe(ctx.todas)}
-              onElegir={(id) => { setVendedor(id); onDeTodos(); }} />
-            <FiltroConBuscador texto="🤝 Por socio…" icono="🤝" tono="cielo" elegido={socio} nombre={socio ? nombreSocio(socio) : ''}
-              etiqueta="Buscar socio comercial" vacia="No hay socios comerciales."
-              opciones={socios.map((s) => {
-                const n = unaPorGrupo(ctx.todas.filter((p) => p.socio === s.id), ctx).length;
-                return { id: s.id, nombre: s.nombre, detalle: `${n} ${n === 1 ? 'cotización' : 'cotizaciones'}${s.activo ? '' : ' · desactivado'}` };
-              })}
-              onElegir={(id) => { setSocio(id); onDeTodos(); }} onSoltar={() => setSocio('')} />
-          </div>
-        )}
-        <span className="flex-1" />
-        {/* **El periodo es una sola pieza** (`ElegirPeriodo`, 2026-11-22, lo
-            pidió el cliente): *Mes · Semana · Todo*, el mes o la semana con sus
-            flechas y por qué fecha se cuenta, en un mismo marco y en la fila de
-            *De quién*. La frase *Mostrando…* que había acá se fue: repetía lo
-            que dicen los botones. */}
-        {/* *Lo que viene · Semana · Mes*, en el orden de los calendarios
-            (`MODOS_CALENDARIO`), y *Todo* al final (2026-11-25). */}
-        {onTablero && <BotonVistaTablero tablero={tablero} onCambiar={onTablero} />}
-        <ElegirPeriodo
-          modos={[{ clave: 'viene', rotulo: 'Lo que viene', corto: 'Viene' }, { clave: 'semana', rotulo: 'Semana' },
-            { clave: 'mes', rotulo: 'Mes' }, { clave: 'todo', rotulo: 'Todo' }]}
-          modo={viene ? 'viene' : !periodo ? 'todo' : esMes ? 'mes' : 'semana'}
-          onModo={(m) => setPeriodo(m === 'viene' ? LO_QUE_VIENE : m === 'mes' ? ctx.hoy.slice(0, 7)
-            : m === 'semana' ? semanaDe(ctx.hoy) : '')}
-          titulo={rango ? titulo : undefined}
-          onMover={(n) => setPeriodo(esMes ? moverMes(periodo, n) : sumarDias(periodo, 7 * n))}
-          fechas={rango ? [
-            { clave: 'evento', icono: '📅', largo: 'Fecha del evento', corto: 'Evento' },
-            { clave: 'cotizada', icono: '✍', largo: 'Fecha de cotización', corto: 'Cotización' }] : undefined}
-          fecha={porFecha} onFecha={(k) => setPorFecha(k as PorFecha)} />
-      </div>
+      {/* 1. Cuándo y de quién. **El periodo, primero y en su fila**
+          (2026-12-17, lo pidió el cliente: *"no puede hacer estos saltos de
+          posición… tiene que tener enfoque en elegir intuitivamente el rango
+          que estoy revisando"*): la barra fija de `ElegirPeriodo`, con *☰
+          Filas · ▦ Tablero* al final. Debajo, *De quién*. Cambiar de *Lo que
+          viene* a *Mes* ya no mueve nada de lugar. */}
+      <ElegirPeriodo
+        modos={[{ clave: 'viene', rotulo: 'Lo que viene', corto: 'Viene' }, { clave: 'semana', rotulo: 'Semana' },
+          { clave: 'mes', rotulo: 'Mes' }, { clave: 'todo', rotulo: 'Todo' }]}
+        modo={viene ? 'viene' : !periodo ? 'todo' : esMes ? 'mes' : 'semana'}
+        onModo={(m) => setPeriodo(m === 'viene' ? LO_QUE_VIENE : m === 'mes' ? ctx.hoy.slice(0, 7)
+          : m === 'semana' ? semanaDe(ctx.hoy) : '')}
+        titulo={rango ? titulo : undefined}
+        sinFlechas={viene ? 'De hoy en adelante' : 'Todas las fechas'}
+        onMover={(n) => setPeriodo(esMes ? moverMes(periodo, n) : sumarDias(periodo, 7 * n))}
+        fechas={[
+          { clave: 'evento', icono: '📅', largo: 'Fecha del evento', corto: 'Evento' },
+          { clave: 'cotizada', icono: '✍', largo: 'Fecha de cotización', corto: 'Cotización' }]}
+        fechasApagadas={!rango}
+        fecha={porFecha} onFecha={(k) => setPorFecha(k as PorFecha)}
+        alLado={onTablero ? <BotonVistaTablero tablero={tablero} onCambiar={onTablero} /> : undefined} />
+      {equipo && (
+        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="De quién">
+          <BotonPorVendedor vendedor={vendedor} onSoltar={() => setVendedor('')} opciones={vendedoresDe(ctx.todas)}
+            onElegir={(id) => { setVendedor(id); onDeTodos(); }} />
+          <FiltroConBuscador texto="🤝 Por socio…" icono="🤝" tono="cielo" elegido={socio} nombre={socio ? nombreSocio(socio) : ''}
+            etiqueta="Buscar socio comercial" vacia="No hay socios comerciales."
+            opciones={socios.map((s) => {
+              const n = unaPorGrupo(ctx.todas.filter((p) => p.socio === s.id), ctx).length;
+              return { id: s.id, nombre: s.nombre, detalle: `${n} ${n === 1 ? 'cotización' : 'cotizaciones'}${s.activo ? '' : ' · desactivado'}` };
+            })}
+            onElegir={(id) => { setSocio(id); onDeTodos(); }} onSoltar={() => setSocio('')} />
+        </div>
+      )}
 
       {/* 2. **Las tarjetas, en tres grupos** (2026-11-26, lo pidió el cliente:
           *"el orden de las tarjetas es (en carrera, cotizado), (agenda,

@@ -344,7 +344,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'Al entrar solo salta una ventana si llegó una cotización nueva del sitio.',
       'En el celular cada día del calendario parte plegado, en una línea con su estado, lo reservado y lo cotizado: '
       + 'tócalo y se abre su tarjeta con + Cotizar este día; ▴ Plegar el día lo vuelve a cerrar.',
-      '☰ Días con algo · 📅 Calendario, al lado del periodo, cambia cómo se ven los días: la vista de '
+      '☰ Días con algo · 📅 Calendario, al final de la barra del periodo, cambia cómo se ven los días: la vista de '
       + 'siempre, por semana, o el mes entero como un calendario, con lo cotizado de cada día en corto. '
       + 'Toca un día y se abre su tarjeta bajo su semana, con sus cotizaciones debajo; un día vacío que '
       + 'viene abre de una vez la cotización nueva de ese día. El panel recuerda en tu cuenta la vista '
@@ -373,7 +373,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'el atraso: más de 60 días, 31 a 60, hasta 30 (desde el evento), saldo vencido (el evento viene y ya pasó el plazo del saldo) '
       + 'y al día, cada uno filtra la lista; y cuánto debe cada vendedor. Quien ve al equipo tiene además 🏆 Por vendedor: lo '
       + 'cotizado, lo ganado, la tasa y lo por cobrar de cada uno, en el periodo elegido.',
-      '☰ Filas · ▦ Tablero, al lado del periodo de la Lista, la muestra en cinco columnas: Candidatos, Borradores, Mandadas, '
+      '☰ Filas · ▦ Tablero, al final de la barra del periodo de la Lista, la muestra en cinco columnas: Candidatos, Borradores, Mandadas, '
       + 'Negociando y Ganadas, cada una con cuántas trae y su suma con IVA. Cada tarjeta dice ⏱ cuántos días lleva en su estado '
       + '—en ámbar desde 7 y en rojo desde 14— y se abre tocándola. Para moverla, arrástrala a otra columna o aprieta Mover ▸: '
       + 'de Mandada a Negociando (y de vuelta) cambia al tiro, con ↺ Deshacer; mandarla o ganarla abre la cotización en el Envío, '
@@ -397,7 +397,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'cotizaciones de los días del periodo; en Sin fecha, las sin día; en la '
       + 'Lista, las del periodo elegido. La '
       + 'gerencia, pagos y el administrador eligen además un vendedor con 👤 Por '
-      + 'vendedor…, debajo, al lado del periodo: el calendario, Sin fecha y la Lista '
+      + 'vendedor…, debajo de la barra del periodo: el calendario, Sin fecha y la Lista '
       + 'quedan con lo suyo hasta soltarlo con el ✕. La '
       + 'gerencia, pagos y el administrador ven además ✉ N sin confirmar el envío: '
       + 'las listas de otros vendedores que todavía no confirman que las mandaron. En '

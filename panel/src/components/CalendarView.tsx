@@ -789,9 +789,6 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
             (2026-11-24): con el marco del periodo, en la fila de los filtros
             ya no cabía y bajaba solo a otra fila. */}
         <span className="hidden flex-1 lg:block" />
-        {/* **☰ Días con algo · 📅 Calendario** (2026-12-08): a la derecha, con
-            los que cambian de vista. En el celular va en el marco *Ver*. */}
-        <div className="hidden lg:block"><BotonVistaCalendario pantalla="reservas" calendario={vistaCal} onCambiar={cambiarVista} /></div>
         <div className="hidden lg:block"><BarraAlDia {...alDia} className="" /></div>
       </div>
         {/* **De dónde viene** (2026-11-24): los mismos botones de la página
@@ -804,9 +801,13 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
               semana o un mes, pasados o por venir, con ◀ ▶. En el celular, con
               los filtros en el marco *Ver* (`MarcoVer`). */}
           <MarcoVer className="w-full">
-            <div className="lg:hidden"><BotonVistaCalendario pantalla="reservas" calendario={vistaCal} onCambiar={cambiarVista} /></div>
-            <ElegirPeriodo modos={modosVistos} modo={periodo.modo} onModo={elegirModo}
-              titulo={tituloPeriodo} onMover={moverPeriodo} />
+            {/* **El periodo, en su fila y fijo** (2026-12-17, lo pidió el cliente:
+                *"no puede hacer estos saltos de posición… revisar en las otras
+                páginas"*): la barra de `ElegirPeriodo`, con *☰ Días con algo ·
+                📅 Calendario* al final, como en Cotizaciones. */}
+            <ElegirPeriodo modos={modosVistos} modo={periodo.modo} onModo={elegirModo} sinFlechas="De hoy en adelante"
+              titulo={tituloPeriodo} onMover={moverPeriodo}
+              alLado={<BotonVistaCalendario pantalla="reservas" calendario={vistaCal} onCambiar={cambiarVista} />} />
             <FiltroOrigen cuentas={porOrigen} elegido={deDonde} onElegir={setDeDonde} />
             {/* **De quién es lo cotizado** (2026-12-07): los mismos botones de
                 Cotizaciones. Con su nombre, *Cotizado*, para no leerse como
