@@ -20,6 +20,8 @@
  * El vendedor ve sus números: sin *Por vendedor*, y las tarjetas de lo suyo.
  */
 import TableroCotizaciones, { BotonVistaTablero } from './TableroCotizaciones';
+import BotonExcel from './BotonExcel';
+import { tablaCotizaciones } from '@/lib/exportar';
 import { Gestiona } from './CotizadoDelDia';
 import { gruposPorConfirmar } from '@/lib/envio';
 import { LISTA_FILAS } from './filaCotizacion';
@@ -170,6 +172,18 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
   const nombreSocio = (id: string) => socios.find((s) => s.id === id)?.nombre ?? id;
   const esMes = periodo.length === 7;
   const titulo = !rango ? '' : esMes ? mesEnPalabras(periodo) : rangoEnPalabras([rango.desde, rango.hasta]);
+  /**
+   * **⬇ Excel** (2026-12-17, lo pidió Juan Manuel): lo que se ve, con sus
+   * filtros. Se dice en palabras cuáles van puestos (van a la bitácora).
+   */
+  const filtrosPuestos = [`estado: ${filtro}`, `periodo: ${viene ? 'lo que viene' : periodo || 'todo'}`,
+    vendedor && `vendedor: ${vendedor}`, socio && `socio: ${nombreSocio(socio)}`, busqueda && `búsqueda: ${busqueda}`,
+    tramo && `atraso: ${tramo}`].filter(Boolean).join(' · ');
+  const botonExcel = (filas: Presupuesto[]) => (
+    <BotonExcel rol={rol} pantalla="Cotizaciones" cuando={viene ? 'lo que viene' : periodo || 'todo'} filtros={filtrosPuestos}
+      className="max-lg:mt-2 max-lg:w-full lg:order-2"
+      tabla={() => tablaCotizaciones(filas, ctx, nombreSocio)} />
+  );
   const alternar = (f: FiltroLista) => { setTramo(''); setFiltro(filtro === f ? filtroInicial : f); };
   /** De quién es lo ganado mes a mes: lo que eligió en *De quién*, dicho en el título. */
   const deQuienGanado = [vendedor, socio && nombreSocio(socio)].filter(Boolean).join(' · ')
@@ -333,6 +347,7 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
             placeholder="Buscar por cliente, N°, tipo de evento o vendedor" aria-label="Buscar cotización"
             className="min-h-[44px] w-full rounded border border-hueso/20 bg-tinta px-3 text-[15px] focus:border-oro focus:outline-none sm:max-w-md" />
           <AyudaCorta tema="tablero" />
+          {botonExcel(base.filter((p) => calzaBusqueda(p, busqueda)))}
           </div>
           <TableroCotizaciones lista={base.filter((p) => calzaBusqueda(p, busqueda))} ctx={ctx}
             puedeMover={puedeMover ?? (() => false)} onAbrir={onAbrir ?? (() => {})} onSeCayo={onSeCayo ?? (() => {})}
@@ -357,8 +372,9 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
       )}
       <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
         placeholder="Buscar por cliente, N°, tipo de evento o vendedor" aria-label="Buscar cotización"
-        className="mt-2 min-h-[44px] w-full rounded border border-hueso/20 bg-tinta px-3 text-[15px]
-                   focus:border-oro focus:outline-none sm:max-w-md lg:order-2 lg:ml-auto lg:mt-0 lg:w-80 lg:flex-none" />
+        className={`mt-2 min-h-[44px] w-full rounded border border-hueso/20 bg-tinta px-3 text-[15px]
+                   focus:border-oro focus:outline-none sm:max-w-md lg:order-2 lg:ml-auto lg:mt-0 ${filtro === 'agenda' ? 'lg:w-80' : 'lg:w-56'} lg:flex-none`} />
+      {filtro !== 'agenda' && botonExcel(lista)}
       </div>
 
       {/* **⏳ Por cobrar según el atraso** (2026-12-16), al apretar *Por cobrar*. */}

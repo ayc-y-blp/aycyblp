@@ -10141,5 +10141,66 @@ console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)
   ok(sinMarca.every((v) => typeof v === 'string'), 'un comentario de antes, sin la marca, no deja celdas indefinidas');
 }
 
+/* ---------- Descargar a Excel (2026-12-17) ---------- */
+{
+  const W = await import('./xlsxEscribir.ts');
+  const XL = await import('./xlsx.ts');
+  const E = await import('./exportar.ts');
+  ok(W.crc32(new TextEncoder().encode('123456789')) === 0xcbf43926, 'el CRC32 del zip es el estándar');
+  ok(W.letraDeColumna(0) === 'A' && W.letraDeColumna(25) === 'Z' && W.letraDeColumna(26) === 'AA' && W.letraDeColumna(701) === 'ZZ',
+     'las columnas se nombran como Excel');
+  ok(!/[\[\]:*?\/\\]/.test(W.nombreDeHoja('Cotizaciones: [2026]/12?')) && W.nombreDeHoja('Cotizaciones: [2026]/12?').startsWith('Cotizaciones') && W.nombreDeHoja('x'.repeat(40)).length === 31,
+     'el nombre de la hoja no lleva lo prohibido ni pasa de 31');
+  const enc = ['Nombre', 'Teléfono', 'Monto', 'Nota'];
+  const filas = [
+    ['Pérez; "Juan"', '+56912345678', 44000, 'línea 1\nlínea 2 <b> & más'],
+    ['=SUMA(A1)', '-5', 0, '@usuario'],
+    ['Ñandú', '', '', null]
+  ];
+  const libro = W.aXlsx('Prueba', enc, filas);
+  const hojas = await XL.leerXlsx(libro);
+  const h = hojas['Prueba'];
+  ok(Object.keys(hojas).join() === 'Prueba', 'el libro trae su hoja con el nombre pedido');
+  ok(h[0].join('|') === enc.join('|'), 'el encabezado vuelve igual');
+  ok(h[1].join('|') === 'Pérez; "Juan"|+56912345678|44000|línea 1\nlínea 2 <b> & más',
+     'tildes, comillas, saltos de línea, <, & y un teléfono con + se leen de vuelta tal cual');
+  ok(h[2][0] === '=SUMA(A1)' && h[2][1] === '-5' && h[2][3] === '@usuario',
+     'lo que empieza con = - @ queda como texto, no como fórmula');
+  ok(h[3].join('|').replace(/\|+$/, '') === 'Ñandú', 'lo vacío y nulo quedan en blanco');
+  const xmlHoja = new TextDecoder().decode(libro);
+  ok(/<c r="C2" t="n"|<c r="C2"><v>44000<\/v>/.test(xmlHoja) || xmlHoja.includes('<v>44000</v>'), 'la plata va como número, no como texto');
+  ok(libro[0] === 0x50 && libro[1] === 0x4b, 'es un zip (PK)');
+  let tapado = '';
+  try { await XL.leerXlsx(new Uint8Array(libro.slice(0, 40))); } catch (e) { tapado = (e as Error).message; }
+  ok(tapado === XL.NO_ES_XLSX, 'un archivo cortado no se lee como Excel');
+  const grande = W.aXlsx('Grande', ['n'], Array.from({ length: 3000 }, (_, i) => [i]));
+  ok((await XL.leerXlsx(grande))['Grande'].length === 3001, 'una base de miles de filas va entera');
+
+  ok(E.nombreDeArchivo('Cotizaciones', '2026-12') === 'cotizaciones-2026-12.xlsx'
+     && E.nombreDeArchivo('Página del día', '2026-12-05') === 'pagina-del-dia-2026-12-05.xlsx'
+     && E.nombreDeArchivo('Clientes', '') === 'clientes.xlsx', 'el archivo dice qué es y de cuándo');
+
+  const cot = { id: 'PRE-1700000123456', fecha: '2026-12-20', cliente: 'Ana Soto', empresaCliente: 'Soto SpA', email: 'a@x.cl', telefono: '+56 9 1',
+    estado: 'Enviada', validoHasta: '2026-12-30', periodo: '', tipoEvento: 'Matrimonio', invitados: 40, creadoPor: 'Cris', creado: '2026-12-01 10:00', origen: '', socio: '' } as unknown as import('./presupuestos.ts').Presupuesto;
+  const ctx = { hoy: '2026-12-17', lineas: [{ presupuesto: 'PRE-1700000123456', concepto: 'Menú', cantidad: 40, precio: 50000, personas: 40 }] as never[], cobros: [] };
+  const tc = E.tablaCotizaciones([cot], ctx, (id) => id);
+  ok(tc.filas.length === 1 && tc.filas[0].length === tc.encabezado.length, 'cada fila de cotizaciones calza con su encabezado');
+  ok(tc.filas[0][0] === '123456' && tc.filas[0][4] === 'Ana Soto' && tc.filas[0][5] === 'Soto SpA' && typeof tc.filas[0][10] === 'number',
+     'cotizaciones: folio, cliente, empresa y el total como número');
+  const taparReserva = { fecha: '2026-12-20', id: 'MANUAL-1', nombre: 'Luis', email: '', telefono: '+56 9 ••• 4321', menu: 'Tradiciones', personas: 4, monto: 176000,
+    tipoPago: '', estadoPago: 'paid', notaPago: '', asistencia: '', anotadaPor: 'Fer' } as unknown as import('./tipos.ts').Reserva;
+  const tr = E.tablaReservas([taparReserva]);
+  ok(tr.filas[0].length === tr.encabezado.length && tr.filas[0][4] === '+56 9 ••• 4321',
+     'un teléfono tapado por el servidor baja tapado');
+  const tcl = E.tablaClientes([{ id: 'C-0001', nombre: 'Ana', empresa: '', rut: '', domicilio: '', giro: '', telefono: '1', correo: '', notas: '', creadoPor: 'x', creado: '2026-12-01 9:00', fila: 2 }], () => 3);
+  ok(tcl.filas[0].length === tcl.encabezado.length && tcl.filas[0][8] === 3, 'clientes: cada fila calza y cuenta sus cotizaciones');
+
+  const A = await import('./auth.ts');
+  ok(A.puede(A.ROL.gerencia, 'exportar') && A.puede(A.ROL.pagos, 'exportar') && A.puede(A.ROL.admin, 'exportar'),
+     'gerencia, pagos y administrador descargan');
+  ok(!A.puede(A.ROL.encargado, 'exportar') && !A.puede(A.ROL.operaciones, 'exportar') && !A.puede(A.ROL.vendedor, 'exportar')
+     && !A.puede(A.ROL.anfitrion, 'exportar'), 'el encargado, operaciones, el vendedor y la anfitriona no');
+}
+
 console.log(fallos ?`\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

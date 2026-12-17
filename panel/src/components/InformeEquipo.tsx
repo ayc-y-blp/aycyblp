@@ -51,6 +51,20 @@ import { enPesos } from '@/lib/ocupacion';
 import { normalizar } from '@/lib/columnas';
 import { mesEnPalabras, rangoEnPalabras, enPalabras, enCorto, diasEnCorto, sumarDias, sumarMeses, semanaDe, hoy } from '@/lib/fechas';
 import { aCSV } from '@/lib/csv';
+import { aXlsx } from '@/lib/xlsxEscribir';
+import { nombreDeArchivo } from '@/lib/exportar';
+
+/** Baja el Excel del Informe: el servidor comprueba el permiso y lo deja en la bitácora (2026-12-17). */
+async function bajarExcelInforme(t: { enc: string[]; filas: unknown[][] }, nombre: string) {
+  const archivo = nombreDeArchivo('Informe ' + nombre, '');
+  const r = await fetch('/api/exportar', { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ pantalla: 'Informe del equipo', filtros: nombre, filas: t.filas.length, archivo }) });
+  if (!r.ok) return;
+  const celdas = t.filas.map((f) => f.map((v) => (typeof v === 'number' || typeof v === 'string' ? v : v == null ? '' : String(v))));
+  const url = URL.createObjectURL(new Blob([aXlsx('Informe', t.enc, celdas).slice()], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  const a = document.createElement('a'); a.href = url; a.download = archivo; a.click(); URL.revokeObjectURL(url);
+}
 import { totalAjustes, motivosDe, diasQueNoSuman, diasParaAjustar, pagoDelTurno, VINO, diasDeTrabajador, type TipoAjuste, type DiaDelInforme } from '@/lib/equipo';
 import DiaPorDia from './DiaPorDia';
 import FichaTrabajador from './FichaTrabajador';
@@ -1231,6 +1245,7 @@ function ConfirmarTodos({ cual, periodo, entran, fuera, total, onGuardar, onCanc
 }
 
 export default function InformeEquipo() {
+  const puedeExcel = usarPuede('exportar');
   const [turnos, setTurnos] = useState<Turno[] | null>(null);
   /** Los contratados con sueldo en su ficha (2026-11-28). */
   const [contratos, setContratos] = useState<{ nombre: string; modalidad: string; sueldoContrato: number; activo: boolean }[]>([]);
@@ -1983,7 +1998,10 @@ export default function InformeEquipo() {
    * Las dos llevan los datos de la transferencia al final, igual que la
    * completa, y el pago **solo en la primera fila de cada persona**.
    */
-  function exportar(cual: 'completa' | 'sueldos' | 'propinas' = 'completa') {
+  function exportar(cual: 'completa' | 'sueldos' | 'propinas' = 'completa', formato: 'csv' | 'xlsx' = 'csv') {
+    // **⬇ Excel** (2026-12-17): la misma tabla del CSV, como .xlsx de verdad.
+    let tabla: { enc: string[]; filas: unknown[][] } | null = null;
+    const armar = (enc: string[], fs: unknown[][]) => { tabla = { enc, filas: fs }; return aCSV(enc, fs); };
     // **Un ajuste fuera de turno** (2026-11-21) va en su fila, con su monto
     // —también negativo— y diciendo qué es: no es un día que vino.
     const puestoEnPlanilla = (t: Turno) => (t.suelto ? 'Ajuste fuera de turno' : t.puesto);
@@ -2064,7 +2082,7 @@ export default function InformeEquipo() {
         primera ? boletaEnPlanilla(pideBoleta('vendedor', false), boletaRecibida(nombre)) : ''
       ], false);
       filas = deEquipo.length + deExtras.length + deVendedores.length;
-      csv = aCSV(['Tipo', 'Nombre', 'Fecha', 'Puesto o actividad', 'Modalidad', 'Vino',
+      csv = armar(['Tipo', 'Nombre', 'Fecha', 'Puesto o actividad', 'Modalidad', 'Vino',
         'Jornada o monto', 'Horas extra', 'Valor hora', 'Ajuste', 'Motivo', 'Total',
         'Sueldo del periodo', 'Pagado', 'Falta', 'Boleta', ...banco], [...deEquipo, ...deExtras, ...deVendedores]);
     } else if (cual === 'propinas') {
@@ -2079,10 +2097,10 @@ export default function InformeEquipo() {
         ];
       });
       filas = deEquipo.length;
-      csv = aCSV(['Nombre', 'Fecha', 'Puesto', 'Vino', 'Propina del día',
+      csv = armar(['Nombre', 'Fecha', 'Puesto', 'Vino', 'Propina del día',
         'Propina del periodo', 'Pagado', 'Falta', ...banco], deEquipo);
     } else {
-      csv = aCSV(
+      csv = armar(
         ['Tipo', 'Nombre', 'Fecha', 'Puesto o actividad', 'Modalidad', 'Vino',
          'Jornada o monto', 'Horas extra', 'Valor hora', 'Ajuste', 'Motivo',
          'Total', 'Propina',
@@ -2144,6 +2162,11 @@ export default function InformeEquipo() {
     }
     if (!filas) {
       avisar(cual === 'propinas' ? 'No hay propinas anotadas en este periodo.' : 'No hay nada que descargar en este periodo.', 'atencion');
+      return;
+    }
+    if (formato === 'xlsx' && tabla) {
+      void bajarExcelInforme(tabla, `${cual === 'completa' ? 'pago' : cual}-${
+        tipo === 'mes' ? periodo : tipo === 'semana' ? `semana-${periodo}` : tipo === 'dia' ? `dia-${diaElegido}` : `${desde}-a-${hasta}`}`);
       return;
     }
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -2214,6 +2237,14 @@ export default function InformeEquipo() {
                 <span aria-hidden className={`mr-1 inline-block h-2.5 w-2.5 rounded-full ${t.punto}`} /><span className="hidden sm:inline">{texto}</span><span className="sm:hidden">{texto === 'Solo sueldos' ? 'Sueldos' : 'Propinas'}</span>
               </button>
             ))}
+          {puedeExcel && (
+            <button type="button" onClick={() => exportar('completa', 'xlsx')}
+              disabled={lineas.length === 0 && lineasExtras.length === 0 && lineasVendedores.length === 0}
+              title="La planilla completa del periodo, como Excel (.xlsx)"
+              className="boton min-h-[40px] border-2 font-semibold disabled:opacity-40 sm:min-h-[44px]">
+              ⬇ Excel
+            </button>
+          )}
           <button type="button" onClick={() => exportar('completa')}
             disabled={lineas.length === 0 && lineasExtras.length === 0 && lineasVendedores.length === 0}
             className="boton min-h-[40px] border-2 font-semibold disabled:opacity-40 sm:min-h-[44px]">

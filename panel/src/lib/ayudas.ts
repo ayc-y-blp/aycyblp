@@ -1672,6 +1672,15 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Los montos van con IVA. Toca un vendedor para ver solo lo suyo.'
     ]
   },
+  // **⬇ Excel** (2026-12-17, `BotonExcel`).
+  excel: {
+    titulo: '⬇ Excel',
+    texto: [
+      'Descarga a un archivo de Excel (.xlsx) lo que estás viendo ahora: las mismas filas, con el buscador, los filtros y el periodo que tengas puestos.',
+      'La plata va como número, para que Excel la sume, y las fechas como año-mes-día, para que ordenen. El teléfono y el correo salen como los ves: si tu cuenta los ve tapados, bajan tapados.',
+      'Lo ven la gerencia, pagos y el administrador. Cada descarga queda en la bitácora, con la pantalla, los filtros y cuántas filas, sin los datos.'
+    ]
+  },
   // **El tablero por estado** (2026-12-16, `TableroCotizaciones`).
   tablero: {
     titulo: 'El tablero',

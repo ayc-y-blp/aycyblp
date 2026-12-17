@@ -393,6 +393,47 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## ⬇ Excel: descargar a Excel lo que muestra cada pantalla (2026-12-17)
+
+Lo pidió Juan Manuel (gerencia general), en un comentario de Reservas: *"es muy
+buena que en las áreas que tengan información como la lista de ventas, exista un
+botón para ver en formato Excel y descargar bases de datos"*. El cliente eligió,
+con alternativas: **un .xlsx de verdad, sin librería**; **en todas las pantallas
+propuestas** (Lista de Cotizaciones, Clientes, calendario de Reservas y página
+del día, Informe y Estadísticas); y **que descarguen la gerencia, pagos y el
+administrador**.
+
+- **`lib/xlsxEscribir.ts`** (`aXlsx()`, pura y con pruebas): la pareja de
+  `xlsx.ts`, que solo lee. Un zip *stored* con su CRC32 y el XML mínimo, una
+  hoja con el encabezado en negrita, fijo y con filtros. **Plata y cantidades
+  como número**, fechas `AAAA-MM-DD`. **Todo texto va como `inlineStr`**, así
+  que un valor que empieza con `=`, `+`, `-` o `@` (un teléfono `+56…`) es texto
+  y Excel no lo ejecuta. Se prueba leyéndolo de vuelta con `leerXlsx()` y
+  abriéndolo con `openpyxl`.
+- **`lib/exportar.ts`**: una función pura por pantalla (`tablaCotizaciones()`,
+  `tablaClientes()`, `tablaReservas()`, `tablaEstadisticas()`) que arma el
+  encabezado y las filas **con lo que la pantalla ya tiene**, con su recorte por
+  rol (un teléfono tapado baja tapado). *Lo que ves es lo que bajas*: con el
+  buscador, los filtros y el periodo puestos. **No hay ruta que lea la planilla
+  para descargar.**
+- **`BotonExcel`**, una pieza para todas: ***⬇ Excel*** secundario, con su `?`
+  (`excel`), que arma el archivo al apretar, avisa al servidor y baja. **Sin el
+  permiso no se dibuja.** Va: en Cotizaciones → *Lista* (junto al buscador, y
+  también en el tablero), en Clientes (junto a *+ Nuevo cliente*), en el
+  calendario de Reservas (con *Estadísticas*, las reservas de los días que se
+  ven), en la página del día (reemplaza a *Exportar CSV*) y en Estadísticas. **En
+  el Informe** es un botón más junto a las planillas CSV (*⬇ Excel*, la
+  completa); las planillas CSV para transferir no cambian.
+- **Permiso nuevo `exportar`**: gerencia, pagos y administrador. Las bases traen
+  contactos y plata. **El encargado de turno y operaciones ya no descargan el
+  CSV del día** (lo tenían sin permiso aparte): el Excel es solo de esos tres.
+- **`POST /api/exportar`**: comprueba el permiso (403 si no) y deja *Descargó a
+  Excel* en la bitácora —pantalla, filtros y cuántas filas, **sin los datos**—.
+  El archivo no se baja si la ruta responde 403.
+- **Lecturas de Google**: ninguna (la bitácora solo agrega una fila). **Ayuda**:
+  `excel`, y *Descargar a Excel* en lo que puede cada rol (`poderes.ts`,
+  `roles.ts`).
+
 ## 🤖 Copiar prompt: una tarea o un comentario, a Claude Code (2026-12-16)
 
 Lo pidió el cliente después de pasar a tarea los comentarios del equipo: *"yo

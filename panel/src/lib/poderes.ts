@@ -61,7 +61,8 @@ export const PODER: Record<Accion, { icono: string; corto: string }> = {
   bitacora: { icono: '📜', corto: 'Ver la bitácora' },
   usuarios: { icono: '🔑', corto: 'Cuentas y roles' },
   mantencion: { icono: '🛠️', corto: 'Mantención técnica' },
-  tareas: { icono: '📋', corto: 'Tareas' }
+  tareas: { icono: '📋', corto: 'Tareas' },
+  exportar: { icono: '⬇', corto: 'Descargar a Excel' }
 };
 
 /** Los cinco mundos, en el orden en que se leen. */
@@ -75,7 +76,7 @@ export const MUNDOS: { id: string; icono: string; nombre: string; poderes: Accio
   { id: 'plata', icono: '💰', nombre: 'La plata',
     poderes: ['informe', 'pagar', 'boleta', 'caja', 'recibirCaja'] },
   { id: 'sistema', icono: '⚙️', nombre: 'El sistema',
-    poderes: ['tareas', 'configurar', 'bitacora', 'usuarios', 'mantencion'] }
+    poderes: ['tareas', 'exportar', 'configurar', 'bitacora', 'usuarios', 'mantencion'] }
 ];
 
 export interface PoderDeRol { accion: Accion; icono: string; corto: string; frase: string; tiene: boolean }

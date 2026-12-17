@@ -17,6 +17,8 @@ import { Gestiona } from './CotizadoDelDia';
 import AvisoFijo from './AvisoFijo';
 import { CUERPO_ABIERTO, FichaTitulo, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
 import { useEffect, useMemo, useState } from 'react';
+import BotonExcel from './BotonExcel';
+import { tablaClientes } from '@/lib/exportar';
 import Ayuda from './Ayuda';
 import { usarSoloMira } from './SesionCliente';
 import { Aviso } from './CalendarView';
@@ -336,6 +338,11 @@ export default function ClientesEditor() {
         )}
         </div>
         </MarcoVer>
+        {/* **⬇ Excel** (2026-12-17): la lista como se ve, con su buscador y sus filtros. */}
+        <BotonExcel pantalla="Clientes" cuando=""
+          filtros={[porContactar && 'por contactar', soloMios && 'míos', vendedor && `vendedor: ${vendedor}`, busqueda && `búsqueda: ${busqueda}`].filter(Boolean).join(' · ')}
+          className="order-3 max-lg:w-full lg:order-none"
+          tabla={() => tablaClientes(visibles, (id) => cotizaciones[id] ?? 0)} />
         {!nuevo && !soloMira && (
           <button onClick={() => { setNuevo({ ...CLIENTE_VACIO, nombre: busqueda }); setParecidas([]);
                                    setAviso(''); }}

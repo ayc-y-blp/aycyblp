@@ -593,7 +593,18 @@ export const PERMISOS = {
    * día: *"la anfitriona no"*). Quién ve todas no es un permiso: es
    * `VEN_TODAS` (la gerencia y el administrador), como las notas.
    */
-  tareas: [ROL.admin, ROL.encargado, ROL.operaciones, ROL.pagos, ROL.gerencia, ROL.vendedor]
+  tareas: [ROL.admin, ROL.encargado, ROL.operaciones, ROL.pagos, ROL.gerencia, ROL.vendedor],
+  /**
+   * **Descargar una base a Excel** (2026-12-17, lo pidió Juan Manuel, gerencia:
+   * *"en las áreas que tengan información como la lista de ventas, exista un
+   * botón para ver en formato Excel y descargar bases de datos"*; el cliente
+   * eligió gerencia, pagos y administrador). Las bases traen contactos y
+   * plata: el servidor comprueba el permiso y cada descarga queda en la
+   * bitácora. Lo que se baja es lo que la pantalla ya muestra, con su recorte
+   * por rol. Va con pagos por la regla de que pagos puede todo menos cuentas y
+   * mantención; el encargado y operaciones no lo tienen.
+   */
+  exportar: [ROL.admin, ROL.pagos, ROL.gerencia]
 } as const;
 
 export type Accion = keyof typeof PERMISOS;

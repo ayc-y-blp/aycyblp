@@ -40,6 +40,8 @@ import { POR_DEFECTO_MENUS, paraReservar, type Menu } from '@/lib/menus';
 import { resumenEquipo, esPreparacion, type Puesto, type Trabajador, type Turno } from '@/lib/equipo';
 import { lineaDeSemana, type Tono } from '@/lib/semana';
 import { puede, puedeVer, esSuya, type Rol } from '@/lib/auth';
+import BotonExcel from './BotonExcel';
+import { tablaReservas } from '@/lib/exportar';
 import { enPalabras, mesDe, mesEnPalabras, semanaDe, rangoEnPalabras, hoy, esFecha } from '@/lib/fechas';
 import { alVolverA } from './Movimientos';
 import ElegirPeriodo from './ElegirPeriodo';
@@ -438,6 +440,15 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
   const elegirModo = (clave: string) => verPeriodo(cambiarModo(periodo, clave, hoy()));
   const moverPeriodo = (n: -1 | 1) => verPeriodo(mover(periodo, n));
   const tituloPeriodo = tituloDelPeriodo(periodo);
+  /** Las reservas de los días que están a la vista (el mismo periodo que se mira). */
+  const botonExcel = (
+    <BotonExcel pantalla="Reservas" cuando={periodo.modo === 'viene' ? 'lo que viene' : periodo.en} filtros={`periodo: ${periodo.modo}`}
+      tabla={() => {
+        const vistos = new Set((dias ?? []).map((d) => d.fecha));
+        return tablaReservas(reservas.filter((r) => vistos.has(r.fecha))
+          .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.nombre.localeCompare(b.nombre, 'es')));
+      }} />
+  );
   /** En *Calendario*, el periodo es Semana o Mes (lo eligió el cliente). */
   const modosVistos = vistaCal ? MODOS_CALENDARIO.filter((m) => m.clave !== 'viene') : MODOS_CALENDARIO;
   const cambiarVista = (v: boolean) => {
@@ -772,6 +783,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
         {puedeVer(rol as Rol, 'estadisticas', gerencia) && (
           <a href="/estadisticas" className="tecla boton hidden items-center lg:inline-flex">📊 Estadísticas</a>
         )}
+        {/* **⬇ Excel** (2026-12-17): las reservas de los días que se ven, en el mismo lugar que en las demás pantallas. */}
+        <span className="hidden lg:contents">{botonExcel}</span>
         {/* **En el computador, *Al día* a la derecha de los botones**
             (2026-11-24): con el marco del periodo, en la fila de los filtros
             ya no cabía y bajaba solo a otra fila. */}
@@ -842,6 +855,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
             {puedeVer(rol as Rol, 'estadisticas', gerencia) && (
               <a href="/estadisticas" className="tecla boton inline-flex items-center">📊 Estadísticas</a>
             )}
+            <span className="contents">{botonExcel}</span>
           </div>
         )}
       </div>

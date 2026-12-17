@@ -23,6 +23,8 @@ import Ayuda from './Ayuda';
 import AyudaCorta from './AyudaCorta';
 import TarjetaNumero from './TarjetaNumero';
 import { BOTON_VISTA } from './filaCotizacion';
+import BotonExcel from './BotonExcel';
+import { tablaEstadisticas } from '@/lib/exportar';
 import ElegirPeriodo, { DesdeHasta } from './ElegirPeriodo';
 import EstadisticasEquipo from './EstadisticasEquipo';
 import type { DiaEstadistica } from '@/lib/estadisticasEquipo';
@@ -310,6 +312,11 @@ export default function Estadisticas() {
               </button>
             ))}
           </div>
+        )}
+        {/* **⬇ Excel** (2026-12-17): los indicadores del periodo que se mira. */}
+        {vista !== 'equipo' && r && rango && (
+          <BotonExcel pantalla="Estadísticas de reservas" cuando={tituloDe(modo, rango)}
+            filtros={`tipo: ${tipo} · por: ${base}`} tabla={() => tablaEstadisticas(r, tituloDe(modo, rango))} />
         )}
         <span className="hidden flex-1 lg:block" />
         {/* Con `juntos`, desde 1280px una fila propia: el marco a la izquierda y

@@ -41,6 +41,7 @@ export const PALABRAS: Record<Accion, string> = {
   puestos: 'Editar los puestos del equipo',
   corregir: 'Corregir un día ya cerrado',
   rectificar: 'Rectificar una reserva desde el lunes de su semana (personas, menús, descuento)',
+  exportar: 'Descargar a Excel las bases que muestra cada pantalla (cotizaciones, clientes, reservas, informe)',
   descontar: 'Poner un descuento al anotar o editar una reserva (los estándar al tiro; otro %, por aprobar)',
   aprobar: 'Aprobar descuentos sobre el estándar',
   cupo: 'Subir el cupo de un día y aprobar los pedidos de más cupo',

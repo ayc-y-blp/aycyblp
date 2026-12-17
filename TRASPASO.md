@@ -1600,6 +1600,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   - **PR #503, mergeado el 17-12-2026** con el *"mergea ya"* del cliente;
     `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "🤖 Copiar
     prompt".
+- **⬇ Excel: descargar a Excel lo que muestra cada pantalla** (17-12-2026, lo
+  pidió Juan Manuel, gerencia; el cliente eligió .xlsx de verdad, todas las
+  pantallas y gerencia, pagos y administrador): *Lista de Cotizaciones*,
+  Clientes, calendario de Reservas y página del día (reemplaza al CSV),
+  Informe y Estadísticas. Pieza `BotonExcel`, escritor `lib/xlsxEscribir.ts`,
+  tablas en `lib/exportar.ts`, permiso nuevo `exportar` y `POST /api/exportar`
+  que deja *Descargó a Excel* en la bitácora (sin datos). Ninguna lectura de
+  Google, ninguna columna. En preview hasta el *"mergea"*. Ver
+  `panel/CLAUDE.md`, "⬇ Excel".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
