@@ -470,6 +470,23 @@ export async function revisarDesborde(page, { peorCaso = false } = {}) {
 }
 
 /**
+ * **El título de una tarjeta de números, en un renglón** (2026-12-17, lo marcó
+ * el cliente con una foto de *📊 Los números*: *"salto línea en monto, pasó
+ * revisión"*). *VENDIDO EN / DICIEMBRE* se doblaba y ninguna prueba lo veía.
+ * Mira cada título de `TarjetaNumero` (`data-titulo-numero`) y avisa si ocupa
+ * más de un renglón. Solo en el computador: en el celular van de a dos por
+ * fila y se doblan a propósito.
+ */
+export async function revisarTituloNumero(page) {
+  return page.evaluate(() => [...document.querySelectorAll('main [data-titulo-numero]')].filter((e) => {
+    const r = e.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    const lh = parseFloat(getComputedStyle(e).lineHeight) || 18;
+    return r.height > lh * 1.5;
+  }).map((e) => `«${e.textContent.trim()}» se dobla en ${Math.round(e.getBoundingClientRect().width)}px`));
+}
+
+/**
  * **Cada sección, su color** (2026-12-02, regla del cliente: *"distinga las
  * distintas secciones más por colores y contrastes… se agrega una nueva
  * sección y te tengo que explicarlo de nuevo"*). Mira los grupos de la

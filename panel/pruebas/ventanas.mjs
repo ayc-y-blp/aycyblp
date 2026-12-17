@@ -36,7 +36,7 @@
  */
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { revisarAlineacion, revisarTarjetasParejas, revisarLineaDeLaFecha, revisarEspacio, revisarFilaFija, revisarColumnas, revisarDesborde, revisarColores } from './alineacion.mjs';
+import { revisarAlineacion, revisarTarjetasParejas, revisarLineaDeLaFecha, revisarEspacio, revisarFilaFija, revisarColumnas, revisarDesborde, revisarColores, revisarTituloNumero } from './alineacion.mjs';
 import { revisarPlayStation } from './playstation.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -944,6 +944,25 @@ if (!SOLO_MEDIR && !process.argv.slice(2).length && ANCHO >= 1024) {
     }
     console.log(`  ${malas.length ? 'FALLA ' : 'ok     '} marco a ${ancho}px${malas.length ? '\n           · ' + malas.join('\n           · ') : ': nada se sale, con los números más largos'}`);
     if (malas.length) fallas.push(`marco a ${ancho}px`);
+  }
+  await p.setViewportSize({ width: ANCHO, height: ALTO });
+}
+// **El título de una tarjeta de números, en un renglón** (2026-12-17, lo
+// marcó el cliente: *VENDIDO EN / DICIEMBRE* se doblaba en *📊 Los números*).
+// En el notebook del cliente (1262) y en uno grande (1440), en las pantallas
+// que tienen `TarjetaNumero`.
+if (!SOLO_MEDIR && !process.argv.slice(2).length && ANCHO >= 1024) {
+  const CON_TARJETAS = ['tareas', 'cotizaciones-lista', 'cotizaciones-lista-por-cobrar', 'cotizaciones-lista-todo', 'estadisticas', 'vendedores'];
+  for (const ancho of [1262, 1440]) {
+    await p.setViewportSize({ width: ancho, height: 800 });
+    const malas = [];
+    for (const [nombre, ruta, preparar] of PANTALLAS.filter(([n]) => CON_TARJETAS.includes(n))) {
+      await ir(ruta);
+      if (preparar) { await preparar(p); await p.waitForTimeout(700); }
+      for (const x of await revisarTituloNumero(p)) malas.push(`${nombre}: ${x}`);
+    }
+    console.log(`  ${malas.length ? 'FALLA ' : 'ok     '} títulos de números a ${ancho}px${malas.length ? '\n           · ' + malas.join('\n           · ') : ': todos en un renglón'}`);
+    if (malas.length) fallas.push(`títulos de números a ${ancho}px`);
   }
   await p.setViewportSize({ width: ANCHO, height: ALTO });
 }
