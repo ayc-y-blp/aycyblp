@@ -1704,6 +1704,14 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   `npm run ventanas`. **PR #511, mergeado el 17-12-2026** con el *"mergea"* del
   cliente; `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "La
   gerencia: los números en *Mi panel*…".
+- ***Mías (N)* y *De todos (N)* de Cotizaciones cuentan lo que se está
+  mirando** (17-12-2026, lo marcó el cliente con una foto: *"¿por qué sale de
+  todos (120)? si en este mes no hay 120…"*; eligió *que sigan el periodo*):
+  en la Lista, las del periodo elegido; en el calendario, las de los días que
+  se ven; en *Sin fecha*, las sin día en carrera. Las demás pantallas con
+  *Mías / Todos* ya contaban lo que se ve. **PR #513, mergeado el 17-12-2026**
+  con el *"mergea cuando pasen las pruebas"* del cliente; `verificar.sh` dio 15
+  de 15 después. Ver `panel/CLAUDE.md`, "*Mías (N)* y *De todos (N)*…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
