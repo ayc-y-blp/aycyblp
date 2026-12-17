@@ -393,6 +393,29 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## *Mías (N)* y *De todos (N)* cuentan lo que se está mirando (2026-12-17)
+
+Lo marcó el cliente con una foto de Cotizaciones → *Lista* en *Diciembre
+2026*: *"¿por qué sale de todos (120)? si en este mes no hay 120…"*. Los dos
+números contaban **todas las cotizaciones desde siempre** (cualquier fecha,
+estado, perdidas, ganadas y sin fecha), mirara uno lo que mirara. Eligió, con
+alternativas, **que sigan el periodo**.
+
+- **En la Lista**: las del periodo elegido (*Lo que viene*, el mes, *Todo*…),
+  por la fecha que diga *por fecha*, una por grupo de alternativas. **No siguen
+  el filtro de estado** (*En carrera*, *Ganadas*…) ni *👤 Por vendedor…*: esos
+  filtran la lista, no dicen de quién. La cuenta la hace `ListaCotizaciones` y
+  se la pasa a la pantalla (`onCuentas`), porque el periodo de la Lista vive ahí.
+- **En el calendario**: las de los días del periodo (*Lo que viene*: desde hoy,
+  las semanas que se ven) que se ven en una tarjeta (`seVeEnLaTarjeta`): por
+  eso a una vendedora *De todos* le suma sus borradores.
+- **En *Sin fecha***: las sin día que siguen en carrera, como dice el botón
+  *Sin fecha (N)*.
+- **Las demás pantallas con *Mías / Todos* ya contaban lo que se ve**: el
+  filtro *Cotizado* de Reservas (los días visibles), la página del día y el
+  sobrecupo (el día); Clientes no tiene periodo.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: el `?` de Cotizaciones.
+
 ## 🪪 Tus datos: cada quien actualiza los suyos desde su link (2026-12-17)
 
 Lo pidió Juan Manuel (gerencia), en un comentario del Informe: *"cuando el link
