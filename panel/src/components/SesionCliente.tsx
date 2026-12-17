@@ -58,3 +58,8 @@ export function AvisoSoloMira({ que = 'esto' }: { que?: string }) {
     </p>
   );
 }
+
+/** El rol de esta cuenta, para dibujar un botón que solo algunos roles ven (el servidor lo vuelve a comprobar). */
+export function usarRol(): string {
+  return useContext(Sesion).rol;
+}

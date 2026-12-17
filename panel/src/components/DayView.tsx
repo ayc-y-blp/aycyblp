@@ -26,7 +26,8 @@ import { menusDe, menusConocidos } from '@/lib/shopify';
 import { POR_DEFECTO_MENUS, paraReservar, type Menu } from '@/lib/menus';
 import { enPalabras, cuandoSeReservo, hoy } from '@/lib/fechas';
 import { lineasDe, personasDe, folioDe, type Presupuesto, type LineaPresupuesto } from '@/lib/presupuestos';
-import { aCSV } from '@/lib/csv';
+import BotonExcel from './BotonExcel';
+import { tablaReservas } from '@/lib/exportar';
 import { ocupaLugar, faltaCobrar, estaAbonada, enPesos } from '@/lib/ocupacion';
 import { Aviso, VOLVER_CALENDARIO } from './CalendarView';
 import { AL_CALENDARIO, vueltaDesde, type Vuelta } from '@/lib/volver';
@@ -606,20 +607,6 @@ export default function DayView(
     () => (equipo ? planDelDia(equipo.turnos, equipo.puestos, fecha, personasDelDia, hoy()) : []),
     [equipo, fecha, personasDelDia]
   );
-
-  function exportar() {
-    const csv = aCSV(
-      ['ID Orden','Nombre','Email','Teléfono','Menú','Personas','Tipo Pago',
-       'Estado Pago','Nota de pago','Monto','Asistencia'],
-      visibles.map((r) => [r.id, r.nombre, r.email, r.telefono, r.menu,
-                           r.personas, r.tipoPago, r.estadoPago, r.notaPago,
-                           r.monto ?? '', r.asistencia])
-    );
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url; a.download = `reservas-${fecha}.csv`; a.click();
-    URL.revokeObjectURL(url);
-  }
 
   /** Aprobar o rechazar un descuento sobre el estándar (gerente, quien paga, administrador). */
   async function aprobarDescuento(r: Reserva, aprobar: boolean) {
@@ -1991,7 +1978,7 @@ export default function DayView(
           *Agregar reserva*, y dos rellenos es no tener ninguno. */}
       {/* **En el celular, cada nivel en su lugar** (2026-12-03, regla del
           cliente): los filtros juntos en su marco (`MarcoVer`), cada fila con
-          su nombre y repartiendo el ancho; *Exportar CSV*, que casi no se usa,
+          su nombre y repartiendo el ancho; *Excel*, que casi no se usa,
           chico al final. *Agregar reserva* va en la fila del título. */}
       <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
         <MarcoVer titulo="Filtrar" className="max-lg:border-2 max-lg:p-1.5">
@@ -2020,9 +2007,11 @@ export default function DayView(
             elegido={deDonde} onElegir={setDeDonde} />
         </MarcoVer>
         <span className="hidden flex-1 lg:block" />
-        {/* *Exportar CSV*, de 44px como los demás botones de la página
+        {/* *Excel*, de 44px como los demás botones de la página
             (2026-12-01); en el celular, a todo el ancho y al final. */}
-        <button onClick={exportar} className="max-lg:w-full boton self-start lg:!min-h-[44px] lg:!px-4 lg:!text-[15px]">Exportar CSV</button>
+        <BotonExcel rol={rol} pantalla="Reservas del día" cuando={fecha} filtros={`filtro: ${filtro || 'todas'}${deDonde ? ` · origen: ${deDonde}` : ''}`}
+          className="max-lg:w-full self-start lg:!px-4 lg:!text-[15px]"
+          tabla={() => tablaReservas(visibles, 'Reservas')} />
       </div>
 
       {visibles.length === 0 ? (
