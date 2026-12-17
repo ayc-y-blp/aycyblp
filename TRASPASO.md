@@ -1609,6 +1609,13 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   que deja *Descargó a Excel* en la bitácora (sin datos). Ninguna lectura de
   Google, ninguna columna. En preview hasta el *"mergea"*. Ver
   `panel/CLAUDE.md`, "⬇ Excel".
+- **🪪 Tus datos, en el link personal** (PR #506, 17-12-2026, lo pidió Juan Manuel,
+  gerencia; el cliente eligió trabajadores y colaboradores, y *se guarda y pagos
+  lo ve*): el trabajador o el colaborador actualiza teléfono, cuenta y correo
+  desde su link, sin JavaScript. Queda *⚠ Por confirmar: datos cambiados por él*
+  en el Informe y la bandeja (misma marca de siempre, sin columna nueva) y
+  *⚠ Cambiado por él* en las fichas; tope de 10 al día; la bitácora dice qué
+  campos, sin valores. Ver `panel/CLAUDE.md`, "🪪 Tus datos".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

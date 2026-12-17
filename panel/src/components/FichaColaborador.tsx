@@ -26,6 +26,7 @@ import Dialogo from './Dialogo';
 import Campo from './Campo';
 import CampoTelefono from './CampoTelefono';
 import DatosBancarios from './DatosBancarios';
+import MarcaCambioPropio from './MarcaCambioPropio';
 import { usarSoloMira } from './SesionCliente';
 import { bancoVacio, type Banco } from '@/lib/banco';
 import type { Colaborador } from '@/lib/extras';
@@ -137,6 +138,7 @@ export default function FichaColaborador({
           <p className="rotulo-ficha mb-2">
             Transferencia
           </p>
+          <MarcaCambioPropio porConfirmar={ficha?.porConfirmar} />
           <DatosBancarios banco={banco} nombre={nombre} onCambio={setBanco} />
         </fieldset>
       )}

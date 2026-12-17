@@ -10202,5 +10202,38 @@ console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)
      && !A.puede(A.ROL.anfitrion, 'exportar'), 'el encargado, operaciones, el vendedor y la anfitriona no');
 }
 
+/* ---------- Cada quien actualiza sus datos desde su link (2026-12-17) ---------- */
+{
+  const D = await import('./datosPropios.ts');
+  const B = await import('./banco.ts');
+  const P = await import('./plata.ts');
+  const ficha = { nombre: 'Ana', telefono: '+56 9 1111 2222', pagoJornada: 30000, token: 'tok', porConfirmar: '',
+    banco: { ...B.bancoVacio(), banco: 'BancoEstado', numero: '12345678', tipo: 'Cuenta vista', rut: '11111111-1' } };
+  const ok1 = D.limpiarDatosPropios({ telefono: '912345678', numero: '0012-3456 78', rut: '12.345.678-5', tipo: 'Cuenta corriente',
+    correo: ' ANA@Mail.CL ', nombre: 'Otra', pagoJornada: '99999', token: 'robado', banco: 'Banco de Chile' });
+  ok(ok1.ok && ok1.datos.telefono === '+56 9 1234 5678' && ok1.datos.numero === '001234567' + '8' && ok1.datos.correo === 'ana@mail.cl'
+     && ok1.datos.rut === '12345678-5' && ok1.datos.banco === 'Banco de Chile', 'limpia teléfono, cuenta, RUT y correo');
+  ok(ok1.ok && !('nombre' in ok1.datos) && !('pagoJornada' in ok1.datos) && !('token' in ok1.datos), 'un campo de más no pasa: la lista es cerrada');
+  const nueva = D.aplicarDatosPropios(ficha, ok1.ok ? ok1.datos : {});
+  ok(nueva.nombre === 'Ana' && nueva.pagoJornada === 30000 && nueva.token === 'tok' && nueva.banco.banco === 'Banco de Chile'
+     && nueva.telefono === '+56 9 1234 5678', 'aplicar cambia solo contacto y banco');
+  const vacios = D.limpiarDatosPropios({ telefono: '', numero: '', banco: '' });
+  ok(vacios.ok && Object.keys(vacios.datos).length === 0 && D.aplicarDatosPropios(ficha, vacios.ok ? vacios.datos : {}).banco.numero === '12345678',
+     'un campo vacío no borra lo que había');
+  ok(!D.limpiarDatosPropios({ rut: '12.345.678-9' }).ok, 'un RUT con el dígito malo se rechaza');
+  ok(!D.limpiarDatosPropios({ correo: 'ana@' }).ok && !D.limpiarDatosPropios({ numero: 'abc' }).ok && !D.limpiarDatosPropios({ tipo: 'Cuenta inventada' }).ok,
+     'correo, número y tipo malos se rechazan con palabras');
+  ok(D.camposQueCambian(D.datosDe(ficha), { numero: '12345678', banco: 'Banco de Chile', telefono: '+56 9 1111 2222' }).join() === 'banco',
+     'solo cuenta como cambiado lo que de verdad cambia');
+  const m1 = D.marcaDatosPropios('', 'Ana', '2026-12-17 14:20');
+  ok(m1 === '2026-12-17 14:20 · Ana · datos cambiados por él (1 hoy)', 'la marca dice cuándo, quién y cuántas veces hoy');
+  ok(P.pendienteDePlata(m1)?.firma === 'datos cambiados por él (1 hoy)', 'queda pendiente: no está entre lo que no se confirma');
+  const m2 = D.marcaDatosPropios(m1, 'Ana', '2026-12-17 15:00');
+  ok(D.cambiosDeHoy(m2, '2026-12-17') === 2 && D.cambiosDeHoy(m2, '2026-12-18') === 0, 'cuenta los cambios del día y se reinicia al otro');
+  const conTarifa = D.marcaDatosPropios('2026-12-16 10:00 · Cris · hora extra', 'Ana', '2026-12-17 14:20');
+  ok(P.pendienteDePlata(conTarifa)?.firma === 'hora extra, datos cambiados por él (1 hoy)', 'lo que ya estaba por confirmar se conserva');
+  ok(D.numeroTapado('12345678') === '••••5678' && D.numeroTapado('123') === '123' && D.numeroTapado('') === '', 'el número se tapa salvo los últimos 4');
+}
+
 console.log(fallos ?`\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

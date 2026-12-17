@@ -393,6 +393,56 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## 🪪 Tus datos: cada quien actualiza los suyos desde su link (2026-12-17)
+
+Lo pidió Juan Manuel (gerencia), en un comentario del Informe: *"cuando el link
+de los garzones se manda, que ahí mismo el garzón actualice sus datos para que
+queden en la plataforma, ejemplo cuenta corriente, teléfono, mail"*. El cliente
+eligió, con alternativas: **trabajadores y colaboradores** (tienen las mismas
+columnas de banco) y **que se guarde al tiro y pagos lo vea** antes de
+transferir, en vez de guardarlo sin aviso o dejarlo por confirmar.
+
+- **En el link** (`mi/[token]/DatosPropios.tsx`, sin JavaScript como toda esa
+  página): una sección ***🪪 Tus datos*** en añil, con lo que hay guardado
+  (teléfono, banco y tipo, **el N° de cuenta tapado salvo sus últimos 4
+  dígitos**, RUT, titular y correo) y ***✎ Actualizar mis datos***, un
+  `<details>` con el formulario (nombres en una columna, valores en otra; el
+  banco con sugerencias y el tipo de cuenta en lista cerrada). El trabajador la
+  tiene bajo la libreta; el colaborador, también (`datos` en `VistaColaborador`).
+- **Qué se puede cambiar** (`lib/datosPropios.ts`, pura y con pruebas): teléfono,
+  titular, RUT, banco, tipo de cuenta, N° de cuenta y correo. **Una lista
+  cerrada**: el nombre, el puesto, la modalidad, lo que gana, la propina y el
+  token no se tocan aunque el formulario los mande. **Un campo en blanco no
+  borra** lo que había. Valida el RUT (dígito verificador), el correo, el
+  número (solo dígitos, 4 a 20) y el tipo; si algo no calza, vuelve con el
+  motivo en palabras.
+- **`POST /mi/<token>/datos`** (`mi/[token]/datos/route.ts`): lo protege el
+  token de la dirección, igual que la libreta; con uno que no calza responde
+  *Este link ya no sirve*. **Escribe solo la fila de esa persona**
+  (`guardarTrabajador` / `guardarColaborador`), nunca la lista entera.
+- **La marca reusa *Por confirmar*** (`plata.ts`): se agrega *datos cambiados por
+  él (N hoy)* con la hora y su nombre, conservando lo que ya estuviera pendiente
+  (una tarifa, por ejemplo). Así **no hay columna nueva** y llegan solos: la
+  pastilla *⚠ Por confirmar* del **Informe** (con su ✓ Confirmar, de operaciones
+  hacia arriba) y la **bandeja de la portada**. En las fichas de **Equipo** y de
+  **Extras**, ***⚠ Cambiado por él el 17-12 14:20*** (`MarcaCambioPropio`). El
+  contador del día no se muestra (`sinContador()`).
+  - Es la excepción pedida al 2026-12-01 (*la cuenta bancaria no se confirma*):
+    ahí cambiaba alguien del panel con su nombre; acá cambia un link que se puede
+    reenviar y desviar un sueldo. **Cambiar la cuenta en el panel sigue sin
+    confirmarse.**
+- **Tope contra el abuso**: 10 cambios al día por persona (`TOPE_POR_DIA`),
+  contados desde esa misma marca. Al confirmarla se reinicia.
+- **Bitácora**: *Actualizó sus datos desde su link*, con **qué campos**
+  cambiaron y **sin los valores**: el número de cuenta no va a la bitácora.
+- **Lecturas de Google**: una tanda (`Trabajadores` y `Colaboradores`), como la
+  libreta; abrir el link no cambia. **Permisos y columnas**: ninguno nuevo.
+- **Ayuda**: el `?` del link personal de Equipo y el de Extras. **Pruebas**: las
+  de `datosPropios` en `lib/prueba.ts`, y el formulario probado con JavaScript
+  apagado a 393 y 1280px (nada se sale de lado).
+- **Vendedores y socios no** (otra ficha, con datos de factura): si se pide, es
+  otro PR.
+
 ## ⬇ Excel: descargar a Excel lo que muestra cada pantalla (2026-12-17)
 
 Lo pidió Juan Manuel (gerencia general), en un comentario de Reservas: *"es muy

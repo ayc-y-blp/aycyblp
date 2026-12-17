@@ -70,6 +70,8 @@ import { HOJA_CIERRES, cerradoEn } from '@/lib/cierres';
 import MarcaDia from '@/components/MarcaDia';
 import { HOJA_TAREAS } from '@/lib/tareas';
 import LibretaDelLink from './Libreta';
+import DatosDelLink from './DatosPropios';
+import { datosDe as datosPropiosDe } from '@/lib/datosPropios';
 import { AvisoOjo } from '@/components/OjoCondiciones';
 import { cambiosPorReserva, diasDelAviso, ojoDeLosDias, paraElPuesto, type OjoDeReserva } from '@/lib/textoCambiado';
 import { colaboradorPorToken } from '@/lib/extras';
@@ -315,7 +317,7 @@ function Pestana({ href, elegida, children }: {
 
 async function PaginaDeLaEmpresa({ params, searchParams }: {
   params: { token: string };
-  searchParams: { p?: string; v?: string; libreta?: string };
+  searchParams: { p?: string; v?: string; libreta?: string; datos?: string };
 }) {
   // **Todo en una tanda** (2026-11-12): eran siete consultas a Google por
   // visita, una por pestaña; ahora es una sola, con los extras incluidos.
@@ -392,6 +394,7 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
         cerrado={cerrado}
         libreta={<LibretaDelLink tareas={libreta} yo={{ usuario: colaborador.nombre, rol: 'link personal', clase: 'extra' }}
           token={params.token} hoy={hoy()} aviso={searchParams?.libreta} />}
+        datos={<DatosDelLink datos={datosPropiosDe(colaborador)} token={params.token} aviso={searchParams?.datos} />}
         p={searchParams?.p} v={searchParams?.v}
         apertura={(f) => porDia.get(f)?.apertura || cfg.horaApertura} />
     );
@@ -621,6 +624,9 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
       {/* **La libreta** (2026-12-02, etapa 3): lo que le mandaron, arriba de todo. */}
       <LibretaDelLink tareas={libreta} yo={{ usuario: quien.nombre, rol: 'link personal', clase: 'equipo' }}
         token={params.token} hoy={ahora} aviso={searchParams?.libreta} />
+
+      {/* **Tus datos** (2026-12-17, lo pidió Juan Manuel): teléfono, cuenta y correo, para actualizarlos desde acá. */}
+      <DatosDelLink datos={datosPropiosDe(quien)} token={params.token} aviso={searchParams?.datos} />
 
       {/* **Las dos preguntas con que se abre este link, como dos botones
           grandes** (2026-11-04, lo pidió el cliente: *"un poco más presente

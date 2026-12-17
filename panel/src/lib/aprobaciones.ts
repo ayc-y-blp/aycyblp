@@ -12,6 +12,7 @@
  *
  * Puro, sin red ni planilla.
  */
+import { sinContador } from './datosPropios.ts';
 import type { FechaHabil, Ocupacion, Reserva } from './tipos.ts';
 import { ocupaLugar } from './ocupacion.ts';
 import { estaRectificada, porAprobar, personasEfectivas, partesRectificacion } from './rectificacion.ts';
@@ -363,7 +364,7 @@ export function pendientesDeCuenta(
   const uno = (de: PendienteCuenta['de']) => (x: { nombre: string; porConfirmar?: string; usuario?: string }): PendienteCuenta[] => {
     const m = pendienteDePlata(x.porConfirmar);
     if (!m) return [];
-    return [{ tipo: 'cuenta', clave: `cuenta-${de}-${x.usuario ?? x.nombre}`, de, nombre: x.nombre, que: m.firma || 'datos de pago',
+    return [{ tipo: 'cuenta', clave: `cuenta-${de}-${x.usuario ?? x.nombre}`, de, nombre: x.nombre, que: sinContador(m.firma) || 'datos de pago',
       ...(x.usuario ? { id: x.usuario } : {}),
       fecha: m.cuando.slice(0, 10), pide: m.quien || 'alguien', cuando: m.cuando, motivo: '', comentario: '' }];
   };
