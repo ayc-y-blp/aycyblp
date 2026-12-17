@@ -352,6 +352,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Acá se cotiza para un cliente —una agencia, un matrimonio, una '
       + 'empresa— y se le manda por un link. El calendario muestra cuántos '
       + 'candidatos y cotizaciones tiene cada día.',
+      'Para cambiarle el día o los productos a una cotización, ábrela y cámbialo ahí: + Cotizar crea otra nueva. '
+      + 'Si el cliente ya tiene una en curso, la cotización nueva lo avisa arriba, con un botón para abrir la que ya existe.',
       'Lo cotizado NO ocupa cupo. Recién al marcarla ganada se vuelve una '
       + 'reserva, y desde ahí la reserva se actualiza sola si cambias la '
       + 'cotización.',

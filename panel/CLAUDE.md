@@ -393,6 +393,32 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Una cotización nueva avisa si el cliente ya tiene una, y se crea una sola vez (2026-12-17)
+
+Lo encontró el cliente: un vendedor quiso cambiarle el día a una cotización
+(del 17 al 23) y la marcó ganada, pero el día 23 no ocupaba cupo. En los datos
+se vio que **la cotización original nunca se ganó**: desde *+ Cotizarle* en la
+ficha del cliente se abrió una **cotización nueva**, que parte en el paso
+*Evento* con el cliente puesto y se ve igual que la de antes; al seguir se
+creó otra, con solo el arriendo mínimo, y esa fue la que se ganó (una reserva
+con 0 personas). Ese mismo día quedaron además tres borradores vacíos del mismo
+cliente, creados en un segundo, por apretar varias veces. El cliente eligió dos
+arreglos, y descartó prohibir ganar sin personas: *"si solo arriendan, así se
+tiene que poder marcar ganada con solo arriendo igual"*.
+
+- **El aviso** (`yaTieneEnCurso` en `CotizacionDialogo`): en una cotización
+  nueva, desde el paso 2, si el cliente elegido tiene alguna en carrera
+  (`enCarrera()`, una por grupo de alternativas), arriba sale en ámbar *⚠ Este
+  cliente ya tiene una cotización en curso. Para cambiarle el día o los
+  productos, ábrela; seguir acá crea otra nueva*, con ***Abrir N° … · fecha ·
+  estado***, que la abre en el paso Evento. Seguir crea la nueva, como siempre.
+  La lista llega de la pantalla (`todas`), sin otra lectura.
+- **Una sola creación** (`guardar()` con `creando` y `creada`): mientras se crea,
+  otro toque espera a la misma; ya creada, mientras la pantalla la recarga, otro
+  toque la abre en vez de crear otra. Los pasos 3 a 5 de arriba quedan apagados
+  y dicen *Creando…*. Probado con tres toques seguidos: un solo `POST`.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: el `?` de Cotizaciones.
+
 ## La barra del periodo, fija y en su fila (2026-12-17)
 
 Lo marcó el cliente con dos fotos de Cotizaciones → *Lista*: *"no puede hacer

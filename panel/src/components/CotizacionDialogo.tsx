@@ -273,7 +273,7 @@ async function subirContratoDirecto(id: string, archivo: File) {
 
 export default function CotizacionDialogo({
   presupuesto, lineasIniciales, fechaInicial, clienteInicial, datos, onCambio, onCerrar,
-  pasoInicial, preguntarEnvio, onAbrir, alternativas = []
+  pasoInicial, preguntarEnvio, onAbrir, alternativas = [], todas = []
 }: {
   /** En qué paso abrir. Por defecto, Productos si ya existe. */
   pasoInicial?: number;
@@ -290,6 +290,11 @@ export default function CotizacionDialogo({
   onAbrir?: (id: string, paso?: number) => void;
   /** Las alternativas del grupo de esta cotización, ella incluida. */
   alternativas?: Presupuesto[];
+  /**
+   * **Todas las cotizaciones**, para avisar al crear una nueva si el cliente
+   * ya tiene una en curso (2026-12-17).
+   */
+  todas?: Presupuesto[];
   /** Para una nueva desde la ficha de un cliente. */
   clienteInicial?: string;
   /** null es una cotización nueva. */
@@ -1076,7 +1081,36 @@ export default function CotizacionDialogo({
   }
 
   /** Guarda. Devuelve el id, o '' si falló. */
-  async function guardar(estadoForzado?: string, solo = false, correccion = ''): Promise<string> {
+  /**
+   * **Una cotización nueva se crea una sola vez** (2026-12-17, lo encontró el
+   * cliente: tres borradores vacíos del mismo cliente creados en un segundo).
+   * Mientras se crea, otro toque espera a la misma; ya creada, la ventana
+   * sigue sin cotización hasta que la pantalla la recarga y la abre, y un
+   * toque más en ese momento abre la misma en vez de crear otra.
+   */
+  const creando = useRef<Promise<string> | null>(null);
+  const creada = useRef('');
+  /**
+   * **¿Ya tiene una en curso?** (2026-12-17, lo encontró el cliente: un
+   * vendedor quiso cambiarle el día a una cotización y, desde *+ Cotizarle* en
+   * la ficha del cliente, creó otra nueva que se veía igual). Al crear una,
+   * se avisa de las que ese cliente tiene en carrera, una por grupo, con el
+   * botón para abrirla.
+   */
+  const yaTieneEnCurso = p || !idCliente ? [] : todas
+    .filter((o) => o.idCliente === idCliente && enCarrera(o, datos.hoy))
+    .filter((o, i, l) => l.findIndex((x) => grupoDe(x) === grupoDe(o)) === i);
+  function guardar(estadoForzado?: string, solo = false, correccion = ''): Promise<string> {
+    if (p) return guardarAhora(estadoForzado, solo, correccion);
+    if (creada.current) return Promise.resolve(creada.current);
+    if (creando.current) return creando.current;
+    const pr = guardarAhora(estadoForzado, solo, correccion)
+      .then((id) => { if (id) creada.current = id; return id; })
+      .finally(() => { creando.current = null; });
+    creando.current = pr;
+    return pr;
+  }
+  async function guardarAhora(estadoForzado?: string, solo = false, correccion = ''): Promise<string> {
     setError('');
     ultimoError.current = '';
     // Guardando solo no se salta de paso: quien está escribiendo se queda
@@ -2030,16 +2064,34 @@ export default function CotizacionDialogo({
       <nav ref={arriba} aria-label="Pasos" className="mb-4 grid grid-cols-5 gap-1 lg:mb-0 lg:gap-1.5">
         {PASOS.map((nombre, i) => (
           <button key={nombre} type="button" onClick={() => void irA(i + 1)}
+            disabled={!p && guardando && i >= 2}
             aria-current={paso === i + 1 ? 'step' : undefined}
             className={`tecla flex min-h-[48px] flex-col items-center justify-center rounded
                         border px-1 text-[13px] font-semibold lg:min-h-[44px] lg:flex-row lg:gap-1.5
                         lg:text-[14px] ${paso === i + 1
               ? 'border-oro bg-oro text-tinta' : 'border-hueso/20 text-hueso/80'}`}>
             <span className="text-[16px] leading-none">{i + 1}</span>
-            <span>{nombre}</span>
+            <span>{!p && guardando && i >= 2 && paso < i + 1 ? 'Creando…' : nombre}</span>
           </button>
         ))}
       </nav>
+      {yaTieneEnCurso.length > 0 && paso >= 2 && (
+        <div role="status" className="mb-4 rounded-xl border-2 border-ambar bg-ambar/15 px-3 py-2 text-[15px] lg:mb-0 lg:py-1.5">
+          <p className="font-bold">
+            ⚠ Este cliente ya tiene {yaTieneEnCurso.length === 1 ? 'una cotización en curso' : `${yaTieneEnCurso.length} cotizaciones en curso`}.
+            <span className="font-normal"> Para cambiarle el día o los productos, ábrela; seguir acá crea otra nueva.</span>
+          </p>
+          <ul className="mt-1.5 flex flex-wrap gap-2">
+            {yaTieneEnCurso.map((o) => (
+              <li key={o.id} className="max-lg:w-full">
+                <button type="button" className="boton !min-h-[44px] !text-[15px] max-lg:w-full" onClick={() => onAbrir?.(o.id, 2)}>
+                  Abrir N° {folioDe(o)} · {esFecha(o.fecha) ? enCorto(o.fecha) : (o.periodo || 'sin fecha')} · {estadoVisible(o, datos.hoy)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {cayoSola && (
         <p className="mb-4 flex flex-wrap items-center gap-x-1.5 rounded-lg border-2 border-hueso/25 bg-hueso/5 px-3 py-2
                       text-[15px] lg:mb-0 lg:py-1.5">

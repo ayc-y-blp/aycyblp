@@ -1330,6 +1330,7 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
           pasoInicial={abierta.paso}
           preguntarEnvio={abierta.preguntar}
           alternativas={abierta.p ? alternativasDe(abierta.p, datos.presupuestos) : []}
+          todas={datos.presupuestos}
           onAbrir={(id, paso) => void abrirOtra(id, paso)}
         />
       )}

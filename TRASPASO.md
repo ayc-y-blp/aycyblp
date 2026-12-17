@@ -1728,6 +1728,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   no salta. **PR #516, mergeado el 17-12-2026** con el *"mergea"* del cliente;
   `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "La barra del
   periodo, fija y en su fila".
+- **Una cotización nueva avisa si el cliente ya tiene una, y se crea una sola
+  vez** (17-12-2026, lo encontró el cliente con Felipe Rojas: la cotización de
+  24 personas nunca se ganó; se ganó una nueva, creada desde *+ Cotizarle*, con
+  solo el arriendo). Ganar con solo arriendo sigue permitido. Los datos los
+  arregla Cristóbal en el panel con los pasos que se le mandaron al cliente.
+  Ver `panel/CLAUDE.md`, "Una cotización nueva avisa…".
+- **La rotación del sitio**: Tere Mujica nunca quedó marcada (ni en la planilla
+  ni en la bitácora); la casilla está en Vendedores → *Cambiar el trato*. El
+  cliente la marca él; no se cambió el panel.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
