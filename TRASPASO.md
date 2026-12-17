@@ -1632,15 +1632,30 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
     a **Mercado Pago**; en Chipax concilian **el encargado de pagos y otra
     persona**; la mayoría va contra factura o boleta, y también hay pagos sin
     respaldo.
-  - **Lo que dice la documentación pública** (leída por búsqueda web; las
-    páginas no se abren desde el entorno y nada se probó con una cuenta): la
-    API de Chipax deja **consultar cartolas y conciliaciones** y cargar notas
-    de venta, con credenciales de *Ajustes → Credenciales API* y 60 solicitudes
-    por minuto; **que deje conciliar por API no está confirmado**. Chipax tiene
-    desde agosto de 2026 una **conexión propia con Mercado Pago** (con un
-    *access token*, en despliegue gradual). En Mercado Pago, el reporte *Todas
-    las transacciones* se genera por API; no se encontró un token de solo
-    lectura ni una columna con el nombre o RUT de quien transfiere.
+  - **Lo que dice la referencia de las dos API** (leída completa el
+    17-12-2026, con `ayuda.chipax.com`, `www.chipax.com`, `api.chipax.com` y
+    `www.mercadopago.cl` ya abiertos en el entorno; nada se probó con la
+    cuenta):
+    - **Chipax** (`api.chipax.com/v2/swagger-docs`): `POST /login` con
+      `app_id` y `secret_key` entrega un token que va en `Authorization: JWT …`.
+      `GET /flujo-caja/cartolas` trae cada movimiento (id, fecha, abono o
+      cargo, descripción, comentario y, si el banco lo da, RUT y nombre de
+      origen) **con sus documentos conciliados**: facturas y boletas (folio,
+      RUT, total), notas de venta y otros ingresos, con el monto asignado y el
+      id del usuario que concilió. `GET /dtes` filtra por RUT y por pagada o
+      por cobrar. **No hay ninguna ruta para conciliar ni desconciliar**; se
+      puede escribir clientes, notas de venta (también *otro ingreso*) y
+      gastos. Sin webhooks. Límite por empresa y por ruta: una consulta con
+      filtros cada 5 segundos.
+    - **Chipax y Mercado Pago**: conexión propia con un *access token*
+      (publicada en septiembre de 2026); Chipax le pide a Mercado Pago un
+      reporte de movimientos.
+    - **Mercado Pago**: el reporte *Todas las transacciones* **no trae el
+      nombre ni el RUT de quien paga**; no se encontró un token de solo
+      lectura.
+    - **La credencial de Chipax no cabe en el formulario seguro del entorno**
+      (dos datos y un token que vence): se prueba desde el navegador, en la
+      misma referencia, o con las llaves en Vercel.
   - **La recomendación**: una persona concilia **solo en Chipax**; el panel
     lee los movimientos (de Chipax, que ya los trae de Mercado Pago) y marca
     *revisado* cuando un movimiento calza con el cobro. Los calces seguros los
@@ -1653,10 +1668,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
     movimiento solo hay monto, fecha y el RUT del cliente.
   - **Falta**: que el cliente elija (dónde se concilia, quién confirma un
     calce seguro, si lo que concilia la otra persona cuenta como revisado, de
-    dónde lee el panel); las preguntas al soporte de Chipax y a Juan Manuel,
-    que están en el documento; abrir en el entorno `ayuda.chipax.com`,
-    `www.chipax.com` y `www.mercadopago.cl`; y un archivo de ejemplo de cada
-    fuente, subido al chat y nunca al repo.
+    dónde lee el panel), **después de mirar la cuenta real** (lo pidió el
+    cliente: *"deberíamos empezar por este lado"*): si Mercado Pago está
+    conectado en Chipax y qué trae una transferencia recibida; las preguntas
+    al soporte de Chipax y a Juan Manuel, que están en el documento; y un mes
+    del reporte de Mercado Pago, subido al chat y nunca al repo. Que el panel
+    concilie en Chipax quedó descartado: la API no lo permite.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
