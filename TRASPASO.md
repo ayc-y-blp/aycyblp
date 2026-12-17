@@ -1712,6 +1712,22 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *Mías / Todos* ya contaban lo que se ve. **PR #513, mergeado el 17-12-2026**
   con el *"mergea cuando pasen las pruebas"* del cliente; `verificar.sh` dio 15
   de 15 después. Ver `panel/CLAUDE.md`, "*Mías (N)* y *De todos (N)*…".
+- **La barra del periodo, fija y en su fila** (17-12-2026, lo marcó el cliente
+  con dos fotos de la Lista: *"no puede hacer estos saltos de posición…
+  encontrar forma de tener un menú fijo"*, y *"revisar en las otras páginas"*):
+  en el computador, `ElegirPeriodo` ocupa su fila entera con las mismas piezas
+  en el mismo lugar (modos, el rango al medio con ◀ ▶, *por qué fecha* y lo de
+  `alLado`), y lo que no aplica queda apagado. En la Lista, los dos calendarios,
+  Estadísticas, el Informe y Vendedores. **PR #515, mergeado el 17-12-2026**;
+  `verificar.sh` dio 15 de 15 después.
+- **Las flechas del periodo, marcadas, y *🔔 Pendientes* guarda su lugar**
+  (17-12-2026, lo pidió el cliente: *"resaltar más los botones de flechas, usar
+  más el espacio horizontal… más PlayStation"*): teclas doradas de 44px con el
+  mes de al lado desde 1200px (*◀ Noviembre · Enero ▶*), el rango en su caja; y
+  en Reservas *Pendientes* se dibuja invisible mientras se cuenta, así la página
+  no salta. **PR #516, mergeado el 17-12-2026** con el *"mergea"* del cliente;
+  `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "La barra del
+  periodo, fija y en su fila".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
