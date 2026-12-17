@@ -1597,7 +1597,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
     (`lib/promptDesarrollo.ts`).
   - Columna nueva al final de `Tareas` y de `Comentarios`: `En desarrollo`.
   - Ningún permiso nuevo; marcar cuesta hasta dos lecturas.
-  - **PR #503.** Ver `panel/CLAUDE.md`, "🤖 Copiar prompt".
+  - **PR #503, mergeado el 17-12-2026** con el *"mergea ya"* del cliente;
+    `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "🤖 Copiar
+    prompt".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
