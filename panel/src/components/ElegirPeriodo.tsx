@@ -24,6 +24,25 @@
 import type { ReactNode } from 'react';
 
 const ELEGIDO = '!border-oro bg-oro/15 font-semibold text-oro';
+/** Una flecha del periodo: tecla con borde dorado de 3px; apagada, punteada. */
+const FLECHA = 'tecla boton inline-flex min-h-[44px] min-w-[48px] shrink-0 items-center justify-center gap-1.5 !border-[3px] !border-oro '
+  + 'bg-oro/15 px-3 text-[15px] font-bold text-oro hover:bg-oro/25 disabled:!border-dashed disabled:!border-hueso/30 '
+  + 'disabled:bg-transparent disabled:text-hueso/30 disabled:shadow-none';
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+/**
+ * El mes de antes y el de después, sacados del título (*Diciembre 2026* →
+ * *Noviembre*, *Enero 2027*). Si el título no es un mes (una semana, un día),
+ * nada: las flechas dicen *Anterior* y *Siguiente*.
+ */
+export function mesesVecinos(titulo: string): [string, string] | null {
+  const m = titulo.trim().toLowerCase().match(/^([a-zñ]+)(?: de)? (\d{4})$/);
+  const i = m ? MESES.indexOf(m[1]) : -1;
+  if (!m || i < 0) return null;
+  const anio = Number(m[2]);
+  const nombre = (k: number, a: number) => MESES[k][0].toUpperCase() + MESES[k].slice(1) + (a !== anio ? ` ${a}` : '');
+  return [nombre((i + 11) % 12, i === 0 ? anio - 1 : anio), nombre((i + 1) % 12, i === 11 ? anio + 1 : anio)];
+}
 
 /**
  * `corto`: la palabra que va **bajo 380px** (2026-12-08, lo eligió el cliente:
@@ -31,7 +50,7 @@ const ELEGIDO = '!border-oro bg-oro/15 font-semibold text-oro';
  * página se deslizaba de lado). La letra sigue en 16px; cambia la palabra.
  */
 export type ModoPeriodo = { clave: string; rotulo: string; corto?: string };
-/** Por qué fecha: el ícono, la palabra larga del computador y la corta del celular. */
+/** Por qué fecha: el ícono, la palabra que se ve (`corto`) y la que se lee en voz alta (`largo`). */
 export type FechaPeriodo = { clave: string; icono: string; largo: string; corto: string };
 
 export default function ElegirPeriodo({ modos, modo, onModo, titulo, onMover, enLugarDeFlechas, fechas, fecha, onFecha,
@@ -67,6 +86,7 @@ export default function ElegirPeriodo({ modos, modo, onModo, titulo, onMover, en
   // moverse), *por qué fecha* a la derecha (apagado si no cambia nada) y lo de
   // `alLado` al final. Elegir otro modo no mueve nada de lugar.
   const conFlechas = !!(titulo && onMover);
+  const vecinos = conFlechas ? mesesVecinos(titulo ?? '') : null;
   return (
     <div data-periodo className="flex w-full flex-wrap items-center gap-1.5 rounded-xl border-2 border-oro/40 bg-oro/[0.05] p-1 lg:flex-nowrap">
       <div className="flex w-full gap-1 lg:w-auto lg:shrink-0" role="group" aria-label="Periodo">
@@ -81,18 +101,30 @@ export default function ElegirPeriodo({ modos, modo, onModo, titulo, onMover, en
       {enLugarDeFlechas ? (
         <div className="flex w-full justify-center lg:w-auto lg:flex-1">{enLugarDeFlechas}</div>
       ) : (
-        <div className="flex w-full items-center gap-1 lg:w-auto lg:min-w-0 lg:flex-1" aria-live="polite">
-          <button type="button" aria-label="Periodo anterior" disabled={!conFlechas}
-            className="boton h-10 w-10 shrink-0 bg-panel !p-0 text-[16px] disabled:opacity-30"
-            onClick={() => onMover?.(-1)}>◀</button>
-          {/* El rango, lo que se está revisando: grande y al medio. Un título
-              largo se dobla; el marco no. */}
-          <span data-rango className="min-w-[9.5rem] flex-1 text-balance text-center text-[16px] font-bold leading-tight first-letter:uppercase lg:text-[18px]">
-            {conFlechas ? titulo : sinFlechas}
+        <div className="flex w-full items-center gap-1.5 lg:w-auto lg:min-w-0 lg:flex-1">
+          {/* **Las flechas, teclas que dicen a dónde llevan** (2026-12-17, lo
+              pidió el cliente: *"resaltar más los botones de flechas, usar más
+              el espacio horizontal para quedar más intuitivo, más
+              PlayStation"*): borde dorado de 3px, relleno y, desde 1200px, el
+              mes de al lado (*◀ Noviembre · Enero ▶*) o *Anterior · Siguiente*.
+              Apagadas, punteadas. */}
+          <button type="button" aria-label={`Periodo anterior${vecinos ? `: ${vecinos[0]}` : ''}`} disabled={!conFlechas}
+            className={FLECHA} onClick={() => onMover?.(-1)}>
+            <span aria-hidden className="text-[18px] leading-none">◀</span>
+            {conFlechas && <span className="hidden min-[1200px]:inline">{vecinos?.[0] ?? 'Anterior'}</span>}
+          </button>
+          {/* El rango, lo que se está revisando: grande, al medio y en su caja.
+              Un título largo se dobla; el marco no. */}
+          <span data-rango aria-live="polite"
+            className="flex min-h-[44px] min-w-[9.5rem] flex-1 items-center justify-center rounded-lg border-2 border-oro/50 bg-panel px-3 lg:px-2 min-[1200px]:px-3
+                       text-balance text-center text-[17px] font-extrabold leading-tight lg:text-[17px] min-[1200px]:text-[20px]">
+            <span className="block first-letter:uppercase">{conFlechas ? titulo : sinFlechas}</span>
           </span>
-          <button type="button" aria-label="Periodo siguiente" disabled={!conFlechas}
-            className="boton h-10 w-10 shrink-0 bg-panel !p-0 text-[16px] disabled:opacity-30"
-            onClick={() => onMover?.(1)}>▶</button>
+          <button type="button" aria-label={`Periodo siguiente${vecinos ? `: ${vecinos[1]}` : ''}`} disabled={!conFlechas}
+            className={FLECHA} onClick={() => onMover?.(1)}>
+            {conFlechas && <span className="hidden min-[1200px]:inline">{vecinos?.[1] ?? 'Siguiente'}</span>}
+            <span aria-hidden className="text-[18px] leading-none">▶</span>
+          </button>
         </div>
       )}
       {fechas && onFecha && (
@@ -102,7 +134,7 @@ export default function ElegirPeriodo({ modos, modo, onModo, titulo, onMover, en
               aria-label={f.largo} disabled={fechasApagadas}
               title={fechasApagadas ? 'Con este periodo cuentan todas: no cambia nada' : undefined}
               className={`boton min-h-[40px] flex-1 disabled:opacity-40 lg:flex-none ${!fechasApagadas && fecha === f.clave ? ELEGIDO : 'bg-panel'}`}>
-              {f.icono} <span className="xl:hidden">{f.corto}</span><span className="hidden xl:inline">{f.largo}</span>
+              {f.icono} {f.corto}
             </button>
           ))}
         </div>
