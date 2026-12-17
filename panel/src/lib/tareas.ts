@@ -53,7 +53,13 @@ export const COL_TAREAS = {
   /** **La libreta, etapa 2** (2026-12-02): en blanco es una tarea; `Aviso` o `Nota`. Al final, se agrega sola. */
   tipo: 'Tipo',
   /** Quiénes marcaron *👍 Visto* un aviso: nombres de cuenta separados con `|`. */
-  vistoPor: 'Visto por'
+  vistoPor: 'Visto por',
+  /**
+   * **🤖 En desarrollo** (2026-12-16): cuándo y quién copió su prompt para
+   * Claude Code (`2026-12-16 21:30 · Rüdiger Kober`, `lib/promptDesarrollo.ts`).
+   * Al final, se agrega sola la primera vez.
+   */
+  enDesarrollo: 'En desarrollo'
 } as const;
 
 /**
@@ -137,6 +143,8 @@ export interface Tarea {
   cerrada: string;
   tipo: TipoTarea;
   vistoPor: string[];
+  /** 🤖 En desarrollo: `AAAA-MM-DD HH:MM · quién`, o en blanco. */
+  enDesarrollo?: string;
   fila: number;
 }
 
@@ -176,6 +184,7 @@ export function leerTareasDe(filas: string[][]): Tarea[] {
       estado: (ESTADOS.includes(estado) ? estado : ESTADO_TAREA.pendiente) as EstadoTarea,
       conversacion: leerConversacion(k(f, i.conversacion)), cerradaPor: en(f, i.cerradaPor), cerrada: en(f, i.cerrada),
       tipo: tipoDe(en(f, i.tipo)), vistoPor: en(f, i.vistoPor).split('|').map((x) => x.trim()).filter(Boolean),
+      enDesarrollo: en(f, i.enDesarrollo),
       fila: n + 1
     });
   }
@@ -201,6 +210,7 @@ export function filaTarea(encabezado: string[], t: Omit<Tarea, 'fila'>): string[
   poner(i.cerrada, t.cerrada);
   poner(i.tipo, TIPO_EN_PLANILLA[t.tipo ?? 'tarea']);
   poner(i.vistoPor, (t.vistoPor ?? []).join('|'));
+  poner(i.enDesarrollo, t.enDesarrollo ?? '');
   return fila;
 }
 

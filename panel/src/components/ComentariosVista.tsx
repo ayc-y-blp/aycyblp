@@ -17,6 +17,7 @@ import BuscarEnLista from './BuscarEnLista';
 import { marcoTarjeta } from './TarjetaLista';
 import { ESTADOS_COMENTARIO, PRIORIDADES, respuestaSinVer, type ComentarioGuardado } from '@/lib/comentarios';
 import { NOMBRE_ROL } from '@/lib/roles';
+import { BotonPrompt, CasillaPrompt, MarcaDesarrollo, type ParaPrompt } from './PromptDesarrollo';
 import type { Fecha } from '@/lib/fechas';
 
 export type Comentario = Omit<ComentarioGuardado, 'fila'>;
@@ -39,7 +40,11 @@ function cuando(c: string): string {
  * 2): `TareasVista` la pone en sus pestañas. Estado y prioridad van plegados
  * detrás de *⚙ Estado y prioridad* (antes, siete botones fijos en cada una).
  */
-export function TarjetaComentario({ c, d, onCambio }: { c: Comentario; d: DatosComentarios; onCambio: () => Promise<void> }) {
+export function TarjetaComentario({ c, d, onCambio, prompt }: {
+  c: Comentario; d: DatosComentarios; onCambio: () => Promise<void>;
+  /** 🤖 Copiar prompt (2026-12-16): solo para el administrador, en uno abierto que no se pasó a tarea. */
+  prompt?: ParaPrompt;
+}) {
   const [ajustes, setAjustes] = useState(false);
   const [abierto, setAbierto] = useState<'' | 'contestar' | 'tarea'>('');
   const [texto, setTexto] = useState('');
@@ -77,6 +82,8 @@ export function TarjetaComentario({ c, d, onCambio }: { c: Comentario; d: DatosC
     <li className={`${marcoTarjeta(false, sinVer ? 'verde' : cerrado ? 'apagada' : 'normal', sinVer, true)} space-y-2 p-3`}
         data-comentario={c.id}>
       <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+        {prompt?.eligiendo && <CasillaPrompt elegido={prompt.elegido} onElegir={prompt.onElegir} />}
         <div className="min-w-0 flex-1 space-y-1">
           <p className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-hueso/40 px-2 text-[13px] font-semibold">{c.tipo || '💬'}</span>
@@ -85,6 +92,7 @@ export function TarjetaComentario({ c, d, onCambio }: { c: Comentario; d: DatosC
                 ? 'border-2 border-rojo-fuerte text-rojo-texto' : 'border border-hueso/40'}`}>Prioridad {c.prioridad.toLowerCase()}</span>
             )}
             <span className="rounded-full border border-hueso/40 px-2 text-[13px]">{c.estado}</span>
+            {!cerrado && c.enDesarrollo && <MarcaDesarrollo marca={c.enDesarrollo} />}
           </p>
           <p className="whitespace-pre-line text-[16px] font-semibold leading-snug">{c.texto}</p>
           {c.para && <p className="text-[15px]"><span className="text-hueso/65">Para qué: </span>{c.para}</p>}
@@ -94,8 +102,10 @@ export function TarjetaComentario({ c, d, onCambio }: { c: Comentario; d: DatosC
             {c.tarea && <> · 📋 pasado a tarea</>}
           </p>
         </div>
-        {d.todos && !abierto && (
+        </div>
+        {d.todos && !abierto && !prompt?.eligiendo && (
           <div className="flex flex-wrap gap-2 max-lg:grid max-lg:grid-cols-2 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 lg:justify-end">
+            {prompt && <BotonPrompt onCopiar={prompt.onCopiar} />}
             <button type="button" onClick={() => { setAbierto('contestar'); setTexto(c.respuesta); }}
               className="boton min-h-[40px] border-verde-fuerte/80 px-3">↩ {c.respuesta ? 'Cambiar respuesta' : 'Contestar'}</button>
             {!c.tarea && (

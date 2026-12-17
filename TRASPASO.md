@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 16-12-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 17-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1587,6 +1587,17 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   **PR #501, mergeado el 16-12-2026** con el *"mergea cuando pasan las
   pruebas"* del cliente; `verificar.sh` dio 15 de 15 después. Ver
   `panel/CLAUDE.md`, "La última nota en las cotizaciones del día…".
+- **🤖 Copiar prompt en *Mi panel*** (16-12-2026, lo pidió el cliente: un
+  botón en cada tarea para iniciar el desarrollo; eligió con alternativas):
+  - En cada tarea abierta y cada comentario abierto que no se pasó a tarea,
+    solo para el administrador. Un toque copia el prompt, abre Claude Code y
+    la marca *🤖 En desarrollo*, con *↺ Deshacer la marca*.
+  - *🤖 Varias en un prompt* junta varias en uno.
+  - El prompt tiene la forma del que el cliente pegó como modelo
+    (`lib/promptDesarrollo.ts`).
+  - Columna nueva al final de `Tareas` y de `Comentarios`: `En desarrollo`.
+  - Ningún permiso nuevo; marcar cuesta hasta dos lecturas.
+  - **PR #503.** Ver `panel/CLAUDE.md`, "🤖 Copiar prompt".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

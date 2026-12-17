@@ -315,6 +315,7 @@ revisan antes de cada cambio en esta carpeta.
   | Un número grande con su nombre, su nota y su comparación (en carrera, cotizado, reservas, ocupación…) | `TarjetaNumero` (Cotizaciones → *Lista*, Estadísticas de reservas y del equipo, y *📊 Los números* de *Mi panel*); en la Lista, en grupos con su marco (`GrupoTarjetas`). El número toma el tamaño que cabe (`numero-cabe`) y el `?` va en la esquina de arriba a la derecha |
   | Lo que se debe, según el atraso, y por vendedor | `CobranzaPorAtraso` (los tramos y el reparto por vendedor, bajo la tarjeta *Por cobrar* de la Lista), con `cobrosPorAtraso()` y `tramoDeCobro()` de `lib/listaCotizaciones.ts`; *📊 Los números* de *Mi panel* usa la misma cuenta |
   | Cuánto cotizó, ganó y debe cada vendedor, lado a lado | `RankingVendedores` (*🏆 Por vendedor*, en la Lista), con `rankingVendedores()` |
+  | Mandar una tarea o un comentario a desarrollo: el botón, la casilla para elegir varias y la marca | `BotonPrompt`, `CasillaPrompt` y `MarcaDesarrollo` de `PromptDesarrollo` (las tarjetas de tareas y de comentarios de *Mi panel*), con `armarPrompt()` de `lib/promptDesarrollo.ts` |
   | Las cotizaciones por estado, en columnas, y moverlas de una a otra | `TableroCotizaciones` (Cotizaciones → *Lista*, con *☰ Filas · ▦ Tablero* de `BotonVistaTablero`), con `queHaceMover()` y `diasEnEstado()` de `lib/tablero.ts` |
   | La comisión de un vendedor: posible (ganadas sin pagar) y garantizada (pagadas y revisadas) | `GrupoComision` (`components/GrupoTarjetas.tsx`), con `ResumenComision`: Cotizaciones → *Lista* y *Vendedores*; el link personal, con sus azulejos y sin `?` |
   | El mínimo de una línea de la cotización —el show ecuestre, el arriendo— y por qué no baja | La caja bajo la línea, ámbar si se impone y gris para quien puede pasar por encima (`🐎` el show, `🏠` el arriendo), en el paso 3 de cotizar |
@@ -391,6 +392,71 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## 🤖 Copiar prompt: una tarea o un comentario, a Claude Code (2026-12-16)
+
+Lo pidió el cliente después de pasar a tarea los comentarios del equipo: *"yo
+debería tener en cada tarea un botón 'enviar a crear prompt' para que
+automáticamente pueda iniciar el proceso de desarrollo"*, y pegó como modelo el
+prompt que se armó a mano ese día para cuatro tareas. Se le propusieron tres
+caminos —copiar el prompt, una cola con una tarea programada, o un issue en
+GitHub (el repo es público)— y eligió, con alternativas: **copiar el prompt y
+abrir Claude Code**, **en las tareas y en los comentarios**, **una o varias a
+la vez** y que queden marcadas **🤖 En desarrollo**.
+
+- ***🤖 Copiar prompt*** (`BotonPrompt`, borde morado), primero en la fila de
+  botones de cada **tarea abierta** (no un aviso ni una nota) y de cada
+  **comentario abierto que no se pasó a tarea** (el que sí, va con su tarea).
+  Un toque:
+  1. **copia el prompt** al portapapeles —se pide antes de abrir la pestaña:
+     el navegador solo deja copiar con la página en primer plano—;
+  2. **abre Claude Code** (`claude.ai/code`) en otra pestaña;
+  3. **las marca *🤖 En desarrollo*** (`POST /api/desarrollo`).
+  Queda abajo *✓ Prompt copiado · 🤖 En desarrollo. Pégalo en Claude Code*, con
+  ***↗ Abrir Claude Code*** (por si el navegador no abrió la pestaña), ***↺
+  Deshacer la marca*** y ✕. **Si el navegador no deja copiar**, el prompt sale
+  en una ventana (`PromptAMano`), entero y elegido, con *📋 Copiar*.
+- ***🤖 Varias en un prompt***, en la banda de la pestaña (con dos o más que se
+  puedan mandar): cada tarjeta lleva una casilla morada (`CasillaPrompt`, 44px,
+  rellena con ✓ al elegirla) donde va la de *Hecha*, y se esconden los botones
+  de las que se pueden elegir. Abajo, la barra *🤖 N elegidas · Copiar prompt de
+  N · Cancelar*. Van todas en un solo prompt, en el orden en que se eligieron.
+- **El prompt** (`armarPrompt()`, puro y con pruebas) tiene la forma del modelo
+  del cliente: el proyecto y qué leer primero; quién lo pidió; las reglas que
+  más pesan (un PR, o uno por tarea; el link de prueba apenas existe; nada a
+  producción sin *"mergea"*; la ayuda y el porqué en el mismo PR; la planilla de
+  producción de esa empresa, solo para mirar; ninguna clave en el chat); el
+  primer paso (con una, mirar qué existe y proponer; con varias, una pregunta
+  de selección múltiple con el orden); **lo que hay que resolver**, cada una
+  con su ID, el comentario del que salió, la clase y la pantalla, quién la
+  pidió con su rol, el día, el texto, *para qué*, el plazo y su hilo; y qué
+  entregar al terminar (la respuesta lista para pegar en el hilo o en *↩
+  Contestar*: **el chat nuevo no escribe en la planilla de producción**).
+  - **Una tarea que salió de un comentario va con quien comentó**, no con quien
+    la pasó, y con la clase y la pantalla del comentario. Si se escribió con
+    otras palabras, lleva también *El comentario decía:*.
+  - **En Asados y Corderos** dice esa empresa y su planilla.
+  - **Lo arma la pantalla con lo que ya tiene**: no cuesta lecturas. El texto
+    no sale del panel: va al portapapeles de quien lo copió.
+- ***🤖 En desarrollo · 16 dic*** (`MarcaDesarrollo`), la pastilla morada al
+  lado del estado, en una tarea o un comentario abiertos. **Columna nueva al
+  final de `Tareas` y de `Comentarios`: `En desarrollo`** (*"2026-12-16 21:40 ·
+  Rüdiger Kober"*), que se agrega sola. **Copiarla otra vez no cambia la
+  fecha**; *↺ Deshacer la marca* saca solo las recién marcadas. **Un comentario
+  *Nuevo* pasa a *En curso*** al marcarlo. **No cierra nada**: la tarea se
+  marca *Hecha* y el comentario *Resuelto* como siempre.
+- **Quién**: el administrador (`MANDAN_A_DESARROLLO`, en
+  `lib/promptDesarrollo.ts`), que es quien ve todos los comentarios. **No es un
+  permiso de la tabla** a propósito: un permiso nuevo lo tendrían pagos y la
+  gerencia (pagos tiene todo menos las cuentas y la mantención, regla del
+  2026-11-01). El servidor lo comprueba en `/api/desarrollo` y `/api/tareas`
+  dice a la pantalla si lo dibuja.
+- **Lecturas de Google**: abrir *Mi panel*, ninguna más. Marcar, hasta dos
+  lecturas frescas (`Tareas` y `Comentarios`, para saber en qué fila escribir)
+  y solo las celdas de la marca (`marcarEnDesarrollo()`). Queda en la bitácora
+  (*Mandó a desarrollo*), con los IDs, sin el texto. **Permisos**: ninguno
+  nuevo. **Ayuda**: el `?` de *Mi panel*. **Pruebas**: la pantalla
+  `tareas-elegir-varias` y la ventana `v-prompt-a-mano` en `ventanas.mjs`.
 
 ## El tablero por estado de las cotizaciones (2026-12-16)
 

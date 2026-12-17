@@ -68,7 +68,7 @@ import {
   ESTADO_PRESUPUESTO, estadoNormal, historialAlGuardar
 } from './presupuestos.ts';
 import { conCliente } from './cotizar.ts';
-import { HOJA_COMENTARIOS, ENCABEZADO_COMENTARIOS, leerComentariosDe, filaDeComentario, nuevoIdComentario,
+import { HOJA_COMENTARIOS, ENCABEZADO_COMENTARIOS, COL_COMENTARIOS, leerComentariosDe, filaDeComentario, nuevoIdComentario,
          type ComentarioGuardado } from './comentarios.ts';
 import { COL_TAREAS, HOJA_TAREAS, ENCABEZADO_TAREAS, leerTareasDe, filaTarea, nuevoIdTarea, type Tarea } from './tareas.ts';
 import { HOJA_NOTAS, ENCABEZADO_NOTAS, leerNotasDe, filaNota, nuevoIdNota, type Nota } from './notas.ts';
@@ -1555,11 +1555,74 @@ export async function cambiarTarea<E extends { error: string }>(
  * en ellas** (un aviso, una nota o un visto): una tarea común no cuesta una
  * escritura más.
  */
-async function columnasDeLaLibreta(encabezado: string[], t: { tipo?: string; vistoPor?: string[] }): Promise<string[]> {
-  if ((t.tipo ?? 'tarea') === 'tarea' && !(t.vistoPor ?? []).length) return encabezado;
-  let enc = await asegurarColumna(HOJA_TAREAS, encabezado, COL_TAREAS.tipo);
-  enc = await asegurarColumna(HOJA_TAREAS, enc, COL_TAREAS.vistoPor);
+async function columnasDeLaLibreta(encabezado: string[], t: { tipo?: string; vistoPor?: string[]; enDesarrollo?: string }): Promise<string[]> {
+  let enc = encabezado;
+  if ((t.tipo ?? 'tarea') !== 'tarea' || (t.vistoPor ?? []).length) {
+    enc = await asegurarColumna(HOJA_TAREAS, enc, COL_TAREAS.tipo);
+    enc = await asegurarColumna(HOJA_TAREAS, enc, COL_TAREAS.vistoPor);
+  }
+  // 🤖 En desarrollo (2026-12-16): también recién cuando hay una marca que escribir.
+  if (t.enDesarrollo) enc = await asegurarColumna(HOJA_TAREAS, enc, COL_TAREAS.enDesarrollo);
   return enc;
+}
+
+/**
+ * **🤖 En desarrollo** (2026-12-16, `lib/promptDesarrollo.ts`): pone —o quita,
+ * con `marca` en blanco— la marca en las tareas y los comentarios elegidos.
+ *
+ * - Lee cada pestaña fresca una vez y **escribe solo esas celdas** en una
+ *   llamada (`escribirCeldas`): lo que otro haya cambiado en la misma fila no
+ *   se pisa.
+ * - **Una que ya tenía la marca la conserva**, con su fecha: copiar el prompt
+ *   otra vez no la mueve.
+ * - **Un comentario *Nuevo* pasa a *En curso***, como al pasarlo a tarea.
+ * - La columna `En desarrollo` va al final de cada pestaña y se agrega sola la
+ *   primera vez que hay una marca que poner.
+ *
+ * Devuelve cómo quedó cada una, para que la pantalla no recargue la lista.
+ */
+export async function marcarEnDesarrollo(
+  ids: { tareas: string[]; comentarios: string[] }, marca: string
+): Promise<{ tareas: Record<string, string>; comentarios: Record<string, { enDesarrollo: string; estado: string }> }> {
+  const salida = { tareas: {} as Record<string, string>, comentarios: {} as Record<string, { enDesarrollo: string; estado: string }> };
+  const cambios: { hoja: string; fila: number; col: number; valor: unknown }[] = [];
+  const fresca = async (hoja: string) => {
+    try { return await leerHoja(hoja, true); } catch (e) {
+      if (esPestanaQueNoExiste(e)) return null;
+      throw e;
+    }
+  };
+  if (ids.tareas.length) {
+    const filas = await fresca(HOJA_TAREAS);
+    const lista = filas ? leerTareasDe(filas).filter((t) => ids.tareas.includes(t.id)) : [];
+    // Quitar una marca que nadie puso no necesita la columna.
+    if (filas && lista.length && (marca || lista.some((t) => t.enDesarrollo))) {
+      const enc = await asegurarColumna(HOJA_TAREAS, filas[0] ?? ENCABEZADO_TAREAS, COL_TAREAS.enDesarrollo);
+      const col = indices(enc, COL_TAREAS).enDesarrollo;
+      for (const t of lista) {
+        const valor = marca ? (t.enDesarrollo || marca) : '';
+        if (valor !== (t.enDesarrollo ?? '')) cambios.push({ hoja: HOJA_TAREAS, fila: t.fila, col, valor });
+        salida.tareas[t.id] = valor;
+      }
+    }
+  }
+  if (ids.comentarios.length) {
+    const filas = await fresca(HOJA_COMENTARIOS);
+    const lista = filas ? leerComentariosDe(filas).filter((c) => ids.comentarios.includes(c.id)) : [];
+    if (filas && lista.length && (marca || lista.some((c) => c.enDesarrollo))) {
+      const enc = await asegurarColumna(HOJA_COMENTARIOS, filas[0] ?? ENCABEZADO_COMENTARIOS, COL_COMENTARIOS.enDesarrollo);
+      const i = indices(enc, COL_COMENTARIOS);
+      for (const c of lista) {
+        const valor = marca ? (c.enDesarrollo || marca) : '';
+        if (valor !== (c.enDesarrollo ?? '')) cambios.push({ hoja: HOJA_COMENTARIOS, fila: c.fila, col: i.enDesarrollo, valor });
+        const estado = marca && c.estado === 'Nuevo' && i.estado !== -1 ? 'En curso' : c.estado;
+        if (estado !== c.estado) cambios.push({ hoja: HOJA_COMENTARIOS, fila: c.fila, col: i.estado, valor: estado });
+        salida.comentarios[c.id] = { enDesarrollo: valor, estado };
+      }
+    }
+  }
+  await escribirCeldas(cambios);
+  return salida;
 }
 
 /* ---------- Los comentarios del equipo (2026-11-26, `lib/comentarios.ts`) ---------- */

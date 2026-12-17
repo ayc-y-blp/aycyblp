@@ -493,7 +493,11 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'queda a su nombre. Un aviso no lo cierra nadie por otro: lo retira quien lo mandó.',
       'Los comentarios que se mandan con 💬 Coméntame están en las mismas pestañas. Quien lo escribió ve cómo va y la respuesta '
       + '(✓ Entendido apaga el aviso de la portada). El administrador ve todos en Para mí: los contesta, con 📋 Pasar a tarea se lo '
-      + 'encarga a alguien y, con ⚙ Estado y prioridad, les pone estado y prioridad.'
+      + 'encarga a alguien y, con ⚙ Estado y prioridad, les pone estado y prioridad.',
+      'El administrador ve además 🤖 Copiar prompt en cada tarea abierta y en cada comentario que no se pasó a tarea: copia el pedido, '
+      + 'con quién lo pidió, dónde y su hilo, armado para pegarlo en Claude Code, que se abre en otra pestaña. La tarea queda 🤖 En '
+      + 'desarrollo, con su día, y un comentario nuevo pasa a En curso. 🤖 Varias en un prompt —en la banda de la pestaña— pone una '
+      + 'casilla en cada una: se eligen y van todas en un solo prompt. ↺ Deshacer la marca la saca, si fue sin querer.'
     ],
     pasos: [
       'Para escribir, elige en la caja Escribir qué es —☐ Tarea, 📣 Aviso o 📝 Nota para mí— y escribe.',
