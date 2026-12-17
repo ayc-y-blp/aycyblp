@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 17-12-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 17-12-2026, noche)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1607,15 +1607,23 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   Informe y Estadísticas. Pieza `BotonExcel`, escritor `lib/xlsxEscribir.ts`,
   tablas en `lib/exportar.ts`, permiso nuevo `exportar` y `POST /api/exportar`
   que deja *Descargó a Excel* en la bitácora (sin datos). Ninguna lectura de
-  Google, ninguna columna. En preview hasta el *"mergea"*. Ver
-  `panel/CLAUDE.md`, "⬇ Excel".
+  Google, ninguna columna. **Mergeado el 17-12-2026** con el *"mergea"* del
+  cliente; `verificar.sh` dio 15 de 15. Ver `panel/CLAUDE.md`, "⬇ Excel".
 - **🪪 Tus datos, en el link personal** (PR #506, 17-12-2026, lo pidió Juan Manuel,
   gerencia; el cliente eligió trabajadores y colaboradores, y *se guarda y pagos
   lo ve*): el trabajador o el colaborador actualiza teléfono, cuenta y correo
   desde su link, sin JavaScript. Queda *⚠ Por confirmar: datos cambiados por él*
   en el Informe y la bandeja (misma marca de siempre, sin columna nueva) y
   *⚠ Cambiado por él* en las fichas; tope de 10 al día; la bitácora dice qué
-  campos, sin valores. Ver `panel/CLAUDE.md`, "🪪 Tus datos".
+  campos, sin valores. **Mergeado el 17-12-2026** con el *"mergea"* del cliente;
+  `verificar.sh` dio 15 de 15. Ver `panel/CLAUDE.md`, "🪪 Tus datos".
+- **Lo que quedó de los cuatro comentarios de Juan Manuel Ortiz (gerencia)**
+  (17-12-2026): las tareas 1 (Excel) y 2 (datos desde el link) están hechas y
+  en producción. **La 3, un asistente flotante para las dudas del panel, el
+  cliente la descartó** (*"olvidemos la ayuda flotante por ahora, no va"*): se
+  había propuesto con Haiku 5.5 y solo la ayuda de la pantalla (~US$1,5 al
+  mes); no se escribió código. **La 4, la conciliación de pagos con Mercado
+  Pago, se amplió** y pasó a un chat nuevo: ver el pendiente 19.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
@@ -2606,6 +2614,7 @@ Cada una tiene su sección con fecha en `CLAUDE.md` o `panel/CLAUDE.md`.
 | 16 | **Cuándo pasar a una base de datos de verdad** (23-11-2026, lo preguntó el cliente) | **Hoy no hace falta.** Se cambia cuando pase **cualquiera** de estas: (a) errores del límite de lecturas de Google con uso normal, aun después de pedir más cupo (es gratis); (b) más o menos 10 a 15 personas usando el panel a la vez; (c) cambios que se pisan: algo guardado que se pierde, una reserva duplicada o un día sobrevendido; (d) algo que la planilla no puede hacer: apartar un cupo mientras alguien paga en Shopify, informes de varios años o que crucen las dos empresas. **Antes, lo barato**: pedir más cupo en Google Cloud y pasar la bitácora de cada año a otra planilla. **Se revisa con un número cuando Asados y Corderos esté en uso real**: las dos empresas usan la misma cuenta del panel y comparten el límite. **Cuando toque**: Postgres desde la pestaña *Storage* de Vercel (hoy es Neon, por el Marketplace): se cobra en la misma cuenta, conecta sus variables al panel solo y cada versión de prueba puede tener su copia de la base, como hoy la planilla "Pruebas". No Blob ni Edge Config: guardan archivos y configuración, no datos. Los precios se revisan ese día. Lo que se pierde es abrir la planilla: conviene dejar una copia diaria de solo lectura en Google Sheets. Es un proyecto propio, en un mes tranquilo; lo facilita que todo pasa por `lib/sheets.ts`. **El 30-11-2026 el cliente preguntó por Supabase**: la respuesta sigue siendo *todavía no* (Supabase o el Postgres de Vercel se elige ese día). Se hicieron los dos arreglos baratos para varias cuentas a la vez —guardar sin pisar y números que no chocan, ver `panel/CLAUDE.md`, "Guardar sin pisar lo de otro"—; **queda el tercero, del cliente: pedir más cupo de lecturas en Google Cloud** (gratis: Google Cloud Console → el proyecto de la cuenta de servicio → APIs y servicios → Google Sheets API → Cuotas → *Read requests per minute per user* → pedir un aumento) | Cliente decide; Claude mide |
 | 17 | **Encender *Traer los datos de producción a la prueba*** (24-11-2026) | En Vercel → `landing-pirque` → Settings → Environment Variables: agregar `GOOGLE_SHEET_ID_PRODUCCION` **solo en Preview**, con el id de *BBDD Produccion* (el mismo `GOOGLE_SHEET_ID` de Production: lo que va entre `/d/` y `/edit` en su link). Después, *Redeploy* de la versión de prueba y apretarlo en Configuración → Mantención. El valor no se pega en el chat | Cliente |
 | 18 | **Avisos de las tareas al celular** (01-12-2026, lo pidió el cliente) | Hoy una tarea se ve al abrir o recargar una pantalla del panel. Primero el cliente confirma que las tareas le llegan; **después, proponerle en detalle las notificaciones al teléfono** (cada persona da permiso en su navegador; en iPhone, solo con el panel guardado en la pantalla de inicio). Es un proyecto más grande: se propone antes de hacerlo | Cliente confirma; Claude propone |
+| 19 | **Conciliar un pago una sola vez: panel + Chipax + Mercado Pago** (17-12-2026, lo pidió el cliente a partir del comentario de Juan Manuel sobre Mercado Pago) | **Se piensa en un chat nuevo con Fable**; el prompt, con todo el contexto, se le entregó al cliente como archivo (`prompt-fable-conciliacion.md`), no está en el repo. El problema: el resultado operacional se lleva en **Chipax**, donde se concilian los pagos contra el banco; hoy un mismo pago se concilia dos veces a mano (el *revisado* de pagos en el panel y la conciliación en Chipax). Se quiere que pase por un solo lado y que los dos sistemas se sincronicen. **Primera tarea del chat nuevo: revisar las API.** (a) **Mercado Pago**: lo confirmado en su documentación el 17-12-2026 es que `/v1/payments/search` lista pagos de integraciones de Mercado Pago, con token de acceso, fechas y paginación, y que **no se encontró que liste las transferencias que un cliente le hace a la cuenta**, que son las que se concilian; el *reporte de liberaciones* (CSV) trae bruto, neto, descuentos e impuestos; los webhooks son solo de pagos de una integración. (b) **Chipax**: no se ha mirado nada; hay que averiguar si tiene API pública, autenticación, límites, si deja **leer** un movimiento y su estado de conciliación, si deja **crear o marcar** una conciliación, si hay webhooks, cómo entra el dinero (banco, cartola, Mercado Pago) y cómo se identifica un pago de un lado y del otro. **El chat tiene que avisar qué permisos o accesos necesita** (una llave de Mercado Pago de solo lectura, el acceso a la API de Chipax o a su documentación, dominios abiertos en *Allowed domains* del entorno, `request_credential` para probar) **antes de depender de ellos**; las llaves van a Vercel o a la herramienta de credenciales, nunca al chat ni al repo. **Falta preguntarle a Juan Manuel** si armó lo de Mercado Pago por API o a mano. Reglas que no cambian: la plata la confirma pagos y queda a su nombre, la confirmación no frena ganar una cotización, 60 lecturas de Google por minuto, nada a producción sin *"mergea"*. Sin código hasta que el cliente elija una alternativa | Cliente decide; Claude (chat nuevo) investiga |
 
 ---
 
