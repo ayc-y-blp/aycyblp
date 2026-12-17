@@ -12,6 +12,8 @@ import { HOJA_TRABAJADORES } from '@/lib/equipo';
 import { HOJA_COLABORADORES } from '@/lib/extras';
 import { ahoraEnChile } from '@/lib/bitacora';
 import { hoy } from '@/lib/fechas';
+import { empresaActual } from '@/lib/empresa';
+import { puedeMandarADesarrollo } from '@/lib/promptDesarrollo';
 
 export const dynamic = 'force-dynamic';
 
@@ -85,7 +87,10 @@ export const GET = conLecturas([HOJA_TAREAS, HOJA_USUARIOS, HOJA_TRABAJADORES, H
       tareas: visibles, yo, hoy: hoy(), nombres: c.nombres, personas: c.personas, equipo: afuera.equipo, extras: afuera.extras,
       roles: ROLES_CON_TAREAS.map((r) => ({ rol: r, nombre: NOMBRE_ROL[r] ?? r,
         cuantos: c.personas.filter((p) => p.rol === r).length })).filter((r) => r.cuantos > 0),
-      venTodas: VEN_TODAS.includes(quien.rol)
+      venTodas: VEN_TODAS.includes(quien.rol),
+      // 🤖 Copiar prompt (2026-12-16): quién lo ve, y de qué empresa es el panel, para el prompt.
+      desarrollo: puedeMandarADesarrollo(quien.rol),
+      empresa: { id: empresaActual().id, nombre: empresaActual().nombre }
     });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });

@@ -656,7 +656,9 @@ H['Tareas'] = [tar.ENCABEZADO_TAREAS,
     que: 'Pagar la boleta del pintacaritas de octubre.',
     conversacion: [{ cuando: '2026-11-12 09:30', quien: 'Verónica Lagos', tipo: 'pregunta', texto: '¿La de octubre entera o solo la del 25?' }] }),
   tarea({ id: 'T-EJ5', creada: '2026-11-13 08:50', de: 'Jorge', para: 'Paula Fuentes', plazo: '2026-11-13',
-    que: 'Subir el precio del karting en Productos: la otra empresa lo cobra a $25.000 desde diciembre.' }),
+    que: 'Subir el precio del karting en Productos: la otra empresa lo cobra a $25.000 desde diciembre.',
+    // 🤖 Copiar prompt (2026-12-16): ya se mandó a desarrollo.
+    enDesarrollo: '2026-11-13 10:30 · Paula Fuentes' }),
   tarea({ id: 'T-EJ6', creada: '2026-11-09 11:00', de: 'Paula Fuentes', para: 'Tomás Herrera', estado: 'Hecha',
     que: 'Contar las sillas del galpón.', cerradaPor: 'Tomás Herrera', cerrada: '2026-11-10 13:15',
     conversacion: [{ cuando: '2026-11-10 13:15', quien: 'Tomás Herrera', tipo: 'nota', texto: 'Son 140, y 6 para arreglar.' }] })

@@ -10066,5 +10066,80 @@ console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)
   ok(m('enviada', 'enviada').tipo === 'nada', 'soltarla en su misma columna no hace nada');
 }
 
+{
+  console.log('\n🤖 Copiar prompt: una tarea o un comentario para Claude Code (2026-12-16)\n');
+  const P = await import('./promptDesarrollo.ts');
+  const T = await import('./tareas.ts');
+  const CM = await import('./comentarios.ts');
+  ok(P.puedeMandarADesarrollo('admin') && !P.puedeMandarADesarrollo('gerencia') && !P.puedeMandarADesarrollo('vendedor'),
+    'solo el administrador copia el prompt y marca En desarrollo');
+  const partes = P.partesDeTareaDeComentario('Un botón para bajar a Excel (para: agilidad) · 💬 de Juan Manuel Ortiz, en Reservas');
+  ok(partes?.texto === 'Un botón para bajar a Excel' && partes.paraQue === 'agilidad' && partes.de === 'Juan Manuel Ortiz'
+     && partes.donde === 'Reservas', 'una tarea que salió de un comentario se separa: texto, para qué, quién y dónde');
+  ok(P.partesDeTareaDeComentario('Capacitar la parrilla') === null, 'una tarea escrita a mano no se toca');
+  const nombre = (u: string) => ({ rkober: 'Rüdiger Kober' } as Record<string, string>)[u] ?? u;
+  const deCom = P.piezaDeTarea({ id: 'T-1', de: 'Rüdiger Kober', plazo: '', creada: '2026-12-16 21:22',
+    que: 'Descargar a Excel (para: agilidad) · 💬 de Juan Manuel Ortiz, en Reservas', conversacion: [] },
+  { nombre, rolDe: () => 'Administrador', comentario: { id: 'C-9', nombre: 'Juan Manuel Ortiz', rol: 'Gerencia general', donde: 'Reservas', tipo: '💡 Idea' } });
+  ok(deCom.que === 'Descargar a Excel' && deCom.comentario === 'C-9' && deCom.rol === 'Gerencia general' && deCom.tipo === '💡 Idea',
+    'la tarea de un comentario va con el comentario: quién lo pidió es quien comentó, no quien la pasó');
+  const igual = P.piezaDeTarea({ id: 'T-3', de: 'rkober', plazo: '', creada: '2026-12-16 21:22', conversacion: [],
+    que: 'Descargar a Excel · 💬 de Juan Manuel Ortiz, en Reservas' },
+  { nombre, rolDe: () => '', comentario: { id: 'C-9', nombre: 'Juan Manuel Ortiz', rol: 'Gerencia general', donde: 'Reservas', tipo: '',
+    texto: 'Descargar a excel', para: 'Agilidad' } });
+  const otra = P.piezaDeTarea({ id: 'T-4', de: 'rkober', plazo: '', creada: '2026-12-16 21:22', conversacion: [], que: 'Revisar el color del botón' },
+  { nombre, rolDe: () => '', comentario: { id: 'C-8', nombre: 'Tere Mujica', rol: 'Vendedor', donde: 'Recepción', tipo: '',
+    texto: 'Al marcar Llegó no cambia de color', para: '' } });
+  ok(!igual.original && igual.paraQue === 'Agilidad' && otra.original === 'Al marcar Llegó no cambia de color'
+     && P.armarPrompt([otra], { hoy: '2026-12-16', empresa: { id: 'lo-pirque', nombre: 'Brasas de Lo Pirque' } })
+       .includes('   - El comentario decía: Al marcar Llegó no cambia de color'),
+    'si la tarea se escribió con otras palabras, el comentario va también; si dice lo mismo, no se repite, y su para qué se usa');
+  const aMano = P.piezaDeTarea({ id: 'T-2', de: 'rkober', que: 'Capacitar la parrilla', plazo: '2026-12-20', creada: '2026-12-01 02:16',
+    conversacion: [{ quien: 'rkober', cuando: '2026-12-02 10:00', texto: '' }, { quien: 'rkober', cuando: '2026-12-02 11:00', texto: 'El jueves' }] },
+  { nombre, rolDe: () => 'Administrador' });
+  ok(aMano.de === 'Rüdiger Kober' && aMano.rol === 'Administrador' && aMano.hilo.length === 1 && aMano.hilo[0].texto === 'El jueves',
+    'una tarea escrita a mano va con quien la mandó y su hilo, sin los renglones vacíos');
+  const com = P.piezaDeComentario({ id: 'C-1', nombre: 'Tere Mujica', rol: 'Vendedor', donde: 'Cotizaciones', tipo: '🐞 Algo falla',
+    texto: 'No se borra la opción', para: 'que sea editable', fecha: '2026-12-02 19:35', respuesta: '', respondidoPor: '', tarea: '' });
+  ok(com.clase === 'comentario' && com.paraQue === 'que sea editable' && !com.hilo.length, 'un comentario va con su para qué');
+  ok(P.cuantasEnPalabras([deCom]) === 'la tarea' && P.cuantasEnPalabras([deCom, aMano]) === 'las 2 tareas'
+     && P.cuantasEnPalabras([com]) === 'el comentario de 💬' && P.cuantasEnPalabras([deCom, aMano, com]) === 'las 2 tareas y el comentario de 💬',
+    'cuántas, en palabras');
+  const una = P.armarPrompt([deCom], { hoy: '2026-12-16', empresa: { id: 'lo-pirque', nombre: 'Brasas de Lo Pirque' } });
+  ok(una.startsWith('Trabajamos en Brasas de Lo Pirque (repo ayc-y-blp/aycyblp).') && una.includes('el 16-12-2026')
+     && una.includes('La pidió Juan Manuel Ortiz (Gerencia general).') && una.includes('"BP BBDD Produccion"')
+     && una.includes('1. **T-1** (comentario C-9, 💡 Idea, en Reservas) · de Juan Manuel Ortiz (Gerencia general) · 16-12-2026:')
+     && una.includes('   > Descargar a Excel') && una.includes('   - Para qué: agilidad') && una.includes('Mira qué existe hoy en el código')
+     && una.includes('## Al terminar') && una.includes('Un PR.'),
+    'el prompt de una: el proyecto, quién la pidió, la planilla, la tarea con su comentario y el primer paso');
+  const varias = P.armarPrompt([deCom, aMano, com], { hoy: '2026-12-16', empresa: { id: 'lo-pirque', nombre: 'Brasas de Lo Pirque' } });
+  ok(varias.includes('resolver las 2 tareas y el comentario de 💬') && varias.includes('Las pidieron Juan Manuel Ortiz (Gerencia general), Rüdiger Kober (Administrador) y Tere Mujica (Vendedor).')
+     && varias.includes('una sola pregunta de selección múltiple con el orden') && varias.includes('Un PR por tarea')
+     && varias.includes('   - Plazo: 20-12-2026') && varias.includes('     - Rüdiger Kober, 02-12-2026: El jueves')
+     && varias.includes('3. **C-1** (🐞 Algo falla, en Cotizaciones)'),
+    'el prompt de varias: el orden primero, cada una con su plazo, su hilo y de dónde salió');
+  const ayc = P.armarPrompt([com], { hoy: '2026-12-16', empresa: { id: 'asados-y-corderos', nombre: 'Asados y Corderos' } });
+  ok(ayc.startsWith('Trabajamos en el panel de Asados y Corderos') && ayc.includes('"AyC BBDD Produccion"'),
+    'desde el panel de Asados y Corderos, el prompt lo dice y nombra su planilla');
+  ok(P.armarPrompt([], { hoy: '2026-12-16', empresa: { id: 'lo-pirque', nombre: '' } }) === '', 'sin nada elegido, no hay prompt');
+  ok(P.diaDeMarca(P.marcaDesarrollo('2026-12-16 21:30', 'Rüdiger Kober')) === '2026-12-16' && P.diaDeMarca('') === '',
+    'la marca guarda cuándo y quién, y de ahí sale el día');
+  // La columna nueva, en las dos pestañas.
+  const tarea = { id: 'T-3', creada: '2026-12-16 21:00', de: 'Rüdiger Kober', para: 'Rüdiger Kober', que: 'X', plazo: '' as const,
+    enlace: '', estado: T.ESTADO_TAREA.pendiente, conversacion: [], cerradaPor: '', cerrada: '', tipo: 'tarea' as const, vistoPor: [],
+    enDesarrollo: '2026-12-16 21:30 · Rüdiger Kober' };
+  const leida = T.leerTareasDe([T.ENCABEZADO_TAREAS, T.filaTarea(T.ENCABEZADO_TAREAS, tarea)])[0];
+  ok(leida.enDesarrollo === '2026-12-16 21:30 · Rüdiger Kober', 'la marca se guarda y se lee en Tareas');
+  const vieja = T.leerTareasDe([T.ENCABEZADO_TAREAS.slice(0, 11), T.filaTarea(T.ENCABEZADO_TAREAS.slice(0, 11), tarea)])[0];
+  ok(vieja.enDesarrollo === '', 'una pestaña sin la columna se lee sin marca');
+  const enc = CM.ENCABEZADO_COMENTARIOS;
+  const fila = CM.filaDeComentario(enc, { id: 'C-2', fecha: '', rol: '', nombre: 'Ana', tipo: '', donde: '', texto: 'Hola', para: '',
+    estado: 'En curso', prioridad: '', respuesta: '', resuelto: '', respondidoPor: '', vista: '', tarea: '', enDesarrollo: '2026-12-16 21:30 · R' });
+  ok(CM.leerComentariosDe([enc, fila])[0].enDesarrollo === '2026-12-16 21:30 · R', 'la marca se guarda y se lee en Comentarios');
+  const sinMarca = CM.filaDeComentario(enc, { id: 'C-3', fecha: '', rol: '', nombre: 'Ana', tipo: '', donde: '', texto: 'Hola', para: '',
+    estado: 'Nuevo', prioridad: '', respuesta: '', resuelto: '', respondidoPor: '', vista: '', tarea: '' });
+  ok(sinMarca.every((v) => typeof v === 'string'), 'un comentario de antes, sin la marca, no deja celdas indefinidas');
+}
+
 console.log(fallos ?`\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

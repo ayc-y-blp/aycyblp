@@ -35,6 +35,9 @@ import ElegirFecha from './ElegirFecha';
 import BuscarEnLista from './BuscarEnLista';
 import { FiltroConBuscador } from './BotonPorVendedor';
 import { TarjetaComentario, type DatosComentarios, type Comentario } from './ComentariosVista';
+import { BotonPrompt, CasillaPrompt, MarcaDesarrollo, type ParaPrompt } from './PromptDesarrollo';
+import { armarPrompt, piezaDeTarea, piezaDeComentario, DIRECCION_CLAUDE_CODE, type PiezaPrompt } from '@/lib/promptDesarrollo';
+import { NOMBRE_ROL } from '@/lib/roles';
 import { respuestaSinVer } from '@/lib/comentarios';
 import { marcoGrupo, marcoTarjeta, BandaGrupo, LISTA_TARJETAS, type TonoGrupo } from './TarjetaLista';
 import CasillerosPagos from './CasillerosPagos';
@@ -57,6 +60,8 @@ interface Datos {
   personas: Persona[]; roles: { rol: string; nombre: string; cuantos: number }[]; venTodas: boolean;
   /** Los trabajadores y colaboradores activos, que no tienen cuenta (etapa 3). */
   equipo?: string[]; extras?: string[];
+  /** 🤖 Copiar prompt (2026-12-16): si la cuenta lo ve, y de qué empresa es el panel. */
+  desarrollo?: boolean; empresa?: { id: string; nombre: string };
 }
 
 const ROTULO = 'w-[7.5rem] shrink-0 text-[15px] font-semibold text-hueso/80';
@@ -119,6 +124,14 @@ export default function TareasVista() {
     setPestana(x);
     try { window.history.replaceState(null, '', x === 'ventas' ? '/tareas?ver=ventas' : '/tareas'); } catch { /* sin historia */ }
   };
+  // **🤖 Copiar prompt** (2026-12-16): las elegidas para un prompt de varias
+  // (`t:ID` una tarea, `c:ID` un comentario), lo que se acaba de copiar —para
+  // abrir Claude Code otra vez o deshacer la marca— y el prompt para copiar a
+  // mano si el navegador no deja.
+  const [eligiendo, setEligiendo] = useState(false);
+  const [elegidos, setElegidos] = useState<string[]>([]);
+  const [copiado, setCopiado] = useState<{ n: number; copio: boolean; nuevas: { tareas: string[]; comentarios: string[] } } | null>(null);
+  const [aMano, setAMano] = useState('');
   const [com, setCom] = useState<DatosComentarios | null>(null);
   const cargarComentarios = async () => {
     try {
@@ -217,6 +230,85 @@ export default function TareasVista() {
     return partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}` : partes[0] ?? '';
   };
 
+  // **🤖 Copiar prompt** (2026-12-16, `lib/promptDesarrollo.ts`).
+  const rolDe = (u: string) => {
+    const p = d.personas.find((x) => x.usuario === u);
+    return p ? NOMBRE_ROL[p.rol] ?? p.rol : '';
+  };
+  /** La pieza del prompt de una tarea (`t:ID`) o un comentario (`c:ID`). */
+  const piezaDe = (clave: string): PiezaPrompt | null => {
+    const id = clave.slice(2);
+    if (clave.startsWith('t:')) {
+      const t = d.tareas.find((x) => x.id === id);
+      if (!t) return null;
+      const c = com?.comentarios.find((x) => x.tarea === t.id);
+      return piezaDeTarea(t, { nombre, rolDe,
+        comentario: c ? { id: c.id, nombre: c.nombre, rol: c.rol, donde: c.donde, tipo: c.tipo, texto: c.texto, para: c.para } : undefined });
+    }
+    const c = com?.comentarios.find((x) => x.id === id);
+    return c ? piezaDeComentario(c) : null;
+  };
+  /** Pone (o quita) la marca *🤖 En desarrollo* en la lista que se ve, con lo que respondió el servidor. */
+  const ponerMarcas = (r: { tareas?: Record<string, string>; comentarios?: Record<string, { enDesarrollo: string; estado: string }> }) => {
+    setD((ya) => (ya ? { ...ya, tareas: ya.tareas.map((t) => (r.tareas && t.id in r.tareas ? { ...t, enDesarrollo: r.tareas[t.id] } : t)) } : ya));
+    setCom((ya) => (ya ? { ...ya, comentarios: ya.comentarios.map((c) => (r.comentarios && c.id in r.comentarios
+      ? { ...c, enDesarrollo: r.comentarios[c.id].enDesarrollo, estado: r.comentarios[c.id].estado } : c)) } : ya));
+  };
+  /**
+   * Copia el prompt, abre Claude Code en otra pestaña y las marca *En
+   * desarrollo*. El portapapeles se pide antes de abrir la pestaña: el
+   * navegador solo deja copiar mientras la página tiene el foco. Si no deja,
+   * el prompt sale en una ventana para copiarlo a mano.
+   */
+  const copiarPrompt = async (claves: string[]) => {
+    const piezas = claves.map(piezaDe).filter((x): x is PiezaPrompt => !!x);
+    if (!piezas.length) return;
+    const texto = armarPrompt(piezas, { hoy: d.hoy, empresa: d.empresa ?? { id: 'lo-pirque', nombre: 'Brasas de Lo Pirque' } });
+    let copia: Promise<void> | null = null;
+    try { copia = navigator.clipboard?.writeText(texto) ?? null; } catch { copia = null; }
+    const pestana = window.open(DIRECCION_CLAUDE_CODE, '_blank');
+    if (pestana) pestana.opener = null;
+    let copio = false;
+    try { if (copia) { await copia; copio = true; } } catch { /* el navegador no dejó: se copia a mano */ }
+    if (!copio) setAMano(texto);
+    setEligiendo(false);
+    setElegidos([]);
+    const ids = { tareas: piezas.filter((p) => p.clase === 'tarea').map((p) => p.id),
+      comentarios: piezas.filter((p) => p.clase === 'comentario').map((p) => p.id) };
+    // Las que ya estaban marcadas se quedan con su fecha: Deshacer solo saca las nuevas.
+    const nuevas = { tareas: ids.tareas.filter((id) => !d.tareas.find((t) => t.id === id)?.enDesarrollo),
+      comentarios: ids.comentarios.filter((id) => !com?.comentarios.find((c) => c.id === id)?.enDesarrollo) };
+    setCopiado({ n: piezas.length, copio, nuevas });
+    try {
+      const r = await fetch('/api/desarrollo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ids) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'No se pudo marcar En desarrollo.');
+      ponerMarcas(j);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  const deshacerMarca = async () => {
+    if (!copiado) return;
+    try {
+      const r = await fetch('/api/desarrollo', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...copiado.nuevas, quitar: true }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'No se pudo deshacer.');
+      ponerMarcas(j);
+      setCopiado(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  const alternar = (clave: string) => setElegidos((ya) => (ya.includes(clave) ? ya.filter((x) => x !== clave) : [...ya, clave]));
+  /** Lo que una tarjeta necesita para el prompt: nada si la cuenta no lo ve o la tarjeta no se puede mandar. */
+  const paraPrompt = (clave: string, puede: boolean): ParaPrompt | undefined => (!d.desarrollo || !puede ? undefined : {
+    eligiendo, elegido: elegidos.includes(clave), onElegir: () => alternar(clave), onCopiar: () => void copiarPrompt([clave])
+  });
+  const tareaParaPrompt = (t: TareaVista) => t.tipo === 'tarea' && estaAbierta(t);
+  const comentarioParaPrompt = (c: Comentario) => c.estado !== 'Resuelto' && c.estado !== 'No se hará' && !c.tarea;
+
   const verEquipo = persona === DEL_EQUIPO;
   const elegida = d.personas.find((p) => p.usuario === persona);
   const base = elegida ? tareasDePersona(d.tareas, elegida) : d.tareas;
@@ -253,9 +345,10 @@ export default function TareasVista() {
     <ul className={LISTA_TARJETAS}>
       {lista.map((t) => (
         <TarjetaTarea key={t.id} t={t} d={d} nombre={nombre} paraTexto={paraTexto} onCambio={cargar}
-          onPoner={poner} onHecha={avisarHecha} />
+          onPoner={poner} onHecha={avisarHecha} prompt={paraPrompt(`t:${t.id}`, tareaParaPrompt(t))} />
       ))}
-      {com && comentarios.map((c) => <TarjetaComentario key={c.id} c={c} d={com} onCambio={cargarComentarios} />)}
+      {com && comentarios.map((c) => <TarjetaComentario key={c.id} c={c} d={com} onCambio={cargarComentarios}
+        prompt={paraPrompt(`c:${c.id}`, comentarioParaPrompt(c))} />)}
     </ul>
   );
 
@@ -278,6 +371,8 @@ export default function TareasVista() {
       lista: [], hecho: [], vacia: '' }] : [])
   ];
   const actual = PESTANAS.find((x) => x.id === pestana) ?? PESTANAS[0];
+  // Cuántas de la pestaña se pueden mandar a un prompt: con dos o más, la banda ofrece elegir varias.
+  const paraElegir = actual.lista.filter(tareaParaPrompt).length + (actual.comentarios ?? []).filter(comentarioParaPrompt).length;
 
   return (
     <div className="space-y-3">
@@ -393,7 +488,17 @@ export default function TareasVista() {
       {/* Sin `overflow-hidden`, como *Escribir*: la lista de *👤 Otra
           persona…* de un comentario que se pasa a tarea flota bajo su botón. */}
       <section className={marcoGrupo(actual.tono)} role="tabpanel" data-pestana={actual.id}>
-        <BandaGrupo tono={actual.tono} icono={actual.icono} titulo={actual.nombre} cuantos={actual.n} className="rounded-t-[13px]" />
+        <BandaGrupo tono={actual.tono} icono={actual.icono} titulo={actual.nombre} cuantos={actual.n} className="rounded-t-[13px]">
+          {/* **🤖 Varias en un prompt** (2026-12-16): enciende la casilla de cada tarjeta. */}
+          {d.desarrollo && (eligiendo || paraElegir >= 2) && actual.id !== 'ventas' && (
+            <button type="button" aria-pressed={eligiendo} data-elegir-prompt
+              onClick={() => { setEligiendo((v) => !v); setElegidos([]); }}
+              className={`tecla min-h-[36px] shrink-0 rounded-xl border-2 px-2.5 text-[14px] font-bold normal-case tracking-normal ${eligiendo
+                ? 'border-tinta bg-tinta text-hueso' : 'border-tinta/70 bg-panel text-hueso hover:border-tinta'}`}>
+              {eligiendo ? '✕ Cancelar' : <><span className="sm:hidden">🤖 Varias</span><span className="hidden sm:inline">🤖 Varias en un prompt</span></>}
+            </button>
+          )}
+        </BandaGrupo>
         <div className="space-y-3 p-3">
           {actual.id === 'ventas' && ventas ? <MisVentas datos={ventas} />
             : actual.lista.length + (actual.comentarios?.length ?? 0) ? tarjetas(actual.lista, actual.comentarios) : <p className="text-[15px] text-hueso/75">{actual.vacia}</p>}
@@ -410,6 +515,40 @@ export default function TareasVista() {
         </div>
       </section>
 
+      {/* **Elegir varias** (2026-12-16): la barra de abajo, con cuántas van y el botón. */}
+      {eligiendo && (
+        <div role="region" aria-label="Elegir para el prompt" data-barra-prompt
+          className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-[1fr_auto] items-center gap-2 rounded-xl border-[3px] border-morado-fuerte bg-panel px-3 py-2 text-[15px] shadow-lg lg:inset-x-auto lg:bottom-4 lg:left-1/2 lg:flex lg:-translate-x-1/2">
+          <span className="col-span-2 font-semibold">🤖 {elegidos.length} {elegidos.length === 1 ? 'elegida' : 'elegidas'}</span>
+          <button type="button" disabled={!elegidos.length} onClick={() => void copiarPrompt(elegidos)}
+            className="boton min-h-[44px] border-morado-fuerte px-4 font-semibold text-morado-texto disabled:opacity-50">
+            🤖 Copiar prompt{elegidos.length > 1 ? ` de ${elegidos.length}` : ''}
+          </button>
+          <button type="button" onClick={() => { setEligiendo(false); setElegidos([]); }} className="boton min-h-[44px] px-3">Cancelar</button>
+        </div>
+      )}
+
+      {/* **Lo recién copiado** (2026-12-16): queda hasta cerrarlo, para volver a abrir Claude Code o deshacer la marca. */}
+      {copiado && !eligiendo && (
+        <div role="status" data-prompt-copiado
+          className={`fixed inset-x-3 ${recien ? 'bottom-20' : 'bottom-3 lg:bottom-4'} z-40 grid grid-cols-[1fr_1fr_auto] items-center gap-2 rounded-xl border-[3px] border-morado-fuerte bg-panel px-3 py-2 text-[15px] shadow-lg lg:inset-x-auto lg:left-1/2 lg:flex lg:-translate-x-1/2`}>
+          <span className="col-span-3">
+            {copiado.copio ? '✓ Prompt copiado' : 'Prompt listo'}{copiado.n > 1 ? ` (${copiado.n})` : ''} · 🤖 En desarrollo.{' '}
+            {copiado.copio ? 'Pégalo en Claude Code.' : 'Cópialo de la ventana.'}
+          </span>
+          <a href={DIRECCION_CLAUDE_CODE} target="_blank" rel="noopener noreferrer" className="boton min-h-[40px] px-3 font-semibold">↗ <span className="hidden sm:inline">Abrir </span>Claude Code</a>
+          {copiado.nuevas.tareas.length + copiado.nuevas.comentarios.length > 0 ? (
+            <button type="button" onClick={() => void deshacerMarca()} className="boton min-h-[40px] px-3">
+              ↺ Deshacer<span className="hidden sm:inline"> la marca</span>
+            </button>
+          ) : <span />}
+          <button type="button" onClick={() => setCopiado(null)} aria-label="Cerrar" className="boton min-h-[40px] min-w-[40px] px-2">✕</button>
+        </div>
+      )}
+
+      {/* Si el navegador no dejó copiar, el prompt para copiarlo a mano. */}
+      {aMano && <PromptAMano texto={aMano} onCerrar={() => setAMano('')} />}
+
       {recien && (
         <div role="status" data-deshacer
           className="fixed bottom-4 left-1/2 z-40 flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-xl border-2 border-verde-fuerte bg-panel px-3 py-2 text-[15px] shadow-lg">
@@ -420,6 +559,39 @@ export default function TareasVista() {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * **El prompt, para copiarlo a mano** (2026-12-16): sale solo si el navegador
+ * no dejó copiar al portapapeles. El texto viene entero y elegido.
+ */
+function PromptAMano({ texto, onCerrar }: { texto: string; onCerrar: () => void }) {
+  const caja = useRef<HTMLTextAreaElement | null>(null);
+  const [listo, setListo] = useState(false);
+  useEffect(() => { caja.current?.select(); }, []);
+  const copiar = async () => {
+    caja.current?.select();
+    try { await navigator.clipboard.writeText(texto); setListo(true); } catch {
+      try { setListo(document.execCommand('copy')); } catch { setListo(false); }
+    }
+  };
+  return (
+    <Dialogo titulo="🤖 El prompt para Claude Code" onCerrar={onCerrar} ancho="max-w-3xl">
+      <div className="space-y-3" data-ficha>
+        <p className="text-[15px] text-hueso/80">Tu navegador no dejó copiarlo solo. Cópialo de acá y pégalo en Claude Code.</p>
+        <textarea ref={caja} readOnly value={texto} rows={14} aria-label="El prompt"
+          onFocus={(e) => e.currentTarget.select()}
+          className="w-full rounded-xl border-2 border-hueso/25 bg-tinta px-3 py-2 font-mono text-[13px] leading-snug" />
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => void copiar()} className="boton min-h-[44px] border-morado-fuerte px-4 font-semibold text-morado-texto">
+            {listo ? '✓ Copiado' : '📋 Copiar'}
+          </button>
+          <a href={DIRECCION_CLAUDE_CODE} target="_blank" rel="noopener noreferrer" className="boton min-h-[44px] px-3">↗ Abrir Claude Code</a>
+          <button type="button" onClick={onCerrar} className="boton min-h-[44px] px-3">Listo</button>
+        </div>
+      </div>
+    </Dialogo>
   );
 }
 
@@ -459,9 +631,11 @@ function ConLinks({ texto }: { texto: string }) {
     : <span key={i}>{x}</span>))}</>;
 }
 
-function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
+function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha, prompt }: {
   t: TareaVista; d: Datos; nombre: (u: string) => string; paraTexto: (p: string) => string; onCambio: () => Promise<void>;
   onPoner: (t: TareaVista) => void; onHecha: (t: TareaVista, yoLaMande: boolean) => void;
+  /** 🤖 Copiar prompt (2026-12-16): solo para el administrador, en una tarea abierta. */
+  prompt?: ParaPrompt;
 }) {
   const [respuesta, setRespuesta] = useState('');
   const [accion, setAccion] = useState<AccionTarea | ''>('');
@@ -526,7 +700,9 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
         data-tarea={t.id}>
       <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-        {esAviso && (porVer ? (
+        {/* Con *🤖 Varias en un prompt* encendido, la casilla de elegir va donde va la de Hecha. */}
+        {prompt?.eligiendo && <CasillaPrompt elegido={prompt.elegido} onElegir={prompt.onElegir} />}
+        {!prompt?.eligiendo && esAviso && (porVer ? (
           <button type="button" onClick={() => void hacer('visto', '')} disabled={enviando} data-visto
             aria-label="Marcar visto" title="Marcar visto"
             className="tecla grid h-11 w-11 shrink-0 place-items-center rounded-xl border-[3px] border-cielo-fuerte bg-panel text-[20px] hover:bg-cielo/15 disabled:opacity-60">
@@ -535,7 +711,7 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
         ) : (
           <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ambar/20 text-[20px]">📣</span>
         ))}
-        {marcable && (
+        {marcable && !prompt?.eligiendo && (
           <button type="button" onClick={() => void hacer('hecha', '')} disabled={enviando} data-casilla
             aria-label={resuelvoYo ? 'Dar por resuelta' : 'Marcar hecha'} title={resuelvoYo ? 'Dar por resuelta' : 'Marcar hecha'}
             className="tecla grid h-11 w-11 shrink-0 place-items-center rounded-xl border-[3px] border-verde-fuerte bg-panel text-[22px] font-bold text-verde-texto hover:bg-verde/15 disabled:opacity-60">
@@ -556,6 +732,7 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
               </span>
             )}
             {estado}
+            {abierta && t.enDesarrollo && <MarcaDesarrollo marca={t.enDesarrollo} />}
             {enlace && <a href={enlace.href} className="tecla rounded-full border border-cielo/60 px-2 text-[13px] text-cielo-texto underline-offset-2 hover:underline">{enlace.texto}</a>}
           </p>
           {esAviso && (laMande(t, d.yo) || d.venTodas) && (
@@ -574,8 +751,9 @@ function TarjetaTarea({ t, d, nombre, paraTexto, onCambio, onPoner, onHecha }: {
           )}
         </div>
         </div>
-        {(acciones.length > 0 || puedeEditar(t, d.yo)) && !accion && (
+        {(acciones.length > 0 || puedeEditar(t, d.yo) || (prompt && !prompt.eligiendo)) && !accion && (
           <div className="flex flex-wrap gap-2 max-lg:grid max-lg:grid-cols-2 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 lg:justify-end">
+            {prompt && !prompt.eligiendo && <BotonPrompt onCopiar={prompt.onCopiar} />}
             {puedeEditar(t, d.yo) && (
               <button type="button" onClick={() => setEditando(true)} className="boton min-h-[40px] px-3">✎ Editar</button>
             )}

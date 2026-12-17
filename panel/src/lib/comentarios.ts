@@ -42,7 +42,9 @@ export const COL_COMENTARIOS = {
   /** Cuándo vio la respuesta quien comentó: en blanco, su aviso sigue. */
   vista: 'Respuesta vista',
   /** El ID de la tarea que salió de este comentario. */
-  tarea: 'Tarea'
+  tarea: 'Tarea',
+  /** **🤖 En desarrollo** (2026-12-16): cuándo y quién copió su prompt (`lib/promptDesarrollo.ts`). */
+  enDesarrollo: 'En desarrollo'
 } as const;
 export const ENCABEZADO_COMENTARIOS: string[] = Object.values(COL_COMENTARIOS);
 
@@ -77,7 +79,7 @@ export function limpiarComentario(cuerpo: unknown): { comentario: Comentario } |
  * resuelto quedan para quien los trabaja.
  */
 export function filaComentario(c: Comentario, quien: { nombre: string; rol: string }, fecha: string, id = ''): string[] {
-  return [fecha, quien.rol, quien.nombre, c.tipo, c.pantalla, c.texto, c.para, 'Nuevo', '', '', '', id, '', '', ''];
+  return [fecha, quien.rol, quien.nombre, c.tipo, c.pantalla, c.texto, c.para, 'Nuevo', '', '', '', id, '', '', '', ''];
 }
 
 export function nuevoIdComentario(): string {
@@ -88,7 +90,10 @@ export function nuevoIdComentario(): string {
 export interface ComentarioGuardado {
   id: string; fecha: string; rol: string; nombre: string; tipo: string; donde: string; texto: string; para: string;
   estado: string; prioridad: string; respuesta: string; resuelto: string; respondidoPor: string; vista: string;
-  tarea: string; fila: number;
+  tarea: string;
+  /** 🤖 En desarrollo: `AAAA-MM-DD HH:MM · quién`, o en blanco. Opcional: los de antes no lo traen. */
+  enDesarrollo?: string;
+  fila: number;
 }
 
 export function leerComentariosDe(filas: string[][]): ComentarioGuardado[] {
@@ -104,7 +109,8 @@ export function leerComentariosDe(filas: string[][]): ComentarioGuardado[] {
     salida.push({ id: en(f, i.id) || `fila-${n + 1}`, fecha: en(f, i.fecha), rol: en(f, i.rol), nombre: en(f, i.nombre),
       tipo: en(f, i.tipo), donde: en(f, i.donde), texto, para: en(f, i.para), estado: en(f, i.estado) || 'Nuevo',
       prioridad: en(f, i.prioridad), respuesta: en(f, i.respuesta), resuelto: en(f, i.resuelto),
-      respondidoPor: en(f, i.respondidoPor), vista: en(f, i.vista), tarea: en(f, i.tarea), fila: n + 1 });
+      respondidoPor: en(f, i.respondidoPor), vista: en(f, i.vista), tarea: en(f, i.tarea), enDesarrollo: en(f, i.enDesarrollo),
+      fila: n + 1 });
   }
   return salida;
 }
@@ -114,7 +120,7 @@ export function filaDeComentario(encabezado: string[], c: Omit<ComentarioGuardad
   const i = indices(encabezado, COL_COMENTARIOS);
   const fila = new Array(Math.max(encabezado.length, ENCABEZADO_COMENTARIOS.length)).fill('');
   (Object.keys(COL_COMENTARIOS) as (keyof typeof COL_COMENTARIOS)[]).forEach((k) => {
-    if (i[k] !== -1) fila[i[k]] = c[k];
+    if (i[k] !== -1) fila[i[k]] = c[k] ?? '';
   });
   return fila;
 }

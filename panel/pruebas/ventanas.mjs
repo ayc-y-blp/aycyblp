@@ -246,6 +246,12 @@ export const PANTALLAS = [
     await p.getByRole('button', { name: /De otra persona/ }).first().click();
     await p.getByText('Todo el equipo', { exact: true }).first().click();
   }],
+  // **🤖 Copiar prompt** (2026-12-16): elegir varias para un prompt, con dos elegidas.
+  ['tareas-elegir-varias', '/tareas', async (p) => {
+    await p.locator('[data-elegir-prompt]').first().click();
+    const casillas = p.locator('[data-casilla-prompt]:visible');
+    for (let n = 0; n < 2; n++) await casillas.nth(n).click();
+  }],
   // Las promociones del sitio (2026-11-23), en Productos.
   ['productos-promociones', '/menus?ver=promociones'],
   ['productos-empresas', '/menus?ver=empresas']
@@ -379,6 +385,18 @@ export const ESCENAS = {
     await clic(caja.getByRole('button', { name: /Un rol/ }));
     await clic(caja.getByRole('button', { name: /^Gerencia general/ }));
     await clic(caja.getByRole('button', { name: /^Encargado de pagos/ }));
+  },
+  // **🤖 Copiar prompt** (2026-12-16): si el navegador no deja copiar, el
+  // prompt sale en una ventana. Se hace fallar el portapapeles, no se abre la
+  // pestaña de Claude Code y la marca no se guarda (el ejemplo queda igual).
+  'v-prompt-a-mano': async () => {
+    await ir('/tareas');
+    await p.route('**/api/desarrollo', (r) => r.fulfill({ json: { ok: true, tareas: {}, comentarios: {} } }), { times: 1 });
+    await p.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('no')) } });
+      window.open = () => null;
+    });
+    await clic(p.locator('[data-copiar-prompt]:visible').first());
   },
   'ficha-producto-nuevo': async () => { await ir('/menus'); await clic(boton('+ Agregar producto')); },
   'ficha-vendedor': vendedor,
