@@ -22,6 +22,7 @@ import ElegirPuesto from './ElegirPuesto';
 import CampoTelefono from './CampoTelefono';
 import DatosBancarios from './DatosBancarios';
 import { usarSoloMira } from './SesionCliente';
+import MarcaCambioPropio from './MarcaCambioPropio';
 import { bancoVacio, type Banco } from '@/lib/banco';
 import { MODALIDAD, esContratado, type Trabajador } from '@/lib/equipo';
 import DesdeCuando from './DesdeCuando';
@@ -225,6 +226,7 @@ export default function FichaTrabajador({
           <p className="rotulo-ficha mb-2">
             Transferencia
           </p>
+          <MarcaCambioPropio porConfirmar={ficha?.porConfirmar} />
           <DatosBancarios banco={banco} nombre={nombre} onCambio={setBanco} />
         </fieldset>
       )}

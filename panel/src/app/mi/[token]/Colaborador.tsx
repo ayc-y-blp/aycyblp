@@ -60,7 +60,7 @@ function Estado({ e }: { e: Pick<Extra, 'estado'> }) {
   );
 }
 
-export default function VistaColaborador({ quien, extras, pagos, boletas, token, p, v, apertura, libreta, cerrado }: {
+export default function VistaColaborador({ quien, extras, pagos, boletas, token, p, v, apertura, libreta, datos, cerrado }: {
   quien: Colaborador;
   extras: Extra[];
   pagos: PagoEquipo[];
@@ -73,6 +73,8 @@ export default function VistaColaborador({ quien, extras, pagos, boletas, token,
   apertura: (fecha: string) => string;
   /** La libreta (2026-12-02, etapa 3): lo que le mandaron, ya dibujado. */
   libreta?: React.ReactNode;
+  /** *Tus datos* (2026-12-17): contacto y banco, ya dibujado. */
+  datos?: React.ReactNode;
   /**
    * **Si el día se cerró** (2026-12-07): lo de un día por cerrar va aparte,
    * por confirmar, igual que en el Informe de quien paga.
@@ -112,6 +114,7 @@ export default function VistaColaborador({ quien, extras, pagos, boletas, token,
       <p className="text-[13px] font-semibold uppercase tracking-widest text-oro">Tu resumen</p>
       <h1 className="mt-1 text-xl font-bold uppercase tracking-wide">{quien.nombre}</h1>
       {libreta}
+      {datos}
       {quien.actividad && <p className="text-[15px] text-hueso/75">{quien.actividad}</p>}
 
       <nav className="mt-4 flex gap-2">

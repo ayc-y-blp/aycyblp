@@ -1,3 +1,4 @@
+import { sinContador } from '@/lib/datosPropios';
 import { NextResponse } from 'next/server';
 import { partesMarca, pendienteDePlata } from '@/lib/plata';
 import { conLecturas } from '@/lib/sheets';
@@ -128,7 +129,7 @@ export const GET = conLecturas([HOJA_TURNOS, HOJA_ACTIVIDADES, HOJA_TRABAJADORES
         for (const p of lista) {
           // Solo la tarifa: la cuenta y el pago por jornada ya no se confirman (2026-12-01).
           const m = pendienteDePlata(p.porConfirmar);
-          if (m) porConfirmar[normalizar(p.nombre)] = { que: m.firma || 'datos de pago', quien: m.quien, cuando: m.cuando, de };
+          if (m) porConfirmar[normalizar(p.nombre)] = { que: sinContador(m.firma) || 'datos de pago', quien: m.quien, cuando: m.cuando, de };
         }
       }
       // El trato de un socio que agregó un vendedor (2026-11-20).

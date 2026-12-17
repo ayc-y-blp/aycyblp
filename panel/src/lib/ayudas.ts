@@ -283,6 +283,11 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'que ganó, día por día: la jornada, las horas extra, los ajustes con '
       + 'su motivo y su parte de la propina. Abre en el mes en curso, con la '
       + 'boleta del mes; con Semana baja a una semana, y con ◀ ▶ se mueve.',
+      '🪪 Tus datos: ahí mismo puede actualizar su teléfono, su cuenta '
+      + '(banco, tipo y número) y su correo. Se guarda al tiro, y en el '
+      + 'Informe y en la bandeja de la portada queda ⚠ Por confirmar: datos '
+      + 'cambiados por él, hasta que pagos o operaciones lo confirman antes de '
+      + 'transferir. La ficha de Equipo lo dice con ⚠ Cambiado por él.',
       'Lo que no ve: reservas, nombres de clientes, a los demás trabajadores '
       + 'ni lo que gana nadie más.'
     ],
@@ -982,6 +987,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'El link personal',
     texto: [
       'Una dirección propia de esa persona, sin contraseña: ve sus días, lo que ganó y lo que se le pagó. Abre en el mes, con la boleta del mes, y se puede bajar a una semana. Se la mandas por WhatsApp.',
+      '🪪 Tus datos: puede actualizar ahí su teléfono, su cuenta y su correo. Queda ⚠ Por confirmar en el Informe hasta que lo confirmen antes de transferir; la ficha de Extras lo dice con ⚠ Cambiado por él.',
       'Renovar crea uno nuevo y el anterior deja de servir. Quitar link lo apaga: eso lo hacen el administrador, el encargado de pagos y la gerencia.'
     ]
   },
