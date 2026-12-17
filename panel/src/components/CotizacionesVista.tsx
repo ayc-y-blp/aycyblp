@@ -152,6 +152,8 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
   const [error, setError] = useState('');
   const [sinPermiso, setSinPermiso] = useState(false);
   const [vista, setVista] = useState<'calendario' | 'sinFecha' | 'lista'>('calendario');
+  /** Lo que cuenta la Lista para *Mías (N)* y *De todos (N)*, con su periodo (2026-12-17). */
+  const [cuentasLista, setCuentasLista] = useState<{ mias: number; todos: number } | null>(null);
   /**
    * **La Lista ya filtrada, desde otra pantalla** (2026-12-16, los números de
    * *Mi panel*): `/presupuestos?lista=porCobrar` o `?lista=ganadas&periodo=2026-12`.
@@ -639,6 +641,22 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
     return { lunes, dias };
   }).filter((c) => c.dias.length > 0);
 
+  // **Mías (N) y De todos (N) cuentan lo que se está mirando** (2026-12-17, lo
+  // marcó el cliente: *"¿por qué sale de todos (120)? si en este mes no hay
+  // 120…"*). Antes contaban todas las cotizaciones desde siempre, con
+  // cualquier fecha y estado. Ahora: en el calendario, las de los días del
+  // periodo que se ven en una tarjeta; en *Sin fecha*, las sin día que siguen
+  // en carrera; en la Lista, las del periodo de la Lista (`onCuentas`).
+  const finVisto = periodo.modo === 'viene' ? sumarDias(inicio, semanas * 7) : '';
+  const enLaVista = (p: Presupuesto) => esFecha(p.fecha) && (rangoVisto
+    ? p.fecha >= rangoVisto.desde && p.fecha <= rangoVisto.hasta
+    : p.fecha >= hoy && p.fecha < finVisto) && seVeEnLaTarjeta(p);
+  const cuantasEn = (lista: Presupuesto[]) => vista === 'lista' ? null
+    : vista === 'sinFecha' ? agrupar(lista.filter((p) => !esFecha(p.fecha))).filter((p) => cuentaComoPosible(p, hoy)).length
+      : agrupar(lista.filter(enLaVista)).length;
+  const cuentaMias = vista === 'lista' ? cuentasLista?.mias ?? 0 : cuantasEn(mias) ?? 0;
+  const cuentaTodos = vista === 'lista' ? cuentasLista?.todos ?? 0 : cuantasEn(datos.presupuestos) ?? 0;
+
   /**
    * **Lo cotizado, siempre a la misma altura** (2026-11-26, lo pidió el
    * cliente con una foto: *"deja la info de cotización siempre en la misma
@@ -951,8 +969,8 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
             la Lista, el vendedor ve lo suyo** (2026-11-17): ahí no va. */}
         {!(vista === 'lista' && !veElEquipo(datos.rol)) && (
           <div data-fila="fija" className="flex items-center gap-2 lg:order-4" role="group" aria-label="De quién">
-            <BotonMias cuantas={agrupar(mias).length} elegido={soloMias} onClick={() => elegirDe('mias')} />
-            <BotonTodos texto="De todos" cuantas={agrupar(datos.presupuestos).length} elegido={!soloMias}
+            <BotonMias cuantas={cuentaMias} elegido={soloMias} onClick={() => elegirDe('mias')} />
+            <BotonTodos texto="De todos" cuantas={cuentaTodos} elegido={!soloMias}
               onClick={() => elegirDe('todos')} />
           </div>
         )}
@@ -1103,8 +1121,8 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
           </div>
           {!(vista === 'lista' && !veElEquipo(datos.rol)) && (
             <div className="grid grid-cols-2 gap-1.5 [&>button]:w-full" role="group" aria-label="De quién">
-              <BotonMias cuantas={agrupar(mias).length} elegido={soloMias} onClick={() => elegirDe('mias')} />
-              <BotonTodos texto="De todos" cuantas={agrupar(datos.presupuestos).length} elegido={!soloMias}
+              <BotonMias cuantas={cuentaMias} elegido={soloMias} onClick={() => elegirDe('mias')} />
+              <BotonTodos texto="De todos" cuantas={cuentaTodos} elegido={!soloMias}
                 onClick={() => elegirDe('todos')} />
             </div>
           )}
@@ -1286,7 +1304,8 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
             verAgenda={(a) => verAgenda(a)}
             tablero={vistaTablero} onTablero={setVistaTablero}
             puedeMover={(p) => puedeTocarPresupuesto(datos.rol as Rol, datos.usuario, p.creadoPor)}
-            onAbrir={(p, paso) => setAbierta({ p, paso })} onSeCayo={(p) => setCayendo(p)} onCambio={recargarTodo} />
+            onAbrir={(p, paso) => setAbierta({ p, paso })} onSeCayo={(p) => setCayendo(p)} onCambio={recargarTodo}
+            onCuentas={setCuentasLista} />
         );
       })()}
 

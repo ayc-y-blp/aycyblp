@@ -392,7 +392,10 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'Perdidas y vencidas con se cayó: pasó el evento. Si el evento cambió de día, '
       + 'ponle el día nuevo y vuelve sola.',
       'Con 👤 Mías, el calendario muestra solo los días con cotizaciones tuyas; '
-      + 'con De todos, también los días abiertos, para cotizar en uno vacío. La '
+      + 'con De todos, también los días abiertos, para cotizar en uno vacío. El '
+      + 'número de cada botón cuenta lo que estás mirando: en el calendario, las '
+      + 'cotizaciones de los días del periodo; en Sin fecha, las sin día; en la '
+      + 'Lista, las del periodo elegido. La '
       + 'gerencia, pagos y el administrador eligen además un vendedor con 👤 Por '
       + 'vendedor…, debajo, al lado del periodo: el calendario, Sin fecha y la Lista '
       + 'quedan con lo suyo hasta soltarlo con el ✕. La '

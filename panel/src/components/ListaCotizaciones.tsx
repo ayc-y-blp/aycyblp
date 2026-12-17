@@ -25,7 +25,7 @@ import { tablaCotizaciones } from '@/lib/exportar';
 import { Gestiona } from './CotizadoDelDia';
 import { gruposPorConfirmar } from '@/lib/envio';
 import { LISTA_FILAS } from './filaCotizacion';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import ElegirPeriodo from './ElegirPeriodo';
 import AyudaCorta from './AyudaCorta';
 import Tarjeta from './TarjetaNumero';
@@ -66,7 +66,7 @@ const DE_LAS_TARJETAS: Partial<Record<FiltroLista, string>> = {
 };
 
 export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, socios, fila, onDeTodos, verAgenda, vendedor, onVendedor, inicial = {},
-  tablero = false, onTablero, puedeMover, onAbrir, onSeCayo, onCambio }: {
+  tablero = false, onTablero, puedeMover, onAbrir, onSeCayo, onCambio, onCuentas }: {
   ctx: ContextoLista;
   rol: string;
   /** Las que deja ver *Mías / De todos*. */
@@ -97,6 +97,11 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
    */
   tablero?: boolean;
   onTablero?: (v: boolean) => void;
+  /**
+   * **Cuántas hay en el periodo elegido, de esta cuenta y de todos**
+   * (2026-12-17): lo que dicen *Mías (N)* y *De todos (N)*, arriba.
+   */
+  onCuentas?: (c: { mias: number; todos: number }) => void;
   puedeMover?: (p: Presupuesto) => boolean;
   onAbrir?: (p: Presupuesto, paso?: number) => void;
   onSeCayo?: (p: Presupuesto) => void;
@@ -135,6 +140,16 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
   }, [equipo, visibles, mias, vendedor, socio]);
   const base = useMemo(() => unaPorGrupo(deQuien.filter((p) => (viene ? enLoQueViene(p, ctx.hoy) : enRango(p, rango, porFecha))), ctx),
     [deQuien, viene, rango?.desde, rango?.hasta, porFecha, ctx]); // eslint-disable-line react-hooks/exhaustive-deps
+  // **Mías (N) y De todos (N) siguen al periodo** (2026-12-17, lo marcó el
+  // cliente con una foto de Diciembre 2026: *"¿por qué sale de todos (120)?
+  // si en este mes no hay 120…"*): contaban todas las cotizaciones desde
+  // siempre. Ahora cuentan las del periodo elegido (sin el filtro de estado
+  // ni el de vendedor, que son otra cosa), y la pantalla las pone en los botones.
+  const cuentaMias = useMemo(() => unaPorGrupo(mias.filter((p) => (viene ? enLoQueViene(p, ctx.hoy) : enRango(p, rango, porFecha))), ctx).length,
+    [mias, viene, rango?.desde, rango?.hasta, porFecha, ctx]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cuentaTodos = useMemo(() => unaPorGrupo(ctx.todas.filter((p) => (viene ? enLoQueViene(p, ctx.hoy) : enRango(p, rango, porFecha))), ctx).length,
+    [viene, rango?.desde, rango?.hasta, porFecha, ctx]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onCuentas?.({ mias: cuentaMias, todos: cuentaTodos }); }, [cuentaMias, cuentaTodos]); // eslint-disable-line react-hooks/exhaustive-deps
   // **📞 Recontactar no sigue al periodo** (2026-11-25, lo pidió el cliente:
   // *"un cuadro como el de agenda para filtrar por recontactar y aparecen
   // todas las cotizaciones que tienen un recontacto puesto"*): de *De quién*,
