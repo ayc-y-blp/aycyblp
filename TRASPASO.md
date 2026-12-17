@@ -1609,7 +1609,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   que deja *Descargó a Excel* en la bitácora (sin datos). Ninguna lectura de
   Google, ninguna columna. En preview hasta el *"mergea"*. Ver
   `panel/CLAUDE.md`, "⬇ Excel".
-- **🪪 Tus datos, en el link personal** (17-12-2026, lo pidió Juan Manuel,
+- **🪪 Tus datos, en el link personal** (PR #506, 17-12-2026, lo pidió Juan Manuel,
   gerencia; el cliente eligió trabajadores y colaboradores, y *se guarda y pagos
   lo ve*): el trabajador o el colaborador actualiza teléfono, cuenta y correo
   desde su link, sin JavaScript. Queda *⚠ Por confirmar: datos cambiados por él*
