@@ -16,6 +16,9 @@
  * - **Lo ganado va en dos cifras con su nombre** (lo decidió el cliente):
  *   *Vendido en el mes*, por el día en que se ganó, y *Eventos del mes*, por
  *   la fecha del evento. Los montos **con IVA**, dicho en el grupo.
+ * - **En el computador, en dos filas** (2026-12-17, lo eligió el cliente):
+ *   *Ventas* a todo el ancho y *Reservas* y *Equipo* abajo. En una sola fila,
+ *   *VENDIDO EN / DICIEMBRE* se doblaba y la cifra se achicaba.
  * - Va en un bloque que se pliega (`BloquePlegable`), **abierto al entrar**:
  *   es la portada. Plegado, lo importante queda en su fila.
  *
@@ -69,8 +72,8 @@ export default function NumerosGerencia({ tareas, onTareas }: {
         n.finde.pct != null && <span key="f" className="whitespace-nowrap">Fin de semana: <b>{n.finde.pct}%</b></span>
       ]} /> : <span className={error ? 'text-rojo-texto' : 'text-hueso/65'}>{error || 'Cargando…'}</span>}>
       {n && (
-        <div className="grid gap-2 p-2 min-[1100px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)]" data-numeros-gerencia>
-          <GrupoTarjetas titulo="Ventas · con IVA" tono="verde" columnas="grid-cols-2 sm:grid-cols-3">
+        <div className="grid gap-2 p-2 min-[1100px]:grid-cols-2" data-numeros-gerencia>
+          <GrupoTarjetas titulo="Ventas · con IVA" tono="verde" columnas="grid-cols-2 sm:grid-cols-3" ancho="min-[1100px]:col-span-2">
             <Tarjeta que={`Vendido en ${mes}`} ayuda="gerenciaVendido" valor={enPesos(n.vendido.monto)}
               nota={`${n.vendido.n} ${n.vendido.n === 1 ? 'ganada' : 'ganadas'} en el mes`}
               tono="border-verde-fuerte/40 bg-verde/[0.06] text-verde-texto" onClick={ir('/presupuestos?lista=ganadas&periodo=todo')} />

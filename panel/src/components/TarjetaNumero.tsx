@@ -58,7 +58,7 @@ export default function TarjetaNumero({ que, valor, nota, tono, ayuda, activa, o
           en un celular de 360px (*Cancelaciones*, *Recontactar*): sin
           espaciado entre letras bajo 640px. */}
       <p className="flex items-start justify-between text-[13px] font-semibold uppercase tracking-normal text-hueso/70 sm:tracking-wide">
-        <span className="min-w-0">{que}</span><AyudaCorta tema={ayuda} />
+        <span className="min-w-0" data-titulo-numero>{que}</span><AyudaCorta tema={ayuda} />
       </p>
       {onClick ? (
         <button type="button" aria-pressed={!!activa} onClick={onClick}

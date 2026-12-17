@@ -702,6 +702,16 @@ cotizaciones".
     no-show del mes, con cuántas faltan por marcar.
   - *Equipo*: lo que costó el equipo sobre lo vendido en el mes, y las tareas
     atrasadas (de la libreta de abajo, sin otra lectura).
+- **En el computador, en dos filas** (2026-12-17, lo marcó el cliente con una
+  foto: *"salto línea en monto, pasó revisión"*; eligió, con capturas, *dos
+  filas*): *Ventas* a todo el ancho arriba y *Reservas* y *Equipo* lado a lado
+  abajo, desde 1100px. Con los tres grupos en una fila cada tarjeta medía unos
+  158px: *VENDIDO EN / DICIEMBRE* se doblaba y, entre 1100 y 1260px, la cifra
+  bajaba a 17px. Ahora todos los títulos van en un renglón y la cifra a 22px;
+  el bloque pasa de 179 a 248px de alto a 1262px. Bajo 1100px y en el celular,
+  igual que antes. **Lo mide `revisarTituloNumero()`** (dentro de `npm run
+  ventanas`), a 1262 y 1440px, en las pantallas con `TarjetaNumero`: falla si
+  un título (`data-titulo-numero`) se dobla.
 - **Cada número abre su lista**:
   - la Lista de cotizaciones ya filtrada (`/presupuestos?lista=ganadas&periodo=todo`,
     `?lista=ganadas&periodo=2026-11`, `?lista=porCobrar`: `CotizacionesVista`
