@@ -957,11 +957,11 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
             no cabían sin bajar *Sin fecha* y *Lista* (a 1280px, también). A la
             derecha, como el periodo de la gerencia en su segunda fila. */}
         {vista === 'calendario' && !veElEquipo(datos.rol) && (
-          <div className="flex w-full flex-wrap items-center justify-end gap-2 lg:order-7 lg:basis-full">
-            <BotonVistaCalendario pantalla="cotizaciones" calendario={vistaCal} onCambiar={cambiarVista} />
-            <ElegirPeriodo modos={modosVistos} modo={periodo.modo}
+          <div className="flex w-full lg:order-7 lg:basis-full">
+            <ElegirPeriodo modos={modosVistos} modo={periodo.modo} sinFlechas="De hoy en adelante"
               onModo={(clave) => setPeriodo(cambiarModo(periodo, clave, hoy))}
-              titulo={tituloDelPeriodo(periodo)} onMover={(n) => setPeriodo(moverPeriodo(periodo, n))} />
+              titulo={tituloDelPeriodo(periodo)} onMover={(n) => setPeriodo(moverPeriodo(periodo, n))}
+              alLado={<BotonVistaCalendario pantalla="cotizaciones" calendario={vistaCal} onCambiar={cambiarVista} />} />
           </div>
         )}
         <span className="flex-1 lg:order-3" />
@@ -1133,12 +1133,10 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
             </div>
           )}
           {vista === 'calendario' && (
-            <BotonVistaCalendario pantalla="cotizaciones" calendario={vistaCal} onCambiar={cambiarVista} />
-          )}
-          {vista === 'calendario' && (
-            <ElegirPeriodo modos={modosVistos} modo={periodo.modo}
+            <ElegirPeriodo modos={modosVistos} modo={periodo.modo} sinFlechas="De hoy en adelante"
               onModo={(clave) => setPeriodo(cambiarModo(periodo, clave, hoy))}
-              titulo={tituloDelPeriodo(periodo)} onMover={(n) => setPeriodo(moverPeriodo(periodo, n))} />
+              titulo={tituloDelPeriodo(periodo)} onMover={(n) => setPeriodo(moverPeriodo(periodo, n))}
+              alLado={<BotonVistaCalendario pantalla="cotizaciones" calendario={vistaCal} onCambiar={cambiarVista} />} />
           )}
           {vista === 'sinFecha' && (
             <p className="flex items-center gap-1.5 px-1 text-[14px] text-hueso/70">
@@ -1149,6 +1147,16 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
       </div>
       {vista !== 'lista' && veElEquipo(datos.rol) && (
         <div className="mb-4 hidden flex-wrap items-center gap-2 lg:mb-3 lg:flex">
+          {/* **El periodo, primero y en su fila** (2026-12-17, lo pidió el
+              cliente: *"no puede hacer estos saltos de posición"*): la barra
+              fija de `ElegirPeriodo`, con *☰ Días con algo · 📅 Calendario* al
+              final; debajo, *De quién*. */}
+          {vista === 'calendario' && (
+            <ElegirPeriodo modos={modosVistos} modo={periodo.modo} sinFlechas="De hoy en adelante"
+              onModo={(clave) => setPeriodo(cambiarModo(periodo, clave, hoy))}
+              titulo={tituloDelPeriodo(periodo)} onMover={(n) => setPeriodo(moverPeriodo(periodo, n))}
+              alLado={<BotonVistaCalendario pantalla="cotizaciones" calendario={vistaCal} onCambiar={cambiarVista} />} />
+          )}
           <div role="group" aria-label="De quién" className="flex flex-wrap gap-2">
             <BotonPorVendedor vendedor={vendedor} onSoltar={() => setVendedor('')} opciones={vendedoresDe(datos.presupuestos)}
               onElegir={(id) => { setVendedor(id); elegirDe('todos'); }} />
@@ -1159,19 +1167,6 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
             <p className="flex items-center gap-1.5 text-[14px] text-hueso/70">
               No ocupan ninguna fecha del calendario. <AyudaCorta tema="sinFecha" />
             </p>
-          )}
-          <span className="flex-1" />
-          {/* **☰ Días con algo · 📅 Calendario** (2026-12-08), al lado del
-              periodo: los dos dicen cómo se ven los días. */}
-          {vista === 'calendario' && (
-            <BotonVistaCalendario pantalla="cotizaciones" calendario={vistaCal} onCambiar={cambiarVista} />
-          )}
-          {vista === 'calendario' && (
-            <div className="w-full lg:w-auto">
-              <ElegirPeriodo modos={modosVistos} modo={periodo.modo}
-                onModo={(clave) => setPeriodo(cambiarModo(periodo, clave, hoy))}
-                titulo={tituloDelPeriodo(periodo)} onMover={(n) => setPeriodo(moverPeriodo(periodo, n))} />
-            </div>
           )}
         </div>
       )}

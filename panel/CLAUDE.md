@@ -307,7 +307,7 @@ revisan antes de cada cambio en esta carpeta.
   | Una ventana | `Dialogo`: al medio de la pantalla si cabe (arriba si no) y admite algo en la línea del título (`alLado`) |
   | Volver a donde se estaba, y traer a la vista lo que se abre | `Movimientos` (en el layout), con `data-lugar` (la fecha de un día), `se-abre` / `se-abrio` (`marcoTarjeta`), `data-plegable` y `data-se-abre`; una pantalla que esconde días los abre con `alVolverA()` |
   | Cuál planilla se va a tocar, y si es producción o una versión de prueba | `CualBase` (*Dejar la base en cero*, *Importar del CRM* y *Traer los datos de producción*, que la pone dos veces: desde y a) |
-  | Elegir el periodo —mes, semana, día, todo o dos fechas—, moverse con ◀ ▶ y por qué fecha se cuenta | `ElegirPeriodo`: un marco dorado con las tres cosas juntas (Cotizaciones → *Lista*, Estadísticas, Vendedores, Informe y, desde el 2026-11-24, los calendarios de Reservas y de Cotizaciones: *Lo que viene · Semana · Mes*, con la cuenta de `lib/periodoCalendario.ts`) |
+  | Elegir el periodo —mes, semana, día, todo o dos fechas—, moverse con ◀ ▶ y por qué fecha se cuenta | `ElegirPeriodo`: una barra fija en su fila, con el rango grande al medio, lo que no aplica apagado y `alLado` al final (2026-12-17) (Cotizaciones → *Lista*, Estadísticas, Vendedores, Informe y, desde el 2026-11-24, los calendarios de Reservas y de Cotizaciones: *Lo que viene · Semana · Mes*, con la cuenta de `lib/periodoCalendario.ts`) |
   | Una persona en dos fichas: pasar lo guardado a la buena y borrar la otra | `UnirFicha` (*⇄ Unir con…*, en la fila *Datos* de la ficha abierta, Equipo y Extras), con `/api/equipo/unir` y `fichasAUnir()` de `lib/renombrar.ts`; un nombre **sin** ficha se reengancha con `ReengancharSuelto` (*Es…*) |
   | Ver los días como un calendario: el mes (o la semana) en siete columnas, cada día en corto y su tarjeta bajo la semana | `CalendarioMes` (Reservas y Cotizaciones): cada pantalla le dice qué va en la celda (`CeldaDia`) y qué tarjeta se abre; las semanas salen de `semanasDelMes()` y `semanaEnFila()` (`lib/vistaCalendario.ts`) |
   | Elegir entre los días con algo y el calendario, y que la cuenta lo recuerde | `BotonVistaCalendario` (*☰ Días con algo · 📅 Calendario*; *☰ Con algo · 📅 Mes* entre 1024 y 1279px), que guarda con `/api/vista` |
@@ -392,6 +392,44 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## La barra del periodo, fija y en su fila (2026-12-17)
+
+Lo marcó el cliente con dos fotos de Cotizaciones → *Lista*: *"no puede hacer
+estos saltos de posición, agregar 3a fila y no se entiende. Encontrar forma de
+tener un menú fijo, y tiene que tener enfoque en elegir intuitivamente el
+rango que estoy revisando"*, y *"revisar en las otras páginas este asunto
+también"*. El marco de `ElegirPeriodo` medía lo que traía: con *Lo que viene*,
+cuatro botones que cabían en la fila de *De quién*; con *Mes*, se sumaban ◀
+el mes ▶ y *por qué fecha*, no cabía y bajaba a una tercera fila, corrido a la
+izquierda.
+
+- **En el computador, la barra ocupa su fila entera y trae siempre las mismas
+  piezas en el mismo lugar**: los modos a la izquierda; **el rango al medio,
+  grande (18px)**, con ◀ ▶; *por qué fecha* a la derecha; y al final lo de
+  `alLado`. Elegir otro modo no mueve nada.
+  - Sin a dónde moverse (*Lo que viene*, *Todo*), **las flechas quedan
+    apagadas** y el rango dice `sinFlechas` (*De hoy en adelante*, *Todas las
+    fechas*).
+  - *Por qué fecha* queda **apagado** donde no cambia nada (`fechasApagadas`:
+    en la Lista con *Lo que viene* o *Todo*). Bajo 1280px dice *Evento /
+    Cotización*; desde 1280, la palabra larga.
+  - **`alLado`**: *☰ Filas · ▦ Tablero* en la Lista y *☰ Días con algo · 📅
+    Calendario* en los dos calendarios (en Reservas salió de la primera fila,
+    y en el celular ya no va aparte: va al pie del marco).
+- **Por pantalla**: en la Lista, la barra primero y *Por vendedor · Por socio*
+  debajo; en el calendario de Cotizaciones, igual, con *Por vendedor* debajo;
+  en Reservas, la barra y debajo los filtros de origen y de lo cotizado; en
+  Estadísticas, el Informe y Vendedores, la barra en su fila (el buscador de
+  Vendedores, debajo).
+- **El celular no cambia de forma**: cada parte en su renglón, también fijas.
+- **Medido**: a 1226px, la barra está en la misma altura y mide lo mismo con
+  *Lo que viene*, *Mes* y *Todo*, en las seis pantallas; nada se sale de lado a
+  1226 ni a 393px.
+- **Lo que queda, sin tocar**: en Reservas, *🔔 Pendientes* aparece un segundo
+  después de cargar, en su fila, y empuja todo hacia abajo.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: el `?` del calendario,
+  de Cotizaciones y del tablero.
 
 ## *Mías (N)* y *De todos (N)* cuentan lo que se está mirando (2026-12-17)
 
