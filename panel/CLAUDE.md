@@ -426,8 +426,14 @@ izquierda.
 - **Medido**: a 1226px, la barra está en la misma altura y mide lo mismo con
   *Lo que viene*, *Mes* y *Todo*, en las seis pantallas; nada se sale de lado a
   1226 ni a 393px.
-- **Lo que queda, sin tocar**: en Reservas, *🔔 Pendientes* aparece un segundo
-  después de cargar, en su fila, y empuja todo hacia abajo.
+- ***🔔 Pendientes* guarda su lugar mientras se cuenta** (el mismo día, lo
+  eligió el cliente): en Reservas aparecía un segundo después de cargar, en su
+  fila, y empujaba todo 57px hacia abajo. Ahora `BotonPendientes` con
+  `cargando` se dibuja invisible con su mismo alto hasta que llegan los días y
+  las reservas (y, para pagos, el informe de los casilleros: `onCuenta` dice
+  `listo`). Si al final no hay nada, se va una sola vez. Medido como
+  administrador, pagos y encargado de turno, a 1226 y 393px: la barra del
+  periodo no se mueve desde que carga.
 - **Lecturas, permisos y columnas**: nada. **Ayuda**: el `?` del calendario,
   de Cotizaciones y del tablero.
 
