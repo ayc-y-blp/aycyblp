@@ -171,6 +171,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
   const fechasEnLaHoja = useMemo(() => fechasHoja.map((x) => x.fecha), [fechasHoja]);
   const [cfg, setCfg] = useState<Config>(POR_DEFECTO);
   const [reservas, setReservas] = useState<Reserva[]>([]);
+  /** Si ya llegaron las reservas: hasta entonces *🔔 Pendientes* guarda su lugar (2026-12-17). */
+  const [reservasListas, setReservasListas] = useState(false);
   const [menus, setMenus] = useState<Menu[]>(POR_DEFECTO_MENUS);
   // El equipo se carga aparte del calendario a propósito: si la planilla
   // todavía no tiene las pestañas del equipo, el calendario se dibuja igual.
@@ -303,7 +305,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
   // Las tareas que te tocan (2026-11-26, `lib/tareas.ts`): vienen con las reservas.
   const [tareasMias, setTareasMias] = useState({ total: 0, atrasadas: 0 });
   /** Lo que cuentan los casilleros de pagos, para el número de *🔔 Pendientes*. */
-  const [cuentaPagos, setCuentaPagos] = useState({ n: 0, rojo: false });
+  const [cuentaPagos, setCuentaPagos] = useState({ n: 0, rojo: false, listo: false });
   /** `/reservas?pendientes=1` (desde *Mi panel*) o `?casillero=…` llegan con *Pendientes* abierto. */
   const [abrirPendientes] = useState(() => typeof window !== 'undefined'
     && /[?&](pendientes|casillero)=/.test(window.location.search));
@@ -372,7 +374,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
         if (d.tareasMias) setTareasMias(d.tareasMias);
         if (d.comentariosMios) setComentariosMios(d.comentariosMios);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setReservasListas(true));
     // **Las dos de abajo se piden solo si la cuenta puede leerlas.** No es
     // por ahorrar una llamada: pedirlas igual devuelve 403, el bloque queda
     // vacío y la pantalla se ve a medio cargar en vez de verse completa.
@@ -697,9 +700,10 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
       <div className="mb-3" data-fila-propia>
       <BotonPendientes n={(rol === 'pagos' ? cuentaPagos.n : pendientes.length) + tareasMias.total + comentariosMios.nuevos + comentariosMios.respuestas}
         rojo={tareasMias.atrasadas > 0 || (rol === 'pagos' && cuentaPagos.rojo)} claseCuerpo="mt-2"
-        abiertoAlInicio={abrirPendientes}>
+        abiertoAlInicio={abrirPendientes}
+        cargando={dias === null || !reservasListas || (rol === 'pagos' && !cuentaPagos.listo)}>
       {rol === 'pagos'
-        ? <CasillerosPagos sinMarco pendientes={pendientes} onCambio={() => void cargar()} onCuenta={(n, rojo) => setCuentaPagos({ n, rojo })} />
+        ? <CasillerosPagos sinMarco pendientes={pendientes} onCambio={() => void cargar()} onCuenta={(n, rojo, listo) => setCuentaPagos({ n, rojo, listo })} />
         : <BandejaAprobaciones pendientes={pendientes} onCambio={() => void cargar()} />}
       {/* **Las tareas que te tocan** (2026-11-26): un aviso que se aprieta y
           lleva a *Mi panel*. Rojo si alguna está atrasada. */}

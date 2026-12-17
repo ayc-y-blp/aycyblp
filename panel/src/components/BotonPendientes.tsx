@@ -22,14 +22,28 @@ import { useState, type ReactNode } from 'react';
 
 export const BOTON_PENDIENTES = 'tecla inline-flex min-h-[48px] items-center gap-2 rounded-2xl border-[3px] px-4 text-[16px] font-bold shadow-md';
 
-export default function BotonPendientes({ n, rojo = false, children, clase = '', claseCuerpo = '', abiertoAlInicio = false }: {
+export default function BotonPendientes({ n, rojo = false, children, clase = '', claseCuerpo = '', abiertoAlInicio = false, cargando = false }: {
   n: number; rojo?: boolean; children: ReactNode; clase?: string; claseCuerpo?: string; abiertoAlInicio?: boolean;
+  /**
+   * **Mientras se cuentan, el botón guarda su lugar** (2026-12-17, lo eligió el
+   * cliente: *"no puede hacer estos saltos de posición"*): sin esto, en
+   * Reservas aparecía un segundo después de cargar y empujaba todo hacia
+   * abajo. Mientras `cargando`, se dibuja invisible con su mismo alto; si al
+   * final no hay nada, se va una sola vez.
+   */
+  cargando?: boolean;
 }) {
   // `?pendientes=1` (desde *Mi panel*) llega con el botón abierto.
   const [abierto, setAbierto] = useState(() => abiertoAlInicio
     || (typeof window !== 'undefined' && /[?&]pendientes=1/.test(window.location.search)));
   return (
     <>
+      {n <= 0 && cargando && (
+        <span aria-hidden data-pendientes-cargando
+          className={`${BOTON_PENDIENTES} invisible max-lg:w-full max-lg:justify-center border-ambar-fuerte/80 ${clase}`}>
+          <span>🔔</span> Pendientes <span className="rounded-full px-2 text-[15px]">0</span>
+        </span>
+      )}
       {n > 0 && (
         <button type="button" aria-expanded={abierto} onClick={() => setAbierto(!abierto)} data-fila="fija" data-pendientes
           className={`${BOTON_PENDIENTES} max-lg:w-full max-lg:justify-center ${rojo ? 'border-rojo-fuerte/80 bg-rojo/[0.08] text-rojo-texto' : 'border-ambar-fuerte/80 bg-ambar/[0.10] text-ambar-texto'}

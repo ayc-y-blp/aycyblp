@@ -412,8 +412,18 @@ izquierda.
     apagadas** y el rango dice `sinFlechas` (*De hoy en adelante*, *Todas las
     fechas*).
   - *Por qué fecha* queda **apagado** donde no cambia nada (`fechasApagadas`:
-    en la Lista con *Lo que viene* o *Todo*). Bajo 1280px dice *Evento /
-    Cotización*; desde 1280, la palabra larga.
+    en la Lista con *Lo que viene* o *Todo*). Dice *📅 Evento · ✍ Cotización*
+    en todos los anchos (la palabra larga va en su nombre para lectores de
+    pantalla), así el rango tiene espacio.
+  - **Las flechas son teclas que dicen a dónde llevan** (el mismo día, lo
+    pidió el cliente con una foto de Reservas: *"resaltar más los botones de
+    flechas, usar más el espacio horizontal para quedar más intuitivo, más
+    PlayStation"*): borde dorado de 3px, relleno dorado, 44px de alto, y desde
+    1200px el mes de al lado (*◀ Octubre · Diciembre ▶*, con el año si cambia;
+    `mesesVecinos()` lo saca del título) o *Anterior · Siguiente* en una semana
+    o un día. Apagadas, punteadas. **El rango va en su propia caja blanca**,
+    que ocupa el espacio del medio, a 20px (17px bajo 1200), en una línea de
+    1024 a 1440px.
   - **`alLado`**: *☰ Filas · ▦ Tablero* en la Lista y *☰ Días con algo · 📅
     Calendario* en los dos calendarios (en Reservas salió de la primera fila,
     y en el celular ya no va aparte: va al pie del marco).
@@ -426,8 +436,14 @@ izquierda.
 - **Medido**: a 1226px, la barra está en la misma altura y mide lo mismo con
   *Lo que viene*, *Mes* y *Todo*, en las seis pantallas; nada se sale de lado a
   1226 ni a 393px.
-- **Lo que queda, sin tocar**: en Reservas, *🔔 Pendientes* aparece un segundo
-  después de cargar, en su fila, y empuja todo hacia abajo.
+- ***🔔 Pendientes* guarda su lugar mientras se cuenta** (el mismo día, lo
+  eligió el cliente): en Reservas aparecía un segundo después de cargar, en su
+  fila, y empujaba todo 57px hacia abajo. Ahora `BotonPendientes` con
+  `cargando` se dibuja invisible con su mismo alto hasta que llegan los días y
+  las reservas (y, para pagos, el informe de los casilleros: `onCuenta` dice
+  `listo`). Si al final no hay nada, se va una sola vez. Medido como
+  administrador, pagos y encargado de turno, a 1226 y 393px: la barra del
+  periodo no se mueve desde que carga.
 - **Lecturas, permisos y columnas**: nada. **Ayuda**: el `?` del calendario,
   de Cotizaciones y del tablero.
 

@@ -55,7 +55,8 @@ const CASILLERO = 'tecla flex min-h-[64px] min-w-0 items-center gap-2.5 rounded-
 
 export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPagar = false, onCuenta, sinMarco = false }: {
   /** Cuántos pendientes hay y si alguno está atrasado: para el número de *🔔 Pendientes*. */
-  onCuenta?: (n: number, rojo: boolean) => void;
+  /** `listo`: si ya llegó el informe (o falló): hasta entonces la cuenta no está completa. */
+  onCuenta?: (n: number, rojo: boolean, listo: boolean) => void;
   /** Dentro de *🔔 Pendientes*: sin su propio marco ni título. */
   sinMarco?: boolean;
   pendientes?: Pendiente[];
@@ -63,11 +64,13 @@ export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPaga
   soloPorPagar?: boolean;
 }) {
   const [datos, setDatos] = useState<DatosDelInforme | null>(null);
+  const [leido, setLeido] = useState(false);
   const [abierta, setAbierta] = useState<Lista | ''>('');
   useEffect(() => {
     let vivo = true;
     fetch('/api/informe').then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (vivo && d && !d.error) setDatos(d); }).catch(() => {});
+      .then((d) => { if (vivo && d && !d.error) setDatos(d); }).catch(() => {})
+      .finally(() => { if (vivo) setLeido(true); });
     // `/reservas?casillero=datos` (desde *Mi panel*) abre esa lista al llegar.
     const c = new URLSearchParams(window.location.search).get('casillero');
     if (c === 'datos' || c === 'revisar' || c === 'aprobar') setAbierta(c);
@@ -87,7 +90,7 @@ export default function CasillerosPagos({ pendientes = [], onCambio, soloPorPaga
 
   const cuenta = secciones.reduce((n, x) => n + (x.r?.personas ?? 0), 0) + listas.reduce((n, l) => n + l.n, 0);
   const hayRojo = secciones.some((x) => x.r?.atrasado);
-  useEffect(() => { onCuenta?.(cuenta, hayRojo); }, [cuenta, hayRojo]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onCuenta?.(cuenta, hayRojo, leido); }, [cuenta, hayRojo, leido]); // eslint-disable-line react-hooks/exhaustive-deps
   // **Lo de días que nadie cerró, aparte** (2026-12-07, lo eligió el cliente):
   // no está en los casilleros —todavía no se paga—, pero pagos lo ve.
   // También en *Mi panel* (`soloPorPagar`): es justo donde pagos mira qué pagar.
