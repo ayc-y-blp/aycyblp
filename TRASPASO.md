@@ -1600,7 +1600,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   - **PR #503, mergeado el 17-12-2026** con el *"mergea ya"* del cliente;
     `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "🤖 Copiar
     prompt".
-- **⬇ Excel: descargar a Excel lo que muestra cada pantalla** (17-12-2026, lo
+- **⬇ Excel: descargar a Excel lo que muestra cada pantalla** (PR #505, 17-12-2026, lo
   pidió Juan Manuel, gerencia; el cliente eligió .xlsx de verdad, todas las
   pantallas y gerencia, pagos y administrador): *Lista de Cotizaciones*,
   Clientes, calendario de Reservas y página del día (reemplaza al CSV),
