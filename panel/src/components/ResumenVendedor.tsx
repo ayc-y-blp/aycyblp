@@ -221,13 +221,22 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
   /** Qué ventana está abierta: el trato o la transferencia. */
   const [ventana, setVentana] = useState<'' | 'trato' | 'banco' | 'documento' | 'firma'>('');
 
-  const cargar = (u = usuario, p = periodo, inicial = false) => {
+  /**
+   * `conservarFicha`: después de un guardado automático se refresca el
+   * resumen, pero **no los campos** (2026-12-18, lo marcó el cliente con la
+   * ventana *Transferencia*: *"el muy rápido autoguardado genera problemas al
+   * ingresar, se resetea"*). Lo que volvía del servidor era la ficha de hace
+   * un momento y pisaba lo escrito mientras iba y venía. La ficha se vuelve
+   * a leer al cerrar la ventana (`cerrarFicha()`).
+   */
+  const cargar = (u = usuario, p = periodo, inicial = false, conservarFicha = false) => {
     const q = new URLSearchParams();
     if (u) q.set('usuario', u);
     if (p) q.set('p', p);
     fetch(`/api/vendedores?${q}`).then((r) => r.json()).then((d: Datos) => {
       if (d.error) { setError(d.error); return; }
-      setError(''); setDatos(d); setFicha(d.ficha ?? null); setNombreEscrito(null);
+      setError(''); setDatos(d);
+      if (!conservarFicha) { setFicha(d.ficha ?? null); setNombreEscrito(null); }
       if (!u && d.usuario) setUsuario(d.usuario);
       if (!p && d.periodo) setPeriodo(d.periodo);
       // La lista parte en el grupo de quien se abrió; sin nadie, en
@@ -253,8 +262,13 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || d.error) return d.error || 'No se pudo guardar.';
-    cargar(u, periodo);
+    cargar(u, periodo, false, true);
   });
+  /** Cerrar una ventana de la ficha: manda lo pendiente y recién ahí la vuelve a leer. */
+  const cerrarFicha = () => {
+    setVentana('');
+    void fichas.forzar().then(() => cargar(usuario, periodo));
+  };
 
   if (error) return <p className="rounded border border-rojo-fuerte/60 bg-rojo/10 p-3 text-[15px]">{error}</p>;
   if (!datos) return <p className="text-hueso/60">Cargando…</p>;
@@ -616,7 +630,7 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
 
           {/* La ventana del trato: filas de − y +, se guarda solo. */}
           {ventana === 'trato' && ficha && (
-            <Dialogo titulo={`El trato de ${datos.nombre}`} onCerrar={() => { void fichas.forzar(); setVentana(''); }}
+            <Dialogo titulo={`El trato de ${datos.nombre}`} onCerrar={cerrarFicha}
               ancho="max-w-xl lg:max-w-6xl">
               {/* **En el computador, dos columnas** (2026-11-21, regla *una
                   tarjeta abierta cabe en una pantalla*): las etapas a la
@@ -734,14 +748,14 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
                 )}
 
                 <div className="flex justify-end lg:col-span-2">
-                  <button type="button" className="boton !min-h-[44px] !text-[15px]" onClick={() => { void fichas.forzar(); setVentana(''); }}>Listo</button>
+                  <button type="button" className="boton !min-h-[44px] !text-[15px]" onClick={cerrarFicha}>Listo</button>
                 </div>
               </div>
             </Dialogo>
           )}
 
           {ventana === 'documento' && ficha && (
-            <Dialogo titulo={`Documento · ${datos.nombre}`} onCerrar={() => { void fichas.forzar(); setVentana(''); }} ancho="max-w-xl">
+            <Dialogo titulo={`Documento · ${datos.nombre}`} onCerrar={cerrarFicha} ancho="max-w-xl">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="flex items-center text-[14px] text-hueso/75">
@@ -754,14 +768,14 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
                 </div>
                 <CamposDocumento documento={ficha.documento} incluido={ficha.incluido} sinRetencion={ficha.sinRetencion} factura={ficha.factura} onCambio={cambiarDocumento} />
                 <div className="flex justify-end">
-                  <button type="button" className="boton !min-h-[44px] !text-[15px]" onClick={() => { void fichas.forzar(); setVentana(''); }}>Listo</button>
+                  <button type="button" className="boton !min-h-[44px] !text-[15px]" onClick={cerrarFicha}>Listo</button>
                 </div>
               </div>
             </Dialogo>
           )}
 
           {ventana === 'banco' && ficha && (
-            <Dialogo titulo={`Transferencia · ${datos.nombre}`} onCerrar={() => { void fichas.forzar(); setVentana(''); }} ancho="max-w-xl">
+            <Dialogo titulo={`Transferencia · ${datos.nombre}`} onCerrar={cerrarFicha} ancho="max-w-xl">
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-[14px] text-hueso/75">Se guarda solo.</p>
@@ -769,7 +783,7 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
                 </div>
                 <DatosBancarios banco={ficha.banco} nombre={datos.nombre} onCambio={(b: Banco) => cambiar('banco', b)} />
                 <div className="flex justify-end">
-                  <button type="button" className="boton !min-h-[44px] !text-[15px]" onClick={() => { void fichas.forzar(); setVentana(''); }}>Listo</button>
+                  <button type="button" className="boton !min-h-[44px] !text-[15px]" onClick={cerrarFicha}>Listo</button>
                 </div>
               </div>
             </Dialogo>

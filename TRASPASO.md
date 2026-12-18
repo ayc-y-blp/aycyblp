@@ -1757,6 +1757,13 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   - **PR #519, mergeado el 18-12-2026** con el *"mergea"* del cliente;
     `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "Las cotizaciones del sitio:
     la ventana en *Mi panel* y el aviso al celular".
+- **Vendedores: el guardado automático ya no pisa lo que se escribe**
+  (18-12-2026, lo marcó el cliente con la ventana *Transferencia*: *"se
+  resetea, parece que se vuelve loco"*): después de cada guardado se refresca
+  el resumen y no los campos; la ficha se vuelve a leer al cerrar la ventana.
+  Las otras pantallas con guardado automático no tenían el problema. Ninguna
+  lectura, permiso ni columna. El cliente dijo *"mergear cuando pasen las
+  pruebas"*. Ver `panel/CLAUDE.md`, "Vendedores: el guardado automático…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

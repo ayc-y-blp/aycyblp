@@ -393,6 +393,28 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Vendedores: el guardado automático ya no pisa lo que se escribe (2026-12-18)
+
+Lo marcó el cliente con la ventana *Transferencia* de un vendedor: *"el muy
+rápido autoguardado genera problemas al ingresar, se resetea, parece que se
+vuelve loco"*. Después de cada guardado (1 segundo después de dejar de
+escribir), la pantalla volvía a leer la ficha entera y la ponía encima de los
+campos: lo escrito mientras el guardado iba y volvía se reemplazaba por lo de
+antes. Eligió, con alternativas, **no pisar lo escrito**, sin cambiar la espera.
+
+- **Después de un guardado se refresca el resumen, no los campos**
+  (`cargar(…, conservarFicha)` en `ResumenVendedor`). **La ficha se vuelve a
+  leer al cerrar la ventana** (`cerrarFicha()`: manda lo pendiente y recién ahí
+  lee), con *Listo* o con ✕.
+- Vale para las tres ventanas de la ficha: *Transferencia*, *Documento* y *El
+  trato*.
+- **Las demás pantallas con `usarGuardadoPorFicha` no tenían el problema**:
+  Equipo y Extras no releen después de guardar, y Clientes ya reiniciaba los
+  campos solo al cambiar de ficha. **Una pantalla nueva con guardado
+  automático no reescribe sus campos con lo que vuelve del servidor mientras
+  se edita.**
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: ninguna lo describe.
+
 ## Las cotizaciones del sitio: la ventana en *Mi panel* y el aviso al celular (2026-12-18)
 
 Lo pidió el cliente: *"necesitamos una solución más drástica para las
