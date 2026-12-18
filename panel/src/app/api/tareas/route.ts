@@ -14,6 +14,31 @@ import { ahoraEnChile } from '@/lib/bitacora';
 import { hoy } from '@/lib/fechas';
 import { empresaActual } from '@/lib/empresa';
 import { puedeMandarADesarrollo } from '@/lib/promptDesarrollo';
+import { leerPresupuestos, leerLineasPresupuesto, leerClientes } from '@/lib/datos';
+import { HOJA_PRESUPUESTOS, HOJA_LINEAS } from '@/lib/presupuestos';
+import { HOJA_CLIENTES } from '@/lib/clientes';
+import { conCliente } from '@/lib/cotizar';
+import { avisosDelSitio, type AvisoSitio } from '@/lib/promociones';
+import { puede, type Rol } from '@/lib/auth';
+
+/**
+ * **Las cotizaciones del sitio que la cuenta no ha visto, en *Mi panel***
+ * (2026-12-18, lo pidió el cliente: *"necesitamos una solución más drástica
+ * para las cotizaciones que entran por el sitio web a los vendedores"*). La
+ * ventana salía solo en Reservas y Cotizaciones, y desde el 2026-12-03 todos
+ * entran a *Mi panel*. Como la libreta se refresca cada dos minutos, una que
+ * entra mientras se mira salta en el momento. Lo mismo que `/api/presupuestos`.
+ */
+async function delSitioDe(quien: { usuario: string; rol: string }): Promise<AvisoSitio[] | undefined> {
+  if (!puede(quien.rol as Rol, 'presupuestos')) return undefined;
+  try {
+    const [presupuestos, lineas, clientes] = await Promise.all([leerPresupuestos(), leerLineasPresupuesto(), leerClientes()]);
+    return avisosDelSitio(presupuestos.map((p) => conCliente(p, clientes)), lineas,
+      { usuario: quien.usuario, asigna: puede(quien.rol as Rol, 'asignarVendedor') });
+  } catch {
+    return undefined;   // la libreta sigue sin la ventana
+  }
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -75,13 +100,14 @@ const paraEnPalabras = (para: string, nombres: Record<string, string>) => {
   return partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}` : partes[0] ?? '';
 };
 
-export const GET = conLecturas([HOJA_TAREAS, HOJA_USUARIOS, HOJA_TRABAJADORES, HOJA_COLABORADORES], async function GET(req: Request) {
+export const GET = conLecturas([HOJA_TAREAS, HOJA_USUARIOS, HOJA_TRABAJADORES, HOJA_COLABORADORES,
+  HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_CLIENTES], async function GET(req: Request) {
   const no = await exigir(req, 'tareas');
   if (no) return no;
   try {
     const quien = await quienEs(req);
     const yo = { usuario: quien.usuario, rol: quien.rol };
-    const [tareas, c, afuera] = await Promise.all([leerTareas(), cuentas(), sinCuenta()]);
+    const [tareas, c, afuera, delSitio] = await Promise.all([leerTareas(), cuentas(), sinCuenta(), delSitioDe(quien)]);
     const visibles = ordenarTareas(tareasVisibles(tareas, yo), hoy()).map(({ fila: _f, ...t }) => t);
     return NextResponse.json({
       tareas: visibles, yo, hoy: hoy(), nombres: c.nombres, personas: c.personas, equipo: afuera.equipo, extras: afuera.extras,
@@ -90,7 +116,8 @@ export const GET = conLecturas([HOJA_TAREAS, HOJA_USUARIOS, HOJA_TRABAJADORES, H
       venTodas: VEN_TODAS.includes(quien.rol),
       // 🤖 Copiar prompt (2026-12-16): quién lo ve, y de qué empresa es el panel, para el prompt.
       desarrollo: puedeMandarADesarrollo(quien.rol),
-      empresa: { id: empresaActual().id, nombre: empresaActual().nombre }
+      empresa: { id: empresaActual().id, nombre: empresaActual().nombre },
+      ...(delSitio ? { delSitio } : {})
     });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });

@@ -393,6 +393,83 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Las cotizaciones del sitio: la ventana en *Mi panel* y el aviso al celular (2026-12-18)
+
+Lo pidió el cliente: *"necesitamos una solución más drástica para las
+cotizaciones que entran por el sitio web a los vendedores dentro de la
+rotación. Puede ser que un pop-up… y a la vez pienso que ya quizás hay que
+pensar en un sistema de notificaciones por celular, por push"*. Se revisó: la
+ventana *🌐 Te llegó una cotización del sitio* salía solo al cargar Reservas y
+Cotizaciones, y desde el 2026-12-03 todos entran a *Mi panel*, donde no salía;
+y nada llegaba con el panel cerrado. Eligió, con alternativas, **las dos
+cosas** y **nada más por ahora** si el vendedor no la abre (sin escalar a la
+gerencia). Después sumó: *"en el push tiene que haber dos botones, uno para
+responder directamente en WhatsApp, el otro para ver la cotización"*.
+
+- **La ventana, también en *Mi panel*** (`AvisoCotizacionesSitio`, la misma
+  pieza): `/api/tareas` devuelve `delSitio` (`avisosDelSitio()`) a quien
+  cotiza. Como la libreta se refresca cada dos minutos y al volver a la
+  pestaña, **una que entra mientras se mira salta en el momento**. Solo las
+  del sitio; las listas sin confirmar siguen en Cotizaciones. Abrir lleva a
+  la cotización en el Envío.
+- **🔔 Avisos al celular** (*web push*, el aviso del navegador):
+  - **El botón** (`AvisosCelular`), en la fila de los pendientes de *Mi
+    panel*, en celeste, para quien cotiza: *🔔 Activar avisos al celular* o
+    *Avisos al celular ✓*. Abre una ventana con el estado de **este
+    aparato** y *🔔 Activar en este aparato*; activos, *Mandar un aviso de
+    prueba* y *Apagar en este aparato*, y la lista de sus aparatos. Bloqueado
+    en el navegador, dice cómo destrabarlo; **en un iPhone sin el panel en la
+    pantalla de inicio**, los tres pasos para agregarlo (iOS 16.4 o más) y no
+    deja activar antes.
+  - **Qué llega**: cada cotización del sitio que le toca a la cuenta
+    (`avisoDeCotizacionDelSitio()`): *🆕 Te llegó una cotización del sitio*,
+    el cliente y su empresa, la promoción, el día y cuántos. **Dos botones**:
+    ***💬 WhatsApp***, al teléfono del cliente con el saludo firmado
+    (*Hola Camila, te escribe Carmen de Brasas de Lo Pirque. Te escribo por la
+    cotización N° … de … que pediste en el sitio.*; en el computador va
+    directo a WhatsApp Web), y ***👁 Ver la cotización***. Sin un celular
+    chileno, solo el segundo. **Android y el computador dibujan los botones;
+    el iPhone no**: tocar el aviso abre la cotización. Si el panel ya está
+    abierto, usa esa pestaña.
+  - **Cuándo se manda**: en `/api/publico/cotizar`, al guardar una cotización
+    real del sitio (no la de una versión de prueba del sitio), al nombre de la
+    cuenta del vendedor que le tocó (el mismo de `Creado por`, que es lo que
+    guarda la sesión). Sin vendedor, no se manda. **Nunca frena la respuesta
+    al cliente**: `avisarA()` no lanza. Una suscripción que el servicio da
+    por muerta (404, 410) se borra sola.
+  - **Las piezas**: `lib/avisosCelular.ts` (puro, con pruebas),
+    `lib/avisosCelularEnvio.ts` (la planilla y el envío, con la librería
+    `web-push`), `/api/push` (`GET` la llave pública y los aparatos; `POST`
+    activar, quitar o probar; la cuenta es la de la sesión), `public/sw.js`
+    (el service worker: muestra el aviso y abre lo apretado; no guarda caché
+    ni intercepta páginas) y `app/manifest.ts` (para la pantalla de inicio del
+    iPhone; `appleWebApp` en el layout). `sw.js` y `manifest.webmanifest`
+    están en `PUBLICAS` del middleware: el navegador los pide sin sesión.
+  - **Dos pestañas nuevas, que se crean solas**: `Avisos al celular` (Cuenta,
+    Dirección, Clave p256dh, Clave auth, Aparato, Desde) y `Llaves de avisos`
+    (Pública, Privada, Creada). **Las llaves VAPID las crea el panel la
+    primera vez** y quedan en su planilla; `VAPID_PUBLICA` y `VAPID_PRIVADA`
+    en Vercel mandan si existen (opcionales). Así no hay que generar ni pegar
+    una clave, y cada planilla —producción, la de prueba, Asados y Corderos—
+    tiene las suyas. **Van en `PROPIAS_DE_CADA_PLANILLA`** (`produccion.ts`):
+    no se vacían con la base en cero ni se copian con *Traer los datos de
+    producción* (copiadas, la prueba le avisaría a los teléfonos de
+    producción).
+  - **La dirección de una suscripción solo se acepta si es de un servicio de
+    avisos conocido** (Google, Mozilla, Apple, Microsoft) y en https
+    (`limpiarSuscripcion()`): nadie usa el panel para mandar peticiones a una
+    dirección cualquiera.
+  - **En una versión de prueba** las suscripciones viven en la planilla de
+    prueba: hay que activarlas ahí aparte, y solo reciben lo de esa versión.
+- **Lecturas de Google**: `/api/tareas` suma `Presupuestos`, `Presupuesto
+  Líneas` y `Clientes` a su tanda (sigue siendo una). `/api/push`, una tanda.
+  El cotizador del sitio suma las dos pestañas de avisos a la suya.
+  **Permisos**: ninguno nuevo. **Bitácora**: *Activó / Apagó los avisos al
+  celular*, con el aparato. **Ayuda**: el `?` de *Mi panel*. **Ventanas**:
+  `v-avisos-celular`.
+- **Lo que queda para después**: avisar las tareas al celular (el pendiente 18
+  de `TRASPASO.md`; con esto ya está la mitad del camino).
+
 ## Una cotización nueva avisa si el cliente ya tiene una, y se crea una sola vez (2026-12-17)
 
 Lo encontró el cliente: un vendedor quiso cambiarle el día a una cotización

@@ -496,6 +496,12 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Tres pestañas dicen qué mirar. 👉 Para mí: lo que te toca —tareas y avisos juntos, cada uno con su ícono— y una tarea tuya en la que te '
       + 'escribieron; el número cuenta lo que falta. 📤 Lo que mandé: lo tuyo que espera a otro. 📝 Mis notas. Al pie de cada una, '
       + '✓ Ver lo hecho muestra lo cerrado. Quien ve a todo el equipo tiene además 👥 De otra persona…: lo abierto entre otros, o lo de una persona.',
+      'Si cotizas, te salta acá la ventana 🌐 Te llegó una cotización del sitio cuando entra una que te toca, también mientras miras '
+      + '(la libreta se pone al día cada dos minutos): Abrir te lleva a ella; Entendido la da por vista; Después la vuelve a mostrar la próxima vez.',
+      '🔔 Activar avisos al celular (si cotizas, en la fila de los pendientes): te avisa en el teléfono o el computador, aunque el panel esté cerrado, '
+      + 'cada cotización del sitio que te toca, con 💬 WhatsApp para escribirle al cliente y 👁 Ver la cotización. Se activa una vez en cada aparato. '
+      + 'En iPhone, primero agrega el panel a la pantalla de inicio (Compartir → Agregar a pantalla de inicio) y actívalo desde ese ícono; '
+      + 'ahí el aviso no trae los dos botones: tocarlo abre la cotización.',
       'Si vendes, 💰 Mis ventas —arriba, al lado de los pendientes— trae lo mismo de tu link personal: tu trato, lo que ganaste en el mes o la semana, tu comisión '
       + 'posible y garantizada, tu boleta o tu factura, evento por evento, lo que te pagamos y, en Lo que viene, los eventos que '
       + 'faltan por pagar. Sale de tu ficha de Vendedores, la misma con que te pagan.',

@@ -389,6 +389,12 @@ export const ESCENAS = {
   // **🤖 Copiar prompt** (2026-12-16): si el navegador no deja copiar, el
   // prompt sale en una ventana. Se hace fallar el portapapeles, no se abre la
   // pestaña de Claude Code y la marca no se guarda (el ejemplo queda igual).
+  // 🔔 Avisos al celular (2026-12-18): la ventana para activarlos en este aparato.
+  'v-avisos-celular': async () => {
+    await ir('/tareas');
+    await clic(p.locator('[data-avisos-celular]:visible').first());
+    await p.locator('[data-ventana-avisos]').waitFor();
+  },
   'v-prompt-a-mano': async () => {
     await ir('/tareas');
     await p.route('**/api/desarrollo', (r) => r.fulfill({ json: { ok: true, tareas: {}, comentarios: {} } }), { times: 1 });

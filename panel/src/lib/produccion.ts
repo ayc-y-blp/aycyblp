@@ -114,6 +114,16 @@ export const FUERA_DE_LA_PLANILLA: string[] = [];
 export const DE_PASO: string[] = ['Importar clientes', 'Importar cotizaciones', 'Importar reservas'];
 
 /**
+ * **Pestañas propias de cada planilla** (2026-12-18): los avisos al celular
+ * —las suscripciones de cada aparato y las llaves que firman los avisos—.
+ * No se vacían con la base en cero (borrarlas haría que todos tengan que
+ * volver a activar los avisos) y **no se copian** con *Traer los datos de
+ * producción*: copiadas, la versión de prueba le mandaría avisos a los
+ * teléfonos de producción.
+ */
+export const PROPIAS_DE_CADA_PLANILLA: string[] = ['Avisos al celular', 'Llaves de avisos'];
+
+/**
  * **En qué versión del panel se está por borrar**, dicho en la ventana: la
  * de prueba de un PR está conectada a la copia *Pruebas*; producción, a la
  * planilla real. Sale de `VERCEL_ENV`. En un computador no viene nada.
