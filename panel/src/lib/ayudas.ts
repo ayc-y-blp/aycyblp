@@ -1469,7 +1469,10 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       + 'las que vienen.',
       'Pasa a garantizada cuando el cliente termina de pagar y pagos lo revisa. Si pagó todo y falta la '
       + 'revisión, la nota dice cuántas están por revisar. Si la ganada se cancela, no deja comisión.',
-      'La gerencia, pagos y el administrador ven la del vendedor elegido, o la de todos.'
+      'La gerencia, pagos y el administrador ven la del vendedor elegido, o la de todos.',
+      'Apriétala y la Lista muestra esas ganadas. Primero van las que el cliente ya pagó y pagos tiene por '
+      + 'revisar (🧾): cada una se abre en el Envío, donde pagos revisa el cobro. Desde Vendedores, abre las de '
+      + 'esa persona.'
     ]
   },
   listaComisionGarantizada: {
@@ -1478,7 +1481,9 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Lo que ya ganaste: la comisión de las ganadas que el cliente terminó de pagar y pagos revisó. En la '
       + 'Lista, de las ganadas que estás mirando; en Vendedores y en tu link, las que se pagaron en el periodo.',
       'Queda fija: aunque después cambie tu trato, esa no cambia. Se te paga desde el Informe, y la ves '
-      + 'en tu resumen de Vendedores y en tu link personal.'
+      + 'en tu resumen de Vendedores y en tu link personal.',
+      'Apriétala y la Lista muestra las ganadas con su comisión garantizada, de todas las fechas si vienes '
+      + 'de Vendedores.'
     ]
   },
   // ---------- Las estadísticas de reservas (2026-11-19) ----------

@@ -393,6 +393,36 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## 💰 Las tarjetas de la comisión abren sus ganadas (2026-12-18)
+
+Lo pidió el cliente con una foto de *💰 Comisiones* (*Posible* con *1 por
+revisar*): *"comisiones también debería ser botón que hace a pagos revisar las
+comisiones (estado pago cotización)"*. Eligió, con alternativas, **la Lista con
+esas ganadas** y **para todos los que la ven**.
+
+- **`GrupoComision` lleva `onPosible`, `onGarantizada` y `activa`**: las dos
+  tarjetas son teclas (`TarjetaNumero` con `onClick`). Es la misma pieza en
+  Cotizaciones → *Lista* y en *Vendedores*, así que llega a las dos.
+- **En la Lista**, dos filtros nuevos (`FiltroLista`): `comisionPosible`, las
+  ganadas con su comisión sin asegurar, y `comisionGarantizada`, las pagadas y
+  revisadas. Usan la misma regla que cuenta cada tarjeta (`ctx.comisiones`,
+  igual que `resumenLista()`) y siguen al periodo, como la tarjeta. **En
+  *Posible* van primero las que el cliente ya pagó y pagos tiene por revisar**
+  (`ordenarPorRevisar()`), con ***🧾 Pagó: falta revisar el cobro*** en su fila;
+  la fila abre la cotización en el Envío, donde pagos revisa el cobro. Otro
+  toque en la tarjeta suelta el filtro.
+- **En *Vendedores***, las tarjetas abren `/presupuestos?lista=…&periodo=todo`
+  con `&vendedor=<nombre>` (o `&socio=<id>` un socio): la Lista con las ganadas
+  de esa persona, de todas las fechas (lo posible son todas las que vienen,
+  como ahí). `CotizacionesVista` acepta los dos en `FILTROS_DE_AFUERA`; quien no
+  ve al equipo ve lo suyo igual. **La garantizada de *Vendedores* cuenta por el
+  día del pago, la Lista por la fecha del evento**: con *Todo* calza la lista,
+  no siempre el número del periodo.
+- **El vendedor** ve sus ganadas pendientes y cómo va cada pago; revisar sigue
+  siendo de pagos (`pagar`).
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: `listaComisionPosible` y
+  `listaComisionGarantizada`.
+
 ## *Mi panel* de la gerencia: 💬 Comunicaciones · 📊 Estadísticas (2026-12-18)
 
 Lo pidió el cliente: *"en mi panel, sobre todo en las vistas gerenciales,

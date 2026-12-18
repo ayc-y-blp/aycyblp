@@ -6355,6 +6355,23 @@ console.log('\nLa Lista de cotizaciones');
   const c = L.cuentasPorFiltro(base, ctx);
   ok(c.enCarrera === 2 && c.esperando === 1 && c.ganadas === 1 && c.cerradas === 2 && c.todas === 5 && c.porCobrar === 1,
      'cada botón de estado dice cuántas hay');
+  {
+    // **💰 Las tarjetas de la comisión filtran la Lista** (2026-12-18).
+    const g = (id: string) => cot({ id, estado: 'Ganada', idReserva: `MANUAL-${id}` });
+    const gs = [g('G1'), g('G2'), g('G3'), cot({ id: 'G4', estado: 'Enviada' })];
+    const cc = { ...ctx, todas: gs, comisiones: {
+      G1: { monto: 10, pagada: false, porRevisar: false }, G2: { monto: 20, pagada: false, porRevisar: true },
+      G3: { monto: 30, pagada: true, porRevisar: false }, G4: { monto: 40, pagada: false, porRevisar: false } } };
+    const posibles = gs.filter((p) => L.pasaFiltro(p, 'comisionPosible', cc)).map((p) => p.id);
+    const garantizadas = gs.filter((p) => L.pasaFiltro(p, 'comisionGarantizada', cc)).map((p) => p.id);
+    const rc = L.resumenLista(gs, cc).comision!;
+    ok(posibles.join() === 'G1,G2' && garantizadas.join() === 'G3' && rc.nPosible === posibles.length
+       && rc.nGarantizada === garantizadas.length,
+       'Posible abre las ganadas sin pagar y Garantizada las pagadas: las mismas que cuenta cada tarjeta');
+    ok(L.ordenarPorRevisar(gs.filter((p) => posibles.includes(p.id)), cc)[0].id === 'G2',
+       'en la comisión posible van primero las que pagos tiene por revisar');
+    ok(!L.pasaFiltro(g('G1'), 'comisionPosible', ctx), 'sin comisiones (quien no las ve), el filtro no trae nada');
+  }
   ok(L.calzaBusqueda(ps[0], 'daniela') && L.calzaBusqueda(ps[0], 'andres') && !L.calzaBusqueda(ps[0], 'calicanto'),
      'el buscador encuentra por cliente y por vendedor, sin tildes');
   ok(L.enRango(ps[0], L.rangoDe('2026-12'), 'evento') && !L.enRango(ps[0], L.rangoDe('2026-12'), 'cotizada')

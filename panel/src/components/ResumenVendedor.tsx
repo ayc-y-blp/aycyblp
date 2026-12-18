@@ -36,6 +36,7 @@
 import AvisoFijo from './AvisoFijo';
 import { CUERPO_ABIERTO, FichaTitulo, LISTA_TARJETAS, PieCerrar, SignoAbrir, marcoTarjeta } from './TarjetaLista';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import AvisoGuardado from './AvisoGuardado';
 import AyudaCorta from './AyudaCorta';
 import { Pastilla } from './Pastilla';
@@ -201,6 +202,7 @@ function TarjetaVenta({ cliente, folio, fecha, linea, comision, rotulo, detalle,
 }
 
 export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean }) {
+  const router = useRouter();
   const [usuario, setUsuario] = useState('');
   const [periodo, setPeriodo] = useState('');
   const [datos, setDatos] = useState<Datos | null>(null);
@@ -296,6 +298,15 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
   const banco = ficha?.banco ?? datos.ficha?.banco ?? bancoVacio();
   const listoBanco = sePuedeTransferir(banco);
   const viene = (datos.porCobrar?.length ?? 0) + (datos.enCurso?.length ?? 0);
+  /**
+   * **💰 La comisión, a la Lista** (2026-12-18): las tarjetas abren
+   * Cotizaciones → *Lista* con las ganadas de esta persona (`?vendedor=` o, un
+   * socio, `?socio=`), de todas las fechas: lo posible son todas las que
+   * vienen, como acá.
+   */
+  const listaDeComision = (lista: string) => `/presupuestos?${new URLSearchParams({
+    lista, periodo: 'todo', ...(esSocio ? { socio: datos.usuario } : { vendedor: datos.nombre })
+  })}`;
 
   /** Lo que se confirma a mano de un socio: el nombre, y desactivarlo o activarlo. */
   const cambiarYa = async (cambios: Partial<FichaVendedor>, pregunta: string) => {
@@ -403,7 +414,9 @@ export default function ResumenVendedor({ esVendedor }: { esVendedor: boolean })
               lo que se pagó y se revisó en el periodo. */}
           <GrupoComision titulo={`💰 ${tu ? 'Tu comisión' : `Comisión de ${datos.nombre}`}`}
             c={comisionPosibleYGarantizada(datos.porCobrar ?? [], r.cuentan)}
-            notaGarantizada={`${r.cuentan.length} ${r.cuentan.length === 1 ? 'pagada' : 'pagadas'} en el periodo`} />
+            notaGarantizada={`${r.cuentan.length} ${r.cuentan.length === 1 ? 'pagada' : 'pagadas'} en el periodo`}
+            onPosible={() => router.push(listaDeComision('comisionPosible'))}
+            onGarantizada={() => router.push(listaDeComision('comisionGarantizada'))} />
 
           {/* 4. El hito: el único botón relleno de la vista. */}
           {datos.puedeEditar && !esVendedor && (datos.falta > 0 ? (

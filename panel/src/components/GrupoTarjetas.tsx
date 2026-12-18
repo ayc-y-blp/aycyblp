@@ -43,17 +43,27 @@ export default function GrupoTarjetas({ titulo, columnas, ancho = '', tono = 'ci
  * `notaGarantizada` dice de dónde salen: *2 pagadas* en la Lista, *2 pagadas
  * en noviembre* en *Vendedores*.
  */
-export function GrupoComision({ titulo, c, notaGarantizada, ancho = '' }: {
+/*
+ * **Las dos tarjetas se aprietan** (2026-12-18, lo pidió el cliente:
+ * *"comisiones también debería ser botón que hace a pagos revisar las
+ * comisiones (estado pago cotización)"*; eligió *la Lista con esas ganadas* y
+ * *todos los que la ven*): *Posible* abre las ganadas con su comisión por
+ * asegurar, con las que pagos tiene por revisar primero; *Garantizada*, las
+ * pagadas y revisadas. `activa` dice cuál está elegida (en la Lista).
+ */
+export function GrupoComision({ titulo, c, notaGarantizada, ancho = '', activa, onPosible, onGarantizada }: {
   titulo: string; c: ResumenComision; notaGarantizada: string; ancho?: string;
+  activa?: 'posible' | 'garantizada'; onPosible?: () => void; onGarantizada?: () => void;
 }) {
   return (
     <GrupoTarjetas titulo={titulo} columnas="grid-cols-2" ancho={ancho} tono="oro">
       <Tarjeta que="Posible" ayuda="listaComisionPosible" valor={enPesos(c.posible)}
         nota={`${c.nPosible} ${c.nPosible === 1 ? 'ganada sin pagar' : 'ganadas sin pagar'}${c.porRevisar
           ? ` · ${c.porRevisar} por revisar` : ''}`}
-        tono="border-oro/50 bg-oro/[0.06] text-oro" />
+        tono="border-oro/50 bg-oro/[0.06] text-oro" activa={activa === 'posible'} onClick={onPosible} />
       <Tarjeta que="Garantizada" ayuda="listaComisionGarantizada" valor={enPesos(c.garantizada)}
-        nota={notaGarantizada} tono="border-verde-fuerte/40 bg-verde/[0.06] text-verde-texto" />
+        nota={notaGarantizada} tono="border-verde-fuerte/40 bg-verde/[0.06] text-verde-texto"
+        activa={activa === 'garantizada'} onClick={onGarantizada} />
     </GrupoTarjetas>
   );
 }

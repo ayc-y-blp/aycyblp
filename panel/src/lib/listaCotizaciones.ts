@@ -32,7 +32,7 @@ import type { ResumenComision } from './vendedores.ts';
 
 /** Qué se muestra: los estados, y lo que piden las tarjetas. */
 export type FiltroLista = 'enCarrera' | 'esperando' | 'negociando' | 'ganadas' | 'cerradas' | 'todas'
-  | 'mandadas' | 'agenda' | 'porCobrar' | 'recontactar';
+  | 'mandadas' | 'agenda' | 'porCobrar' | 'recontactar' | 'comisionPosible' | 'comisionGarantizada';
 export type PorFecha = 'evento' | 'cotizada';
 /** Un rango de fechas, o `null`: todo. */
 export type Rango = { desde: string; hasta: string } | null;
@@ -174,7 +174,25 @@ export function pasaFiltro(p: Presupuesto, filtro: FiltroLista, ctx: ContextoLis
     // **📞 Recontactar** (2026-11-25): las que tienen un día elegido para
     // volver a contactarlo, sin importar el periodo (`recontactoDe()`).
     case 'recontactar': return !!recontactoDe(p, ctx.hoy);
+    // **💰 Las tarjetas de la comisión se aprietan** (2026-12-18, lo pidió el
+    // cliente: *"comisiones también debería ser botón que hace a pagos revisar
+    // las comisiones (estado pago cotización)"*): las ganadas que cuenta cada
+    // una, con la misma regla de `resumenLista()`.
+    case 'comisionPosible': return e === ESTADO_PRESUPUESTO.aceptado && !!ctx.comisiones?.[p.id] && !ctx.comisiones[p.id].pagada;
+    case 'comisionGarantizada': return e === ESTADO_PRESUPUESTO.aceptado && !!ctx.comisiones?.[p.id]?.pagada;
   }
+}
+
+/**
+ * **La comisión posible, con lo por revisar primero** (2026-12-18): las que el
+ * cliente ya pagó y esperan que pagos revise el cobro van arriba —es lo que
+ * pagos tiene que hacer para que la comisión pase a garantizada—; después, las
+ * que el cliente todavía no termina de pagar, en el orden de siempre.
+ */
+export function ordenarPorRevisar(lista: Presupuesto[], ctx: ContextoLista): Presupuesto[] {
+  const ordenada = ordenarLista(lista, ctx);
+  const revisar = (p: Presupuesto) => (ctx.comisiones?.[p.id]?.porRevisar ? 0 : 1);
+  return ordenada.map((p, i) => ({ p, i })).sort((a, b) => revisar(a.p) - revisar(b.p) || a.i - b.i).map((x) => x.p);
 }
 
 /**
@@ -396,7 +414,7 @@ export function ganadoPorMes(base: Presupuesto[], ctx: ContextoLista, n = 6): { 
 /** Cuántas hay en cada botón de estado. */
 export function cuentasPorFiltro(base: Presupuesto[], ctx: ContextoLista): Record<FiltroLista, number> {
   const filtros: FiltroLista[] = ['enCarrera', 'esperando', 'negociando', 'ganadas', 'cerradas', 'todas',
-    'mandadas', 'agenda', 'porCobrar', 'recontactar'];
+    'mandadas', 'agenda', 'porCobrar', 'recontactar', 'comisionPosible', 'comisionGarantizada'];
   return Object.fromEntries(filtros.map((f) => [f, base.filter((p) => pasaFiltro(p, f, ctx)).length])) as Record<FiltroLista, number>;
 }
 
