@@ -1764,6 +1764,26 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   Las otras pantallas con guardado automático no tenían el problema. Ninguna
   lectura, permiso ni columna. El cliente dijo *"mergear cuando pasen las
   pruebas"*. Ver `panel/CLAUDE.md`, "Vendedores: el guardado automático…".
+- **Los avisos al celular, configurables y también en los links** (18-12-2026,
+  lo pidió el cliente; eligió con alternativas): cuatro avisos automáticos
+  (*Se te pagó*, *Emite tu boleta*, *Tarea nueva*, *Tu turno de mañana*), el
+  📣 Aviso de la libreta con *📱 También al celular*, y la cotización del sitio
+  de antes. Cada uno con su texto predeterminado editable en **Configuración →
+  Avisos al celular**, solo el administrador (pestaña nueva `Avisos
+  configurados`). El link personal ofrece instalarlo como app y activar los
+  avisos con un toque; *Mi panel* también ofrece instalar a quien cotiza. Tarea
+  diaria nueva `/api/avisos/programados` (21:07 UTC). Columna nueva *Abre* en
+  `Avisos al celular`. Ver `panel/CLAUDE.md`, "Los avisos al celular:
+  configurables…".
+- ***Mi panel* de la gerencia, en dos pestañas** (18-12-2026, lo pidió el
+  cliente; eligió con una maqueta): *💬 Comunicaciones* (la libreta de siempre)
+  y *📊 Estadísticas*, con cinco bloques —Ventas, Por vendedor y por cobrar,
+  Reservas y ocupación, Equipo y caja, y el resultado operacional de doce
+  meses— que siguen un periodo (mes, semana o año) y llevan cada número a su
+  lista. Reemplaza a *📊 Los números*. Una lectura de Google; ningún permiso ni
+  columna. Chipax y Mercado Pago aparecen como *próximamente*. En el mismo PR
+  que los avisos al celular. Ver `panel/CLAUDE.md`, "*Mi panel* de la
+  gerencia".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

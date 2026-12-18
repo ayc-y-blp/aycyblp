@@ -26,6 +26,10 @@ import { conCliente } from '@/lib/cotizar';
 import { HOJA_MENUS } from '@/lib/menus';
 import { leerMenus, leerCierres } from '@/lib/datos';
 
+import { HOJA_AVISOS_CELULAR, HOJA_LLAVES_AVISOS } from '@/lib/avisosCelular';
+import { HOJA_AVISOS_CONFIG, armarAviso, avisosDePagos, destinosDePersona } from '@/lib/tiposAviso';
+import { avisarA, leerAjustesAvisos } from '@/lib/avisosCelularEnvio';
+
 export const dynamic = 'force-dynamic';
 
 /**
@@ -167,7 +171,21 @@ export const GET = conLecturas([HOJA_TURNOS, HOJA_ACTIVIDADES, HOJA_TRABAJADORES
  * un estado intermedio que haya que mantener: es un pago más chico, y pagar
  * el resto después es otra fila. La suma cierra sola.
  */
-export const POST = conLecturas([], async function POST(req: Request) {
+/**
+ * **💵 Se te pagó, al celular** (2026-12-18, `lib/tiposAviso.ts`): un aviso
+ * por persona, a su cuenta o a su link. Nunca frena el pago: `avisarA` no lanza.
+ */
+async function avisarPagos(lista: { quien: string; concepto: string; desde: string; hasta: string; monto: number }[]) {
+  try {
+    const ajustes = await leerAjustesAvisos();
+    await Promise.all(avisosDePagos(lista).map((a) => avisarA(destinosDePersona(a.quien),
+      armarAviso(ajustes, 'pago', a.valores, { url: '/', enElLink: '', etiqueta: `pago-${normalizar(a.quien)}` }))));
+  } catch (e) {
+    console.error('[avisos de pago]', (e as Error).message);
+  }
+}
+
+export const POST = conLecturas([HOJA_AVISOS_CELULAR, HOJA_LLAVES_AVISOS, HOJA_AVISOS_CONFIG], async function POST(req: Request) {
   const no = await exigir(req, 'pagar');
   if (no) return no;
   try {
@@ -189,6 +207,7 @@ export const POST = conLecturas([], async function POST(req: Request) {
       await anotar({ ...quien, accion: 'Registró pagos en bloque',
         detalle: `${lista.length} pagos · ${lista[0].concepto || 'sin concepto'} · `
           + `${enPesos(suma)} · ${lista[0].desde} a ${lista[0].hasta}` });
+      await avisarPagos(lista);
       return NextResponse.json({ pagos: pagosNuevos });
     }
     const limpio = pagoDelCuerpo(cuerpo);
@@ -202,6 +221,7 @@ export const POST = conLecturas([], async function POST(req: Request) {
     await anotar({ ...quien, accion: 'Registró un pago',
       detalle: `${limpio.quien} · ${limpio.concepto || 'sin concepto'} · `
         + `${enPesos(limpio.monto)} · ${limpio.desde} a ${limpio.hasta}` });
+    await avisarPagos([limpio]);
     return NextResponse.json({ pago });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });

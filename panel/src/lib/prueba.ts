@@ -10258,20 +10258,88 @@ console.log('\nlos avisos al celular (2026-12-18)');
      && A.nombreDelAparato('Mozilla/5.0 (Linux; Android 14) AppleWebKit Chrome/120 Mobile Safari/537.36') === 'Android · Chrome',
      'el aparato se dice corto');
   const aviso = A.avisoDeCotizacionDelSitio({ id: 'PRE-1', folio: '123', cliente: 'Camila Rojas', empresa: 'Acme', promo: 'Gran Premio',
-    fecha: '2026-12-23', personas: 30, telefono: '9 1234 5678', vendedor: 'Carmen Barros', empresaMensajes: 'Brasas de Lo Pirque' }, () => 'miércoles 23 de diciembre');
+    fecha: '2026-12-23', personas: 30, telefono: '9 1234 5678', vendedor: 'Carmen Barros', empresaMensajes: 'Brasas de Lo Pirque' }, () => 'miércoles 23 de diciembre')!;
   ok(aviso.url === '/presupuestos?abrir=PRE-1' && aviso.cuerpo.includes('Camila Rojas · Acme') && aviso.cuerpo.includes('30 personas'),
      'el aviso dice quién, qué y cuándo, y abre la cotización');
   ok(aviso.acciones?.length === 2 && aviso.acciones[0].accion === 'whatsapp' && aviso.acciones[0].url.startsWith('https://wa.me/56912345678?text=')
      && decodeURIComponent(aviso.acciones[0].url).includes('Hola Camila, te escribe Carmen de Brasas de Lo Pirque. Te escribo por la cotización N° 123')
      && aviso.acciones[1].accion === 'ver' && aviso.acciones[1].url === aviso.url,
      'dos botones: WhatsApp al cliente con el saludo firmado, y ver la cotización');
-  const sinCel = A.avisoDeCotizacionDelSitio({ id: 'PRE-2', folio: '9', cliente: 'X', telefono: '22 123 4567' }, (f) => f);
+  const sinCel = A.avisoDeCotizacionDelSitio({ id: 'PRE-2', folio: '9', cliente: 'X', telefono: '22 123 4567' }, (f) => f)!;
   ok(sinCel.acciones?.length === 1 && sinCel.acciones[0].accion === 'ver', 'sin un celular, solo *Ver la cotización*');
   ok(A.yaNoSirve(410) && A.yaNoSirve(404) && !A.yaNoSirve(500), 'una suscripción que el servicio da por muerta se borra; un error, no');
   ok(Pr.PROPIAS_DE_CADA_PLANILLA.includes(A.HOJA_AVISOS_CELULAR) && Pr.PROPIAS_DE_CADA_PLANILLA.includes(A.HOJA_LLAVES_AVISOS)
      && !Pr.SE_VACIAN.some((p) => p.hoja === A.HOJA_AVISOS_CELULAR) && !Pr.SE_CONSERVAN.some((p) => p.hoja === A.HOJA_AVISOS_CELULAR),
      'las pestañas de los avisos no se vacían ni se copian a la prueba');
 }
+
+
+// Los tipos de aviso al celular y los avisos automáticos (2026-12-18).
+{
+  const T = await import('./tiposAviso.ts');
+  const A = await import('./avisosCelular.ts');
+  const P = await import('./avisosProgramados.ts');
+  const Pr = await import('./produccion.ts');
+  ok(T.rellenar('{dia} · {personas}', { personas: '30 personas' }) === '30 personas'
+     && T.rellenar('{cliente}\n{promocion}\n{dia}', { cliente: 'Camila' }) === 'Camila',
+     'un hueco vacío no deja un renglón vacío ni un punto colgando');
+  const igual = T.limpiarAjuste('pago', { titulo: '💵 Se te pagó', texto: 'Se te pagó {que} de {periodo}: {monto}.' });
+  ok(!('error' in igual) && igual.titulo === '' && igual.texto === '', 'el texto igual al predeterminado se guarda en blanco');
+  ok('error' in T.limpiarAjuste('boleta', { dia: 31 }), 'el día del mes va del 1 al 28');
+  const ajustes = T.leerAjustesAvisosDe(T.filasAjustes({ pago: { clave: 'pago', encendido: false, titulo: '', texto: 'Pagado: {monto}', dia: 0 } }));
+  ok(ajustes.pago?.encendido === false && ajustes.pago.texto === 'Pagado: {monto}' && ajustes.turno?.encendido === true,
+     'los ajustes se guardan y se leen; lo no tocado queda encendido');
+  ok(T.armarAviso(ajustes, 'pago', { monto: '$1' }, { url: '/' }) === null, 'un aviso apagado no se manda');
+  const conTexto = T.armarAviso({ pago: { ...ajustes.pago!, encendido: true } }, 'pago', { monto: '$5.000' }, { url: '/', enElLink: '' });
+  ok(conTexto?.cuerpo === 'Pagado: $5.000' && conTexto.titulo === '💵 Se te pagó' && conTexto.enElLink === '', 'el texto editado manda, y el título en blanco es el de siempre');
+  const pagos = T.avisosDePagos([
+    { quien: 'Luis Pérez', concepto: 'Sueldo', desde: '2026-12-07', hasta: '2026-12-13', monto: 185000 },
+    { quien: 'luis pérez', concepto: 'Propina', desde: '2026-12-07', hasta: '2026-12-13', monto: 20000 },
+    { quien: 'Paz', concepto: 'Servicio', desde: '2026-11-01', hasta: '2026-11-30', monto: 90000 },
+    { quien: 'Ana', concepto: 'Sueldo', desde: '2026-12-07', hasta: '2026-12-13', monto: -5000 }]);
+  ok(pagos.length === 2 && pagos[0].valores.que === 'tu sueldo y tu propina' && pagos[0].valores.monto === '$205.000'
+     && pagos[0].valores.periodo === 'del 7 al 13 de diciembre' && pagos[1].valores.periodo === 'noviembre',
+     'un aviso por persona con la suma; un mes entero se dice por su nombre; una corrección no avisa');
+  ok(T.destinosDePersona('Luis').join() === 'Luis,equipo:Luis,extra:Luis,socio:Luis', 'a quien se le paga, por cuenta o por link');
+  const lib = T.destinosDeLibreta('rol:pagos|equipo:Luis|grupo:extras', {
+    personas: [{ nombre: 'Tere', rol: 'pagos' }, { nombre: 'Jorge', rol: 'vendedor' }], equipo: ['Luis', 'Ana'], extras: ['Paz'], de: 'Tere' });
+  ok([...lib].sort().join() === 'equipo:Luis,extra:Paz', 'la libreta: a su rol, sus personas y sus grupos, sin quien la mandó');
+  ok(T.destinosDeLibreta('todos', { personas: [{ nombre: 'Tere', rol: 'pagos' }, { nombre: 'Jorge', rol: 'vendedor' }], equipo: [], extras: [], de: 'Jorge' }).join() === 'Tere',
+     'a todos: las cuentas, sin quien lo mandó');
+  const aviso = { titulo: 'x', cuerpo: 'y', url: '/', enElLink: '#libreta', acciones: [{ accion: 'ver' as const, titulo: 'Ver', url: '/' }] };
+  ok(A.avisoPara(aviso, { abre: '/mi/abc' }).url === '/mi/abc#libreta' && !A.avisoPara(aviso, { abre: '/mi/abc' }).acciones
+     && A.avisoPara(aviso, { abre: '' }).url === '/', 'en el link, el aviso abre su link y sin los botones del panel');
+  const turnos = P.avisosDeTurno({ hoy: '2026-12-11' as never, hora: '13:00', equipo: ['Luis', 'Ana'], colaboradores: ['Paz'],
+    turnos: [{ fecha: '2026-12-12' as never, trabajador: 'Luis', puesto: 'Garzón', asistencia: '' },
+      { fecha: '2026-12-12' as never, trabajador: 'Ana', puesto: 'Barra', asistencia: 'No' },
+      { fecha: '2026-12-13' as never, trabajador: 'Luis', puesto: 'Garzón', asistencia: '' }],
+    extras: [{ fecha: '2026-12-12' as never, colaborador: 'Paz', actividad: 'Pintacaritas', estado: '' }] });
+  ok(turnos.length === 2 && turnos[0].destinos[0] === 'equipo:Luis' && turnos[0].valores.puesto === 'Garzón'
+     && turnos[0].valores.dia.startsWith('Sábado') && turnos[1].destinos[0] === 'extra:Paz',
+     'mañana trabajas: equipo y extras de mañana, sin quien ya dijo que no');
+  ok(P.mesAnterior('2027-01-01' as never).desde === '2026-12-01' && P.mesAnterior('2026-03-05' as never).hasta === '2026-02-28', 'el mes anterior');
+  ok(Pr.PROPIAS_DE_CADA_PLANILLA.includes(T.HOJA_AVISOS_CONFIG) && !Pr.SE_VACIAN.some((x) => x.hoja === T.HOJA_AVISOS_CONFIG),
+     'la configuración de los avisos no se vacía ni se copia a la prueba');
+}
+
+// Las estadísticas de Mi panel (2026-12-18, `tableroGerencia.ts`).
+{
+  const G = await import('./tableroGerencia.ts');
+  const m = G.doceMeses('2026-02');
+  ok(m.length === 12 && m[0] === '2025-03' && m[11] === '2026-02', 'doce meses que terminan en el del periodo, cruzando el año');
+  const r = G.resultadoPorMes(['2026-11'], [
+    { fecha: '2026-11-14', ventas: 500000, porPuesto: {} },
+    { fecha: '2026-10-31', ventas: 999999, porPuesto: {} }
+  ] as never, { '2026-11': 20000 });
+  ok(r[0].ingresos === 500000 && r[0].comisiones === 20000 && r[0].margen === 500000 - r[0].equipo - 20000,
+    'el resultado del mes suma solo sus días y resta equipo y comisiones');
+  const fila = (vendedor: string, cot: number) => ({ vendedor, cotizado: { monto: cot, n: 1 }, ganado: { monto: 0, n: 0 }, tasa: null, perdidas: 0, porCobrar: 0, atrasado: 0 });
+  const rk = G.rankingDelPeriodo([fila('Ana', 100), fila('Beto', 0)],
+    [{ creadoPor: 'Carla' }, { creadoPor: 'Carla' }, { creadoPor: 'Ana' }] as never, (p) => (p as { creadoPor: string }).creadoPor === 'Carla' ? 300 : 50);
+  ok(rk.map((f) => f.vendedor).join() === 'Carla,Ana' && rk[0].ganado.monto === 600 && rk[0].ganado.n === 2,
+    'el ranking cuenta lo ganado en el periodo aunque se haya cotizado antes, y deja fuera a quien no tiene nada');
+}
+
 
 console.log(fallos ?`\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);
