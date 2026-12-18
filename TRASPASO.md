@@ -1773,16 +1773,17 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   configurados`). El link personal ofrece instalarlo como app y activar los
   avisos con un toque; *Mi panel* también ofrece instalar a quien cotiza. Tarea
   diaria nueva `/api/avisos/programados` (21:07 UTC). Columna nueva *Abre* en
-  `Avisos al celular`. Ver `panel/CLAUDE.md`, "Los avisos al celular:
-  configurables…".
+  `Avisos al celular`. **PR #522, mergeado el 18-12-2026** con el *"mergea"*
+  del cliente; `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "Los
+  avisos al celular: configurables…".
 - ***Mi panel* de la gerencia, en dos pestañas** (18-12-2026, lo pidió el
   cliente; eligió con una maqueta): *💬 Comunicaciones* (la libreta de siempre)
   y *📊 Estadísticas*, con cinco bloques —Ventas, Por vendedor y por cobrar,
   Reservas y ocupación, Equipo y caja, y el resultado operacional de doce
   meses— que siguen un periodo (mes, semana o año) y llevan cada número a su
   lista. Reemplaza a *📊 Los números*. Una lectura de Google; ningún permiso ni
-  columna. Chipax y Mercado Pago aparecen como *próximamente*. En el mismo PR
-  que los avisos al celular. Ver `panel/CLAUDE.md`, "*Mi panel* de la
+  columna. Chipax y Mercado Pago aparecen como *próximamente*. En el PR #522,
+  con los avisos al celular, mergeado el 18-12-2026. Ver `panel/CLAUDE.md`, "*Mi panel* de la
   gerencia".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
