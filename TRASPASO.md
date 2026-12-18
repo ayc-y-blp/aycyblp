@@ -1785,6 +1785,13 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   columna. Chipax y Mercado Pago aparecen como *próximamente*. En el PR #522,
   con los avisos al celular, mergeado el 18-12-2026. Ver `panel/CLAUDE.md`, "*Mi panel* de la
   gerencia".
+- **💰 Las tarjetas de la comisión abren sus ganadas** (18-12-2026, lo pidió el
+  cliente: *"comisiones también debería ser botón que hace a pagos revisar las
+  comisiones"*): *Posible* abre en la Lista las ganadas con la comisión por
+  asegurar, con las 🧾 por revisar primero (cada una abre en el Envío);
+  *Garantizada*, las pagadas y revisadas; desde Vendedores, las de esa persona.
+  Ninguna lectura, permiso ni columna. PR #524. Ver `panel/CLAUDE.md`, "💰 Las
+  tarjetas de la comisión abren sus ganadas".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

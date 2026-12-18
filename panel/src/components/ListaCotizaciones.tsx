@@ -64,7 +64,7 @@ const ESTADOS: [FiltroLista, string][] = [
 const DE_LAS_TARJETAS: Partial<Record<FiltroLista, string>> = {
   mandadas: 'lo mandado', porCobrar: 'las ganadas con plata por cobrar, de todas las fechas',
   recontactar: 'las que tienen un día para recontactar, de todas las fechas',
-  comisionPosible: 'las ganadas con su comisión por asegurar: primero las que pagos tiene por revisar',
+  comisionPosible: 'las ganadas con su comisión por asegurar, las 🧾 por revisar arriba',
   comisionGarantizada: 'las ganadas con su comisión garantizada: pagadas y revisadas'
 };
 
