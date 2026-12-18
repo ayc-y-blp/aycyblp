@@ -361,12 +361,15 @@ function Resultado({ meses }: { meses: MesResultado[] }) {
           return (
             <div key={m.mes} role="listitem" className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-0.5"
               title={`${mesEnPalabras(m.mes)}: ingresos ${enPesos(m.ingresos)} · equipo ${enPesos(m.equipo)} · comisiones ${enPesos(m.comisiones)} · margen ${enPesos(m.margen)}`}>
-              <b className="text-[13px] tabular-nums max-sm:text-[11px]">{m.ingresos ? (m.margen / 1_000_000).toLocaleString('es-CL', { maximumFractionDigits: 1 }) : ''}</b>
+              <b className={`text-[13px] tabular-nums ${ult ? '' : 'max-sm:hidden'}`}>{m.ingresos ? (m.margen / 1_000_000).toLocaleString('es-CL', { maximumFractionDigits: 1 }) : ''}</b>
               <div className={`flex w-full flex-col overflow-hidden rounded-t-md ${ult ? 'ring-[3px] ring-anil-fuerte' : ''}`} style={{ height: `${Math.max(m.ingresos ? 3 : 0, alto)}%` }}>
                 <div className={ult ? 'bg-anil-fuerte' : 'bg-anil/70'} style={{ flex: Math.max(0, m.margen) }} />
                 <div className="bg-morado/60" style={{ flex: Math.max(0, costos) }} />
               </div>
-              <small className={`text-[13px] max-sm:text-[11px] ${ult ? 'font-extrabold text-anil-texto' : 'text-hueso/70'}`}>{ult ? nombre(m.mes).toUpperCase() : nombre(m.mes)}</small>
+              <small className={`text-[13px] ${ult ? 'font-extrabold text-anil-texto' : 'text-hueso/70'}`}>
+                <span className="max-sm:hidden">{ult ? nombre(m.mes).toUpperCase() : nombre(m.mes)}</span>
+                <span className="sm:hidden">{nombre(m.mes).charAt(0).toUpperCase()}</span>
+              </small>
             </div>
           );
         })}
