@@ -61,7 +61,11 @@ const PUBLICAS = [
   // entrada y los links de cotización, contrato y trabajador quedaban con el
   // ícono genérico del navegador. Son dos imágenes fijas, sin datos.
   '/icon.svg',
-  '/apple-icon.png'
+  '/apple-icon.png',
+  // Los avisos al celular (2026-12-18): el service worker y el manifiesto los
+  // pide el navegador por su cuenta, sin la sesión a mano. Son fijos, sin datos.
+  '/sw.js',
+  '/manifest.webmanifest'
 ];
 
 /**

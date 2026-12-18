@@ -16,7 +16,9 @@ import { nuevoToken } from '@/lib/equipo';
 import { puede, type Rol } from '@/lib/auth';
 import { HOJA_VENDEDORES } from '@/lib/vendedores';
 import { elegirVendedorDelSitio, vendedorDelCliente } from '@/lib/rotacion';
-import { hoy } from '@/lib/fechas';
+import { hoy, enPalabras, type Fecha } from '@/lib/fechas';
+import { HOJA_AVISOS_CELULAR, HOJA_LLAVES_AVISOS, avisoDeCotizacionDelSitio } from '@/lib/avisosCelular';
+import { avisarA } from '@/lib/avisosCelularEnvio';
 import { ahoraEnChile } from '@/lib/bitacora';
 import {
   HOJA_PROMOCIONES, cotizarPromocion, limpiarContactoSitio, fichaDelContacto, delSitioHoy, TOPE_SITIO_DIA,
@@ -130,7 +132,8 @@ export const GET = conLecturas(TANDA, async function GET(req: Request) {
   }
 });
 
-export const POST = conLecturas([...TANDA, HOJA_PRESUPUESTOS, HOJA_CLIENTES, HOJA_USUARIOS, HOJA_VENDEDORES], async function POST(req: Request) {
+export const POST = conLecturas([...TANDA, HOJA_PRESUPUESTOS, HOJA_CLIENTES, HOJA_USUARIOS, HOJA_VENDEDORES,
+  HOJA_AVISOS_CELULAR, HOJA_LLAVES_AVISOS], async function POST(req: Request) {
   try {
     const cuerpo = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
     // El campo trampa: una persona no lo ve, un robot lo llena.
@@ -181,6 +184,16 @@ export const POST = conLecturas([...TANDA, HOJA_PRESUPUESTOS, HOJA_CLIENTES, HOJ
     await guardarPresupuesto(p);
     await anotar({ usuario: 'Sitio', rol: '', accion: 'Llegó una cotización del sitio',
       detalle: `${folioDe(p)} · ${promo.nombre} · ${eleccion.fecha} · ${r.invitados} personas${r.exclusivo ? ' · con el lugar exclusivo' : ''} · para ${vendedor || 'sin vendedor'}` });
+    // **El aviso al celular del vendedor** (2026-12-18): a cada aparato que
+    // activó los avisos. Nunca frena la respuesta al cliente: `avisarA` no lanza.
+    // Va al nombre de la cuenta: es lo que guarda la sesión y `Creado por`.
+    if (vendedor) {
+      await avisarA([vendedor], avisoDeCotizacionDelSitio({
+        id, folio: folioDe(p), cliente: contacto.nombre, empresa: contacto.empresa, promo: promo.nombre,
+        fecha: eleccion.fecha, personas: r.invitados, telefono: contacto.telefono,
+        vendedor, empresaMensajes: cfg.empresa?.nombre
+      }, (f) => enPalabras(f as Fecha)));
+    }
     return NextResponse.json({
       ...respuesta(r), numero: folioDe(p),
       link: `${new URL(req.url).origin}/presupuesto/${p.token}`

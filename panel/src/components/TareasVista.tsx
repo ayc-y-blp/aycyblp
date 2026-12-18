@@ -45,6 +45,9 @@ import MisVentas, { type DatosVentas } from './MisVentas';
 import NumerosGerencia from './NumerosGerencia';
 import { BOTON_PENDIENTES } from './BotonPendientes';
 import { AvisoOjo } from './OjoCondiciones';
+import AvisoCotizacionesSitio from './AvisoCotizacionesSitio';
+import AvisosCelular from './AvisosCelular';
+import type { AvisoSitio } from '@/lib/promociones';
 import type { OjoDeReserva } from '@/lib/textoCambiado';
 import { puede, type Rol } from '@/lib/auth';
 import {
@@ -62,6 +65,8 @@ interface Datos {
   equipo?: string[]; extras?: string[];
   /** 🤖 Copiar prompt (2026-12-16): si la cuenta lo ve, y de qué empresa es el panel. */
   desarrollo?: boolean; empresa?: { id: string; nombre: string };
+  /** Las cotizaciones del sitio que la cuenta no ha visto (2026-12-18): la ventana que avisa. */
+  delSitio?: AvisoSitio[];
 }
 
 const ROTULO = 'w-[7.5rem] shrink-0 text-[15px] font-semibold text-hueso/80';
@@ -382,6 +387,17 @@ export default function TareasVista() {
           una reserva de hoy o de mañana con *Qué incluye* o *Bebestibles*
           cambiados en su cotización. Arriba de todo: es lo primero que ve la
           encargada de turno al entrar. */}
+      {/* **La ventana de las cotizaciones del sitio, también acá** (2026-12-18,
+          lo pidió el cliente: *"una solución más drástica para las cotizaciones
+          que entran por el sitio web"*). Desde el 2026-12-03 todos entran a
+          *Mi panel*, y la ventana salía solo en Reservas y Cotizaciones. La
+          libreta se refresca cada dos minutos: una que entra mientras se mira
+          salta en el momento. La llave cambia si llega otra, así una cerrada
+          con *Después* no tapa a la nueva. */}
+      {!!d.delSitio?.length && (
+        <AvisoCotizacionesSitio key={d.delSitio.map((a) => a.id).join()} avisos={d.delSitio}
+          onCambio={() => void cargar()} />
+      )}
       {!!cuentas?.ojo?.length && !elegida && (
         <AvisoOjo reservas={cuentas.ojo} hoy={cuentas.hoy ?? ''} enlace={(f) => `/dia/${f}`} />
       )}
@@ -403,6 +419,9 @@ export default function TareasVista() {
             *"en la misma fila de pendientes"*): el mismo tamaño, en rosado.
             Abre la pestaña de abajo y baja hasta ella; ya no está entre las
             pestañas, así no va dos veces. */}
+        {/* **🔔 Avisos al celular** (2026-12-18): para quien cotiza, el aviso de
+            cada cotización del sitio que le toca, aunque el panel esté cerrado. */}
+        {puede(d.yo.rol as Rol, 'presupuestos') && !elegida && <AvisosCelular />}
         {ventas?.vende && !elegida && (
           <button type="button" data-acceso-ventas aria-pressed={pestana === 'ventas'}
             onClick={() => {

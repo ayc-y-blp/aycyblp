@@ -6405,7 +6405,8 @@ console.log('\nDejar la base en cero para producción');
       for (const m of texto.matchAll(/export const (HOJA_[A-Z_]+)\s*=\s*'([^']+)'/g)) pestanas.set(m[2], `${m[1]} (${archivo})`);
     }
     const sinDecidir = [...pestanas.keys()].filter((h) =>
-      !vacian.includes(h) && !conservan.includes(h) && !P.FUERA_DE_LA_PLANILLA.includes(h) && !P.DE_PASO.includes(h));
+      !vacian.includes(h) && !conservan.includes(h) && !P.FUERA_DE_LA_PLANILLA.includes(h) && !P.DE_PASO.includes(h)
+      && !P.PROPIAS_DE_CADA_PLANILLA.includes(h));
     ok(pestanas.size >= 20 && sinDecidir.length === 0,
        'cada pestaña del panel está en "se vacía" o en "se conserva"'
        + (sinDecidir.length ? `: falta decidir ${sinDecidir.map((h) => pestanas.get(h)).join(', ')}` : ''));
@@ -10233,6 +10234,43 @@ console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)
   const conTarifa = D.marcaDatosPropios('2026-12-16 10:00 · Cris · hora extra', 'Ana', '2026-12-17 14:20');
   ok(P.pendienteDePlata(conTarifa)?.firma === 'hora extra, datos cambiados por él (1 hoy)', 'lo que ya estaba por confirmar se conserva');
   ok(D.numeroTapado('12345678') === '••••5678' && D.numeroTapado('123') === '123' && D.numeroTapado('') === '', 'el número se tapa salvo los últimos 4');
+}
+
+console.log('\nlos avisos al celular (2026-12-18)');
+{
+  const A = await import('./avisosCelular.ts');
+  const Pr = await import('./produccion.ts');
+  const bien = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'p'.repeat(87), auth: 'a'.repeat(22) } };
+  const l = A.limpiarSuscripcion(bien);
+  ok(!('error' in l) && l.endpoint === bien.endpoint, 'una suscripción de Chrome pasa');
+  ok('error' in A.limpiarSuscripcion({ ...bien, endpoint: 'https://ejemplo.cl/robar' }), 'una dirección que no es de un servicio de avisos no pasa');
+  ok('error' in A.limpiarSuscripcion({ ...bien, endpoint: 'http://fcm.googleapis.com/x' }), 'sin https no pasa');
+  ok('error' in A.limpiarSuscripcion({ endpoint: bien.endpoint, keys: { p256dh: '', auth: 'x' } }), 'sin las dos claves no pasa');
+  ok(!('error' in A.limpiarSuscripcion({ ...bien, endpoint: 'https://web.push.apple.com/QGx' })), 'la de un iPhone pasa');
+  const enc = ['Desde', 'Cuenta', 'Dirección', 'Clave p256dh', 'Clave auth', 'Aparato'];
+  const fila = A.filaSuscripcion({ usuario: 'Carmen', endpoint: 'e1', p256dh: 'p', auth: 'a', aparato: 'iPhone · Safari', desde: '2026-12-18 10:00' }, enc);
+  const leidas = A.leerSuscripcionesDe([enc, fila, ['', 'Tere', 'e2', 'p', 'a', ''], ['', 'Tere', 'e2', 'p', 'a', ''], ['', '', 'e3', 'p', 'a', '']]);
+  ok(leidas.length === 3 && leidas[0].usuario === 'Carmen' && leidas[0].fila === 2 && leidas[0].aparato === 'iPhone · Safari',
+     'la fila se escribe y se lee en el orden del encabezado que tenga la pestaña');
+  ok(A.suscripcionesDe(leidas, ['tere']).length === 1 && A.suscripcionesDe(leidas, ['Nadie']).length === 0,
+     'a una cuenta le llega a cada aparato una vez, sin mayúsculas');
+  ok(A.nombreDelAparato('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit Version/17.0 Mobile Safari/604.1') === 'iPhone · Safari'
+     && A.nombreDelAparato('Mozilla/5.0 (Linux; Android 14) AppleWebKit Chrome/120 Mobile Safari/537.36') === 'Android · Chrome',
+     'el aparato se dice corto');
+  const aviso = A.avisoDeCotizacionDelSitio({ id: 'PRE-1', folio: '123', cliente: 'Camila Rojas', empresa: 'Acme', promo: 'Gran Premio',
+    fecha: '2026-12-23', personas: 30, telefono: '9 1234 5678', vendedor: 'Carmen Barros', empresaMensajes: 'Brasas de Lo Pirque' }, () => 'miércoles 23 de diciembre');
+  ok(aviso.url === '/presupuestos?abrir=PRE-1' && aviso.cuerpo.includes('Camila Rojas · Acme') && aviso.cuerpo.includes('30 personas'),
+     'el aviso dice quién, qué y cuándo, y abre la cotización');
+  ok(aviso.acciones?.length === 2 && aviso.acciones[0].accion === 'whatsapp' && aviso.acciones[0].url.startsWith('https://wa.me/56912345678?text=')
+     && decodeURIComponent(aviso.acciones[0].url).includes('Hola Camila, te escribe Carmen de Brasas de Lo Pirque. Te escribo por la cotización N° 123')
+     && aviso.acciones[1].accion === 'ver' && aviso.acciones[1].url === aviso.url,
+     'dos botones: WhatsApp al cliente con el saludo firmado, y ver la cotización');
+  const sinCel = A.avisoDeCotizacionDelSitio({ id: 'PRE-2', folio: '9', cliente: 'X', telefono: '22 123 4567' }, (f) => f);
+  ok(sinCel.acciones?.length === 1 && sinCel.acciones[0].accion === 'ver', 'sin un celular, solo *Ver la cotización*');
+  ok(A.yaNoSirve(410) && A.yaNoSirve(404) && !A.yaNoSirve(500), 'una suscripción que el servicio da por muerta se borra; un error, no');
+  ok(Pr.PROPIAS_DE_CADA_PLANILLA.includes(A.HOJA_AVISOS_CELULAR) && Pr.PROPIAS_DE_CADA_PLANILLA.includes(A.HOJA_LLAVES_AVISOS)
+     && !Pr.SE_VACIAN.some((p) => p.hoja === A.HOJA_AVISOS_CELULAR) && !Pr.SE_CONSERVAN.some((p) => p.hoja === A.HOJA_AVISOS_CELULAR),
+     'las pestañas de los avisos no se vacían ni se copian a la prueba');
 }
 
 console.log(fallos ?`\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');

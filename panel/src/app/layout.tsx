@@ -12,7 +12,10 @@ import { leerSesion, secretoDeSesion, cookieDe, COOKIE_SESION } from '@/lib/sesi
 export const metadata: Metadata = {
   title: 'Reservas — Brasas de Lo Pirque',
   // Uso interno: que no lo indexe nadie aunque quede accesible.
-  robots: { index: false, follow: false }
+  robots: { index: false, follow: false },
+  // Guardado en la pantalla de inicio del iPhone, abre como app: es lo que
+  // deja llegar los avisos al celular (2026-12-18).
+  appleWebApp: { capable: true, title: 'Panel', statusBarStyle: 'default' }
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
