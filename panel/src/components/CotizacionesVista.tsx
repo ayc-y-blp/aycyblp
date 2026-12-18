@@ -83,7 +83,8 @@ import { alVolverA } from './Movimientos';
 import { veElEquipo, type ContextoLista, type FiltroLista } from '@/lib/listaCotizaciones';
 
 /** Los filtros de la Lista que se pueden pedir desde otra pantalla (`?lista=`). */
-const FILTROS_DE_AFUERA: FiltroLista[] = ['ganadas', 'porCobrar', 'enCarrera', 'todas', 'recontactar', 'mandadas'];
+const FILTROS_DE_AFUERA: FiltroLista[] = ['ganadas', 'porCobrar', 'enCarrera', 'todas', 'recontactar', 'mandadas',
+  'comisionPosible', 'comisionGarantizada'];
 
 type Datos = DatosCotizar & {
   presupuestos: Presupuesto[]; lineas: LineaPresupuesto[];
@@ -158,7 +159,7 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
    * **La Lista ya filtrada, desde otra pantalla** (2026-12-16, los números de
    * *Mi panel*): `/presupuestos?lista=porCobrar` o `?lista=ganadas&periodo=2026-12`.
    */
-  const [inicioLista, setInicioLista] = useState<{ filtro?: FiltroLista; periodo?: string }>({});
+  const [inicioLista, setInicioLista] = useState<{ filtro?: FiltroLista; periodo?: string; socio?: string }>({});
   /** Vista gerencia sin el permiso de cotizar: se mira y no se crea nada. */
   const soloMira = usarSoloMira('presupuestos');
   /**
@@ -311,7 +312,14 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
     const lista = q.get('lista') as FiltroLista | null;
     if (lista && FILTROS_DE_AFUERA.includes(lista)) {
       const per = q.get('periodo') ?? '';
-      setInicioLista({ filtro: lista, periodo: per === 'todo' ? '' : /^\d{4}-\d{2}$/.test(per) ? per : undefined });
+      // `&vendedor=` / `&socio=` (2026-12-18): desde *Vendedores*, la
+      // comisión de esa persona. Quien no ve al equipo ve solo lo suyo igual.
+      const socioDe = q.get('socio') ?? '';
+      setInicioLista({ filtro: lista, periodo: per === 'todo' ? '' : /^\d{4}-\d{2}$/.test(per) ? per : undefined,
+        socio: socioDe || undefined });
+      const vendedorDe = q.get('vendedor') ?? '';
+      if (vendedorDe && veElEquipo(datos.rol)) { setVendedor(vendedorDe); setDe('todos'); }
+      else if (socioDe && veElEquipo(datos.rol)) setDe('todos');
       setVista('lista');
     }
     if (p || cliente || esFecha(cotizar) || cotizar === 'nueva' || lista) window.history.replaceState(null, '', '/presupuestos');

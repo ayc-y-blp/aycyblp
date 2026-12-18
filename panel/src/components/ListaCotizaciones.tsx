@@ -25,6 +25,7 @@ import { tablaCotizaciones } from '@/lib/exportar';
 import { Gestiona } from './CotizadoDelDia';
 import { gruposPorConfirmar } from '@/lib/envio';
 import { LISTA_FILAS } from './filaCotizacion';
+import { PASO } from '@/lib/pasos';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import ElegirPeriodo from './ElegirPeriodo';
 import AyudaCorta from './AyudaCorta';
@@ -39,7 +40,7 @@ import { agendaDe, cuentasDeHoy, type ItemAgenda } from '@/lib/agenda';
 import {
   veElEquipo, unaPorGrupo, enRango, rangoDe, pasaFiltro, calzaBusqueda, resumenLista, ganadoPorMes,
   cuentasPorFiltro, proximosPasos, ordenarLista, vendedoresDe, enLoQueViene, LO_QUE_VIENE,
-  ordenarPorRecontacto, cuentasDeRecontacto, cobrosPorAtraso, tramoDeCobro, ordenarPorAtraso, rankingVendedores,
+  ordenarPorRecontacto, cuentasDeRecontacto, cobrosPorAtraso, tramoDeCobro, ordenarPorAtraso, rankingVendedores, ordenarPorRevisar,
   type ContextoLista, type FiltroLista, type PorFecha, type TramoCobro
 } from '@/lib/listaCotizaciones';
 import { CobranzaPorAtraso, RankingVendedores } from './CobranzaYRanking';
@@ -62,7 +63,9 @@ const ESTADOS: [FiltroLista, string][] = [
 ];
 const DE_LAS_TARJETAS: Partial<Record<FiltroLista, string>> = {
   mandadas: 'lo mandado', porCobrar: 'las ganadas con plata por cobrar, de todas las fechas',
-  recontactar: 'las que tienen un día para recontactar, de todas las fechas'
+  recontactar: 'las que tienen un día para recontactar, de todas las fechas',
+  comisionPosible: 'las ganadas con su comisión por asegurar: primero las que pagos tiene por revisar',
+  comisionGarantizada: 'las ganadas con su comisión garantizada: pagadas y revisadas'
 };
 
 export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, socios, fila, onDeTodos, verAgenda, vendedor, onVendedor, inicial = {},
@@ -89,7 +92,7 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
   vendedor: string;
   onVendedor: (v: string) => void;
   /** El filtro y el periodo con que abre, si viene de otra pantalla (2026-12-16, `?lista=`). */
-  inicial?: { filtro?: FiltroLista; periodo?: string };
+  inicial?: { filtro?: FiltroLista; periodo?: string; socio?: string };
   /**
    * **El tablero por estado** (2026-12-16, `TableroCotizaciones`): si se ve en
    * columnas, quién mueve cada tarjeta y qué hace abrirla. Sin `onTablero`, la
@@ -126,7 +129,7 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
   const [periodo, setPeriodo] = useState<string>(inicial.periodo ?? LO_QUE_VIENE);
   const [porFecha, setPorFecha] = useState<PorFecha>('evento');
   const setVendedor = onVendedor;
-  const [socio, setSocio] = useState('');
+  const [socio, setSocio] = useState(inicial.socio ?? '');
   /** El tramo de atraso elegido en *Por cobrar según el atraso* (2026-12-16), o ninguno. */
   const [tramo, setTramo] = useState<TramoCobro | ''>('');
 
@@ -181,7 +184,9 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
     : filtro === 'porCobrar'
       ? ordenarPorAtraso(todasDeQuien.filter((p) => pasaFiltro(p, filtro, ctx) && (!tramo || tramoDeCobro(p, ctx) === tramo)
         && calzaBusqueda(p, busqueda)), ctx)
-      : ordenarLista(base.filter((p) => pasaFiltro(p, filtro, ctx) && calzaBusqueda(p, busqueda)), ctx)),
+      : filtro === 'comisionPosible'
+        ? ordenarPorRevisar(base.filter((p) => pasaFiltro(p, filtro, ctx) && calzaBusqueda(p, busqueda)), ctx)
+        : ordenarLista(base.filter((p) => pasaFiltro(p, filtro, ctx) && calzaBusqueda(p, busqueda)), ctx)),
   [base, todasDeQuien, filtro, tramo, busqueda, ctx]);
 
   const nombreSocio = (id: string) => socios.find((s) => s.id === id)?.nombre ?? id;
@@ -313,7 +318,9 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
         {r.comision && (
           <GrupoComision titulo={`💰 ${!equipo || soloMias ? 'Tu comisión' : vendedor ? `Comisión de ${vendedor}` : 'Comisiones'}`}
             c={r.comision} ancho={ANCHO_GRUPO.mitad}
-            notaGarantizada={`${r.comision.nGarantizada} ${r.comision.nGarantizada === 1 ? 'pagada' : 'pagadas'}`} />
+            notaGarantizada={`${r.comision.nGarantizada} ${r.comision.nGarantizada === 1 ? 'pagada' : 'pagadas'}`}
+            activa={filtro === 'comisionPosible' ? 'posible' : filtro === 'comisionGarantizada' ? 'garantizada' : undefined}
+            onPosible={() => alternar('comisionPosible')} onGarantizada={() => alternar('comisionGarantizada')} />
         )}
       </div>
 
@@ -405,6 +412,11 @@ export default function ListaCotizaciones({ ctx, rol, visibles, mias, soloMias, 
             {lista.map((p) => {
               const detalle = (
                 <>
+                  {/* **🧾 Por revisar** (2026-12-18): el cliente pagó y falta
+                      que pagos revise el cobro, en el Envío, para que la
+                      comisión quede garantizada. */}
+                  {filtro.startsWith('comision') && ctx.comisiones?.[p.id]?.porRevisar && (
+                    <span data-paso={PASO.envio} className="font-semibold text-ambar-texto">🧾 Pagó: falta revisar el cobro</span>)}
                   {p.creadoPor && <Gestiona nombre={p.creadoPor} />}
                   {p.socio && <span>🤝 {nombreSocio(p.socio)}</span>}
                   {p.tipoEvento && <span>{p.tipoEvento}</span>}
