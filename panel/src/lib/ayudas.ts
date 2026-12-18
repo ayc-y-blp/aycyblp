@@ -489,10 +489,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'ese botón no sale. Al encargado de pagos le muestra además a quién falta pagarle —solo lo de días cerrados— y, aparte, '
       + '○ por confirmar, lo de días que nadie cerró: se paga cuando se cierren. A la encargada de turno, '
       + '⚠ Ojo: condiciones especiales, en rojo, si una reserva de hoy o de mañana trae lo que incluye o sus bebestibles cambiados.',
-      '📊 Los números (operaciones, pagos, la gerencia y el administrador): lo vendido en el mes —por el día en que se ganó— y '
-      + 'los eventos del mes —por la fecha del evento—, que son dos cifras y no se suman; lo por cobrar, con lo atrasado; el próximo '
-      + 'fin de semana; el no-show del mes; el equipo sobre las ventas y las tareas atrasadas. Los montos van con IVA. Cada tarjeta '
-      + 'se aprieta y abre su lista ya filtrada. Plegar ▲ lo deja en una línea.',
+      '💬 Comunicaciones · 📊 Estadísticas (operaciones, pagos, la gerencia y el administrador): dos pestañas grandes arriba. Abre en Comunicaciones, que es la libreta, los pendientes y los comentarios. Estadísticas junta los números de todo el panel en cinco bloques: 💰 Ventas, 🏆 por vendedor y lo por cobrar, 🍽 Reservas y ocupación, 👥 Equipo y caja, y 📈 el resultado operacional de los últimos doce meses. Arriba eliges Mes, Semana o Año con ◀ ▶, y cada número se aprieta y te lleva a su lista. Cada uno tiene su ?.',
       'La libreta guarda tres cosas. ☐ Tarea: algo que se hace, con su plazo si lo tiene. 📣 Aviso: algo que se lee; '
       + 'cada uno marca 👍 Visto y quien lo mandó ve quiénes lo vieron. 📝 Nota para mí: tu bloc, que solo ves tú.',
       'Cada una lleva debajo su hilo: lo que se fueron diciendo. La libreta se pone al día sola: al volver a la pestaña y cada dos minutos.',
@@ -1718,55 +1715,129 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Cada uno mueve las suyas; operaciones, pagos, la gerencia y el administrador, todas. Tocar la tarjeta la abre.'
     ]
   },
-  // **📊 Los números de Mi panel** (2026-12-16, `lib/gerencia.ts`).
+  // **📊 Estadísticas de Mi panel** (2026-12-18, `lib/tableroGerencia.ts`). Siguen el periodo de arriba salvo donde dice *a hoy*.
   gerenciaVendido: {
-    titulo: 'Vendido en el mes',
+    titulo: 'Ganado',
     texto: [
-      'Las cotizaciones ganadas este mes, contadas por el día en que se ganaron, sea cuando sea su evento. Con IVA.',
-      'No se suma con Eventos del mes: es otra forma de contar lo mismo.',
+      'Las cotizaciones ganadas en el periodo, contadas por el día en que se ganaron, sea cuando sea su evento. Con IVA.',
+      'Debajo, cuánto suman los eventos del periodo (por la fecha del evento): es otra forma de contar, no se suma. La flecha compara con el periodo anterior.',
       'Apriétala para ver las ganadas en Cotizaciones → Lista.'
     ]
   },
-  gerenciaEventos: {
-    titulo: 'Eventos del mes',
+  gerenciaCotizado: {
+    titulo: 'Cotizado',
     texto: [
-      'Las ganadas cuyo evento es este mes, se hayan ganado cuando se hayan ganado. Con IVA.',
-      'Apriétala para ver la Lista de este mes.'
+      'Lo que se cotizó en el periodo, por el día en que se creó la cotización: mandadas, en negociación, borradores y las que ya se ganaron. Con IVA.',
+      'Apriétala para ver la Lista.'
+    ]
+  },
+  gerenciaTasa: {
+    titulo: 'Tasa de cierre',
+    texto: [
+      'De lo cotizado en el periodo que ya se decidió, cuánto se ganó: ganadas ÷ (ganadas + perdidas). Las que siguen en carrera no cuentan todavía.',
+      'La flecha dice cuántos puntos subió o bajó contra el periodo anterior.'
+    ]
+  },
+  gerenciaEmbudo: {
+    titulo: 'En carrera hoy',
+    texto: [
+      'Cuántas cotizaciones hay hoy en cada estado, como las columnas del tablero, y cuánto suman. La última fila son las ganadas del periodo.',
+      'Cada fila abre la Lista con ese filtro.'
     ]
   },
   gerenciaPorCobrar: {
-    titulo: 'Por cobrar',
+    titulo: 'Por cobrar hoy',
     texto: [
-      'Lo que falta cobrar de las ganadas, a hoy y de todas las fechas, con cuánto de eso está atrasado. Es el mismo número de Cotizaciones → Lista.',
-      'Apriétala para verlo según el atraso.'
+      'Lo que falta cobrar de las ganadas, a hoy y de todas las fechas: no sigue al periodo. La barra lo reparte según el atraso: más de 60 días, 31 a 60, hasta 30, saldo vencido y al día.',
+      'Apriétala para verlo en la Lista, ordenado por atraso.'
     ]
   },
   gerenciaFinde: {
-    titulo: 'Fin de semana',
+    titulo: 'Este fin de semana',
     texto: [
-      'El sábado y el domingo que vienen: las personas reservadas contra el cupo de los días abiertos. Un domingo mira solo ese día.',
+      'El sábado y el domingo que vienen: las personas reservadas contra el cupo de los días abiertos. El anillo es la misma cuenta. No sigue al periodo.',
       'Apriétala para ir al calendario de Reservas.'
     ]
   },
-  gerenciaNoShow: {
-    titulo: 'No-show del mes',
+  gerenciaOcupacion: {
+    titulo: 'Ocupación',
     texto: [
-      'De las reservas de este mes que ya pasaron y que la recepción marcó, cuántas no vinieron. Las sin marcar van aparte.',
+      'En los días abiertos del periodo, las personas reservadas contra el cupo, como en Estadísticas de reservas. La flecha compara con el periodo anterior, en puntos.',
+      'Apriétala para ver el detalle.'
+    ]
+  },
+  gerenciaNoShow: {
+    titulo: 'No-show',
+    texto: [
+      'De las reservas del periodo que ya pasaron y que la recepción marcó, cuántas no vinieron. Las sin marcar no cuentan.',
       'Apriétala para ver las estadísticas de reservas.'
+    ]
+  },
+  gerenciaPorPersona: {
+    titulo: 'Gasto por persona',
+    texto: [
+      'Lo vendido en los días del periodo dividido por las personas que vinieron, con lo agregado en la mesa si se anotó el valor final.'
+    ]
+  },
+  gerenciaOrigen: {
+    titulo: 'De dónde vienen',
+    texto: [
+      'Las personas del periodo según cómo llegó la reserva: 🛒 Shopify (las dos modalidades), ✍ anotada a mano o 🤝 de una cotización ganada.'
     ]
   },
   gerenciaEquipo: {
     titulo: 'Equipo sobre ventas',
     texto: [
-      'Lo que costó el equipo este mes, hasta hoy, como parte de lo vendido en las reservas. Es el número de las estadísticas del equipo, con sus mismos avisos: las ventas son las del panel, no las de Fudo.',
+      'Lo que costó el equipo en el periodo, como parte de lo vendido en las reservas. Es el número de las estadísticas del equipo: las ventas son las del panel, no las de Fudo. Acá bajar es bueno.',
       'Apriétala para ver el detalle.'
     ]
   },
-  gerenciaTareas: {
-    titulo: 'Tareas atrasadas',
+  gerenciaJornadas: {
+    titulo: 'Jornadas',
     texto: [
-      'Las tareas abiertas con el plazo ya pasado, de esta misma libreta: las tuyas, las que mandaste y, si ves al equipo, las de los demás.',
-      'Apriétala para bajar a la pestaña donde están.'
+      'Cuántas veces vino alguien del equipo a trabajar en el periodo: una persona en un día es una jornada.',
+      'Apriétala para ir a Turnos.'
+    ]
+  },
+  gerenciaPropinas: {
+    titulo: 'Propinas',
+    texto: [
+      'La propina repartida al equipo en los días del periodo. No es sueldo: no entra en el costo del equipo.'
+    ]
+  },
+  gerenciaDiasPorCerrar: {
+    titulo: 'Días por cerrar',
+    texto: [
+      'Los días que ya pasaron, con gente que vino, y que nadie cerró en Turnos. Lo de esos días va por confirmar y no se paga hasta cerrarlo.',
+      'Apriétala para ir a Turnos.'
+    ]
+  },
+  gerenciaPorPagar: {
+    titulo: 'Por pagar al equipo',
+    texto: [
+      'Lo que se le debe al equipo, a los extras y a los vendedores, de los días cerrados, como los casilleros de pagos. No sigue al periodo. En rojo si hay algo de más de una semana.',
+      'Apriétala para ir al Informe.'
+    ]
+  },
+  gerenciaPorRevisar: {
+    titulo: 'Pagos por revisar',
+    texto: [
+      'Los cobros de cotizaciones que se anotaron y que el encargado de pagos todavía no revisó, y cuánto suman.',
+      'Apriétala para ver los pendientes.'
+    ]
+  },
+  gerenciaCajaChica: {
+    titulo: 'Caja chica',
+    texto: [
+      'El efectivo que hay hoy en la caja chica, según lo anotado en Caja.',
+      'Apriétala para ir a Caja.'
+    ]
+  },
+  gerenciaResultado: {
+    titulo: 'Resultado operacional',
+    texto: [
+      'Lo que pasa por el panel, mes a mes: los ingresos de las reservas y los eventos, menos lo que costó el equipo y los extras (sin la propina) y las comisiones de vendedores y socios. Las cifras de arriba son del último mes.',
+      'No trae insumos, arriendos ni otros gastos: eso llegará cuando se conecten Chipax y Mercado Pago.'
     ]
   },
   listaPorMes: {

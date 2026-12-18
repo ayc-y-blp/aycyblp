@@ -10322,5 +10322,24 @@ console.log('\nlos avisos al celular (2026-12-18)');
      'la configuración de los avisos no se vacía ni se copia a la prueba');
 }
 
+// Las estadísticas de Mi panel (2026-12-18, `tableroGerencia.ts`).
+{
+  const G = await import('./tableroGerencia.ts');
+  const m = G.doceMeses('2026-02');
+  ok(m.length === 12 && m[0] === '2025-03' && m[11] === '2026-02', 'doce meses que terminan en el del periodo, cruzando el año');
+  const r = G.resultadoPorMes(['2026-11'], [
+    { fecha: '2026-11-14', ventas: 500000, porPuesto: {} },
+    { fecha: '2026-10-31', ventas: 999999, porPuesto: {} }
+  ] as never, { '2026-11': 20000 });
+  ok(r[0].ingresos === 500000 && r[0].comisiones === 20000 && r[0].margen === 500000 - r[0].equipo - 20000,
+    'el resultado del mes suma solo sus días y resta equipo y comisiones');
+  const fila = (vendedor: string, cot: number) => ({ vendedor, cotizado: { monto: cot, n: 1 }, ganado: { monto: 0, n: 0 }, tasa: null, perdidas: 0, porCobrar: 0, atrasado: 0 });
+  const rk = G.rankingDelPeriodo([fila('Ana', 100), fila('Beto', 0)],
+    [{ creadoPor: 'Carla' }, { creadoPor: 'Carla' }, { creadoPor: 'Ana' }] as never, (p) => (p as { creadoPor: string }).creadoPor === 'Carla' ? 300 : 50);
+  ok(rk.map((f) => f.vendedor).join() === 'Carla,Ana' && rk[0].ganado.monto === 600 && rk[0].ganado.n === 2,
+    'el ranking cuenta lo ganado en el periodo aunque se haya cotizado antes, y deja fuera a quien no tiene nada');
+}
+
+
 console.log(fallos ?`\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

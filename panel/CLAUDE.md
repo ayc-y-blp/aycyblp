@@ -312,8 +312,8 @@ revisan antes de cada cambio en esta carpeta.
   | Ver los días como un calendario: el mes (o la semana) en siete columnas, cada día en corto y su tarjeta bajo la semana | `CalendarioMes` (Reservas y Cotizaciones): cada pantalla le dice qué va en la celda (`CeldaDia`) y qué tarjeta se abre; las semanas salen de `semanasDelMes()` y `semanaEnFila()` (`lib/vistaCalendario.ts`) |
   | Elegir entre los días con algo y el calendario, y que la cuenta lo recuerde | `BotonVistaCalendario` (*☰ Días con algo · 📅 Calendario*; *☰ Con algo · 📅 Mes* entre 1024 y 1279px), que guarda con `/api/vista` |
 | Elegir mes o semana en un link personal (sin JavaScript) | `ElegirPeriodoLink` de `mi/[token]/Periodo.tsx`: el mismo marco dorado, hecho con enlaces (trabajador, colaborador, vendedor y socio) |
-  | Un número grande con su nombre, su nota y su comparación (en carrera, cotizado, reservas, ocupación…) | `TarjetaNumero` (Cotizaciones → *Lista*, Estadísticas de reservas y del equipo, y *📊 Los números* de *Mi panel*); en la Lista, en grupos con su marco (`GrupoTarjetas`). El número toma el tamaño que cabe (`numero-cabe`) y el `?` va en la esquina de arriba a la derecha |
-  | Lo que se debe, según el atraso, y por vendedor | `CobranzaPorAtraso` (los tramos y el reparto por vendedor, bajo la tarjeta *Por cobrar* de la Lista), con `cobrosPorAtraso()` y `tramoDeCobro()` de `lib/listaCotizaciones.ts`; *📊 Los números* de *Mi panel* usa la misma cuenta |
+  | Un número grande con su nombre, su nota y su comparación (en carrera, cotizado, reservas, ocupación…) | `TarjetaNumero` (Cotizaciones → *Lista*, Estadísticas de reservas y del equipo, y *📊 Estadísticas* de *Mi panel*); en la Lista, en grupos con su marco (`GrupoTarjetas`). El número toma el tamaño que cabe (`numero-cabe`) y el `?` va en la esquina de arriba a la derecha |
+  | Lo que se debe, según el atraso, y por vendedor | `CobranzaPorAtraso` (los tramos y el reparto por vendedor, bajo la tarjeta *Por cobrar* de la Lista), con `cobrosPorAtraso()` y `tramoDeCobro()` de `lib/listaCotizaciones.ts`; *📊 Estadísticas* de *Mi panel* usa la misma cuenta |
   | Cuánto cotizó, ganó y debe cada vendedor, lado a lado | `RankingVendedores` (*🏆 Por vendedor*, en la Lista), con `rankingVendedores()` |
   | Mandar una tarea o un comentario a desarrollo: el botón, la casilla para elegir varias y la marca | `BotonPrompt`, `CasillaPrompt` y `MarcaDesarrollo` de `PromptDesarrollo` (las tarjetas de tareas y de comentarios de *Mi panel*), con `armarPrompt()` de `lib/promptDesarrollo.ts` |
   | Las cotizaciones por estado, en columnas, y moverlas de una a otra | `TableroCotizaciones` (Cotizaciones → *Lista*, con *☰ Filas · ▦ Tablero* de `BotonVistaTablero`), con `queHaceMover()` y `diasEnEstado()` de `lib/tablero.ts` |
@@ -392,6 +392,67 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## *Mi panel* de la gerencia: 💬 Comunicaciones · 📊 Estadísticas (2026-12-18)
+
+Lo pidió el cliente: *"en mi panel, sobre todo en las vistas gerenciales,
+dividimos mi panel en la sección de comunicaciones, donde están las tareas, los
+comentarios, etc. Y otra parte, estadísticas. Bien simple, separado, pero
+juntando en mi panel las estadísticas de las distintas secciones… todo tiene
+que verse muy lúdico, juega con colores, con tamaños… el panel tiene que
+convertirse en el homepage de la gerencia… incluso tener como un resultado
+operacional a lo largo"*, y *"tener claro que nos integraremos con Chipax y
+Mercado Pago más profundo"*. Vio una maqueta y eligió, con alternativas: **dos
+pestañas grandes**, **cinco bloques** y que **abra en Comunicaciones**.
+
+- **Dos pestañas grandes arriba** (`data-secciones-panel` en `TareasVista`), para
+  quien tiene `estadisticas` (operaciones, pagos, la gerencia y el
+  administrador) y no está mirando a otra persona: ***💬 Comunicaciones***
+  (celeste, con el número de *Para mí* en rojo) y ***📊 Estadísticas*** (añil).
+  **Comunicaciones es *Mi panel* de siempre**: la libreta, los pendientes y los
+  comentarios; se esconde con `hidden` y no se desmonta, así no pierde lo que se
+  estaba escribiendo. `?ver=estadisticas` abre la segunda. La ventana de las
+  cotizaciones del sitio sale en las dos. **Los demás roles no ven pestañas.**
+- ***📊 Los números* se fue**: lo que mostraba está en Estadísticas
+  (`NumerosGerencia.tsx` se borró; `lib/gerencia.ts` sigue, lo usa la ruta). Las
+  tareas atrasadas quedan en Comunicaciones.
+- **Estadísticas** (`EstadisticasGerencia`), con `ElegirPeriodo` (*📅 Mes ·
+  Semana · Año* con ◀ ▶) y cinco bloques con su banda (`marcoGrupo`,
+  `BandaGrupo`), en dos columnas en el computador (7 + 5 y el último a todo el
+  ancho) y uno debajo del otro en el celular:
+  - ***💰 Ventas*** (rosado): *Ganado* (por el día en que se ganó, con lo de
+    los eventos del periodo y la comparación), *Cotizado*, *Tasa de cierre* (en
+    puntos) y el embudo de lo que está en carrera hoy por estado, con las
+    ganadas del periodo.
+  - ***🏆 Por vendedor · Por cobrar*** (ámbar): los cinco que más ganaron en el
+    periodo (`rankingDelPeriodo()`: lo ganado por el día en que se ganó, como la
+    tarjeta, no entre lo cotizado del periodo) y *Por cobrar hoy* con una barra
+    de los tramos de atraso. Lo por cobrar no sigue al periodo.
+  - ***🍽 Reservas y ocupación*** (celeste): el fin de semana en un anillo,
+    la ocupación, el no-show, el gasto por persona y de dónde vienen (Shopify
+    junta sus dos modalidades).
+  - ***👥 Equipo · Caja*** (morado): equipo sobre ventas (bajar es bueno),
+    jornadas, propinas, días por cerrar, lo que se le debe al equipo (de días
+    cerrados), los pagos por revisar y la caja chica.
+  - ***📈 Resultado operacional · 12 meses*** (añil): ingresos (lo vendido en
+    los días), menos equipo y extras (`costoDelDia()`, sin la propina), menos
+    las comisiones de las ganadas por el mes del evento; las cuatro cifras del
+    último mes y doce barras con el margen. Dos fichas punteadas dicen *🔌
+    Chipax · próximamente* y *🔌 Mercado Pago · próximamente*: los gastos y los
+    cobros conciliados llegan con esa integración (pendiente 19 de
+    `TRASPASO.md`).
+- **Cada número se aprieta y lleva a su lista** (Cotizaciones con su filtro,
+  Reservas, Estadísticas, Turnos, el Informe, Caja, Vendedores) y tiene su `?`
+  (`gerencia…` en `AYUDAS_CORTAS`).
+- **La cuenta**: `tableroDeGerencia()` de `lib/tableroGerencia.ts` (pura, con
+  pruebas: `doceMeses()`, `resultadoPorMes()`, `rankingDelPeriodo()`), con las
+  funciones de siempre (`resumenLista`, `cobrosPorAtraso`, el resumen de
+  Estadísticas, `porPagarDe()`). **`/api/gerencia?modo=&ancla=`** llama por
+  dentro a las estadísticas, las cotizaciones, el informe y la caja en un solo
+  `conLecturas()`: **una lectura de Google**, también al cambiar de periodo.
+- **Permisos y columnas**: nada nuevo. **Ayuda**: el `?` de *Mi panel* y los
+  de cada número. **Pantallas** en `ventanas.mjs`: `tareas-estadisticas` (y
+  `revisarTituloNumero()` la mide).
 
 ## Los avisos al celular: configurables, automáticos y también en los links (2026-12-18)
 

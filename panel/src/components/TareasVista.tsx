@@ -42,7 +42,7 @@ import { respuestaSinVer } from '@/lib/comentarios';
 import { marcoGrupo, marcoTarjeta, BandaGrupo, LISTA_TARJETAS, type TonoGrupo } from './TarjetaLista';
 import CasillerosPagos from './CasillerosPagos';
 import MisVentas, { type DatosVentas } from './MisVentas';
-import NumerosGerencia from './NumerosGerencia';
+import EstadisticasGerencia from './EstadisticasGerencia';
 import { BOTON_PENDIENTES } from './BotonPendientes';
 import { AvisoOjo } from './OjoCondiciones';
 import AvisoCotizacionesSitio from './AvisoCotizacionesSitio';
@@ -122,6 +122,18 @@ export default function TareasVista() {
   // va al pie de cada lista, y *Del equipo* con *Por persona* son un solo botón.
   type Pestana = 'mi' | 'mande' | 'notas' | 'equipo' | 'ventas';
   const [pestana, setPestana] = useState<Pestana>('mi');
+  // **💬 Comunicaciones · 📊 Estadísticas** (2026-12-18, lo pidió el cliente:
+  // *"dividimos mi panel en la sección de comunicaciones… y otra parte,
+  // estadísticas"*; eligió dos pestañas grandes y que abra en Comunicaciones).
+  // Solo para quien ve las estadísticas. `?ver=estadisticas` abre la segunda.
+  const [seccion, setSeccion] = useState<'com' | 'est'>('com');
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('ver') === 'estadisticas') setSeccion('est');
+  }, []);
+  const elegirSeccion = (x: 'com' | 'est') => {
+    setSeccion(x);
+    try { window.history.replaceState(null, '', x === 'est' ? '/tareas?ver=estadisticas' : '/tareas'); } catch { /* sin historia */ }
+  };
   // `/tareas?ver=ventas` abre *💰 Mis ventas* (lo usan sus propios enlaces del periodo).
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('ver') === 'ventas') setPestana('ventas');
@@ -377,6 +389,8 @@ export default function TareasVista() {
       lista: [], hecho: [], vacia: '' }] : [])
   ];
   const actual = PESTANAS.find((x) => x.id === pestana) ?? PESTANAS[0];
+  const gerencia = puede(d.yo.rol as Rol, 'estadisticas') && !elegida;
+  const paraMiN = PESTANAS[0].n ?? 0;
   // Cuántas de la pestaña se pueden mandar a un prompt: con dos o más, la banda ofrece elegir varias.
   const paraElegir = actual.lista.filter(tareaParaPrompt).length + (actual.comentarios ?? []).filter(comentarioParaPrompt).length;
 
@@ -399,6 +413,30 @@ export default function TareasVista() {
         <AvisoCotizacionesSitio key={d.delSitio.map((a) => a.id).join()} avisos={d.delSitio}
           onCambio={() => void cargar()} />
       )}
+      {gerencia && (
+        <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Qué ver en Mi panel" data-secciones-panel>
+          {([['com', '💬', 'Comunicaciones', 'Tareas, avisos, comentarios y pendientes', 'cielo'],
+            ['est', '📊', 'Estadísticas', 'Ventas, reservas, equipo, caja y resultado', 'anil']] as const).map(([id, icono, nombre, bajada, tono]) => (
+            <button key={id} type="button" role="tab" aria-selected={seccion === id} onClick={() => elegirSeccion(id)}
+              data-seccion-panel={id}
+              className={`tecla flex min-h-[64px] items-center gap-1.5 rounded-2xl border-[3px] px-2 py-2 text-left sm:gap-3 sm:px-4 ${seccion === id
+                ? (tono === 'cielo' ? 'border-cielo-fuerte bg-cielo text-tinta' : 'border-anil-fuerte bg-anil text-tinta')
+                : 'border-hueso/40 bg-panel hover:border-oro/60'}`}>
+              <span aria-hidden className="text-[22px] sm:text-[30px]">{icono}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-extrabold leading-tight max-[379px]:text-[14px] sm:text-[20px]">{nombre}</span>
+                <span className={`hidden text-[13px] leading-tight sm:block ${seccion === id ? 'text-tinta/80' : 'text-hueso/70'}`}>{bajada}</span>
+              </span>
+              {id === 'com' && !!paraMiN && (
+                <span className="rounded-full bg-rojo-fuerte px-2 text-[15px] font-bold tabular-nums text-white">{paraMiN}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+      {gerencia && seccion === 'est' && <EstadisticasGerencia />}
+
+      <div className={gerencia && seccion === 'est' ? 'hidden' : 'space-y-3'} role={gerencia ? 'tabpanel' : undefined} data-comunicaciones>
       {!!cuentas?.ojo?.length && !elegida && (
         <AvisoOjo reservas={cuentas.ojo} hoy={cuentas.hoy ?? ''} enlace={(f) => `/dia/${f}`} />
       )}
@@ -443,24 +481,6 @@ export default function TareasVista() {
           </button>
         )}
       </div>
-
-      {/* **📊 Los números** (2026-12-16, la portada de la gerencia): para quien
-          ve las estadísticas, debajo de los pendientes. Las tareas atrasadas
-          salen de esta misma libreta, sin leer nada más. */}
-      {puede(d.yo.rol as Rol, 'estadisticas') && !elegida && (
-        <NumerosGerencia
-          tareas={{ mias: paraMi.filter((t) => estaAtrasada(t, d.hoy)).length,
-            mande: mande.filter((t) => t.tipo === 'tarea' && estaAtrasada(t, d.hoy)).length,
-            equipo: delEquipo.filter((t) => t.tipo === 'tarea' && estaAtrasada(t, d.hoy)).length }}
-          onTareas={() => {
-            const atrasada = (xs: TareaVista[]) => xs.some((t) => estaAtrasada(t, d.hoy));
-            if (!atrasada(paraMi) && atrasada(mande)) elegir('mande');
-            else if (!atrasada(paraMi) && !atrasada(mande) && atrasada(delEquipo)) { setPersona(DEL_EQUIPO); elegir('equipo'); }
-            else elegir('mi');
-            setVerHecho(false);
-            requestAnimationFrame(() => document.querySelector('[role="tabpanel"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-          }} />
-      )}
 
       {/* Escribir, sin ventana (2026-12-02), **debajo de los pendientes**
           (2026-12-03, lo pidió el cliente: *"intercambiar pendientes y
@@ -586,6 +606,7 @@ export default function TareasVista() {
           </button>
         </div>
       )}
+      </div>
     </div>
   );
 }

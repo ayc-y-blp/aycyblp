@@ -236,6 +236,8 @@ export const PANTALLAS = [
   ['caja', '/caja'],
   // Las tareas internas (2026-11-26, `tareas.ts`).
   ['tareas', '/tareas'],
+  // **📊 Estadísticas de Mi panel** (2026-12-18, `EstadisticasGerencia`): la segunda pestaña grande.
+  ['tareas-estadisticas', '/tareas?ver=estadisticas', async (p) => { await p.locator('[data-estadisticas-gerencia]').waitFor({ timeout: 30000 }); await p.waitForTimeout(500); }],
   // Los comentarios del equipo (2026-11-26), la segunda vista de Tareas.
   // La libreta, etapa 2 (2026-12-02): cada pestaña es una vista.
   // Tres pestañas desde el 2026-12-03; lo hecho, al pie; *Del equipo*, en *👥 De otra persona…*.
@@ -964,7 +966,7 @@ if (!SOLO_MEDIR && !process.argv.slice(2).length && ANCHO >= 1024) {
 // En el notebook del cliente (1262) y en uno grande (1440), en las pantallas
 // que tienen `TarjetaNumero`.
 if (!SOLO_MEDIR && !process.argv.slice(2).length && ANCHO >= 1024) {
-  const CON_TARJETAS = ['tareas', 'cotizaciones-lista', 'cotizaciones-lista-por-cobrar', 'cotizaciones-lista-todo', 'estadisticas', 'vendedores'];
+  const CON_TARJETAS = ['tareas-estadisticas', 'cotizaciones-lista', 'cotizaciones-lista-por-cobrar', 'cotizaciones-lista-todo', 'estadisticas', 'vendedores'];
   for (const ancho of [1262, 1440]) {
     await p.setViewportSize({ width: ancho, height: 800 });
     const malas = [];
