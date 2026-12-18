@@ -25,13 +25,16 @@
  */
 import { normalizar } from './columnas.ts';
 import { enlaceWhatsApp, saludoAlCliente } from './contacto.ts';
+import { armarAviso, type AjustesAvisos } from './tiposAviso.ts';
 
 export const HOJA_AVISOS_CELULAR = 'Avisos al celular';
 export const HOJA_LLAVES_AVISOS = 'Llaves de avisos';
 
 export const COL_AVISOS = {
   usuario: 'Cuenta', endpoint: 'Dirección', p256dh: 'Clave p256dh', auth: 'Clave auth',
-  aparato: 'Aparato', desde: 'Desde'
+  aparato: 'Aparato', desde: 'Desde',
+  /** A dónde lleva un aviso *de su link* (2026-12-18): `/mi/<token>`. En blanco, una cuenta del panel. */
+  abre: 'Abre'
 } as const;
 export const ENCABEZADO_AVISOS = Object.values(COL_AVISOS);
 export const ENCABEZADO_LLAVES = ['Pública', 'Privada', 'Creada'];
@@ -44,6 +47,8 @@ export interface Suscripcion {
   auth: string;
   aparato: string;
   desde: string;
+  /** El link personal desde el que se activó (`/mi/<token>`), o `''`. */
+  abre: string;
   /** La fila en la planilla (2 es la primera de datos). */
   fila: number;
 }
@@ -60,6 +65,12 @@ export interface Aviso {
   cuerpo: string;
   /** A dónde lleva al tocarlo, dentro del panel (`/presupuestos?abrir=…`). */
   url: string;
+  /**
+   * **Lo que se abre en el link personal** (2026-12-18): quien activó los
+   * avisos desde su link lo abre ahí —su resumen—, con esto detrás
+   * (`#libreta`). Sin esto, `url`.
+   */
+  enElLink?: string;
   /** Avisos con la misma etiqueta se reemplazan en vez de apilarse. */
   etiqueta?: string;
   /**
@@ -82,7 +93,8 @@ function indices(enc: string[]) {
   const pos = (c: string) => enc.findIndex((x) => normalizar(String(x)) === normalizar(c));
   return {
     usuario: pos(COL_AVISOS.usuario), endpoint: pos(COL_AVISOS.endpoint), p256dh: pos(COL_AVISOS.p256dh),
-    auth: pos(COL_AVISOS.auth), aparato: pos(COL_AVISOS.aparato), desde: pos(COL_AVISOS.desde)
+    auth: pos(COL_AVISOS.auth), aparato: pos(COL_AVISOS.aparato), desde: pos(COL_AVISOS.desde),
+    abre: pos(COL_AVISOS.abre)
   };
 }
 
@@ -93,15 +105,16 @@ export function leerSuscripcionesDe(filas: string[][]): Suscripcion[] {
   const de = (f: string[], k: number) => (k < 0 ? '' : String(f[k] ?? '').trim());
   return filas.slice(1).map((f, n) => ({
     usuario: de(f, i.usuario), endpoint: de(f, i.endpoint), p256dh: de(f, i.p256dh), auth: de(f, i.auth),
-    aparato: de(f, i.aparato), desde: de(f, i.desde), fila: n + 2
+    aparato: de(f, i.aparato), desde: de(f, i.desde), abre: de(f, i.abre), fila: n + 2
   })).filter((s) => s.usuario && s.endpoint && s.p256dh && s.auth);
 }
 
 /** La fila que se escribe, en el orden del encabezado que tenga la pestaña. */
-export function filaSuscripcion(s: Omit<Suscripcion, 'fila'>, enc: string[] = ENCABEZADO_AVISOS): string[] {
+export function filaSuscripcion(s: Omit<Suscripcion, 'fila' | 'abre'> & { abre?: string }, enc: string[] = ENCABEZADO_AVISOS): string[] {
   const valor: Record<string, string> = {
     [COL_AVISOS.usuario]: s.usuario, [COL_AVISOS.endpoint]: s.endpoint, [COL_AVISOS.p256dh]: s.p256dh,
-    [COL_AVISOS.auth]: s.auth, [COL_AVISOS.aparato]: s.aparato, [COL_AVISOS.desde]: s.desde
+    [COL_AVISOS.auth]: s.auth, [COL_AVISOS.aparato]: s.aparato, [COL_AVISOS.desde]: s.desde,
+    [COL_AVISOS.abre]: s.abre ?? ''
   };
   return enc.map((c) => valor[Object.keys(valor).find((k) => normalizar(k) === normalizar(String(c))) ?? ''] ?? '');
 }
@@ -170,24 +183,32 @@ export function avisoDeCotizacionDelSitio(c: {
   telefono?: string;
   /** Quién firma el mensaje (la cuenta del vendedor) y el nombre comercial. */
   vendedor?: string; empresaMensajes?: string;
-}, fechaEnPalabras: (f: string) => string): Aviso {
-  const quien = [c.cliente, c.empresa].filter(Boolean).join(' · ');
-  const cuando = c.fecha ? fechaEnPalabras(c.fecha) : '';
-  const cuantos = c.personas ? `${c.personas} personas` : '';
+}, fechaEnPalabras: (f: string) => string, ajustes: AjustesAvisos = {}): Aviso | null {
   const url = `/presupuestos?abrir=${encodeURIComponent(c.id)}`;
   const mensaje = `${saludoAlCliente(c.cliente, c.vendedor, c.empresaMensajes)}. `
     + `Te escribo por la cotización N° ${c.folio}${c.promo ? ` de ${c.promo}` : ''} que pediste en el sitio.`;
   const whatsapp = enlaceWhatsApp(c.telefono, mensaje);
-  return {
-    titulo: '🆕 Te llegó una cotización del sitio',
-    cuerpo: [quien, c.promo, [cuando, cuantos].filter(Boolean).join(' · ')].filter(Boolean).join('\n'),
-    url,
-    etiqueta: `cotizacion-${c.folio}`,
+  // El texto sale de Configuración (2026-12-18, `tiposAviso.ts`): el predeterminado o el editado.
+  return armarAviso(ajustes, 'cotizacionSitio', {
+    cliente: [c.cliente, c.empresa].filter(Boolean).join(' · '), promocion: c.promo,
+    dia: c.fecha ? fechaEnPalabras(c.fecha) : '', personas: c.personas ? `${c.personas} personas` : '', folio: c.folio
+  }, {
+    url, etiqueta: `cotizacion-${c.folio}`,
     acciones: [
       ...(whatsapp ? [{ accion: 'whatsapp' as const, titulo: '💬 WhatsApp', url: whatsapp }] : []),
       { accion: 'ver', titulo: '👁 Ver la cotización', url }
     ]
-  };
+  });
+}
+
+/**
+ * **El aviso que recibe cada aparato**: el mismo, pero quien lo activó desde
+ * su link lo abre en su link. Un link no tiene los botones del panel.
+ */
+export function avisoPara(aviso: Aviso, s: Pick<Suscripcion, 'abre'>): Aviso {
+  if (!s.abre || !s.abre.startsWith('/mi/')) return aviso;
+  const url = s.abre + (aviso.enElLink ?? '');
+  return { ...aviso, url, acciones: undefined };
 }
 
 /** Una respuesta del servicio de avisos que dice que la suscripción ya no sirve. */

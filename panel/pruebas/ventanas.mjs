@@ -395,6 +395,12 @@ export const ESCENAS = {
     await clic(p.locator('[data-avisos-celular]:visible').first());
     await p.locator('[data-ventana-avisos]').waitFor();
   },
+  // 🔔 Los avisos al celular, configurados (2026-12-18): la tarjeta de un tipo, abierta.
+  'v-avisos-configurados': async () => {
+    await ir('/config#avisos');
+    await clic(p.locator('li.se-abre button[aria-expanded]').filter({ hasText: 'Se te pagó' }).first());
+    await p.locator('li.se-abrio [data-ficha]').waitFor();
+  },
   'v-prompt-a-mano': async () => {
     await ir('/tareas');
     await p.route('**/api/desarrollo', (r) => r.fulfill({ json: { ok: true, tareas: {}, comentarios: {} } }), { times: 1 });

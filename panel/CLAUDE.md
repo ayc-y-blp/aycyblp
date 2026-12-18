@@ -393,6 +393,95 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Los avisos al celular: configurables, automáticos y también en los links (2026-12-18)
+
+Lo pidió el cliente después de la primera entrega (abajo): *"eso tiene que
+funcionar para los links personales igual y necesitamos agregar
+configuraciones para cosas importantes que queremos enviar por push… para los
+distintos roles… notificaciones automatizadas o manuales… p.e. se te ha pagado
+la semana 12-18… emite tu boleta del mes nov… y mantenerse flexible para
+futuras aplicaciones"*. Eligió, con alternativas: **los cuatro automáticos**,
+**lo manual desde la libreta**, **un texto predeterminado que se puede editar,
+como las descripciones en las cotizaciones**, y **que lo configure solo el
+administrador**. Después sumó: que al mandar el link *"se propone directamente
+instalarlo como app o en iPhone en la pantalla principal"*, que *"pregunte
+directamente por confirmación de poder enviar push"*, y que el aviso de
+instalar *"aparezca también cuando los vendedores se meten por panel"*.
+
+- **Los tipos de aviso, en una lista** (`TIPOS_AVISO` de `lib/tiposAviso.ts`,
+  pura y con pruebas): *🆕 Cotización del sitio*, *💵 Se te pagó*, *🧾 Emite tu
+  boleta* (con el día del mes), *📋 Tarea nueva*, *📣 Aviso de la libreta* y
+  *📅 Tu turno de mañana*. Cada uno dice a quién llega, cuándo, su título y su
+  texto con `{huecos}`, y valores de ejemplo. **Un aviso nuevo es una entrada
+  más** y una llamada a `armarAviso()` donde pasa: aparece solo en
+  Configuración. `armarAviso()` devuelve `null` si está apagado, y `avisarA()`
+  no manda nada con `null`. Un hueco vacío no deja un renglón vacío ni un ` · `
+  colgando (`rellenar()`).
+- **Configuración → 🔔 Avisos al celular** (`AvisosConfigurados`): una tarjeta
+  por tipo con *✓ Encendido / Apagado*, el título y el texto (parten con los de
+  siempre; *✎ texto propio* si se cambiaron, y *↺ El de siempre* los devuelve),
+  los huecos que se pueden usar, *Así llega* con el ejemplo, *Guardar* y *📱
+  Mandarme una prueba*. **Lo cambia solo el administrador** (`mantencion`, en
+  `/api/avisos/config`); pagos y la gerencia lo leen. Se guarda en la pestaña
+  nueva **`Avisos configurados`** (Aviso, Encendido, Título, Texto, Día del
+  mes): lo igual a lo predeterminado se guarda en blanco, así un cambio del
+  texto de siempre le llega a quien no lo tocó. Sin la pestaña, todo encendido
+  y con lo predeterminado. **Va en `PROPIAS_DE_CADA_PLANILLA`**: no se vacía ni
+  se copia a la prueba.
+- **Quién es cada suscripción** (columna *Cuenta* de `Avisos al celular`): el
+  nombre de una cuenta del panel, `equipo:<nombre>` (un trabajador por su
+  link), `extra:<nombre>` (un colaborador) o `socio:<nombre>`; un vendedor que
+  la activa desde su link queda con el nombre de su cuenta. Columna nueva al
+  final, **`Abre`** (`/mi/<token>`): el aviso de quien lo activó desde su link
+  abre su link, sin los botones del panel (`avisoPara()`).
+- **Los disparadores**:
+  - *Se te pagó*: al anotar un pago en el Informe (`/api/informe`, uno o en
+    bloque), **un aviso por persona** con la suma y lo que fue (*tu sueldo y tu
+    propina*, *del 7 al 13 de diciembre*, *noviembre* si es el mes entero),
+    a su cuenta y a su link (`avisosDePagos()`, `destinosDePersona()`). Un pago
+    en negativo no avisa.
+  - *Tarea nueva*: al mandar una tarea en *Mi panel*, a quienes la reciben
+    (`destinosDeLibreta()`: las cuentas, sus roles, `todos`, y la gente del
+    equipo o los extras por su link), sin quien la mandó.
+  - *Aviso de la libreta*: **solo si se marca *📱 También al celular*** al
+    mandar el 📣 Aviso (lo manual).
+  - *Tu turno de mañana* y *Emite tu boleta*: la tarea diaria nueva
+    **`/api/avisos/programados`**, todos los días a las 21:07 UTC (18:07 en
+    verano, 17:07 en invierno), en `vercel.json` y en `TAREAS_PROGRAMADAS`. El
+    turno, a quien trabaja mañana —su puesto o su actividad, y la hora de
+    apertura del día—, salvo que ya esté marcado *No*. La boleta, el día del
+    mes elegido (el 1, de partida), a quien le falta la del mes anterior con
+    la misma cuenta del link (`cuentaBoleta()` de sus días cerrados; un
+    contratado no boletea). **Por ahora equipo y extras**: los vendedores
+    boletean desde su resumen, y sumarlos es otra cuenta. El administrador la
+    corre a mano con `?que=turno` o `?que=boleta`. Deja *Mandó los avisos
+    programados* en la bitácora.
+- **El link personal** (`/mi/<token>`): `AvisosDelLink`, **lo único con
+  JavaScript del link**, arriba de todo. Ofrece *📲 Tenlo como app* y *🔔 ¿Te
+  avisamos al celular?* con *Sí, avisarme*: **el navegador no deja pedir el
+  permiso al cargar, solo después de un toque**, así que ese toque es el que
+  abre la pregunta del teléfono. Con el permiso ya dado se registra solo. *Ahora
+  no* no vuelve a insistir y deja *🔔 Activar avisos* chico; activos, *🔔
+  Avisos activos · Probar · Apagar*. Las rutas: `/mi/<token>/avisos` (lo
+  protege el token, como la libreta) y **`/mi/<token>/manifest.webmanifest`**,
+  un manifiesto por link para que el ícono instalado abra ese link
+  (`generateMetadata` de la página).
+- **📲 Tenlo como app** (`InstalarComoApp`, una pieza para el link y *Mi
+  panel*): en Android y Chrome, *📲 Instalar como app* abre la ventana de
+  instalación del navegador (`beforeinstallprompt`); en iPhone, los pasos de
+  *Compartir → Agregar a pantalla de inicio*, porque Apple no deja que una
+  página se instale sola. Ya instalada no sale. **En *Mi panel* sale a quien
+  cotiza**, arriba de los pendientes, con el botón delineado (ahí ya hay un
+  relleno).
+- **Lecturas de Google**: el Informe, las tareas y el cotizador del sitio
+  suman a su tanda las pestañas de los avisos (sin lectura de más). La tarea
+  diaria, una tanda. **Permisos**: ninguno nuevo. **Bitácora**: *Cambió un
+  aviso al celular*, *Activó / Apagó los avisos al celular · desde su link*.
+  **Ayuda**: el `?` de *Mi panel*, del link personal y de Configuración.
+  **Ventanas**: `v-avisos-configurados`.
+- **Queda para después**: los vendedores en *Emite tu boleta*, y cualquier
+  aviso nuevo que se pida (una entrada en `TIPOS_AVISO`).
+
 ## Vendedores: el guardado automático ya no pisa lo que se escribe (2026-12-18)
 
 Lo marcó el cliente con la ventana *Transferencia* de un vendedor: *"el muy

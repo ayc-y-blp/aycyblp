@@ -107,9 +107,21 @@ import { climaDe, urlPronostico, IDENTIFICACION, iconoDe, FUENTE,
          type Clima } from '@/lib/clima';
 import { estaCerrado, normalizar } from '@/lib/columnas';
 import { vistaPrevia } from '@/lib/vistaPrevia';
+import type { Metadata } from 'next';
+import AvisosDelLink from './AvisosDelLink';
 
-/** El título al llegar el link: ver `lib/vistaPrevia.ts`. */
-export const metadata = vistaPrevia('Tu resumen', 'Tus días, lo que ganaste y lo que ya se te pagó.');
+/**
+ * El título al llegar el link: ver `lib/vistaPrevia.ts`. **Y su manifiesto**
+ * (2026-12-18): instalado como app, el ícono abre este link
+ * (`manifest.webmanifest/route.ts`).
+ */
+export function generateMetadata({ params }: { params: { token: string } }): Metadata {
+  return {
+    ...vistaPrevia('Tu resumen', 'Tus días, lo que ganaste y lo que ya se te pagó.'),
+    manifest: `/mi/${encodeURIComponent(decodeURIComponent(params.token))}/manifest.webmanifest`,
+    appleWebApp: { capable: true, title: 'Mi resumen', statusBarStyle: 'default' }
+  };
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -1066,6 +1078,14 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
 }
 
 /** La dirección dice de qué empresa es lo que se lee (ver `empresaPagina.ts`). */
-export default function Pagina(props: Parameters<typeof PaginaDeLaEmpresa>[0]) {
-  return enEmpresaDeLaPagina(() => PaginaDeLaEmpresa(props));
+export default async function Pagina(props: Parameters<typeof PaginaDeLaEmpresa>[0]) {
+  const contenido = await enEmpresaDeLaPagina(() => PaginaDeLaEmpresa(props));
+  // **Instalar como app y los avisos al celular** (2026-12-18): arriba de
+  // todo, en las cuatro vistas. Con un token que no sirve no dibuja nada.
+  return (
+    <>
+      <AvisosDelLink token={props.params.token} />
+      {contenido}
+    </>
+  );
 }

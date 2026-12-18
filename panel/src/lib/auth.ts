@@ -33,7 +33,9 @@ export function iguales(a: string, b: string): boolean {
 export const TAREAS_PROGRAMADAS: readonly string[] = [
   '/api/shopify/sincronizar',
   '/api/crm/publicar',
-  '/api/fechas/regla'
+  '/api/fechas/regla',
+  // Los avisos al celular que salen solos (2026-12-18).
+  '/api/avisos/programados'
 ];
 
 /** Si esta petición es una de las tareas diarias, con el secreto correcto. */

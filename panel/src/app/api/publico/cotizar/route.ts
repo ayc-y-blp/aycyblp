@@ -18,7 +18,8 @@ import { HOJA_VENDEDORES } from '@/lib/vendedores';
 import { elegirVendedorDelSitio, vendedorDelCliente } from '@/lib/rotacion';
 import { hoy, enPalabras, type Fecha } from '@/lib/fechas';
 import { HOJA_AVISOS_CELULAR, HOJA_LLAVES_AVISOS, avisoDeCotizacionDelSitio } from '@/lib/avisosCelular';
-import { avisarA } from '@/lib/avisosCelularEnvio';
+import { HOJA_AVISOS_CONFIG } from '@/lib/tiposAviso';
+import { avisarA, leerAjustesAvisos } from '@/lib/avisosCelularEnvio';
 import { ahoraEnChile } from '@/lib/bitacora';
 import {
   HOJA_PROMOCIONES, cotizarPromocion, limpiarContactoSitio, fichaDelContacto, delSitioHoy, TOPE_SITIO_DIA,
@@ -133,7 +134,7 @@ export const GET = conLecturas(TANDA, async function GET(req: Request) {
 });
 
 export const POST = conLecturas([...TANDA, HOJA_PRESUPUESTOS, HOJA_CLIENTES, HOJA_USUARIOS, HOJA_VENDEDORES,
-  HOJA_AVISOS_CELULAR, HOJA_LLAVES_AVISOS], async function POST(req: Request) {
+  HOJA_AVISOS_CELULAR, HOJA_LLAVES_AVISOS, HOJA_AVISOS_CONFIG], async function POST(req: Request) {
   try {
     const cuerpo = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
     // El campo trampa: una persona no lo ve, un robot lo llena.
@@ -192,7 +193,7 @@ export const POST = conLecturas([...TANDA, HOJA_PRESUPUESTOS, HOJA_CLIENTES, HOJ
         id, folio: folioDe(p), cliente: contacto.nombre, empresa: contacto.empresa, promo: promo.nombre,
         fecha: eleccion.fecha, personas: r.invitados, telefono: contacto.telefono,
         vendedor, empresaMensajes: cfg.empresa?.nombre
-      }, (f) => enPalabras(f as Fecha)));
+      }, (f) => enPalabras(f as Fecha), await leerAjustesAvisos()));
     }
     return NextResponse.json({
       ...respuesta(r), numero: folioDe(p),

@@ -40,6 +40,10 @@ async function delSitioDe(quien: { usuario: string; rol: string }): Promise<Avis
   }
 }
 
+import { HOJA_AVISOS_CELULAR, HOJA_LLAVES_AVISOS } from '@/lib/avisosCelular';
+import { HOJA_AVISOS_CONFIG, armarAviso, destinosDeLibreta } from '@/lib/tiposAviso';
+import { avisarA, leerAjustesAvisos } from '@/lib/avisosCelularEnvio';
+
 export const dynamic = 'force-dynamic';
 
 /**
@@ -124,7 +128,8 @@ export const GET = conLecturas([HOJA_TAREAS, HOJA_USUARIOS, HOJA_TRABAJADORES, H
   }
 });
 
-export const POST = conLecturas([HOJA_TAREAS, HOJA_USUARIOS, HOJA_TRABAJADORES, HOJA_COLABORADORES], async function POST(req: Request) {
+export const POST = conLecturas([HOJA_TAREAS, HOJA_USUARIOS, HOJA_TRABAJADORES, HOJA_COLABORADORES,
+  HOJA_AVISOS_CELULAR, HOJA_LLAVES_AVISOS, HOJA_AVISOS_CONFIG], async function POST(req: Request) {
   const no = await exigir(req, 'tareas');
   if (no) return no;
   try {
@@ -145,6 +150,18 @@ export const POST = conLecturas([HOJA_TAREAS, HOJA_USUARIOS, HOJA_TRABAJADORES, 
     if (t.tipo !== 'nota') {
       await anotar({ ...quien, accion: t.tipo === 'aviso' ? 'Mandó un aviso' : 'Mandó una tarea',
         detalle: `${t.id} · para ${paraEnPalabras(t.para, c.nombres)}${t.plazo ? ` · plazo ${t.plazo}` : ''}` });
+    }
+    // **Al celular** (2026-12-18, `lib/tiposAviso.ts`): una tarea siempre (si
+    // el aviso está encendido); un aviso, solo si se marcó *📱 También al
+    // celular*. Una nota es de uno: no. Nunca frena: `avisarA` no lanza.
+    if (t.tipo === 'tarea' || (t.tipo === 'aviso' && cuerpo.alCelular === true)) {
+      const destinos = destinosDeLibreta(t.para, { personas: c.personas, equipo: afuera.equipo, extras: afuera.extras, de: quien.usuario });
+      const ajustes = await leerAjustesAvisos();
+      const aviso = t.tipo === 'tarea'
+        ? armarAviso(ajustes, 'tarea', { de: quien.usuario, que: t.que, plazo: t.plazo ? `Plazo: ${t.plazo.split('-').reverse().join('-')}` : '' },
+          { url: '/', enElLink: '#libreta', etiqueta: `tarea-${t.id}` })
+        : armarAviso(ajustes, 'avisoLibreta', { de: quien.usuario, que: t.que }, { url: '/', enElLink: '#libreta', etiqueta: `aviso-${t.id}` });
+      await avisarA(destinos, aviso);
     }
     const { fila: _f, ...sinFila } = t;
     return NextResponse.json({ ok: true, tarea: sinFila });

@@ -47,6 +47,7 @@ import { BOTON_PENDIENTES } from './BotonPendientes';
 import { AvisoOjo } from './OjoCondiciones';
 import AvisoCotizacionesSitio from './AvisoCotizacionesSitio';
 import AvisosCelular from './AvisosCelular';
+import InstalarComoApp from './InstalarComoApp';
 import type { AvisoSitio } from '@/lib/promociones';
 import type { OjoDeReserva } from '@/lib/textoCambiado';
 import { puede, type Rol } from '@/lib/auth';
@@ -407,6 +408,14 @@ export default function TareasVista() {
           *🔔 Pendientes* ya abierto; al encargado de pagos, además, a quién
           falta pagarle (`CasillerosPagos`). */}
       {d.yo.rol === 'pagos' && <CasillerosPagos soloPorPagar />}
+      {/* **📲 Tenlo como app** (2026-12-18, lo pidió el cliente: *"tiene que
+          aparecer también cuando los vendedores se meten por panel"*): a quien
+          cotiza, mientras no lo tenga instalado. En iPhone es además lo que
+          deja activar los avisos. */}
+      {puede(d.yo.rol as Rol, 'presupuestos') && !elegida && (
+        <InstalarComoApp clave="blp-app-panel" que="tu panel" relleno={false} className="max-w-2xl"
+          despues="Ábrelo desde el ícono y aprieta 🔔 Activar avisos al celular." />
+      )}
       <div className="flex flex-wrap gap-2 empty:hidden [&>*]:w-full sm:[&>*]:w-auto" data-fila-propia>
         {puede(d.yo.rol as Rol, 'ver') && (
           <AccesoPendientes href="/reservas?pendientes=1" donde="Reservas" cuenta={cuentas?.reservas} />
@@ -852,6 +861,8 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
   const aTodos = para.includes(PARA_TODOS);
   const [buscando, setBuscando] = useState(false);
   const [que, setQue] = useState(tarea?.que ?? '');
+  /** **📱 También al celular** (2026-12-18): un aviso llega al teléfono solo si se marca. */
+  const [alCelular, setAlCelular] = useState(false);
   const [plazo, setPlazo] = useState<string>(tarea?.plazo ?? '');
   const diaInicial = tarea?.enlace.startsWith('dia:') ? tarea.enlace.slice(4) : '';
   const [dia, setDia] = useState(diaInicial);
@@ -888,7 +899,8 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
       const r = await fetch('/api/tareas', {
         method: tarea ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...(tarea ? { id: tarea.id, accion: 'editar' } : {}), tipo,
-          para: esNota ? d.yo.usuario : aTodos ? PARA_TODOS : para.join('|'), que, plazo: esAviso || esNota ? '' : plazo, enlace })
+          para: esNota ? d.yo.usuario : aTodos ? PARA_TODOS : para.join('|'), que, plazo: esAviso || esNota ? '' : plazo, enlace,
+          ...(!tarea && esAviso && alCelular ? { alCelular: true } : {}) })
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'No se pudo mandar.');
@@ -925,10 +937,16 @@ function NuevaTarea({ d, tarea, enLinea, onCerrar, onListo }: {
             {enviando ? (tarea ? 'Guardando…' : 'Mandando…') : tarea ? 'Guardar cambios' : enLinea ? 'Mandar' : 'Mandar tarea'}
           </button>
           <span className="text-[14px] text-hueso/70">
-            {esNota ? 'Queda en Mis notas: solo la ves tú.' : aTodos ? 'Le llega a todos; cada uno marca 👍 Visto.'
-              : esAviso && aQuien ? `Le llega a ${aQuien}; cada uno marca 👍 Visto.`
+            {esNota ? 'Queda en Mis notas: solo la ves tú.' : aTodos ? `Le llega a todos${alCelular ? ', también al celular' : ''}; cada uno marca 👍 Visto.`
+              : esAviso && aQuien ? `Le llega a ${aQuien}${alCelular ? ', también al celular' : ''}; cada uno marca 👍 Visto.`
               : partes.length === 1 && aMi ? 'Te queda en tu panel, como recordatorio.' : aQuien ? `Le llega a ${aQuien}${partes.length > 1 ? ': la cierra el primero' : ', en su panel'}.` : 'Elige a quién se la mandas.'}
           </span>
+          {esAviso && !tarea && (
+            <button type="button" aria-pressed={alCelular} onClick={() => setAlCelular((v) => !v)} data-al-celular
+              className={`boton min-h-[44px] ${alCelular ? 'border-cielo-fuerte bg-cielo/20 font-bold' : ''}`}>
+              {alCelular ? '✓ ' : ''}📱 También al celular
+            </button>
+          )}
   </>);
 
   const cuerpo = (

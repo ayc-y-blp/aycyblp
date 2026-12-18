@@ -9,6 +9,7 @@
  * ya corregidos y el formulario se redibuja con ellos. Si escribes un cupo en
  * cero, vas a ver que vuelve a 60: eso no es un error, es la validación.
  */
+import AvisosConfigurados from './AvisosConfigurados';
 import AvisoFijo from './AvisoFijo';
 import AyudaCorta from './AyudaCorta';
 import { useEffect, useState } from 'react';
@@ -506,6 +507,12 @@ export default function ConfigEditor() {
         {empresa('sitio', 'Sitio web', 'Va al pie de la cotización.', 'www.brasasdelopirque.cl')}
         </>)}
       </>
+    },
+    {
+      // **Los avisos al celular** (2026-12-18): cuáles van y con qué texto. Los cambia solo el administrador.
+      id: 'avisos', titulo: 'Avisos al celular',
+      para: 'Qué avisos llegan al celular y con qué texto.',
+      cuerpo: <div className="py-4 lg:col-span-2 lg:py-3"><AvisosConfigurados /></div>
     },
     {
       id: 'mantencion', titulo: 'Mantención',

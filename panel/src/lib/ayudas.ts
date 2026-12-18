@@ -288,6 +288,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'Informe y en la bandeja de la portada queda ⚠ Por confirmar: datos '
       + 'cambiados por él, hasta que pagos o operaciones lo confirman antes de '
       + 'transferir. La ficha de Equipo lo dice con ⚠ Cambiado por él.',
+      '📲 Tenlo como app y 🔔 ¿Te avisamos al celular?: arriba de su link le ofrece dejarlo como un ícono en su teléfono (en iPhone, con '
+      + 'Compartir → Agregar a pantalla de inicio) y activar los avisos con un toque: cuando se le paga, el día antes de su turno, cuando '
+      + 'tiene que emitir la boleta y lo que le mandes en la libreta.',
       'Lo que no ve: reservas, nombres de clientes, a los demás trabajadores '
       + 'ni lo que gana nadie más.'
     ],
@@ -501,7 +504,10 @@ export const AYUDAS: Record<string, Ayuda> = {
       '🔔 Activar avisos al celular (si cotizas, en la fila de los pendientes): te avisa en el teléfono o el computador, aunque el panel esté cerrado, '
       + 'cada cotización del sitio que te toca, con 💬 WhatsApp para escribirle al cliente y 👁 Ver la cotización. Se activa una vez en cada aparato. '
       + 'En iPhone, primero agrega el panel a la pantalla de inicio (Compartir → Agregar a pantalla de inicio) y actívalo desde ese ícono; '
-      + 'ahí el aviso no trae los dos botones: tocarlo abre la cotización.',
+      + 'ahí el aviso no trae los dos botones: tocarlo abre la cotización. Te avisa también si te pagan, cuando te mandan una tarea y los 📣 avisos '
+      + 'que lleguen con 📱 También al celular. 📲 Tenlo como app, arriba, deja el panel como un ícono en tu pantalla.',
+      'Al mandar un 📣 Aviso, 📱 También al celular hace que llegue además al teléfono de quien lo tenga activado, también por su link personal. '
+      + 'Una ☐ Tarea llega siempre al celular de quien la recibe. Qué avisos salen y con qué texto lo decide el administrador en Configuración → Avisos al celular.',
       'Si vendes, 💰 Mis ventas —arriba, al lado de los pendientes— trae lo mismo de tu link personal: tu trato, lo que ganaste en el mes o la semana, tu comisión '
       + 'posible y garantizada, tu boleta o tu factura, evento por evento, lo que te pagamos y, en Lo que viene, los eventos que '
       + 'faltan por pagar. Sale de tu ficha de Vendedores, la misma con que te pagan.',
@@ -721,8 +727,12 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Está ordenada por secciones plegadas: cada una se abre con su +, o con su '
       + 'botón del índice de arriba, que la abre y baja a ella. Son las reservas del sitio, el calendario del panel, las '
       + 'cotizaciones, las condiciones para el cliente, los extras y el arriendo, '
-      + 'los datos de la empresa y la mantención. Las secciones largas van en '
+      + 'los datos de la empresa, los avisos al celular y la mantención. Las secciones largas van en '
       + 'grupos, cada uno con su subtítulo.',
+      'Avisos al celular: cada aviso que sale solo —la cotización del sitio, se te pagó, emite tu boleta (con el día del mes), la tarea nueva, '
+      + 'el aviso de la libreta y tu turno de mañana—, con su encendido y su texto. El texto viene predeterminado y se edita como la descripción '
+      + 'de una cotización: los {huecos} se llenan solos, Así llega muestra un ejemplo, ↺ El de siempre lo devuelve y 📱 Mandarme una prueba te lo '
+      + 'manda. Lo cambia solo el administrador.',
       'Condiciones para el cliente: el anticipo, el saldo, los descuentos, los '
       + 'cambios de fecha —cuántos y con cuántos días de aviso— y la cancelación '
       + 'con su devolución. Son lo más generoso que un vendedor puede ofrecer: '

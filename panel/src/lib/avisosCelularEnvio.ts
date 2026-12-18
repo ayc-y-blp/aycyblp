@@ -5,13 +5,16 @@
  */
 import webpush from 'web-push';
 import {
-  leerHoja, agregarFila, borrarFilas, asegurarEncabezado, escribirFila, esPestanaQueNoExiste
+  leerHoja, agregarFila, borrarFilas, asegurarEncabezado, asegurarColumna, escribirFila, esPestanaQueNoExiste, escribirBloque
 } from './sheets.ts';
 import {
-  HOJA_AVISOS_CELULAR, HOJA_LLAVES_AVISOS, ENCABEZADO_AVISOS, ENCABEZADO_LLAVES,
+  HOJA_AVISOS_CELULAR, HOJA_LLAVES_AVISOS, ENCABEZADO_AVISOS, ENCABEZADO_LLAVES, COL_AVISOS, avisoPara,
   leerSuscripcionesDe, filaSuscripcion, suscripcionesDe, yaNoSirve, type Suscripcion, type Aviso
 } from './avisosCelular.ts';
 import { ahoraEnChile } from './bitacora.ts';
+import {
+  HOJA_AVISOS_CONFIG, leerAjustesAvisosDe, filasAjustes, type AjustesAvisos, type AjusteAviso, type ClaveAviso
+} from './tiposAviso.ts';
 
 /** Quien firma los avisos: lo pide el servicio de avisos, para escribir si algo anda mal. */
 const CONTACTO = 'mailto:contacto@lopirque.cl';
@@ -62,9 +65,10 @@ export async function leerSuscripciones(fresca = false): Promise<Suscripcion[]> 
  * si ya estaba (de esta cuenta o de otra que usó el mismo navegador), se
  * reemplaza por la de quien la activó ahora.
  */
-export async function guardarSuscripcion(s: Omit<Suscripcion, 'fila'>): Promise<void> {
+export async function guardarSuscripcion(s: Omit<Suscripcion, 'fila' | 'abre'> & { abre?: string }): Promise<void> {
   const filas = await asegurarEncabezado(HOJA_AVISOS_CELULAR, ENCABEZADO_AVISOS);
-  const enc = (filas[0] ?? []).map(String);
+  // *Abre* llegó después (2026-12-18): se agrega sola al final.
+  const enc = (await asegurarColumna(HOJA_AVISOS_CELULAR, (filas[0] ?? ENCABEZADO_AVISOS).map(String), COL_AVISOS.abre)).map(String);
   const repetidas = leerSuscripcionesDe(filas).filter((x) => x.endpoint === s.endpoint).map((x) => x.fila);
   if (repetidas.length) await borrarFilas(HOJA_AVISOS_CELULAR, repetidas);
   await agregarFila(HOJA_AVISOS_CELULAR, filaSuscripcion(s, enc));
@@ -87,18 +91,19 @@ export async function quitarSuscripcion(usuario: string, endpoint: string): Prom
  * (el navegador las borró, se desinstaló la app) se sacan de la pestaña.
  * Devuelve a cuántos aparatos llegó.
  */
-export async function avisarA(usuarios: string[], aviso: Aviso): Promise<number> {
+export async function avisarA(usuarios: string[], aviso: Aviso | null): Promise<number> {
+  // Un aviso apagado en Configuración llega como `null`: no se manda nada.
+  if (!aviso || !usuarios.length) return 0;
   try {
     const destinos = suscripcionesDe(await leerSuscripciones(), usuarios);
     if (!destinos.length) return 0;
     const llaves = await llavesDelPanel();
-    const cuerpo = JSON.stringify(aviso);
     const vencidas: number[] = [];
     let llegaron = 0;
     await Promise.all(destinos.map(async (d) => {
       try {
         await webpush.sendNotification(
-          { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } }, cuerpo,
+          { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } }, JSON.stringify(avisoPara(aviso, d)),
           { vapidDetails: { subject: CONTACTO, publicKey: llaves.publica, privateKey: llaves.privada },
             TTL: 60 * 60 * 24, urgency: 'high', timeout: 8000 }
         );
@@ -115,4 +120,26 @@ export async function avisarA(usuarios: string[], aviso: Aviso): Promise<number>
     console.error('[avisos al celular]', (e as Error).message);
     return 0;
   }
+}
+
+/**
+ * **Lo que el administrador configuró de cada aviso** (2026-12-18,
+ * `tiposAviso.ts`). Sin la pestaña, todo con lo predeterminado y encendido.
+ */
+export async function leerAjustesAvisos(fresca = false): Promise<AjustesAvisos> {
+  try {
+    return leerAjustesAvisosDe(await leerHoja(HOJA_AVISOS_CONFIG, fresca));
+  } catch (e) {
+    if (esPestanaQueNoExiste(e)) return {};
+    // Si no se pudo leer, se avisa con lo predeterminado: un aviso no se pierde por eso.
+    console.error('[avisos configurados]', (e as Error).message);
+    return {};
+  }
+}
+
+/** Guarda el ajuste de un tipo; la pestaña entera, una fila por tipo. */
+export async function guardarAjusteAviso(a: AjusteAviso): Promise<AjustesAvisos> {
+  const ajustes: AjustesAvisos = { ...(await leerAjustesAvisos(true)), [a.clave as ClaveAviso]: a };
+  await escribirBloque(HOJA_AVISOS_CONFIG, filasAjustes(ajustes));
+  return ajustes;
 }

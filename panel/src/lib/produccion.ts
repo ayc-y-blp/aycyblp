@@ -121,7 +121,7 @@ export const DE_PASO: string[] = ['Importar clientes', 'Importar cotizaciones', 
  * producción*: copiadas, la versión de prueba le mandaría avisos a los
  * teléfonos de producción.
  */
-export const PROPIAS_DE_CADA_PLANILLA: string[] = ['Avisos al celular', 'Llaves de avisos'];
+export const PROPIAS_DE_CADA_PLANILLA: string[] = ['Avisos al celular', 'Llaves de avisos', 'Avisos configurados'];
 
 /**
  * **En qué versión del panel se está por borrar**, dicho en la ventana: la
