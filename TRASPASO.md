@@ -1754,7 +1754,8 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
     celular`, `Llaves de avisos`), que no se vacían ni se copian a la prueba.
   - **Falta que cada vendedor lo active** en su teléfono, y la prueba de
     verdad: una cotización del sitio en producción.
-  - PR siguiente al #518. Ver `panel/CLAUDE.md`, "Las cotizaciones del sitio:
+  - **PR #519, mergeado el 18-12-2026** con el *"mergea"* del cliente;
+    `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "Las cotizaciones del sitio:
     la ventana en *Mi panel* y el aviso al celular".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
