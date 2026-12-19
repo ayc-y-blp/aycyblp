@@ -313,10 +313,14 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     // cotización** (2026-11-10): la escribe el sistema, y una edición acá
     // se perdería la próxima vez que alguien toque la cotización. Lo que sí
     // se cambia acá es lo del día: si vino, cómo va el pago y su nota.
+    // **La mesa también es del día** (2026-12-19, lo pidió el cliente: *"tengo
+    // que poder elegir la mesa y que me traiga los datos de fudo, aunque venga
+    // de una cotización. Al final Fudo sabe lo que pasó en el restaurante"*):
+    // sin ella no se trae la venta de Fudo ni se cierra la mesa con su total.
     const deCotizacion = antes ? (await reservasDeCotizaciones()).get(antes.id) : undefined;
     if (deCotizacion) {
       const DEL_DIA = new Set(['asistencia', 'estadoPago', 'notaPago', 'abonado', 'llegaron', 'avisoRecepcion',
-        'agregados', 'valorFinal', 'mesaCerrada', 'precios']);
+        'agregados', 'valorFinal', 'mesaCerrada', 'precios', 'numeroMesa']);
       const DE_LLEGADA = new Set(['personasReales', 'menuReal', 'rectificacion']);
       const ajenos = Object.keys(cambios).filter((k) => !DEL_DIA.has(k) && !((deLlegada || deVienen) && DE_LLEGADA.has(k)));
       if (ajenos.length) {
