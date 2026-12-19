@@ -1792,6 +1792,14 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   *Garantizada*, las pagadas y revisadas; desde Vendedores, las de esa persona.
   Ninguna lectura, permiso ni columna. PR #524. Ver `panel/CLAUDE.md`, "💰 Las
   tarjetas de la comisión abren sus ganadas".
+- **La mesa y Fudo, también en una reserva de cotización** (19-12-2026, lo
+  marcó el cliente con una foto: *"Fudo sabe lo que pasó en el restaurante, no
+  la cotización"*): elegir la mesa se rechazaba en una reserva que viene de una
+  cotización, y sin mesa no se traía la venta de Fudo. Ahora la mesa es *lo del
+  día*; con ella, *Traer de Fudo*, el valor final y el cobro de lo que falta
+  sobre lo pagado. La cotización y la comisión no cambian. Ninguna lectura,
+  permiso ni columna. PR #525. Ver `panel/CLAUDE.md`, "La mesa y Fudo, también
+  en una reserva que viene de una cotización".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

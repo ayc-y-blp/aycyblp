@@ -393,6 +393,31 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## La mesa y Fudo, también en una reserva que viene de una cotización (2026-12-19)
+
+Lo marcó el cliente con una foto de la página del día (una reserva de la
+cotización N° 253130, ya pagada): *"tengo que poder elegir la mesa y que me
+traiga los datos de Fudo, aunque venga de una cotización. Al final Fudo sabe lo
+que pasó en el restaurante, no la cotización"*. Eligió, con alternativas, **la
+mesa y Fudo como en cualquier reserva** y **Fudo manda en la mesa; la
+cotización no cambia**.
+
+- **Por qué no se podía**: el `PATCH` de `/api/reservas/[fila]` deja cambiar en
+  una reserva de cotización solo *lo del día* (`DEL_DIA`), y la mesa
+  (`numeroMesa`) no estaba en la lista. *🍽 Elegir mesa*, el paso *Llegó* con su
+  mesa y *✎* de la mesa respondían *Esta reserva viene de la cotización…* (409),
+  y sin mesa *La venta en Fudo* no tenía qué traer. **Ahora la mesa es del
+  día**, en la página del día y en la Recepción.
+- **Con la mesa, lo de siempre**: *↻ Traer de Fudo*, *✓ Usar lo de Fudo* o
+  *Usar $X como valor final*, y cobrar la mesa. **Lo ya pagado es el total de la
+  cotización** (`yaPagado()`), así que se cobra solo lo que Fudo dice de más; lo
+  que en Fudo se anotó como pago directo no se cobra dos veces
+  (`cobroDesdeFudo()`). Ese cobro entra como cobro de la cotización, como antes.
+- **La fecha, los menús, las personas y el monto siguen en la cotización**: la
+  cotización y la comisión del vendedor quedan como se ganaron.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: ninguna decía que no se
+  pudiera.
+
 ## 💰 Las tarjetas de la comisión abren sus ganadas (2026-12-18)
 
 Lo pidió el cliente con una foto de *💰 Comisiones* (*Posible* con *1 por
