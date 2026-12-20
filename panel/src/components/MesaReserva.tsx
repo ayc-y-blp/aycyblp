@@ -64,6 +64,8 @@ export interface DatosMesa {
   mesaCerrada?: string;
   /** En qué mesa se sentó (2026-11-28). */
   numeroMesa?: string;
+  /** Las ventas de Fudo elegidas para esta reserva (2026-12-20): ids separados por coma. */
+  ventasFudo?: string;
   /** El precio escrito de un menú en esta reserva (2026-11-29): *"Tradiciones=44000"*. */
   precios?: string;
   /** El pago, para cobrar la mesa (2026-11-23). Solo llega a quien tiene `caja`. */
@@ -312,9 +314,11 @@ export function ElegirAgregados({ opciones, valor, onCambio, precios }: {
   );
 }
 
-export default function MesaReserva({ r, opciones, editable, diaMismo = true, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false, preciosLista, reservadas = 0, fecha, confirmaFudo = false }: {
+export default function MesaReserva({ r, opciones, editable, diaMismo = true, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false, preciosLista, reservadas = 0, fecha, confirmaFudo = false, ventasDeOtras }: {
   /** El día de la reserva: con él, la venta de su mesa en Fudo (2026-12-01, `FudoMesa`). */
   fecha?: string;
+  /** Las ventas de Fudo que ya eligió otra reserva del día (2026-12-20): id de la venta → reserva. */
+  ventasDeOtras?: Record<string, { id: string; nombre: string }>;
   /** Cuántos trae la reserva, sin lo agregado: para decir en cuánto queda la mesa (2026-11-29). */
   reservadas?: number;
   /** El precio del local de cada menú, de *Productos*: con él, cada menú agregado lleva su ✎ (2026-11-29). */
@@ -479,6 +483,7 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
       {/* **La venta de esta mesa en Fudo** (2026-12-01): sin Fudo conectado no dibuja nada. */}
       {fecha && modo === '' && !cobrando && (
         <FudoMesa fecha={fecha} fila={r.fila} id={r.id} numeroMesa={r.numeroMesa} valorFinal={r.valorFinal}
+          ventasFudo={r.ventasFudo} ventasDeOtras={ventasDeOtras}
           editable={editable && diaMismo && confirmaFudo} puedeValor={!r.cobroCerrado} onGuardado={onGuardado}
           onUsarTotal={(n) => { setValorTexto(String(n)); setModo('valor'); }}
           onVenta={setVentaFudo}

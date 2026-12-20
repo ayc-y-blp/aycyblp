@@ -183,7 +183,15 @@ export const COL_RESERVAS = {
    * no son el de *Productos*; vale para los menús de la reserva y para los
    * agregados a la mesa (`lib/mesa.ts`, `leerPrecios()`). Shopify no la toca.
    */
-  precios: 'Precios anotados'
+  precios: 'Precios anotados',
+  /**
+   * **Las ventas de Fudo elegidas para esta reserva** (2026-12-20, lo pidió el
+   * cliente: una reserva grande de varias familias se fue sumando a la mesa 1
+   * en etapas, y Fudo quedó con 6 o 7 ventas cerradas de la mesa 1 ese día).
+   * Los ids de Fudo separados por coma; en blanco, la venta de cada mesa sale
+   * como siempre (`ventasDeLaReserva()`). Shopify no la toca. Se agrega sola.
+   */
+  ventasFudo: 'Ventas de Fudo'
 } as const;
 
 export const COL_FECHAS = {

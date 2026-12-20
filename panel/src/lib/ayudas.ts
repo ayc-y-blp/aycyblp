@@ -1114,6 +1114,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'El panel busca en Fudo la venta de la mesa que dice la reserva, ese día: el total, lo pagado por cada medio y la propina.',
       'Si en Fudo se le dio un descuento a la mesa, sale en ámbar con su porcentaje o su monto. También dice quién atiende la mesa, si Fudo lo informa.',
       'Si la reserva tiene varias mesas, suma las ventas de todas y debajo dice cuánto lleva cada una. Una mesa sin venta se nombra.',
+      'Si una mesa tuvo varias ventas ese día —un grupo grande que se fue sumando a la misma mesa por etapas—, el panel cuenta una sola y lo avisa en ámbar. «🧾 Elegir las ventas» (o «↻ Traer de Fudo») muestra todas las ventas de esa mesa ese día, con su hora, su total y cómo se pagó: se marcan las de esta reserva y «✓ Sumar» las junta. La venta que ya eligió otra reserva lo dice. Lo hace la encargada de turno hacia arriba; «Dejar la de siempre» vuelve a contar una.',
       'Cuando la reserva llegó y su mesa está abierta en Fudo, el panel le pone a esa mesa el cliente de la reserva (su ficha de Fudo, o una nueva), cuántas personas son y una nota para el garzón. Lo hace solo, una vez, y no cambia una mesa que ya tiene nombre. El panel no puede abrir la mesa: el nombre llega cuando el garzón ya la abrió.',
       'La anfitriona elige las mesas y ve la venta. Pasarla al panel —usar su total como valor final, o cargar la reserva— es de la encargada de turno hacia arriba.',
       '«✓ Usar lo de Fudo» aparece cuando la mesa está cerrada y pagada en Fudo: en un toque deja el valor final con el total de Fudo y la mesa cobrada con los medios que Fudo dice. El efectivo entra a la caja chica y pagos lo revisa. Si hubo una transferencia o los medios no suman lo que falta, guarda el valor final y deja el cobro lleno para completarlo.',
@@ -2284,6 +2285,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'En ámbar, las mesas donde Fudo cobró menos que lo esperado por su reserva: se avisa para revisarlas y no frena. '
       + 'Que una mesa cobre más es normal, y no se marca.',
       'También en ámbar, las mesas con un descuento dado en Fudo que el panel no tiene igual: la reserva no lleva descuento, lleva otro, o la venta no es de una reserva. No frena.',
+      'Y en ámbar, las ventas de una mesa con reserva que ninguna reserva tomó: la mesa tuvo varias ventas ese día. Si son de la reserva, se eligen en ella, en «La venta en Fudo». No frena.',
       'Sin reserva es lo vendido a quien llegó sin reservar. Fudo no avisa los cambios: ↻ Traer de Fudo vuelve a preguntar.'
     ]
   },

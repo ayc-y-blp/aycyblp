@@ -44,7 +44,7 @@ import EditarComprada from './EditarComprada';
 import MesaReserva, { ElegirAgregados, conPrecio } from './MesaReserva';
 import ElegirMesas, { olvidarMesas } from './ElegirMesas';
 import { BotonMesa, PanelMesa } from './MesaRapida';
-import { juntarMesas, mesasEscritas } from '@/lib/fudoVentas';
+import { juntarMesas, mesasEscritas, ventasElegidasDelDia } from '@/lib/fudoVentas';
 import { leerAgregados, escribirAgregados, cuantosAgregados, pesosCL, leerPrecios, textoPrecios, llegadaDe, type Agregado } from '@/lib/mesa';
 import IngresoFudo, { IconoFudo, MarcaAcordado } from './IngresoFudo';
 import { AvisoOjo, CajaOjo, MarcaOjo } from './OjoCondiciones';
@@ -86,6 +86,8 @@ interface R {
   cobroRevisado?: boolean;
   /** En qué mesa se sentó (2026-11-28). */
   numeroMesa?: string;
+  /** Las ventas de Fudo elegidas (2026-12-20). */
+  ventasFudo?: string;
   /** Quién la vendió o la anotó (2026-12-01). */
   gestiona?: string;
   showAparte?: string;
@@ -368,7 +370,7 @@ export default function RecepcionVista() {
             {!noVino && <IngresoFudo ingreso={r.ingreso} />}
             {vino && (
               <MesaReserva r={r} fecha={d.fecha} reservadas={reservadas} opciones={r.opciones ?? []} preciosLista={preciosDelLocal} editable={!bloqueada} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
-                cobrar={!!d.cobrar} revisado={!!r.cobroRevisado} confirmaFudo={!!d.confirmaFudo} />
+                cobrar={!!d.cobrar} revisado={!!r.cobroRevisado} confirmaFudo={!!d.confirmaFudo} ventasDeOtras={ventasElegidasDelDia(d.reservas)} />
             )}
             {!bloqueada && (
               <div className="flex flex-wrap gap-2">

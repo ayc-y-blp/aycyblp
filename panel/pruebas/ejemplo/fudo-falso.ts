@@ -8,11 +8,13 @@
  *
  * Las ventas son del viernes 13 de noviembre de 2026, el *hoy* del ejemplo: la
  * mesa 11 cerrada (la de Martín Araya) y las mesas 5 y Terraza 12 abiertas.
+ * **La mesa 11 tiene además dos ventas de antes** (2026-12-20): el grupo se fue
+ * sumando por etapas, para probar *Elegir las ventas*.
  */
 import fs from 'node:fs';
 
 interface Venta { id: string; estado: string; creada: string; mesa: number; salon: string; personas: number;
-  pagos: { medio: string; monto: number }[]; propina: number; descuento?: number; garzon?: string;
+  pagos: { medio: string; monto: number }[]; propina: number; descuento?: number; garzon?: string; total?: number;
   cliente?: string; nombreCliente?: string; comentario?: string;
   items: { producto: string; cantidad: number; precio: number; comentario: string }[] }
 
@@ -26,6 +28,12 @@ const INICIO: Venta[] = [
     pagos: [{ medio: 'Tarjeta débito', monto: 94000 }, { medio: 'Efectivo', monto: 18000 }], propina: 11200, descuento: 5, garzon: 'Paula',
     items: [{ producto: '101', cantidad: 2, precio: 0, comentario: 'pagado' }, { producto: '104', cantidad: 1, precio: 0, comentario: 'pagado' },
       { producto: '107', cantidad: 6, precio: 3000, comentario: '' }] },
+  { id: '9004', estado: 'CLOSED', creada: '2026-11-13T15:30:00Z', mesa: 11, salon: 'Salón', personas: 4, total: 52000,
+    pagos: [{ medio: 'Tarjeta crédito', monto: 52000 }], propina: 5200, garzon: 'Paula',
+    items: [{ producto: '107', cantidad: 8, precio: 6500, comentario: '' }] },
+  { id: '9005', estado: 'CLOSED', creada: '2026-11-13T15:55:00Z', mesa: 11, salon: 'Salón', personas: 2, total: 21000,
+    pagos: [{ medio: 'Efectivo', monto: 21000 }], propina: 0, garzon: 'Paula',
+    items: [{ producto: '108', cantidad: 7, precio: 3000, comentario: '' }] },
   { id: '9002', estado: 'IN-COURSE', creada: '2026-11-13T16:45:00Z', mesa: 5, salon: 'Salón', personas: 4,
     pagos: [], propina: 0, descuento: 10, garzon: 'Paula', items: [{ producto: '107', cantidad: 4, precio: 3000, comentario: '' }] },
   { id: '9003', estado: 'IN-COURSE', creada: '2026-11-13T17:05:00Z', mesa: 12, salon: 'Terraza', personas: 8,
@@ -67,7 +75,7 @@ function comoFudo(lista: Venta[]) {
       relationships: { product: { data: { id: i.producto, type: 'Product' } } } }));
     return {
       id: v.id, type: 'Sale',
-      attributes: { saleState: v.estado, createdAt: v.creada, people: v.personas, total: v.estado === 'CLOSED' ? 112000 : total,
+      attributes: { saleState: v.estado, createdAt: v.creada, people: v.personas, total: v.total ?? (v.estado === 'CLOSED' ? 112000 : total),
         customerName: v.nombreCliente ?? null, comment: v.comentario ?? null },
       relationships: {
         table: { data: { id: 't' + v.id, type: 'Table' } },

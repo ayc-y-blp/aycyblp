@@ -48,6 +48,8 @@ export interface Reserva {
   showAparte?: string;
   /** El precio escrito de un menú (2026-11-29): *"Tradiciones=44000"*, ver `COL_RESERVAS.precios`. */
   precios?: string;
+  /** Las ventas de Fudo elegidas (2026-12-20): ids separados por coma, ver `COL_RESERVAS.ventasFudo`. */
+  ventasFudo?: string;
   /**
    * **Cómo se ingresa en Fudo** (`comoIngresar()`). No es una columna: lo
    * arma el servidor al responder, para que la pantalla no tenga que

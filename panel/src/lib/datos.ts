@@ -183,7 +183,7 @@ export async function editarReserva(fila: number, cambios: Partial<Reserva>): Pr
   }
   // El cobro en el local (2026-11-23, `cobroLocal.ts`), y si se cayó o qué se
   // cambió en el panel de una de Shopify (2026-11-25, `caida.ts`).
-  for (const k of ['cobroLocal', 'comprobanteCobro', 'cobroCerrado', 'cayo', 'cambiadoEnPanel', 'numeroMesa', 'empresaReserva', 'showAparte', 'precios'] as const) {
+  for (const k of ['cobroLocal', 'comprobanteCobro', 'cobroCerrado', 'cayo', 'cambiadoEnPanel', 'numeroMesa', 'empresaReserva', 'showAparte', 'precios', 'ventasFudo'] as const) {
     if (cambios[k] !== undefined) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS[k]);
   }
   const previa = filas[fila - 1];
