@@ -28,6 +28,7 @@ import { PASO, linkACotizacion } from '@/lib/pasos';
 import { useState } from 'react';
 import { DE_PAGOS, type Pendiente } from '@/lib/aprobaciones';
 import { EstadoDelPago } from './PastillaPago';
+import { Pastilla } from './Pastilla';
 import { enPalabras, hoy } from '@/lib/fechas';
 import { avisar } from './AvisoFlotante';
 import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
@@ -285,6 +286,7 @@ export default function BandejaAprobaciones({ pendientes, onCambio, verReserva, 
                       <EstadoDelPago className="mr-2 align-middle" r={{ id: 'MANUAL', tipoPago: '', notaPago: '',
                         estadoPago: p.estado === 'Abonada' ? 'partially_paid' : 'paid', abonado: p.abonado }} />
                       {(p.cobro || p.nota) && <span className="align-middle">{p.cobro || p.nota}</span>}
+                      {p.sinComprobante && <Pastilla tipo="falta" className="ml-2 align-middle">falta comprobante</Pastilla>}
                     </p>
                   )}
                 </div>
@@ -317,7 +319,7 @@ export default function BandejaAprobaciones({ pendientes, onCambio, verReserva, 
                     {p.tipo === 'descuento' && <>Para <b>{p.nombre}</b> · {p.personas} {p.personas === 1 ? 'persona' : 'personas'}</>}
                     {p.tipo === 'cupo' && <>Hoy es <b>{p.cupoActual}</b> · ya reservaron <b>{p.tomadas}</b></>}
                     {p.tipo === 'pago' && (p.cobro
-                      ? <>Ya rige: la reserva cuenta como pagada. Revisa el efectivo contra la caja chica, la transferencia contra el banco (su comprobante está en la mesa) y la tarjeta contra el cierre del POS</>
+                      ? <>Ya rige: la reserva cuenta como pagada. Revisa el efectivo contra la caja chica, la transferencia contra el banco (su comprobante está en la mesa{p.sinComprobante ? '; todavía no se sube: el dato llegó sin foto' : ''}) y la tarjeta contra el cierre del POS</>
                       : <>Ya rige: la reserva cuenta como {p.estado.toLowerCase()}. Revísalo contra el banco o la caja; si algo no calza, corrígelo en la reserva</>)}
                     {p.tipo === 'descuentoVisto' && <>Para <b>{p.nombre}</b> · {p.personas} {p.personas === 1 ? 'persona' : 'personas'} · ya rige en lo que se cobra</>}
                     {p.tipo === 'cuenta' && p.de === 'socio' && <>Ya se puede cotizar con él. Nació con el trato de partida —5% desde 22, 10% desde 55, 15% desde 77—: míralo en su tarjeta, <a className="text-oro underline" href={`/vendedores?usuario=${encodeURIComponent(p.id ?? '')}`}>Vendedores →</a>, y confírmalo</>}

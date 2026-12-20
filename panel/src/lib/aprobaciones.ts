@@ -26,7 +26,7 @@ import { acuerdosPorRevisar, huellaDe } from './acuerdos.ts';
 import { ESTADO_PAGO } from './columnas.ts';
 import { esCanje } from './pagos.ts';
 import { porRecibirDe, porRevisarCaja, partesRecibido, type Movimiento } from './caja.ts';
-import { leerCobroLocal, sumaCobro, fraseCobro } from './cobroLocal.ts';
+import { leerCobroLocal, sumaCobro, fraseCobro, faltaComprobanteMesa } from './cobroLocal.ts';
 import { nombreConEmpresa } from './clientes.ts';
 
 /** Lo que tienen todas las cosas por aprobar. */
@@ -109,6 +109,8 @@ export interface PendientePago extends Base {
   /** Si se cobró en la mesa (2026-11-23, `cobroLocal.ts`): cuánto y cómo. */
   cobrado?: number;
   cobro?: string;
+  /** Cobrada con transferencia y sin su foto (2026-12-20, `faltaComprobanteMesa()`). */
+  sinComprobante?: boolean;
   /**
    * **Lo que pagó** (2026-12-01, `pagadoDe()`): lo cobrado en la mesa, lo
    * abonado, el monto o, sin monto, el valor final de la mesa. `null` si no
@@ -328,7 +330,8 @@ export function pendientesDePago(reservas: Reserva[], deCotizacion: Set<string> 
       ...pagadoDe(r),
       ...(String(r.cobroLocal ?? '').trim() ? {
         cobrado: sumaCobro(leerCobroLocal(r.cobroLocal)), cobro: fraseCobro(leerCobroLocal(r.cobroLocal)),
-        pide: partesMarca(r.cobroCerrado)?.quien || m.quien || 'alguien'
+        pide: partesMarca(r.cobroCerrado)?.quien || m.quien || 'alguien',
+        ...(faltaComprobanteMesa(r) ? { sinComprobante: true } : {})
       } : {})
     });
   }

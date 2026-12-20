@@ -80,6 +80,16 @@ export const efectivoDe = (lista: PagoLocal[]) =>
 
 export const llevaTransferencia = (lista: PagoLocal[]) => lista.some((p) => p.medio === MEDIO_LOCAL.transferencia);
 
+/**
+ * **Una mesa cobrada con transferencia y sin su foto** (2026-12-20, lo pidió el
+ * cliente: el dato del pago le llega muchas veces por WhatsApp, sin foto). Se
+ * cobra igual; queda *falta comprobante* en la mesa y en lo que revisa pagos,
+ * y la foto se sube después (`PUT /api/reservas/<fila>/cobro`).
+ */
+export function faltaComprobanteMesa(r: { cobroLocal?: string; comprobanteCobro?: string }): boolean {
+  return llevaTransferencia(leerCobroLocal(r.cobroLocal)) && !String(r.comprobanteCobro ?? '').trim();
+}
+
 const pesos = (n: number) => '$' + Math.round(n).toLocaleString('es-CL');
 
 /** *"💵 Efectivo $50.000 · 🏦 Transferencia $20.000"*. */
@@ -221,6 +231,10 @@ export function cobroDesdeFudo(venta: { abierta: boolean; total: number; falta: 
     lista = justo.length === 1 ? justo : [];
   }
   const suma = sumaCobro(lista);
-  const directo = !venta.abierta && venta.falta === 0 && falta > 0 && suma === falta && !llevaTransferencia(lista);
+  // **Una transferencia también va de un toque** (2026-12-20, lo pidió el
+  // cliente: *"que no sea obligatorio el comprobante… la info le llega muchas
+  // veces de pago por WhatsApp nomás"*): queda *falta comprobante* y se sube
+  // después (`faltaComprobanteMesa()`).
+  const directo = !venta.abierta && venta.falta === 0 && falta > 0 && suma === falta;
   return { lista, directo };
 }

@@ -868,7 +868,7 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'él, con esos precios.',
       'Y la cobra él: con el valor final anotado, la mesa dice Ya pagado y '
       + 'Falta por cobrar. Eliges cómo pagó el resto —efectivo, transferencia '
-      + 'con la foto del comprobante o tarjeta, o varios— y ✓ Pagó todo la deja '
+      + '(con su foto, o la subes después) o tarjeta, o varios— y ✓ Pagó todo la deja '
       + 'pagada. El efectivo entra a la caja chica (Caja, en el menú).'
     ],
     pasos: [
@@ -1117,7 +1117,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
       'Si una mesa tuvo varias ventas ese día —un grupo grande que se fue sumando a la misma mesa por etapas—, el panel cuenta una sola y lo avisa en ámbar. «🧾 Elegir las ventas» (o «↻ Traer de Fudo») muestra todas las ventas de esa mesa ese día, con su hora, su total y cómo se pagó: se marcan las de esta reserva y «✓ Sumar» las junta. La venta que ya eligió otra reserva lo dice. Lo hace la encargada de turno hacia arriba; «Dejar la de siempre» vuelve a contar una.',
       'Cuando la reserva llegó y su mesa está abierta en Fudo, el panel le pone a esa mesa el cliente de la reserva (su ficha de Fudo, o una nueva), cuántas personas son y una nota para el garzón. Lo hace solo, una vez, y no cambia una mesa que ya tiene nombre. El panel no puede abrir la mesa: el nombre llega cuando el garzón ya la abrió.',
       'La anfitriona elige las mesas y ve la venta. Pasarla al panel —usar su total como valor final, o cargar la reserva— es de la encargada de turno hacia arriba.',
-      '«✓ Usar lo de Fudo» aparece cuando la mesa está cerrada y pagada en Fudo: en un toque deja el valor final con el total de Fudo y la mesa cobrada con los medios que Fudo dice. El efectivo entra a la caja chica y pagos lo revisa. Si hubo una transferencia o los medios no suman lo que falta, guarda el valor final y deja el cobro lleno para completarlo.',
+      '«✓ Usar lo de Fudo» aparece cuando la mesa está cerrada y pagada en Fudo: en un toque deja el valor final con el total de Fudo y la mesa cobrada con los medios que Fudo dice. El efectivo entra a la caja chica y pagos lo revisa. Si los medios no suman lo que falta, guarda el valor final y deja el cobro lleno para completarlo. Una transferencia también va de un toque: su foto se sube después.',
       'La propina de Fudo no entra en el valor final ni en el cobro: va a la propina del día, y en el cobro se dice aparte.',
       '«Usar como valor final» copia solo el total de Fudo al valor final de la reserva; se guarda con su botón.',
       '«Cargar la reserva en Fudo» agrega a la mesa abierta los menús de la reserva con el precio que corresponde: el acordado, el anotado o el del local, y $0 si ya pagó. Primero muestra la lista y se confirma. La mesa la abre el garzón en Fudo, como siempre: el panel no puede abrirla. Una reserva se carga una sola vez.',
@@ -1139,7 +1139,7 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Cobrar la mesa',
     texto: [
       'Ya pagado es lo que entró antes: en línea, un abono o los cobros de su cotización. Falta por cobrar es el valor final menos eso.',
-      'Elige cómo pagó el resto. Si pagó con dos medios, aprieta + Otro medio y reparte el monto. Una transferencia va con la foto del comprobante.',
+      'Elige cómo pagó el resto. Si pagó con dos medios, aprieta + Otro medio y reparte el monto. Una transferencia lleva la foto del comprobante si la tienes; si el dato llegó por WhatsApp sin foto, se cobra igual, queda «falta comprobante» y la subes después con 📎 Subir el comprobante.',
       '✓ Pagó todo deja la reserva pagada. A Shopify no se le cambia nada. El efectivo entra a la caja chica, y pagos lo revisa en su bandeja.',
       'Si Fudo trae propina de esta mesa, se dice aparte: no es parte del cobro, va a la propina del día.',
       'Si te equivocaste, Deshacer lo borra mientras pagos no lo haya revisado.'

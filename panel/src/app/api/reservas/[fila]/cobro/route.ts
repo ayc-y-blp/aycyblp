@@ -11,12 +11,12 @@ import { exigir, exigirVer, quienEs } from '@/lib/permisos';
 import { puede, type Rol } from '@/lib/auth';
 import {
   leerReservas, leerConfig, leerCierres, reservasDeCotizaciones, editarReserva, anotar,
-  anotarCobro, borrarCobro, leerCobros, actualizarPagoDeReserva, congelarComision,
+  anotarCobro, borrarCobro, editarCobro, leerCobros, actualizarPagoDeReserva, congelarComision,
   agregarMovimientos, borrarMovimientos, leerCaja
 } from '@/lib/datos';
 import { nuevoIdCobro, CONCEPTO_COBRO, problemaConArchivo } from '@/lib/cobros';
 import {
-  limpiarCobro, faltaPorCobrar, escribirCobroLocal, efectivoDe, llevaTransferencia, marcaCobro,
+  limpiarCobro, faltaPorCobrar, faltaComprobanteMesa, escribirCobroLocal, efectivoDe, llevaTransferencia, marcaCobro,
   partesMarcaCobro, leerCobroLocal, NOTA_COBRO_MESA, MEDIO_LOCAL, type PagoLocal
 } from '@/lib/cobroLocal';
 import { marcaPlata, firmaPago, partesMarca } from '@/lib/plata';
@@ -37,6 +37,8 @@ export const maxDuration = 60;
  * - `DELETE`: deshacer un cobro anotado por error, mientras pagos no lo haya
  *   revisado (después, solo pagos).
  * - `GET`: ver el comprobante de la transferencia, a través del panel.
+ * - `PUT`: subir después la foto de una transferencia que se cobró sin ella
+ *   (2026-12-20: la foto ya no es obligatoria al cobrar).
  *
  * Con el permiso `caja`, desde el mismo día (hasta el 2026-12-05, desde la
  * hora de apertura). **El efectivo
@@ -71,6 +73,31 @@ async function laMesa(req: Request, fila: number):
       { status: 403 }) };
   }
   return { r, deCotizacion: deCot.get(r.id), quien, cerrado };
+}
+
+/** Sube la foto del comprobante de la transferencia de una mesa a Drive. */
+async function subirFoto(r: Reserva, archivo: File, monto: number): Promise<{ id: string } | { error: NextResponse }> {
+  const problema = problemaConArchivo(archivo.type, archivo.size);
+  if (problema) return { error: NextResponse.json({ error: problema }, { status: 400 }) };
+  const cfg = await leerConfig();
+  if (!cfg.driveComprobantes) {
+    return { error: NextResponse.json({ error: 'Falta la carpeta de comprobantes en Configuración.' }, { status: 400 }) };
+  }
+  const extension = archivo.type === 'application/pdf' ? 'pdf'
+    : (archivo.name.split('.').pop() || 'jpg').toLowerCase().slice(0, 5);
+  try {
+    const id = await subirComprobante({
+      unidad: cfg.driveComprobantes,
+      carpeta: `Cobros en el local ${r.fecha.slice(0, 7)}`,
+      nombre: `${r.fecha} ${r.nombre || 'mesa'} transferencia ${monto || ''}.${extension}`,
+      tipo: archivo.type,
+      datos: Buffer.from(await archivo.arrayBuffer())
+    });
+    return { id };
+  } catch (e) {
+    console.error('[cobro:subir]', e);
+    return { error: NextResponse.json({ error: errorDeDrive(e) }, { status: 502 }) };
+  }
 }
 
 export const GET = conLecturas([HOJA_RESERVAS], async function GET(req: Request, { params }: { params: { fila: string } }) {
@@ -112,33 +139,16 @@ export const POST = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_C
     if ('error' in limpio) return NextResponse.json({ error: limpio.error }, { status: 400 });
     const lista = limpio.lista;
 
-    // **La transferencia va con su comprobante**: es lo que pagos revisa.
+    // **La transferencia, con su comprobante si lo hay** (2026-12-20, lo pidió
+    // el cliente: *"que no sea obligatorio el comprobante… la info le llega
+    // muchas veces de pago por WhatsApp nomás"*). Sin foto se cobra igual:
+    // queda *falta comprobante* y se sube después con `PUT`.
     let comprobante = '';
-    if (llevaTransferencia(lista)) {
-      const archivo = form.get('archivo');
-      if (!(archivo instanceof File)) {
-        return NextResponse.json({ error: 'Falta la foto del comprobante de la transferencia.' }, { status: 400 });
-      }
-      const problema = problemaConArchivo(archivo.type, archivo.size);
-      if (problema) return NextResponse.json({ error: problema }, { status: 400 });
-      const cfg = await leerConfig();
-      if (!cfg.driveComprobantes) {
-        return NextResponse.json({ error: 'Falta la carpeta de comprobantes en Configuración.' }, { status: 400 });
-      }
-      const extension = archivo.type === 'application/pdf' ? 'pdf'
-        : (archivo.name.split('.').pop() || 'jpg').toLowerCase().slice(0, 5);
-      try {
-        comprobante = await subirComprobante({
-          unidad: cfg.driveComprobantes,
-          carpeta: `Cobros en el local ${r.fecha.slice(0, 7)}`,
-          nombre: `${r.fecha} ${r.nombre || 'mesa'} transferencia ${lista.find((p) => p.medio === MEDIO_LOCAL.transferencia)?.monto ?? ''}.${extension}`,
-          tipo: archivo.type,
-          datos: Buffer.from(await archivo.arrayBuffer())
-        });
-      } catch (e) {
-        console.error('[cobro:subir]', e);
-        return NextResponse.json({ error: errorDeDrive(e) }, { status: 502 });
-      }
+    const archivo = form.get('archivo');
+    if (llevaTransferencia(lista) && archivo instanceof File && archivo.size > 0) {
+      const subido = await subirFoto(r, archivo, lista.find((p) => p.medio === MEDIO_LOCAL.transferencia)?.monto ?? 0);
+      if ('error' in subido) return subido.error;
+      comprobante = subido.id;
     }
 
     const cuando = ahoraEnChile();
@@ -227,6 +237,45 @@ export const DELETE = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA
     await borrarMovimientos(caja.map((x) => x.id));
     await anotar({ ...quien, accion: cerrado ? 'Deshizo el cobro de una mesa de un día cerrado' : 'Deshizo el cobro de una mesa',
       detalle: [r.nombre || `fila ${r.fila}`, r.fecha, sinIconos(leerCobroLocal(r.cobroLocal))].filter(Boolean).join(' · ') });
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+  }
+});
+
+/**
+ * **La foto que faltaba** (2026-12-20). Una mesa cobrada con transferencia y
+ * sin comprobante (`faltaComprobanteMesa()`): se sube la foto y queda en la
+ * mesa y, si viene de una cotización, en su cobro de transferencia.
+ */
+export const PUT = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CIERRES, HOJA_PRESUPUESTOS, HOJA_LINEAS,
+  HOJA_COBROS], async function PUT(req: Request, { params }: { params: { fila: string } }) {
+  const no = await exigir(req, 'caja');
+  if (no) return no;
+  try {
+    const form = await req.formData();
+    const m = await laMesa(req, Number(params.fila));
+    if ('error' in m) return m.error;
+    const { r, deCotizacion, quien, cerrado } = m;
+    if (!faltaComprobanteMesa(r)) {
+      return NextResponse.json({ error: 'Esa mesa no tiene una transferencia sin comprobante.' }, { status: 409 });
+    }
+    const archivo = form.get('archivo');
+    if (!(archivo instanceof File) || archivo.size === 0) {
+      return NextResponse.json({ error: 'Elige la foto del comprobante.' }, { status: 400 });
+    }
+    const transferencia = leerCobroLocal(r.cobroLocal).find((p) => p.medio === MEDIO_LOCAL.transferencia);
+    const subido = await subirFoto(r, archivo, transferencia?.monto ?? 0);
+    if ('error' in subido) return subido.error;
+    await editarReserva(r.fila, { comprobanteCobro: subido.id });
+    if (deCotizacion) {
+      const marca = partesMarcaCobro(r.cobroCerrado);
+      const sinFoto = (await leerCobros()).filter((c) => c.presupuesto === deCotizacion && c.nota === NOTA_COBRO_MESA
+        && c.medio === MEDIO_LOCAL.transferencia && !c.comprobante && (!marca?.cuando || c.cuando === marca.cuando));
+      for (const c of sinFoto) await editarCobro(c.id, { comprobante: subido.id });
+    }
+    await anotar({ ...quien, accion: cerrado ? 'Subió el comprobante de una mesa de un día cerrado' : 'Subió el comprobante de una mesa',
+      detalle: [r.nombre || `fila ${r.fila}`, r.fecha, transferencia ? `transferencia ${pesos(transferencia.monto)}` : ''].filter(Boolean).join(' · ') });
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });

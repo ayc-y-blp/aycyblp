@@ -1810,6 +1810,13 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   `Ventas de Fudo`. **PR #526, mergeado el 20-12-2026** con el *"mergea"* del
   cliente; `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "Una mesa con varias ventas en
   Fudo".
+- **La transferencia de la mesa, sin foto obligatoria** (20-12-2026, lo pidió
+  el cliente: el dato del pago le llega muchas veces por WhatsApp): *✓ Pagó
+  todo* ya no espera la foto; queda *falta comprobante* en la mesa y en la
+  bandeja de pagos, y se sube después con *📎 Subir el comprobante*. *✓ Usar lo
+  de Fudo* va de un toque también con transferencia. Ninguna lectura, permiso
+  ni columna. Ver `panel/CLAUDE.md`, "La transferencia de la mesa, sin foto
+  obligatoria".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
