@@ -285,7 +285,7 @@ const bueno = ['ID Orden','Fecha Reserva','Nombre','Email','Teléfono','Menú',
                'Llegaron','Aviso recepción','Abonado','Se cayó por cupo',
                'Personas reales','Menú real','Descuento','Rectificación','Aprobación','Evento exclusivo',
                'Pago anotado','Pago revisado','Descuento revisado','Agregados','Valor final','Mesa cerrada',
-               'Cobrado en el local','Comprobante del cobro','Cobro cerrado','Se cayó','Cambiado en el panel','Mesa','Empresa','Show a la carta','Precios anotados'];
+               'Cobrado en el local','Comprobante del cobro','Cobro cerrado','Se cayó','Cambiado en el panel','Mesa','Empresa','Show a la carta','Precios anotados','Ventas de Fudo'];
 ok(faltantes(bueno, COL_RESERVAS).length === 0, 'el encabezado del encargo calza entero');
 ok(indices(bueno, COL_RESERVAS).tipoPago === 8, 'y cada campo sabe su columna');
 
@@ -9357,6 +9357,36 @@ console.log('\nA quién falta pagarle (2026-12-01)');
      'un evento en dos mesas: lo esperado se compara con la suma de las dos ventas');
   const falta = FC.cierreFudo([res({ id: 'MANUAL-7', nombre: 'Evento', numeroMesa: '12, 33' })], ventasF.slice(0, 1), menusF, { presupuestos: [], lineas: [] });
   ok(falta.sinVenta.length === 1 && falta.frenan === 1, 'y una de sus mesas sin venta no deja cerrar');
+  // **Una mesa con varias ventas el mismo día** (2026-12-20, lo pidió el
+  // cliente: una reserva grande se fue sumando a la mesa 1 por etapas).
+  const mesa1 = [1, 2, 3, 4].map((n) => v({ id: 'm' + n, mesa: 1, total: n * 10000, creada: `2026-11-28T1${n}:00:00Z`,
+    pagos: [{ medio: 'Tarjeta', monto: n * 10000 }] }));
+  const sinElegir = FV.ventasDeLaReserva('1', mesa1);
+  ok(sinElegir.ventas.length === 1 && sinElegir.ventas[0].id === 'm4' && sinElegir.varias.length === 1
+     && sinElegir.varias[0].ventas.length === 4 && !sinElegir.varias[0].elegidas,
+     'varias ventas de la mesa: sin elegir, cuenta la última y avisa que hay varias');
+  const elegidas = FV.ventasDeLaReserva('1', mesa1, { elegidas: 'm1, m2, m3' });
+  ok(elegidas.ventas.map((x) => x.id).join() === 'm1,m2,m3' && elegidas.varias[0].elegidas
+     && FV.resumenVentas(elegidas.ventas).total === 60000,
+     'con ventas elegidas, van esas, sumadas');
+  const otra = FV.ventasDeLaReserva('1', mesa1, { tomadas: new Map([['m4', 'Familia Pérez']]) });
+  ok(otra.ventas[0].id === 'm3', 'sin elegir, no toma la que ya eligió otra reserva');
+  ok(FV.ventasDeLaReserva('1', mesa1, { elegidas: 'x9' }).ventas[0].id === 'm4', 'una elegida que no es de la mesa no cuenta');
+  const paraCargar = FV.ventaDeLaReserva('1', [...mesa1, v({ id: 'm5', mesa: 1, estado: 'IN-COURSE', creada: '2026-11-28T10:00:00Z' })],
+     { elegidas: 'm2' });
+  ok('venta' in paraCargar && paraCargar.venta.id === 'm2', 'para cargar, la elegida (sin abierta entre las elegidas, la última de ellas)');
+  ok(FV.idsElegidos(' m1, m2 m1 ,') .join() === 'm1,m2', 'los ids elegidos, sin repetir');
+  ok(FV.ventasTomadas([{ id: 'A', nombre: 'Ana', ventasFudo: 'm1' }, { id: 'B', nombre: 'Beto', ventasFudo: 'm2' }], 'A').get('m2') === 'Beto'
+     && !FV.ventasTomadas([{ id: 'A', nombre: 'Ana', ventasFudo: 'm1' }], 'A').size, 'las de otra reserva, sin las propias');
+  const grande = FC.cierreFudo([res({ id: 'MANUAL-9', nombre: 'Familias', numeroMesa: '1', ventasFudo: 'm1, m2, m3' })],
+    mesa1, menusF, { presupuestos: [], lineas: [] });
+  ok(grande.sinAsignar.length === 1 && grande.sinAsignar[0].id === 'm4' && grande.sinAsignar[0].nombres === 'Familias'
+     && grande.frenan === 0,
+     'en el cierre, la venta de la mesa que ninguna reserva tomó se avisa, sin frenar');
+  const todas = FC.cierreFudo([res({ id: 'MANUAL-9', nombre: 'Familias', numeroMesa: '1', ventasFudo: 'm1,m2,m3,m4' })],
+    mesa1, menusF, { presupuestos: [], lineas: [] });
+  ok(todas.sinAsignar.length === 0 && todas.sinReserva.mesas === 0, 'con todas elegidas, no queda ninguna suelta');
+  ok(FV.horaDeVenta('2026-11-28T17:05:00Z') === '14:05' && FV.horaDeVenta('') === '', 'la hora de una venta, en Chile');
   // Los descuentos dados en Fudo (2026-12-08): se leen, se dicen y se avisan.
   const conDesc = FV.leerVentas({
     data: [{ id: '20', type: 'Sale', attributes: { saleState: 'CLOSED', createdAt: '2026-11-28T17:00:00Z', total: 90000 },

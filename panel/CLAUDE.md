@@ -393,6 +393,55 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Una mesa con varias ventas en Fudo: se eligen cuáles van a la reserva (2026-12-20)
+
+Lo pidió el cliente: *"en Fudo se vino una reserva grande con distintas
+familias, entonces se agregó a la misma mesa 1 en etapas toda la reserva.
+Entonces en Fudo existen 6 o 7 mesas 1 cerrados del mismo día, pero cuando el
+panel trae los datos de Fudo, solo respeta la primera… que al preguntar traer
+los datos de Fudo, el sistema pregunte cuáles de las mesas quieres agregar a
+esta reserva. Y ahí el encargado de turno… puede asignar las distintas ventas a
+esta reserva"*. Eligió, con alternativas, **preguntar cuáles** y, al cerrar el
+día, **avisar en ámbar sin frenar** lo que ninguna reserva tomó.
+
+- **Por qué pasaba**: la venta de cada mesa escrita salía de una sola venta de
+  Fudo ese día —la abierta, o la última— (`unaVenta()`, ahora
+  `ventasDeUnaMesa()` en `lib/fudoVentas.ts`).
+- **Columna nueva al final de `Reservas`: `Ventas de Fudo`** (los ids de Fudo
+  separados por coma; se agrega sola). Shopify no la toca. En blanco, lo de
+  siempre.
+- **La cuenta** (`ventasDeLaReserva(mesa, ventas, { elegidas, tomadas })`,
+  pura y con pruebas): con ventas elegidas de esa mesa, van esas, sumadas; si
+  no, una —la abierta o la última—, **sin contar las que ya eligió otra
+  reserva del día** (`ventasTomadas()`); si todas son de otra, la de siempre
+  (dos reservas pueden compartir mesa). `varias` dice qué mesas tienen más de
+  una venta. La usan *La venta en Fudo*, el cierre del día, *Cargar en Fudo* y
+  el nombre en la mesa de Fudo.
+- **En *La venta en Fudo*** (`FudoMesa`, la página del día y la Recepción):
+  con varias ventas sin elegir, *⚠ La mesa 1 tiene 7 ventas hoy: se cuenta 1*
+  en ámbar y ***🧾 Elegir las ventas (7)…***; apretar *↻ Traer de Fudo* abre
+  la lista solo. La lista (`ElegirVentas`) trae cada venta con su hora, su
+  total en columna, si está abierta, cómo se pagó, la propina, la gente y el
+  garzón, y *ya es de …* si otra reserva la eligió (se puede marcar igual).
+  *Marcar todas las libres*, ***✓ Sumar N ventas · $X***, *Dejar la de
+  siempre* y *Volver*. Elegidas, *✓ 7 ventas elegidas de la mesa 1* y *✎
+  Cambiar las ventas*. **Mientras falte elegir, *✓ Usar lo de Fudo* y *Usar $X
+  como valor final* no salen**: tomar una sola sería cobrar de menos. La misma
+  mesa repetida se dice una vez (*Salón · mesa 1 (7 ventas)*) y debajo cada
+  venta con su hora.
+- **`PUT /api/fudo/elegir`**: el encargado de turno hacia arriba (`equipo`);
+  un día cerrado, solo quien corrige. Solo acepta ventas de las mesas de esa
+  reserva ese día, leídas de Fudo en el momento. Bitácora: *Eligió las ventas
+  de Fudo de una reserva*, con cada venta y su total.
+- **El día en Fudo**: ***Ventas de una mesa con reserva, sin reserva*** en
+  ámbar (`sinAsignar` de `cierreFudo()`), con la hora, el total y de quién es
+  la mesa. No frena el cierre. La fila del bloque dice *N por revisar* (decía
+  *N mesas cobraron menos*, aunque contara otros avisos).
+- **Lecturas de Google**: elegir, una tanda (Reservas y Cierres); lo demás,
+  ninguna más. **Permisos**: ninguno nuevo. **Ayuda**: `fudoMesa` y
+  `fudoDelDia`. **El panel de ejemplo** (con `FUDO_EJEMPLO=1`) trae dos ventas
+  más de la mesa 11, la de Martín Araya.
+
 ## La mesa y Fudo, también en una reserva que viene de una cotización (2026-12-19)
 
 Lo marcó el cliente con una foto de la página del día (una reserva de la

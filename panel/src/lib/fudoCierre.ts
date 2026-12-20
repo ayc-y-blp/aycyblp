@@ -18,10 +18,10 @@ import type { Menu } from './menus.ts';
 import type { Presupuesto, LineaPresupuesto } from './presupuestos.ts';
 import { ASISTENCIA } from './columnas.ts';
 import { ocupaLugar } from './ocupacion.ts';
-import { itemsParaFudo, ventasDeLaReserva, resumenVenta, textoDescuentos, type VentaFudo } from './fudoVentas.ts';
+import { itemsParaFudo, ventasDeLaReserva, ventasTomadas, horaDeVenta, resumenVenta, textoDescuentos, type VentaFudo } from './fudoVentas.ts';
 import { descuentoVigente } from './rectificacion.ts';
 
-type ReservaDelDia = Parameters<typeof itemsParaFudo>[0] & Pick<Reserva, 'nombre' | 'asistencia' | 'fila' | 'valorFinal'> & { numeroMesa?: string };
+type ReservaDelDia = Parameters<typeof itemsParaFudo>[0] & Pick<Reserva, 'nombre' | 'asistencia' | 'fila' | 'valorFinal'> & { numeroMesa?: string; ventasFudo?: string };
 
 export interface CierreFudo {
   /** Las ventas del día, sin las anuladas. */
@@ -50,6 +50,14 @@ export interface CierreFudo {
    * tiene con el mismo porcentaje no se lista.
    */
   descuentos: { mesa: string; nombres: string; enFudo: string; enPanel: number }[];
+  /**
+   * **Ventas de una mesa con reserva que ninguna reserva tomó** (2026-12-20,
+   * lo eligió el cliente: *avisar en ámbar, sin frenar*). Pasa cuando la mesa
+   * tuvo varias ventas ese día —una reserva grande que se fue sumando por
+   * etapas— y la reserva tomó solo una: se eligen en la reserva, con *↻ Traer
+   * de Fudo*. Puede ser también alguien que llegó sin reservar.
+   */
+  sinAsignar: { id: string; mesa: string; hora: string; total: number; nombres: string }[];
   /** Lo vendido a quien llegó sin reserva. */
   sinReserva: { mesas: number; total: number };
   /** Cuántas cosas no dejan cerrar: las mesas abiertas y las reservas sin venta. */
@@ -72,8 +80,15 @@ export function cierreFudo(
   // esperado. Los grupos que se tocan se juntan.
   type Grupo = { ventas: Map<string, VentaFudo>; esperado: number; nombres: string[]; descuento: number };
   let grupos: Grupo[] = [];
+  // Las mesas con varias ventas ese día, y de qué reservas son.
+  const conVarias = new Map<string, { venta: VentaFudo; nombres: Set<string> }>();
   for (const r of llegaron) {
-    const e = ventasDeLaReserva(r.numeroMesa, vivas);
+    const e = ventasDeLaReserva(r.numeroMesa, vivas, { elegidas: r.ventasFudo, tomadas: ventasTomadas(llegaron, r.id) });
+    for (const g of e.varias) for (const v of g.ventas) {
+      const x = conVarias.get(v.id) ?? { venta: v, nombres: new Set<string>() };
+      x.nombres.add(r.nombre);
+      conVarias.set(v.id, x);
+    }
     // Cada mesa escrita tiene que tener su venta: la que falta, se dice cuál.
     // **Con el valor final puesto, no frena**: alguien ya cerró esa mesa en
     // el panel con su monto. Queda como aviso, para que pagos lo mire.
@@ -108,6 +123,9 @@ export function cierreFudo(
     .map((x) => ({ mesa: [...x.g.ventas.values()].map((v) => resumenVenta(v).mesa).join(' + '), nombres: x.g.nombres.join(', '),
       esperado: Math.round(x.g.esperado), enFudo: x.enFudo }));
   const sueltas = vivas.filter((v) => !conReserva.has(v.id));
+  const sinAsignar = sueltas.filter((v) => conVarias.has(v.id))
+    .map((v) => ({ id: v.id, mesa: resumenVenta(v).mesa || 'sin mesa', hora: horaDeVenta(v.creada), total: Math.round(v.total),
+      nombres: [...conVarias.get(v.id)!.nombres].join(', ') }));
   const descuentos: CierreFudo['descuentos'] = [];
   for (const v of vivas) {
     const ds = v.descuentos ?? [];
@@ -125,7 +143,7 @@ export function cierreFudo(
     total: Math.round(vivas.reduce((n, v) => n + v.total, 0)),
     pagos: [...porMedio].map(([medio, monto]) => ({ medio, monto: Math.round(monto) })).sort((a, b) => b.monto - a.monto),
     propina: Math.round(vivas.reduce((n, v) => n + v.propina, 0)),
-    abiertas, sinVenta, sinVentaConValor, cobroMenos, descuentos,
+    abiertas, sinVenta, sinVentaConValor, cobroMenos, descuentos, sinAsignar,
     sinReserva: { mesas: sueltas.length, total: Math.round(sueltas.reduce((n, v) => n + v.total, 0)) },
     frenan: abiertas.length + sinVenta.length
   };

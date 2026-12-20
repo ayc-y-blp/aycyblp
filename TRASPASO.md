@@ -1800,6 +1800,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   sobre lo pagado. La cotización y la comisión no cambian. Ninguna lectura,
   permiso ni columna. PR #525. Ver `panel/CLAUDE.md`, "La mesa y Fudo, también
   en una reserva que viene de una cotización".
+- **Una mesa con varias ventas en Fudo: se eligen cuáles van a la reserva**
+  (20-12-2026, lo pidió el cliente: una reserva grande de varias familias se
+  fue sumando a la mesa 1 por etapas y el panel traía una sola de las 6 o 7
+  ventas): *🧾 Elegir las ventas* en *La venta en Fudo*, que se abre solo con
+  *↻ Traer de Fudo*; la encargada de turno hacia arriba marca las que van y la
+  reserva suma esas. *El día en Fudo* avisa en ámbar, sin frenar, las ventas de
+  una mesa con reserva que ninguna tomó. Columna nueva al final de `Reservas`:
+  `Ventas de Fudo`. Ver `panel/CLAUDE.md`, "Una mesa con varias ventas en
+  Fudo".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

@@ -191,58 +191,127 @@ export function mesasEscritas(escrito: string | undefined): string[] {
 export const juntarMesas = (mesas: string[]) => mesasEscritas(mesas.join(', ')).join(', ');
 
 /**
- * **Las ventas de Fudo de una reserva**: la de cada una de sus mesas ese día
- * (`ventaDeLaReserva()` por mesa). `faltan` trae las mesas escritas que no
- * tienen venta, o que no se pueden identificar; sin ninguna mesa escrita,
- * falta `mesa`.
+ * **Las ventas elegidas de una reserva** (2026-12-20, `COL_RESERVAS.ventasFudo`):
+ * los ids de Fudo, como se guardan.
  */
-export function ventasDeLaReserva(mesaEscrita: string | undefined, ventas: VentaFudo[]):
-  { ventas: VentaFudo[]; faltan: { mesa: string; motivo: 'mesa' | 'venta' | 'ambigua' }[] } {
+export function idsElegidos(texto: string | undefined): string[] {
+  return [...new Set(String(texto ?? '').split(/[,\s]+/).map((x) => x.trim()).filter(Boolean))];
+}
+
+/**
+ * **Lo que se le pasa a la cuenta de una reserva**: las ventas que eligió
+ * (`elegidas`, lo guardado) y las que ya eligió otra reserva del mismo día
+ * (`tomadas`: id de la venta → nombre de esa reserva).
+ */
+export interface ElegidasFudo { elegidas?: string; tomadas?: Map<string, string> }
+
+/** Una mesa con varias ventas ese día: para preguntar cuáles van. */
+export interface VariasVentas { mesa: string; ventas: VentaFudo[]; elegidas: boolean }
+
+/**
+ * **Las ventas de Fudo de una reserva**: la de cada una de sus mesas ese día.
+ * `faltan` trae las mesas escritas que no tienen venta, o que no se pueden
+ * identificar; sin ninguna mesa escrita, falta `mesa`.
+ *
+ * **Una mesa con varias ventas ese día** (2026-12-20, lo pidió el cliente:
+ * *"en Fudo existen 6 o 7 mesas 1 cerrados del mismo día, pero cuando el panel
+ * trae los datos de Fudo, solo respeta la primera"*): si la reserva eligió
+ * cuáles (`elegidas`), son esas, sumadas; si no, la de siempre —la abierta, o
+ * la última—, sin contar las que ya eligió otra reserva. `varias` dice qué
+ * mesas tienen más de una venta, para preguntar.
+ */
+export function ventasDeLaReserva(mesaEscrita: string | undefined, ventas: VentaFudo[], elegir: ElegidasFudo = {}):
+  { ventas: VentaFudo[]; faltan: { mesa: string; motivo: 'mesa' | 'venta' | 'ambigua' }[]; varias: VariasVentas[] } {
   const mesas = mesasEscritas(mesaEscrita);
-  if (!mesas.length) return { ventas: [], faltan: [{ mesa: '', motivo: 'mesa' }] };
+  if (!mesas.length) return { ventas: [], faltan: [{ mesa: '', motivo: 'mesa' }], varias: [] };
   const encontradas = new Map<string, VentaFudo>();
   const faltan: { mesa: string; motivo: 'mesa' | 'venta' | 'ambigua' }[] = [];
+  const varias: VariasVentas[] = [];
+  const elegidas = new Set(idsElegidos(elegir.elegidas));
   for (const m of mesas) {
-    const e = unaVenta(m, ventas);
-    if ('falta' in e) faltan.push({ mesa: m, motivo: e.falta });
-    else encontradas.set(e.venta.id, e.venta);
+    const e = ventasDeUnaMesa(m, ventas, elegidas, elegir.tomadas);
+    if ('falta' in e) { faltan.push({ mesa: m, motivo: e.falta }); continue; }
+    for (const v of e.ventas) encontradas.set(v.id, v);
+    if (e.deLaMesa.length > 1) varias.push({ mesa: m, ventas: e.deLaMesa, elegidas: e.elegidas });
   }
-  return { ventas: [...encontradas.values()], faltan };
+  return { ventas: [...encontradas.values()], faltan, varias };
 }
 
 /**
  * La venta de la **primera** mesa de la reserva: es donde se carga
  * (`/api/fudo/cargar`), que agrega los menús a una sola venta abierta.
  */
-export function ventaDeLaReserva(mesaEscrita: string | undefined, ventas: VentaFudo[]):
+export function ventaDeLaReserva(mesaEscrita: string | undefined, ventas: VentaFudo[], elegir: ElegidasFudo = {}):
   { venta: VentaFudo } | { falta: 'mesa' | 'venta' | 'ambigua' } {
   const mesas = mesasEscritas(mesaEscrita);
   if (!mesas.length) return { falta: 'mesa' };
-  // Si alguna de sus mesas sigue abierta, esa: es la que se puede cargar.
-  const todas = mesas.map((m) => unaVenta(m, ventas));
-  const abierta = todas.find((e) => 'venta' in e && e.venta.estado === 'IN-COURSE');
-  return abierta ?? todas[0];
+  const elegidas = new Set(idsElegidos(elegir.elegidas));
+  // Si alguna de sus ventas sigue abierta, esa: es la que se puede cargar.
+  const todas = mesas.map((m) => ventasDeUnaMesa(m, ventas, elegidas, elegir.tomadas));
+  for (const e of todas) {
+    const abierta = 'ventas' in e ? e.ventas.find((v) => v.estado === 'IN-COURSE') : undefined;
+    if (abierta) return { venta: abierta };
+  }
+  const primera = todas[0];
+  return 'falta' in primera ? primera : { venta: primera.ventas.at(-1)! };
 }
 
 /**
- * **La venta de Fudo de una mesa**: la de esa mesa ese día. Si hay varias
- * —la mesa se usó dos veces—, la que sigue abierta, y si no, la última. Una
- * anulada no cuenta. **Con el salón escrito, tiene que calzar**; sin salón,
- * vale cualquiera con ese número, salvo que haya dos salones con esa mesa:
- * ahí no se adivina y responde `ambigua`.
+ * **Las ventas de Fudo de una mesa**: las de esa mesa ese día, de la más
+ * antigua a la última (`deLaMesa`), y las que van a la reserva (`ventas`).
+ * Una anulada no cuenta. **Con el salón escrito, tiene que calzar**; sin
+ * salón, vale cualquiera con ese número, salvo que haya dos salones con esa
+ * mesa: ahí no se adivina y responde `ambigua` (salvo que la reserva ya haya
+ * elegido sus ventas).
+ *
+ * - **Con ventas elegidas de esta mesa**, van esas, todas.
+ * - **Si no**, una: la que sigue abierta, y si no, la última; sin contar las
+ *   que eligió otra reserva. Si todas son de otra, la de siempre: dos
+ *   reservas pueden compartir una mesa.
  */
-function unaVenta(mesaEscrita: string | undefined, ventas: VentaFudo[]):
-  { venta: VentaFudo } | { falta: 'mesa' | 'venta' | 'ambigua' } {
+function ventasDeUnaMesa(mesaEscrita: string | undefined, ventas: VentaFudo[], elegidas: Set<string>, tomadas?: Map<string, string>):
+  { ventas: VentaFudo[]; deLaMesa: VentaFudo[]; elegidas: boolean } | { falta: 'mesa' | 'venta' | 'ambigua' } {
   const mesa = mesaDeTexto(mesaEscrita);
   if (!mesa) return { falta: 'mesa' };
   const deLaMesa = ventas.filter((v) => v.estado !== 'CANCELED' && v.mesa === mesa.numero
-    && (!mesa.salon || comparable(v.salon).includes(mesa.salon) || mesa.salon.includes(comparable(v.salon) || '\u0000')));
+    && (!mesa.salon || comparable(v.salon).includes(mesa.salon) || mesa.salon.includes(comparable(v.salon) || '\u0000')))
+    .sort((a, b) => a.creada.localeCompare(b.creada));
   if (deLaMesa.length === 0) return { falta: 'venta' };
+  const mias = deLaMesa.filter((v) => elegidas.has(v.id));
+  if (mias.length) return { ventas: mias, deLaMesa, elegidas: true };
   const salones = new Set(deLaMesa.map((v) => comparable(v.salon)));
   if (!mesa.salon && salones.size > 1) return { falta: 'ambigua' };
-  const abierta = deLaMesa.filter((v) => v.estado === 'IN-COURSE');
-  const elegidas = abierta.length ? abierta : deLaMesa;
-  return { venta: [...elegidas].sort((a, b) => a.creada.localeCompare(b.creada)).at(-1)! };
+  const libres = deLaMesa.filter((v) => !tomadas?.has(v.id));
+  const pozo = libres.length ? libres : deLaMesa;
+  const abierta = pozo.filter((v) => v.estado === 'IN-COURSE');
+  return { ventas: [(abierta.length ? abierta : pozo).at(-1)!], deLaMesa, elegidas: false };
+}
+
+/**
+ * **Qué ventas eligió cada reserva del día** (2026-12-20): id de la venta →
+ * nombre de la reserva. Para no darle a otra la venta que ya es de una.
+ */
+export function ventasTomadas(reservas: { id?: string; nombre?: string; ventasFudo?: string }[], menos?: string): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const r of reservas) {
+    if (menos !== undefined && r.id === menos) continue;
+    for (const id of idsElegidos(r.ventasFudo)) if (!m.has(id)) m.set(id, r.nombre || 'otra reserva');
+  }
+  return m;
+}
+
+/** Lo mismo, con el id de la reserva, para la pantalla: id de la venta → la reserva que la eligió. */
+export function ventasElegidasDelDia(reservas: { id?: string; nombre?: string; ventasFudo?: string }[]): Record<string, { id: string; nombre: string }> {
+  const m: Record<string, { id: string; nombre: string }> = {};
+  for (const r of reservas) for (const v of idsElegidos(r.ventasFudo)) m[v] ??= { id: r.id ?? '', nombre: r.nombre || 'otra reserva' };
+  return m;
+}
+
+/** La hora de Chile de una venta de Fudo (*"14:32"*); vacía si no se sabe. */
+export function horaDeVenta(creada: string): string {
+  const d = new Date(creada);
+  if (!creada || Number.isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString('es-CL', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
 /** Lo que se muestra de una venta en el panel: el total, lo pagado y la propina. */
@@ -317,7 +386,11 @@ export function resumenVentas(ventas: VentaFudo[], idReserva = ''): ResumenVenta
   return {
     id: partes.map((p) => p.id).join('+'),
     abierta: partes.some((p) => p.abierta),
-    mesa: partes.map((p) => p.mesa).join(' + '),
+    // La misma mesa varias veces (2026-12-20) se dice una vez, con cuántas ventas.
+    mesa: [...new Set(partes.map((p) => p.mesa))].map((m) => {
+      const n = partes.filter((p) => p.mesa === m).length;
+      return n > 1 ? `${m} (${n} ventas)` : m;
+    }).join(' + '),
     personas: suma('personas'), total: suma('total'), pagado: suma('pagado'), falta: suma('falta'),
     pagos: [...porMedio].map(([medio, monto]) => ({ medio, monto })),
     propina: suma('propina'), cargados: suma('cargados'),

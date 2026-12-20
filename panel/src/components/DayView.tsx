@@ -15,6 +15,7 @@ import AyudaCorta from './AyudaCorta';
 import { FichaTitulo, LISTA_TARJETAS, SignoAbrir, marcoGrupo, marcoTarjeta, TITULO_GRUPO } from './TarjetaLista';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { nombrarEnFudo, hayLlegadasConMesa } from './fudoNombres';
+import { ventasElegidasDelDia } from '@/lib/fudoVentas';
 import { CRM_APAGADO } from '@/lib/crm';
 import Ayuda from './Ayuda';
 import type { Reserva } from '@/lib/tipos';
@@ -539,6 +540,9 @@ export default function DayView(
     () => (todas ?? []).filter((r) => r.fecha === fecha),
     [todas, fecha]
   );
+  // Las ventas de Fudo que eligió cada reserva del día (2026-12-20): otra
+  // reserva no las ofrece como suyas.
+  const ventasDeOtras = useMemo(() => ventasElegidasDelDia(delDia), [delDia]);
   // El ancla `#reserva-<fila>`, una sola vez, cuando llegan las reservas.
   useEffect(() => {
     if (yaFueAlAncla.current || !todas) return;
@@ -1094,7 +1098,7 @@ export default function DayView(
                   {conMesa && (
                     <MesaReserva r={r} fecha={fecha} reservadas={personasEfectivas(r)} opciones={opcionesDe(r)} preciosLista={preciosDelLocal} editable={puedeMesa} diaMismo={infoDia.llego} mesaEditable={puedeMesa || puedeAsignarMesa} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
                       cobrar={puede(rol as Rol, 'caja')} revisado={!!r.cobroLocal && partesMarca(r.pagoRevisado)?.firma === firmaPago(r)}
-                      confirmaFudo={puede(rol as Rol, 'equipo')} />
+                      confirmaFudo={puede(rol as Rol, 'equipo')} ventasDeOtras={ventasDeOtras} />
                   )}
                 </div>
               </>);

@@ -53,7 +53,7 @@ export default function FudoDelDia({ fecha, cargarSolo, version = 0 }: {
   // Un día cerrado, sin abrir el bloque, todavía no preguntó: el botón igual
   // se ofrece. Si Fudo resulta apagado, desaparece al primer intento.
   const frenan = cierre?.frenan ?? 0;
-  const avisos = (cierre?.cobroMenos.length ?? 0) + (cierre?.sinVentaConValor?.length ?? 0) + (cierre?.descuentos?.length ?? 0);
+  const avisos = (cierre?.cobroMenos.length ?? 0) + (cierre?.sinAsignar?.length ?? 0) + (cierre?.sinVentaConValor?.length ?? 0) + (cierre?.descuentos?.length ?? 0);
   return (
     <BloquePlegable tono="ambar" icono="🧾" titulo="El día en Fudo" className="mt-3"
       abierto={abierto} onCambio={(v) => { if (v && estado === 'sin') cargar(); setAbierto(v); }}
@@ -71,7 +71,7 @@ export default function FudoDelDia({ fecha, cargarSolo, version = 0 }: {
           )}
           {frenan === 0 && avisos > 0 && (
             <span className="rounded-full border-2 border-ambar-fuerte/60 px-2 text-[14px] font-semibold text-ambar-texto">
-              {avisos} {avisos === 1 ? 'mesa cobró menos' : 'mesas cobraron menos'}
+              {avisos} por revisar
             </span>
           )}
           {cierre && frenan === 0 && avisos === 0 && <span className="text-[14px] font-semibold text-verde-texto">✓ calza con las reservas</span>}
@@ -117,6 +117,12 @@ export default function FudoDelDia({ fecha, cargarSolo, version = 0 }: {
               nota="Revísalas: puede faltar cargar algo en la cuenta. No frena el cierre."
               filas={cierre.cobroMenos.map((c) => ({ clave: c.mesa + c.nombres, quien: `${c.nombres} · ${c.mesa}`,
                 dato: `en Fudo ${pesos(c.enFudo)} · se esperaba ${pesos(c.esperado)} · faltan ${pesos(c.esperado - c.enFudo)}` }))} />
+          )}
+          {(cierre.sinAsignar?.length ?? 0) > 0 && (
+            <Lista titulo={`Ventas de una mesa con reserva, sin reserva · ${cierre.sinAsignar.length}`} tono="ambar"
+              nota="Esa mesa tuvo varias ventas hoy y ninguna reserva tomó estas. Si son de la reserva, ábrela y elige sus ventas en «La venta en Fudo». No frena el cierre."
+              filas={cierre.sinAsignar.map((v) => ({ clave: 'a' + v.id, quien: `${v.mesa}${v.hora ? ` · ${v.hora}` : ''}`,
+                dato: `${pesos(v.total)} · la mesa de ${v.nombres}` }))} />
           )}
           {(cierre.descuentos?.length ?? 0) > 0 && (
             <Lista titulo={`Con descuento en Fudo · ${cierre.descuentos.length}`} tono="ambar"

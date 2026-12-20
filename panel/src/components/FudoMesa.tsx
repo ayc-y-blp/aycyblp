@@ -16,10 +16,10 @@
  * para todas las mesas abiertas de la pantalla (`ventasDe()`), y se vuelven a
  * pedir con ↻.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AyudaCorta from './AyudaCorta';
 import { avisar } from './AvisoFlotante';
-import { ventasDeLaReserva, resumenVenta, resumenVentas, textoDescuentos, type VentaFudo, type ResumenVenta } from '@/lib/fudoVentas';
+import { ventasDeLaReserva, resumenVenta, resumenVentas, textoDescuentos, idsElegidos, horaDeVenta, type VentaFudo, type ResumenVenta, type VariasVentas } from '@/lib/fudoVentas';
 import { FichaTitulo } from './TarjetaLista';
 import { cobroDesdeFudo, ICONO_MEDIO, type PagoLocal } from '@/lib/cobroLocal';
 
@@ -42,8 +42,15 @@ interface Plan {
   items: { nombre: string; cantidad: number; precio: number }[];
 }
 
-export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, editable, puedeValor, onUsarTotal, onGuardado, faltaCon, onTomar, onVenta }: {
+export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, editable, puedeValor, onUsarTotal, onGuardado, faltaCon, onTomar, onVenta, ventasFudo, ventasDeOtras }: {
   fecha: string; fila: number; id?: string; numeroMesa?: string; valorFinal?: number | null;
+  /**
+   * **Las ventas de Fudo elegidas para esta reserva** (2026-12-20): con una
+   * mesa que tuvo varias ventas ese día, cuáles van. `ventasDeOtras`, las que
+   * ya eligió otra reserva del día.
+   */
+  ventasFudo?: string;
+  ventasDeOtras?: Record<string, { id: string; nombre: string }>;
   /** Si esta cuenta, a esta hora, puede tocar la mesa: cargar y usar el total. */
   editable: boolean;
   /** Si el valor final se puede cambiar (no se cobró todavía). */
@@ -64,12 +71,32 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
   const [dia, setDia] = useState<DelDia | null>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  // Lo recién guardado, mientras la pantalla vuelve a leer la reserva.
+  const [elegidasAca, setElegidasAca] = useState<string | null>(null);
+  // La lista para elegir, abierta: las ventas marcadas.
+  const [eligiendo, setEligiendo] = useState<Set<string> | null>(null);
+  const abrirAlTraer = useRef(false);
+  useEffect(() => { setElegidasAca(null); }, [ventasFudo]);
 
   useEffect(() => { let vivo = true; void ventasDe(fecha).then((d) => vivo && setDia(d)); return () => { vivo = false; }; }, [fecha]);
-  const traer = () => { setPlan(null); void ventasDe(fecha, true).then(setDia); };
+  const traer = () => { setPlan(null); setEligiendo(null); abrirAlTraer.current = true; void ventasDe(fecha, true).then(setDia); };
+  const tomadas = new Map(Object.entries(ventasDeOtras ?? {}).filter(([, r]) => r.id !== id).map(([v, r]) => [v, r.nombre]));
   // **Una reserva puede tener varias mesas** (2026-12-01): su venta es la suma
   // de las ventas de cada una; la que no tiene venta se dice con su porqué.
-  const encontrada = dia?.ventas ? ventasDeLaReserva(numeroMesa, dia.ventas) : null;
+  // **Y una mesa puede tener varias ventas ese día** (2026-12-20): van las
+  // elegidas, o la de siempre.
+  const elegidasAhora = elegidasAca ?? ventasFudo ?? '';
+  const encontrada = dia?.ventas ? ventasDeLaReserva(numeroMesa, dia.ventas, { elegidas: elegidasAhora, tomadas }) : null;
+  const varias: VariasVentas[] = encontrada?.varias ?? [];
+  const porElegir = varias.filter((g) => !g.elegidas);
+  const puedeElegir = editable && varias.length > 0;
+  const abrirLista = () => setEligiendo(new Set(encontrada?.ventas.filter((v) => varias.some((g) => g.ventas.includes(v))).map((v) => v.id) ?? []));
+  // Al apretar ↻ Traer de Fudo, si hay que elegir, pregunta (lo pidió el cliente).
+  useEffect(() => {
+    if (!abrirAlTraer.current || !dia) return;
+    abrirAlTraer.current = false;
+    if (puedeElegir && porElegir.length) abrirLista();
+  }, [dia]); // eslint-disable-line react-hooks/exhaustive-deps
   const sinMesa = !encontrada || encontrada.faltan.some((f) => f.motivo === 'mesa');
   const partes = encontrada?.ventas.map((x) => resumenVenta(x, id)) ?? [];
   const v = partes.length ? resumenVentas(encontrada!.ventas, id) : null;
@@ -79,9 +106,29 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
   // Cerrada y pagada en Fudo, y acá todavía falta cobrarla: un botón toma todo.
   const cobro = v && faltaCon && onTomar && puedeValor && !v.abierta && v.falta === 0 && v.total > 0
     ? cobroDesdeFudo(v, faltaCon(v.total)) : null;
-  const tomar = cobro && cobro.lista.length > 0 && faltaCon!(v!.total) > 0 ? cobro : null;
+  // Con ventas por elegir, primero se eligen: tomar una sola sería cobrar de menos.
+  const tomar = !porElegir.length && cobro && cobro.lista.length > 0 && faltaCon!(v!.total) > 0 ? cobro : null;
 
   if (!dia?.encendido) return null;
+
+  async function guardarElegidas(ids: string[]) {
+    setOcupado(true);
+    try {
+      const res = await fetch('/api/fudo/elegir', {
+        method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fila, id, ventas: ids })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || d.error) { avisar(d.error || 'No se pudo guardar.', 'atencion'); return; }
+      setElegidasAca(String(d.ventasFudo ?? ''));
+      setEligiendo(null);
+      avisar(ids.length ? `${ids.length === 1 ? 'Una venta' : `${ids.length} ventas`} de Fudo para esta reserva` : 'Vuelve a la venta de siempre');
+      onGuardado();
+    } catch (e) {
+      avisar(String(e), 'atencion');
+    } finally {
+      setOcupado(false);
+    }
+  }
 
   async function cargar(confirmar: boolean) {
     setOcupado(true);
@@ -130,12 +177,40 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
       </div>
       {partes.length > 1 && (
         <p className="mt-1 text-[14px] text-hueso/80">
-          {partes.map((x) => `${x.mesa} ${pesos(x.total)} · ${x.abierta ? 'abierta' : 'cerrada'}`).join('  ·  ')}
+          {encontrada!.ventas.map((x, i) => {
+            const p = partes[i];
+            // Con la misma mesa varias veces, la hora dice cuál es (2026-12-20).
+            const quien = partes.every((y) => y.mesa === p.mesa) ? horaDeVenta(x.creada)
+              : partes.filter((y) => y.mesa === p.mesa).length > 1 ? `${p.mesa} ${horaDeVenta(x.creada)}` : p.mesa;
+            return `${quien} ${pesos(p.total)} · ${p.abierta ? 'abierta' : 'cerrada'}`;
+          }).join('  ·  ')}
         </p>
       )}
 
-      {!plan && (
+      {!dia.error && !sinMesa && varias.length > 0 && !eligiendo && (
+        <p data-varias-fudo className={`mt-1 text-[14px] font-semibold ${porElegir.length ? 'text-ambar-texto' : 'text-verde-texto'}`}>
+          {porElegir.length
+            ? porElegir.map((g) => `⚠ La mesa ${g.mesa} tiene ${g.ventas.length} ventas hoy: se cuenta 1.`).join(' ')
+              + (editable ? ' Elige cuáles son de esta reserva.' : ' Que la encargada de turno elija cuáles van.')
+            : `✓ ${encontrada!.ventas.length} ${encontrada!.ventas.length === 1 ? 'venta elegida' : 'ventas elegidas'} de la mesa ${varias.map((g) => g.mesa).join(', ')}`}
+        </p>
+      )}
+
+      {eligiendo && (
+        <ElegirVentas varias={varias} marcadas={eligiendo} tomadas={tomadas} ocupado={ocupado} hayElegidas={idsElegidos(elegidasAhora).length > 0}
+          onCambio={setEligiendo} onGuardar={() => void guardarElegidas([...eligiendo])}
+          onDeSiempre={() => void guardarElegidas([])} onVolver={() => setEligiendo(null)} />
+      )}
+
+      {!plan && !eligiendo && (
         <div className="mt-2 flex flex-wrap gap-2">
+          {puedeElegir && (
+            <button type="button" data-elegir-ventas
+              className={`boton min-h-[44px] !font-semibold ${porElegir.length ? '!border-ambar-fuerte text-ambar-texto' : ''}`}
+              onClick={abrirLista}>
+              {porElegir.length ? `🧾 Elegir las ventas (${varias.reduce((n, g) => n + g.ventas.length, 0)})…` : '✎ Cambiar las ventas'}
+            </button>
+          )}
           {editable && v && v.abierta && v.cargados === 0 && (
             <button type="button" disabled={ocupado} className="boton min-h-[44px] !font-semibold" onClick={() => void cargar(false)}>
               {ocupado ? 'Mirando…' : '📤 Cargar la reserva en Fudo…'}
@@ -148,8 +223,8 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
               ✓ Usar lo de Fudo · {pesos(v!.total)} · {tomar.lista.map((p) => `${ICONO_MEDIO[p.medio]} ${p.medio}${tomar.lista.length > 1 || p.monto !== v!.total ? ` ${pesos(p.monto)}` : ''}`).join(' + ')}
             </button>
           )}
-          {editable && !tomar && v && puedeValor && v.total > 0 && v.total !== valorFinal && (
-            <button type="button" className="boton min-h-[44px] !font-semibold" onClick={() => onUsarTotal(v.total)}>
+          {editable && !tomar && !porElegir.length && v && puedeValor && v.total > 0 && v.total !== valorFinal && (
+            <button type="button" className="boton min-h-[44px] min-w-0 !whitespace-normal !font-semibold max-sm:basis-full" onClick={() => onUsarTotal(v.total)}>
               🧾 Usar {pesos(v.total)} como valor final
             </button>
           )}
@@ -188,6 +263,81 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * **¿Cuáles de estas ventas son de esta reserva?** (2026-12-20): las ventas de
+ * su mesa ese día, de la más antigua a la última, cada una con su casilla. La
+ * que ya eligió otra reserva lo dice; se puede marcar igual.
+ */
+function ElegirVentas({ varias, marcadas, tomadas, ocupado, hayElegidas, onCambio, onGuardar, onDeSiempre, onVolver }: {
+  varias: VariasVentas[]; marcadas: Set<string>; tomadas: Map<string, string>; ocupado: boolean; hayElegidas: boolean;
+  onCambio: (s: Set<string>) => void; onGuardar: () => void; onDeSiempre: () => void; onVolver: () => void;
+}) {
+  const todas = varias.flatMap((g) => g.ventas);
+  const elegidas = todas.filter((v) => marcadas.has(v.id));
+  const suma = elegidas.reduce((n, v) => n + v.total, 0);
+  const cambiar = (vid: string) => {
+    const n = new Set(marcadas);
+    if (n.has(vid)) n.delete(vid); else n.add(vid);
+    onCambio(n);
+  };
+  const libres = todas.filter((v) => !tomadas.has(v.id)).map((v) => v.id);
+  return (
+    <div data-elegir-fudo className="mt-2 space-y-2 rounded-xl border-2 border-ambar-fuerte/70 p-2.5">
+      {varias.map((g) => (
+        <div key={g.mesa}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[15px] font-bold">Mesa {g.mesa} · {g.ventas.length} ventas hoy: ¿cuáles son de esta reserva?</p>
+            {libres.length > 1 && (
+              <button type="button" className="boton min-h-[36px] px-3 !text-[14px]"
+                onClick={() => onCambio(new Set([...marcadas, ...g.ventas.filter((v) => !tomadas.has(v.id)).map((v) => v.id)]))}>
+                Marcar todas las libres
+              </button>
+            )}
+          </div>
+          <ul data-columnas={`ventas-fudo-${g.mesa}`} className="mt-1.5 space-y-1">
+            {g.ventas.map((v) => {
+              const r = resumenVenta(v);
+              const si = marcadas.has(v.id);
+              const deOtra = tomadas.get(v.id);
+              return (
+                <li key={v.id}>
+                  <button type="button" role="checkbox" aria-checked={si} onClick={() => cambiar(v.id)}
+                    className={`grid min-h-[44px] w-full grid-cols-[32px_52px_96px_1fr] items-center gap-x-2 gap-y-0.5 rounded-lg border-2 px-2 py-1 text-left
+                      ${si ? 'border-verde-fuerte bg-verde/[0.12]' : 'border-hueso/30 bg-panel'}`}>
+                    <span aria-hidden className={`flex h-7 w-7 items-center justify-center rounded-md border-2 text-[16px] font-bold
+                      ${si ? 'border-verde-fuerte bg-verde-fuerte text-tinta' : 'border-hueso/50'}`}>{si ? '✓' : ''}</span>
+                    <span data-columna="hora" className="text-[15px] tabular-nums">{horaDeVenta(v.creada) || '—'}</span>
+                    <span data-columna="total" className="text-right text-[15px] font-bold tabular-nums">{pesos(r.total)}</span>
+                    <span className="text-[14px] text-hueso/80 max-sm:col-span-4 max-sm:pl-[40px]">
+                      {r.abierta ? 'abierta' : 'cerrada'}
+                      {r.pagos.length > 0 && <> · {r.pagos.map((p) => `${p.medio} ${pesos(p.monto)}`).join(', ')}</>}
+                      {r.propina > 0 && <> · propina {pesos(r.propina)}</>}
+                      {r.personas > 0 && <> · {r.personas} pers.</>}
+                      {r.garzon && <> · atiende {r.garzon}</>}
+                      {deOtra && <span className="font-semibold text-ambar-texto"> · ya es de {deOtra}</span>}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+      <div className="flex gap-2">
+        <button type="button" disabled={ocupado || !elegidas.length}
+          className="boton min-h-[48px] min-w-0 flex-1 !whitespace-normal !border-verde-fuerte bg-verde-fuerte py-1.5 !text-[16px] !font-bold leading-tight text-tinta disabled:opacity-40"
+          onClick={onGuardar}>
+          {ocupado ? 'Guardando…' : elegidas.length ? <>✓ Sumar {elegidas.length}<span className="max-sm:hidden"> {elegidas.length === 1 ? 'venta' : 'ventas'}</span> · {pesos(suma)}</> : 'Marca al menos una'}
+        </button>
+        {hayElegidas && (
+          <button type="button" disabled={ocupado} className="boton min-h-[48px] shrink-0 !whitespace-normal leading-tight max-sm:max-w-[30%]" onClick={onDeSiempre}>Dejar la de siempre</button>
+        )}
+        <button type="button" className="boton min-h-[48px] shrink-0" onClick={onVolver}>Volver</button>
+      </div>
     </div>
   );
 }

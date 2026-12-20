@@ -28,7 +28,7 @@ import type { Reserva } from './tipos.ts';
 import { ASISTENCIA } from './columnas.ts';
 import { ocupaLugar } from './ocupacion.ts';
 import { descuentoVigente } from './rectificacion.ts';
-import { ventasDeLaReserva, mesasEscritas, type VentaFudo } from './fudoVentas.ts';
+import { ventasDeLaReserva, ventasTomadas, mesasEscritas, type VentaFudo } from './fudoVentas.ts';
 
 const comparable = (t: string) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/\s+/g, ' ').trim();
@@ -75,7 +75,7 @@ export function paraNombrar(
     if (!r.nombre?.trim() || r.asistencia !== ASISTENCIA.vino || !ocupaLugar(r)) continue;
     const mesas = mesasEscritas(r.numeroMesa);
     if (!mesas.length) continue;
-    for (const v of ventasDeLaReserva(r.numeroMesa, ventas).ventas) {
+    for (const v of ventasDeLaReserva(r.numeroMesa, ventas, { elegidas: r.ventasFudo, tomadas: ventasTomadas(reservas, r.id) }).ventas) {
       if (v.estado !== 'IN-COURSE' || tomadas.has(v.id)) continue;
       if (v.cliente || v.nombreCliente) continue;
       tomadas.add(v.id);
