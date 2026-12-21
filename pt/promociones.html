@@ -278,25 +278,15 @@
      suma el logo— se desbordaba hacia arriba y se montaba sobre el sello. */
   .promo-escena{ display:grid; }
   .promo-t{ grid-area: 1 / 1; align-self: end; margin:0; }
-  .promo-t1, .promo-t2{ opacity:0; }
-  .promo-t1{ animation: promo-b1 var(--promo-ciclo) ease forwards; }
-  .promo-t2{ animation: promo-b2 var(--promo-ciclo) ease forwards; }
-  .promo-t3{ animation: promo-b3 var(--promo-ciclo) ease backwards; }
+  /* Desde el 2026-12-21 el título va solo y sin animación (lo pidió el
+     cliente: fuera "¿11? Me chupo los dedos entonces…", y el título es
+     "Paseo de empresa"). Las fotos siguen pasando de una a otra. */
 
   @media (prefers-reduced-motion: reduce){
     .promo-hero .hero-full-bg, .promo-foto, .promo-t{ animation: none; }
-    .promo-f1, .promo-f2, .promo-t1, .promo-t2{ display:none; }
+    .promo-f1, .promo-f2{ display:none; }
   }
 
-  /* El número, en Fraunces itálica: la que el sitio reserva para cifras. */
-  .promo-numero{
-    font-family: var(--serif); font-style:italic; color: var(--gold);
-    font-size: clamp(4rem, 15vw, 9rem); line-height:0.9;
-  }
-  .promo-remate{
-    font-family: var(--serif); font-style:italic; color: var(--ink);
-    font-size: clamp(1.4rem, 4vw, 2.6rem); line-height:1.15;
-  }
   /* Más chico que el titular genérico del hero: esta es una frase larga y a
      4.6rem se iba a tres líneas altas. */
   .promo-t3 .hero-full-title{ margin-top:0; max-width:20ch; font-size: clamp(2rem, 5.4vw, 3.6rem); }
@@ -1126,7 +1116,7 @@
 <link rel="stylesheet" href="../assets/css/tema.css?v=338066b0">
 <script src="../assets/js/tema.js?v=708a1e7a"></script>
 <script src="../assets/js/idioma.js?v=30e2a7c2" defer></script>
-<script src="../assets/js/cotizador.js?v=d763e09e" defer></script>
+<script src="../assets/js/cotizador.js?v=9ae910dd" defer></script>
 </head>
 <body>
   <div class="topbar">
@@ -1182,11 +1172,9 @@
       <div class="hero-full-content">
         <p class="promo-sello">Promoção de temporada</p>
         <div class="promo-escena">
-          <p class="promo-t promo-t1 promo-numero">11?</p>
-          <p class="promo-t promo-t2 promo-remate">De lamber os dedos, então…</p>
           <div class="promo-t promo-t3">
             <img class="promo-logo" src="../assets/logo-brasas.png" alt="" width="368" height="161">
-            <h1 class="hero-full-title">Comemore o fim de ano ou o Natal com a gente</h1>
+            <h1 class="hero-full-title">Passeio de empresa</h1>
           </div>
         </div>
       </div>
@@ -1272,7 +1260,6 @@
 
   <section class="pad intro-text" id="oferta">
     <div class="wrap promo-bloque pb0">
-      <p class="kicker">11? De lamber os dedos, então…</p>
       <h2 style="font-size:clamp(1.7rem,3.6vw,2.4rem); margin-top:10px;">Tire a equipe do escritório por um dia</h2>
       <p class="lede" style="margin-top:16px;">Campo, fogo e tradição chilena em Pirque — para fechar o ano, premiar um bom semestre ou simplesmente reunir a equipe longe das telas. Se a organização é com você, está tudo em um só lugar: combinamos com você a comida, o show e as atividades, e você só chega com a equipe.</p>
 

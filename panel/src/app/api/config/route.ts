@@ -63,6 +63,9 @@ export const PATCH = conLecturas([], async function PATCH(req: Request) {
     if (typeof pedido.fechasSinExclusivo === 'string') {
       pedido.fechasSinExclusivo = aFechas(pedido.fechasSinExclusivo);
     }
+    if (typeof pedido.descuentoSitioDias === 'string') {
+      pedido.descuentoSitioDias = aFechas(pedido.descuentoSitioDias);
+    }
     if (pedido.empresa && typeof pedido.empresa === 'object') {
       pedido.empresa = { ...actual.empresa, ...pedido.empresa };
     }

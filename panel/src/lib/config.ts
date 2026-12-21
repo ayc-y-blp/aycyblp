@@ -186,6 +186,23 @@ export interface Config {
    */
   fechasSinExclusivo: string[];
   /**
+   * **Los días con descuento en la reserva del sitio** (2026-12-21, lo pidió
+   * el cliente para la agencia de medios: *"que ciertos días pueden tener un
+   * descuento aplicado… el 26 y el 27 de diciembre y el 2 y el 3 de enero,
+   * que haya un 15%"*). Fechas `AAAA-MM-DD`, ordenadas. En esos días el
+   * sitio muestra el descuento y manda al checkout el código de Shopify de
+   * abajo, que es el que de verdad descuenta: el sitio no cobra nada.
+   */
+  descuentoSitioDias: string[];
+  /** El porcentaje que se anuncia esos días. Tiene que ser el mismo del código en Shopify. */
+  descuentoSitioPct: number;
+  /**
+   * El código de descuento creado en Shopify (*Descuentos → Código*), tal
+   * cual. En blanco, no hay descuento en ningún día: el sitio no puede
+   * descontar sin un código que Shopify reconozca.
+   */
+  descuentoSitioCodigo: string;
+  /**
    * La unidad compartida de Google Drive donde se guardan los comprobantes
    * de pago (2026-11-10). Es el ID que va después de `folders/`; vive acá y
    * no en el código porque Calicanto tendrá la suya. En blanco, no se puede
@@ -302,6 +319,9 @@ export const POR_DEFECTO: Config = {
   arriendoSemana: 1500000,
   arriendoFinde: 2500000,
   fechasSinExclusivo: [],
+  descuentoSitioDias: [],
+  descuentoSitioPct: 15,
+  descuentoSitioCodigo: '',
   driveComprobantes: '',
   empresa: EMPRESA_VACIA
 };
@@ -346,6 +366,9 @@ export const CLAVES = {
   arriendoSemana: 'arriendo_semana',
   arriendoFinde: 'arriendo_finde',
   fechasSinExclusivo: 'fechas_sin_exclusivo',
+  descuentoSitioDias: 'descuento_sitio_dias',
+  descuentoSitioPct: 'descuento_sitio_porcentaje',
+  descuentoSitioCodigo: 'descuento_sitio_codigo',
   driveComprobantes: 'drive_comprobantes',
   empresaNombre: 'empresa_nombre',
   empresaRazonSocial: 'empresa_razon_social',
@@ -537,6 +560,10 @@ export function leerConfigDe(filas: string[][]): Config {
     arriendoSemana: numero(v(CLAVES.arriendoSemana), POR_DEFECTO.arriendoSemana, 0, 1000000000),
     arriendoFinde: numero(v(CLAVES.arriendoFinde), POR_DEFECTO.arriendoFinde, 0, 1000000000),
     fechasSinExclusivo: aFechas(v(CLAVES.fechasSinExclusivo)),
+    descuentoSitioDias: aFechas(v(CLAVES.descuentoSitioDias)),
+    descuentoSitioPct: numero(v(CLAVES.descuentoSitioPct), POR_DEFECTO.descuentoSitioPct, 1, 90),
+    // Un código de Shopify no lleva espacios: se quitan los que se cuelen al copiarlo.
+    descuentoSitioCodigo: String(v(CLAVES.descuentoSitioCodigo) ?? '').replace(/\s+/g, ''),
     driveComprobantes: idDeDrive(v(CLAVES.driveComprobantes)),
     empresa: {
       nombre: texto(v(CLAVES.empresaNombre)),
@@ -603,6 +630,9 @@ export function aFilasConfig(c: Config): string[][] {
     [CLAVES.arriendoSemana, String(c.arriendoSemana)],
     [CLAVES.arriendoFinde, String(c.arriendoFinde)],
     [CLAVES.fechasSinExclusivo, c.fechasSinExclusivo.join(', ')],
+    [CLAVES.descuentoSitioDias, c.descuentoSitioDias.join(', ')],
+    [CLAVES.descuentoSitioPct, String(c.descuentoSitioPct)],
+    [CLAVES.descuentoSitioCodigo, c.descuentoSitioCodigo],
     [CLAVES.driveComprobantes, c.driveComprobantes],
     [CLAVES.empresaNombre, c.empresa.nombre],
     [CLAVES.empresaRazonSocial, c.empresa.razonSocial],

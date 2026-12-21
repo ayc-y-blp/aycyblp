@@ -36,8 +36,8 @@ const TONOS_SECCION: TonoGrupo[] = ['cielo', 'morado', 'rosa', 'ambar', 'anil', 
  * tolerancia a tildes y abreviaturas vive en un solo lugar, el servidor, y
  * no duplicada acá.
  */
-type Cambio = Partial<Omit<Config, 'diasAbiertos' | 'fechasSinExclusivo'>>
-  & { diasAbiertos?: string; fechasSinExclusivo?: string };
+type Cambio = Partial<Omit<Config, 'diasAbiertos' | 'fechasSinExclusivo' | 'descuentoSitioDias'>>
+  & { diasAbiertos?: string; fechasSinExclusivo?: string; descuentoSitioDias?: string };
 
 const ENTRADA =
   'w-full min-h-[44px] rounded border border-hueso/20 bg-tinta px-3 py-2 text-[15px] ' +
@@ -253,6 +253,24 @@ export default function ConfigEditor() {
           'Desde cuántos lugares libres el sitio avisa que quedan pocos. Más arriba el ' +
           'visitante no ve ningún número.',
           numerico('pocos', config.avisoPocosLugares, (n) => ({ avisoPocosLugares: n }), { min: 0, max: 1000, unidad: 'lugares' }))}
+        {grupo('Días con descuento', <>
+        {campo('descuentoSitioDias', 'Días con descuento',
+          'Los días en que la reserva del sitio lleva un descuento, separados por coma, como ' +
+          '2026-12-26 o 26-12-2026. El calendario del sitio los marca y el descuento se aplica ' +
+          'a todos los menús, pagando ahora o solo reservando. Sin días, no hay descuento.',
+          textoLibre('descuentoSitioDias', config.descuentoSitioDias.join(', '),
+            (t) => ({ descuentoSitioDias: t }), '2026-12-26, 2026-12-27'))}
+        {campo('descuentoSitioPct', 'Descuento esos días',
+          'El porcentaje que se anuncia en el sitio. Tiene que ser el mismo del código en Shopify: ' +
+          'el que descuenta de verdad es el código.',
+          numerico('descuentoSitioPct', config.descuentoSitioPct, (n) => ({ descuentoSitioPct: n }), { min: 1, max: 90, unidad: '%' }))}
+        {campo('descuentoSitioCodigo', 'Código en Shopify',
+          'El código de descuento creado en Shopify (Descuentos → Crear descuento → Monto de ' +
+          'descuento en productos → Código), tal cual. El sitio lo pone solo en el checkout de ' +
+          'esos días. En blanco, no hay descuento en ningún día.',
+          textoLibre('descuentoSitioCodigo', config.descuentoSitioCodigo,
+            (t) => ({ descuentoSitioCodigo: t.replace(/\s+/g, '') }), 'DIAS15'))}
+        </>)}
       </>
     },
     {

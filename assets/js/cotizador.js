@@ -1134,6 +1134,12 @@
       acciones.appendChild(wa);
       hecho.appendChild(acciones);
       form.replaceWith(hecho); volver.hidden = true;
+      // La direccion de "gracias" para la agencia de medios (2026-12-21, lo
+      // pidio el cliente: que al cotizar la direccion termine en gracias, para
+      // medirlo). Cambia solo la direccion, sin salir de la pagina: Tag Manager
+      // lo ve como un cambio de historial. Al recargar, #gracias no es un
+      // bloque y la pagina abre como siempre.
+      if (history.pushState) history.pushState(null, '', location.pathname + location.search + '#gracias');
     }
   }
 })();

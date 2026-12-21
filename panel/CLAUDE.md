@@ -393,6 +393,27 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Los días con descuento de la reserva del sitio (2026-12-21)
+
+Lo pidió el cliente para la agencia de medios: el 26 y 27 de diciembre y el 2
+y 3 de enero con un 15% en las reservas de Shopify, *"esto necesito poder
+configurar también de alguna forma"*. Eligió **un código de Shopify que el
+sitio pone solo**; el lado del sitio está en el `CLAUDE.md` de la raíz, "Los
+días con descuento en la reserva".
+
+- **Configuración → *Reservas del sitio* → *Días con descuento***
+  (`ConfigEditor`): las fechas separadas por coma (`aFechas()`, como *Días sin
+  arriendo exclusivo*), el % (15 de partida) y el código de Shopify, tal cual.
+  Tres claves nuevas en `Config`: `descuento_sitio_dias`,
+  `descuento_sitio_porcentaje` y `descuento_sitio_codigo`. **Va en
+  Configuración y no en el calendario**: así queda en un solo lugar con su
+  código, y un día que todavía no existe en `Fechas Hábiles` se puede marcar.
+- **`/api/publico/fechas`** manda `descuento` en los días marcados que se
+  ofrecen y `descuento.codigo` una vez (`paraElSitio(…, regla)`, con pruebas).
+  Sin código, nada.
+- **Lecturas, permisos y columnas**: nada nuevo (Config ya se leía).
+  **Ayuda**: los `?` de los tres campos.
+
 ## La transferencia de la mesa, sin foto obligatoria (2026-12-20)
 
 Lo pidió el cliente: *"que no sea obligatorio el comprobante en esta

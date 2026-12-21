@@ -33,7 +33,18 @@ export interface FechaPublica {
    * que el sitio sigue andando igual con uno que no lo conozca—.
    */
   quedanPagando: number;
+  /**
+   * **El descuento de ese día, en %** (2026-12-21, *Días con descuento* de
+   * Configuración). Va solo en los días marcados y solo si hay un código de
+   * Shopify: el código viaja una vez, en `descuento.codigo` de la respuesta.
+   * Opcional, como `quedanPagando`: un backend que no lo mande deja el sitio
+   * como antes, sin descuento.
+   */
+  descuento?: number;
 }
+
+/** Lo que el sitio necesita para descontar: el código de Shopify y los días con su %. */
+export interface DescuentoDelSitio { codigo: string; pct: number; dias: string[] }
 
 /**
  * Filtra y recorta la ocupación para el sitio.
@@ -47,8 +58,11 @@ export function paraElSitio(
   // El umbral lo pasa la ruta, sacado de la pestaña Config de la planilla.
   // El valor por defecto es solo el respaldo de cuando esa pestaña no
   // existe; vive en config.ts y no duplicado acá.
-  umbral = POR_DEFECTO.avisoPocosLugares
+  umbral = POR_DEFECTO.avisoPocosLugares,
+  descuento?: DescuentoDelSitio
 ): FechaPublica[] {
+  const conDescuento = descuento && descuento.codigo && descuento.pct > 0
+    ? new Set(descuento.dias) : new Set<string>();
   const salida: FechaPublica[] = [];
   for (const d of dias) {
     if (d.bloqueada) continue;
@@ -66,7 +80,8 @@ export function paraElSitio(
       // "Pocos" mira lo que se puede comprar: es lo que el sitio ofrece
       // como mejor caso, y lo que apura a quien duda.
       pocos: pagando <= umbral,
-      quedanPagando: pagando
+      quedanPagando: pagando,
+      ...(conDescuento.has(d.fecha) ? { descuento: descuento!.pct } : {})
     });
   }
   return salida;

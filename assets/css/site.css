@@ -725,6 +725,17 @@ details.menu-details summary:hover .menu-cta{ background: rgba(201,162,39,0.10);
 }
 .cal-dia.ultimos::after{ background: var(--cupo-ultimos); }
 .cal-dia.elegido.pocos::after, .cal-dia.elegido.ultimos::after{ box-shadow: 0 0 0 1.5px #1A1400; }
+/* Los dias con descuento (2026-12-21): una esquina verde arriba a la derecha,
+   con su pastilla bajo el mes y el aviso al elegirlo (el % va en palabras ahi,
+   no en la casilla, que no tiene lugar para letra que se lea). */
+.calendario, .reserva-widget{ --cupo-dcto:#2E8B57; }
+.cal-dia.dia-dcto{ position:relative; overflow:hidden; }
+.cal-dia.dia-dcto::before{
+  content:""; position:absolute; top:0; right:0; width:0; height:0;
+  border-style:solid; border-width:0 14px 14px 0;
+  border-color: transparent var(--cupo-dcto) transparent transparent;
+}
+.cal-dia.elegido.dia-dcto::before{ border-right-color:#1A1400; }
 .cal-estado{ margin:0; padding:18px 4px; font-size:0.95rem; color: var(--ink-dim); }
 
 /* Bajo el mes, las dos etapas del cupo, cada una con la misma barra que
@@ -741,6 +752,8 @@ details.menu-details summary:hover .menu-cta{ background: rgba(201,162,39,0.10);
 .cal-etapa::before{ content:""; width:14px; height:4px; border-radius:2px; background: currentColor; }
 .cal-etapa.pocos{ color: var(--cupo-pocos); }
 .cal-etapa.ultimos{ color: var(--cupo-ultimos); }
+.cal-etapa.dia-dcto{ color: var(--cupo-dcto); }
+.cal-etapa.dia-dcto::before{ width:10px; height:10px; border-radius:0; clip-path: polygon(0 0, 100% 0, 100% 100%); }
 /* Al elegir un dia por llenarse, el aviso es una pastilla de su color. */
 .reserva-widget .aviso.cupo{
   display:inline-block; padding:8px 14px; border-radius:6px;
@@ -748,6 +761,7 @@ details.menu-details summary:hover .menu-cta{ background: rgba(201,162,39,0.10);
 }
 .reserva-widget .aviso.cupo.pocos{ color: var(--cupo-pocos); background: rgba(232,146,58,0.10); }
 .reserva-widget .aviso.cupo.ultimos{ color: var(--cupo-ultimos); background: rgba(229,83,75,0.12); }
+.reserva-widget .aviso.cupo.dia-dcto{ color: var(--cupo-dcto); background: rgba(46,139,87,0.12); }
 .reserva-widget{ --cupo-pocos:#E8923A; --cupo-ultimos:#E5534B; }
 
 .reserva-widget .aviso.error{ color:#E0806F; }
