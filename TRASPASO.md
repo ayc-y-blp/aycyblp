@@ -1815,8 +1815,10 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   todo* ya no espera la foto; queda *falta comprobante* en la mesa y en la
   bandeja de pagos, y se sube después con *📎 Subir el comprobante*. *✓ Usar lo
   de Fudo* va de un toque también con transferencia. Ninguna lectura, permiso
-  ni columna. Ver `panel/CLAUDE.md`, "La transferencia de la mesa, sin foto
-  obligatoria".
+  ni columna. **PR #528, mergeado el 20-12-2026** con el *"mergea"* del
+  cliente; `verificar.sh` dio 15 de 15 después. **Falta probar en producción**
+  subir la foto después de cobrar (el panel de ejemplo no tiene Drive). Ver
+  `panel/CLAUDE.md`, "La transferencia de la mesa, sin foto obligatoria".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
