@@ -393,6 +393,32 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## La transferencia de la mesa, sin foto obligatoria (2026-12-20)
+
+Lo pidió el cliente: *"que no sea obligatorio el comprobante en esta
+instancia, la info le llega muchas veces de pago por WhatsApp nomás"*. Eligió,
+con alternativas, que sea **al cobrar la mesa** (el único lugar donde la foto
+de un pago era obligatoria) y que quede **marcada, con la foto para después**.
+
+- **Cobrar la mesa** (`CobroMesa` de `MesaReserva`, en la página del día y la
+  Recepción): con 🏦 Transferencia, *✓ Pagó todo* ya no espera la foto. El
+  recuadro dice *📎 Foto del comprobante (si la tienes; se puede subir
+  después)*.
+- **Sin foto, queda *falta comprobante*** (`faltaComprobanteMesa()` de
+  `lib/cobroLocal.ts`, con pruebas; `Pastilla tipo="falta"`): en la mesa
+  cobrada y en la bandeja de lo que revisa pagos (`sinComprobante` de
+  `pendientesDePago()`), donde *Más* dice que el dato llegó sin foto.
+- ***📎 Subir el comprobante***, al lado de *Deshacer* (en el celular, los dos
+  al pie, repartidos): **`PUT /api/reservas/<fila>/cobro`**, con el permiso
+  `caja` (un día cerrado, quien corrige). Sube la foto a Drive, la deja en la
+  mesa y, si la reserva viene de una cotización, en su cobro de transferencia
+  sin comprobante. Bitácora: *Subió el comprobante de una mesa*.
+- ***✓ Usar lo de Fudo* también va de un toque con transferencia**
+  (`cobroDesdeFudo()`): antes dejaba el cobro lleno para subir la foto.
+- **Lecturas, permisos y columnas**: nada nuevo (la foto va en `Comprobante
+  del cobro`, como siempre). **Ayuda**: `cobroMesa`, `fudoMesa` y la misión de
+  cobrar la mesa.
+
 ## Una mesa con varias ventas en Fudo: se eligen cuáles van a la reserva (2026-12-20)
 
 Lo pidió el cliente: *"en Fudo se vino una reserva grande con distintas

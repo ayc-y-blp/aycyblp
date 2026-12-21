@@ -9830,8 +9830,14 @@ console.log('\nLo confirmado y lo por confirmar: los días cerrados (2026-12-07)
   const mixto = cobroDesdeFudo({ abierta: false, total: 100000, falta: 0,
     pagos: [{ medio: 'Efectivo', monto: 40000 }, { medio: 'Tarjeta débito', monto: 30000 }, { medio: 'Tarjeta crédito', monto: 30000 }] }, 100000);
   ok2(mixto.directo && mixto.lista.length === 2 && mixto.lista[1].monto === 60000, 'fudo: dos tarjetas son una línea, con el efectivo aparte');
-  ok2(!cobroDesdeFudo({ abierta: false, total: 50000, falta: 0, pagos: [{ medio: 'Transferencia', monto: 50000 }] }, 50000).directo,
-    'fudo: una transferencia pide su foto, no va de un toque');
+  ok2(cobroDesdeFudo({ abierta: false, total: 50000, falta: 0, pagos: [{ medio: 'Transferencia', monto: 50000 }] }, 50000).directo,
+    'fudo: una transferencia también va de un toque; la foto se sube después (2026-12-20)');
+  const { faltaComprobanteMesa } = await import('./cobroLocal.ts');
+  ok2(faltaComprobanteMesa({ cobroLocal: 'Transferencia 50000', comprobanteCobro: '' }),
+    'mesa: cobrada con transferencia y sin foto, falta comprobante');
+  ok2(!faltaComprobanteMesa({ cobroLocal: 'Transferencia 50000', comprobanteCobro: 'abc' }), 'mesa: con la foto subida, no falta');
+  ok2(!faltaComprobanteMesa({ cobroLocal: 'Efectivo 50000', comprobanteCobro: '' }), 'mesa: el efectivo no lleva comprobante');
+  ok2(!faltaComprobanteMesa({ cobroLocal: '', comprobanteCobro: '' }), 'mesa: sin cobro, no falta nada');
   const previo = cobroDesdeFudo({ abierta: false, total: 220000, falta: 0,
     pagos: [{ medio: 'Pago directo', monto: 200000 }, { medio: 'Efectivo', monto: 20000 }] }, 20000);
   ok2(previo.directo && previo.lista.length === 1 && previo.lista[0].monto === 20000, 'fudo: lo pagado antes no es cobro del local');

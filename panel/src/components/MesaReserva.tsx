@@ -31,8 +31,9 @@ import {
 } from '@/lib/mesa';
 import type { Acordado } from '@/lib/fudo';
 import { FichaTitulo } from './TarjetaLista';
+import { Pastilla } from './Pastilla';
 import {
-  MEDIOS_LOCAL, ICONO_MEDIO, faltaPorCobrar, yaPagado, leerCobroLocal, partesMarcaCobro, llevaTransferencia,
+  MEDIOS_LOCAL, ICONO_MEDIO, faltaPorCobrar, faltaComprobanteMesa, yaPagado, leerCobroLocal, partesMarcaCobro, llevaTransferencia,
   type MedioLocal, type PagoLocal
 } from '@/lib/cobroLocal';
 
@@ -112,7 +113,28 @@ function CobroMesa({ r, editable, revisado, onGuardado, onCobrando, inicio, prop
   const lista = filas.map((f) => ({ medio: f.medio, monto: Math.round(Number(f.monto.replace(/[^\d]/g, ''))) || 0 }));
   const suma = lista.reduce((s, p) => s + p.monto, 0);
   const conTransferencia = llevaTransferencia(lista.filter((p) => p.monto > 0));
-  const listo = filas.length > 0 && suma === falta && (!conTransferencia || !!archivo);
+  // **La foto de la transferencia ya no es obligatoria** (2026-12-20, lo pidió
+  // el cliente: el dato del pago le llega muchas veces por WhatsApp). Sin ella
+  // queda *falta comprobante* y se sube después.
+  const listo = filas.length > 0 && suma === falta;
+  const sinFoto = faltaComprobanteMesa(r);
+
+  async function subirDespues(f: File) {
+    setGuardando(true);
+    try {
+      const cuerpo = new FormData();
+      cuerpo.set('archivo', f);
+      const res = await fetch(`/api/reservas/${r.fila}/cobro${r.id ? `?id=${encodeURIComponent(r.id)}` : ''}`, { method: 'PUT', body: cuerpo });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || d.error) { avisar(d.error || 'No se pudo subir.', 'atencion'); return; }
+      avisar(`${r.nombre}: comprobante subido`);
+      onGuardado();
+    } catch (e) {
+      avisar(String(e), 'atencion');
+    } finally {
+      setGuardando(false);
+    }
+  }
 
   async function enviar(metodo: 'POST' | 'DELETE') {
     if (metodo === 'DELETE' && !confirm(`¿Deshacer el cobro de ${r.nombre}? La reserva vuelve a como estaba${
@@ -158,6 +180,7 @@ function CobroMesa({ r, editable, revisado, onGuardado, onCobrando, inicio, prop
                 <a href={`/api/reservas/${r.fila}/cobro`} target="_blank" rel="noreferrer"
                   className="ml-2 text-oro underline">📎 comprobante</a>
               )}
+              {sinFoto && <Pastilla tipo="falta" className="ml-2 align-middle">falta comprobante</Pastilla>}
             </p>
             {propina > 0 && <LineaPropina propina={propina} cobrado={hecho.reduce((n, p) => n + p.monto, 0)} />}
             {marca && (
@@ -166,9 +189,21 @@ function CobroMesa({ r, editable, revisado, onGuardado, onCobrando, inicio, prop
               </p>
             )}
           </div>
+          {/* Con *Subir el comprobante*, en el celular los botones van al pie,
+              repartidos: al lado apretaban el texto a una palabra por renglón. */}
           {editable && (
+            <div className={`flex gap-2 ${sinFoto ? 'max-sm:w-full max-sm:[&>*]:flex-1' : ''}`}>
+            {sinFoto && (
+              <label data-subir-comprobante className={`boton min-h-[40px] cursor-pointer !border-ambar-fuerte/70 !text-[14px] !font-semibold text-ambar-texto ${
+                guardando ? 'pointer-events-none opacity-50' : ''}`}>
+                {guardando ? 'Subiendo…' : '📎 Subir el comprobante'}
+                <input type="file" accept="image/*,application/pdf" className="sr-only"
+                  onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void subirDespues(f); }} />
+              </label>
+            )}
             <button type="button" disabled={guardando} onClick={() => void enviar('DELETE')}
               className="boton min-h-[40px] !text-[14px] text-hueso/80">{guardando ? 'Deshaciendo…' : 'Deshacer'}</button>
+            </div>
           )}
         </div>
       ) : (
@@ -213,7 +248,7 @@ function CobroMesa({ r, editable, revisado, onGuardado, onCobrando, inicio, prop
           {conTransferencia && (
             <label className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border-2 px-3 text-[15px] font-semibold ${
               archivo ? 'border-verde-fuerte/60 text-verde-texto' : 'border-dashed border-ambar-fuerte/70 text-ambar-texto'}`}>
-              📎 {archivo ? archivo.name : 'Foto del comprobante de la transferencia'}
+              📎 {archivo ? archivo.name : 'Foto del comprobante (si la tienes; se puede subir después)'}
               <input type="file" accept="image/*,application/pdf" className="sr-only"
                 onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
             </label>
@@ -395,9 +430,10 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
   /**
    * ***✓ Usar lo de Fudo*** (2026-12-07, lo eligió el cliente: *un botón toma
    * todo*): deja el valor final con el total de Fudo y la mesa cobrada con los
-   * medios que Fudo dice. Si no se puede de un toque —una transferencia pide
-   * su foto, o los medios no suman lo que falta—, guarda el valor final y deja
-   * el cobro lleno para completarlo.
+   * medios que Fudo dice. Si no se puede de un toque —los medios no suman lo
+   * que falta—, guarda el valor final y deja el cobro lleno para completarlo.
+   * Una transferencia va de un toque desde el 2026-12-20: su foto se sube
+   * después (*📎 Subir el comprobante*).
    */
   async function tomarDeFudo(total: number, cobro: { lista: PagoLocal[]; directo: boolean }) {
     setGuardando(true);
