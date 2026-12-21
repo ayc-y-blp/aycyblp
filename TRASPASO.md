@@ -1838,7 +1838,8 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   código de monto fijo por menú; niños y pequeños a su precio de pagar ahora;
   solo reservar, todo a lista −15%. Dos campos nuevos en Configuración (los
   códigos de pagar ahora). **El cliente crea en Shopify los dos códigos de
-  monto fijo** y deja DIAS15 solo para las variantes *Solo reserva*. En un PR.
+  monto fijo** y deja DIAS15 solo para las variantes *Solo reserva*. **PR #532, mergeado el
+  21-12-2026** con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
