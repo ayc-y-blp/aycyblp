@@ -60,8 +60,13 @@ export const GET = conLecturas([], async function GET() {
     const regla = { codigo: cfg.descuentoSitioCodigo, pct: cfg.descuentoSitioPct, dias: cfg.descuentoSitioDias };
     const lista = paraElSitio(dias, cfg.avisoPocosLugares, regla);
     const usaDescuento = lista.some((f) => f.descuento);
+    // Los de pagar ahora, por menú de adulto con las claves del sitio
+    // (2026-12-21): un menú sin código no baja pagando ahora.
+    const ahora: Record<string, string> = {};
+    if (cfg.descuentoSitioCodigoTradiciones) ahora.tradiciones = cfg.descuentoSitioCodigoTradiciones;
+    if (cfg.descuentoSitioCodigoBrasas) ahora.a_brasas_abiertas = cfg.descuentoSitioCodigoBrasas;
     return NextResponse.json(
-      usaDescuento ? { fechas: lista, descuento: { codigo: regla.codigo } } : { fechas: lista },
+      usaDescuento ? { fechas: lista, descuento: { codigo: regla.codigo, ahora } } : { fechas: lista },
       { headers: CORS }
     );
   } catch (e) {

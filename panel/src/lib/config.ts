@@ -203,6 +203,16 @@ export interface Config {
    */
   descuentoSitioCodigo: string;
   /**
+   * Los códigos de **pagar ahora**, uno por menú de adulto (2026-12-21, lo
+   * corrigió el cliente: el 15% va sobre el precio de lista y es el único
+   * descuento). Son de monto fijo en Shopify: la diferencia entre el precio
+   * de pagar ahora y la lista menos el porcentaje. El de arriba es el de
+   * *Solo reservar*. Un menú sin su código no baja pagando ahora; niños y
+   * pequeños no llevan, porque su precio de pagar ahora ya es más bajo.
+   */
+  descuentoSitioCodigoTradiciones: string;
+  descuentoSitioCodigoBrasas: string;
+  /**
    * La unidad compartida de Google Drive donde se guardan los comprobantes
    * de pago (2026-11-10). Es el ID que va después de `folders/`; vive acá y
    * no en el código porque Calicanto tendrá la suya. En blanco, no se puede
@@ -322,6 +332,8 @@ export const POR_DEFECTO: Config = {
   descuentoSitioDias: [],
   descuentoSitioPct: 15,
   descuentoSitioCodigo: '',
+  descuentoSitioCodigoTradiciones: '',
+  descuentoSitioCodigoBrasas: '',
   driveComprobantes: '',
   empresa: EMPRESA_VACIA
 };
@@ -369,6 +381,8 @@ export const CLAVES = {
   descuentoSitioDias: 'descuento_sitio_dias',
   descuentoSitioPct: 'descuento_sitio_porcentaje',
   descuentoSitioCodigo: 'descuento_sitio_codigo',
+  descuentoSitioCodigoTradiciones: 'descuento_sitio_codigo_tradiciones',
+  descuentoSitioCodigoBrasas: 'descuento_sitio_codigo_brasas',
   driveComprobantes: 'drive_comprobantes',
   empresaNombre: 'empresa_nombre',
   empresaRazonSocial: 'empresa_razon_social',
@@ -564,6 +578,8 @@ export function leerConfigDe(filas: string[][]): Config {
     descuentoSitioPct: numero(v(CLAVES.descuentoSitioPct), POR_DEFECTO.descuentoSitioPct, 1, 90),
     // Un código de Shopify no lleva espacios: se quitan los que se cuelen al copiarlo.
     descuentoSitioCodigo: String(v(CLAVES.descuentoSitioCodigo) ?? '').replace(/\s+/g, ''),
+    descuentoSitioCodigoTradiciones: String(v(CLAVES.descuentoSitioCodigoTradiciones) ?? '').replace(/\s+/g, ''),
+    descuentoSitioCodigoBrasas: String(v(CLAVES.descuentoSitioCodigoBrasas) ?? '').replace(/\s+/g, ''),
     driveComprobantes: idDeDrive(v(CLAVES.driveComprobantes)),
     empresa: {
       nombre: texto(v(CLAVES.empresaNombre)),
@@ -633,6 +649,8 @@ export function aFilasConfig(c: Config): string[][] {
     [CLAVES.descuentoSitioDias, c.descuentoSitioDias.join(', ')],
     [CLAVES.descuentoSitioPct, String(c.descuentoSitioPct)],
     [CLAVES.descuentoSitioCodigo, c.descuentoSitioCodigo],
+    [CLAVES.descuentoSitioCodigoTradiciones, c.descuentoSitioCodigoTradiciones],
+    [CLAVES.descuentoSitioCodigoBrasas, c.descuentoSitioCodigoBrasas],
     [CLAVES.driveComprobantes, c.driveComprobantes],
     [CLAVES.empresaNombre, c.empresa.nombre],
     [CLAVES.empresaRazonSocial, c.empresa.razonSocial],

@@ -171,7 +171,7 @@
       // Los dias con descuento (2026-12-21): los marca el panel, en
       // Configuracion → Reservas del sitio.
       descuentoDia: 'Descuento del día \u2212{p}%',
-      avisoDescuento: 'Este día tiene {p}% de descuento en todos los menús.',
+      avisoDescuento: 'Este día tiene {p}% de descuento sobre el precio de lista.',
       leyendaDescuento: '\u2212{p}% en los días marcados',
       ariaDescuento: '{p}% de descuento'
     },
@@ -202,7 +202,7 @@
       ahorras: 'You save {m}',
       pagandoAhora: 'Paying now',
       descuentoDia: 'Day discount \u2212{p}%',
-      avisoDescuento: 'This day has {p}% off every menu.',
+      avisoDescuento: 'This day has {p}% off the list price.',
       leyendaDescuento: '\u2212{p}% on marked days',
       ariaDescuento: '{p}% off'
     },
@@ -233,7 +233,7 @@
       ahorras: 'Você economiza {m}',
       pagandoAhora: 'Pagando agora',
       descuentoDia: 'Desconto do dia \u2212{p}%',
-      avisoDescuento: 'Este dia tem {p}% de desconto em todos os menus.',
+      avisoDescuento: 'Este dia tem {p}% de desconto sobre o preço de tabela.',
       leyendaDescuento: '\u2212{p}% nos dias marcados',
       ariaDescuento: '{p}% de desconto'
     }
@@ -438,6 +438,8 @@
     var menuAlto = nodo.getAttribute('data-menu-alta');
     opciones.push({
       nodo: nodo,
+      menu: menu,
+      menuAlto: menuAlto,
       // Cada menú tiene dos variantes en Shopify: la de pagar en línea,
       // con descuento, y la de pagar en el local. No son dos precios de
       // lo mismo: son dos productos distintos de la tienda.
@@ -515,18 +517,57 @@
      de descuento. Los marca el panel (Configuracion → Reservas del sitio) y
      llegan en el contrato de las fechas: `descuento` en el dia y el codigo de
      Shopify una vez, en `descuento.codigo`. **El que descuenta de verdad es
-     ese codigo**: el sitio lo manda al checkout y aca solo muestra la cuenta,
-     sobre lo que se paga en cada modalidad (lo eligio el cliente). Sin
-     codigo, ningun dia lleva descuento. */
+     ese codigo**: el sitio lo manda al checkout y aca solo muestra la cuenta.
+     Sin codigo, ningun dia lleva descuento.
+
+     **El 15% va sobre el precio de lista, y es el unico descuento**
+     (2026-12-21, lo corrigio el cliente: el primer corte restaba el 15% a lo
+     que ya traia el descuento de pagar ahora). Solo reservar: lista −15%,
+     con `descuento.codigo` (un % sobre las variantes de solo reserva). Pagar
+     ahora: cada menu de adulto a lista −15%, con un codigo de monto fijo por
+     menu (`descuento.ahora`), porque un % sobre el precio de pagar ahora no
+     da esa cuenta; ninos y pequenos siguen a su precio de pagar ahora, que ya
+     es mas bajo que lista −15% (lo eligio el cliente). Un menu sin su codigo
+     no baja pagando ahora: el sitio no anuncia lo que el checkout no cobra. */
   var codigoDescuento = '';
+  var codigosAhora = {};
   function pctDelDia() {
     var info = disponibles[selFecha.value];
     return info && info.descuento && codigoDescuento ? info.descuento : 0;
   }
+  function menuDe(op) {
+    return (subido() && op.menuAlto ? op.menuAlto : op.menu) || '';
+  }
+  /** Lo que cuesta un menu en esa modalidad, con el descuento del dia si lo hay. */
+  function precioConDia(op, modo) {
+    var base = precioDe(op, modo), p = pctDelDia();
+    if (!p) return base;
+    var lista = Math.round(precioDe(op, 'local') * (100 - p) / 100);
+    if (modo === 'local') return lista;
+    return codigosAhora[menuDe(op)] && lista < base ? lista : base;
+  }
   /** Lo que se paga en esa modalidad, con el descuento del dia si lo hay. */
   function aPagar(modo) {
-    var t = totalDe(modo), p = pctDelDia();
-    return p ? Math.round(t * (100 - p) / 100) : t;
+    var t = 0;
+    for (var i = 0; i < opciones.length; i++) {
+      t += cuantos(opciones[i]) * precioConDia(opciones[i], modo);
+    }
+    return t;
+  }
+  /** Los codigos que van al checkout: el de solo reservar, o el de cada menu
+      de adulto que baja pagando ahora. */
+  function codigosDe(modo) {
+    if (!pctDelDia()) return [];
+    if (modo === 'local') return [codigoDescuento];
+    var lista = [];
+    for (var i = 0; i < opciones.length; i++) {
+      var op = opciones[i];
+      if (cuantos(op) > 0 && precioConDia(op, 'directo') < precioDe(op, 'directo')) {
+        var c = codigosAhora[menuDe(op)];
+        if (lista.indexOf(c) < 0) lista.push(c);
+      }
+    }
+    return lista;
   }
 
   if (!selFecha || !botones.length || !opciones.length) return;
@@ -832,6 +873,13 @@
         if (!lista.length) { pintarEstado(T.sinFechas); return; }
         codigoDescuento = d.descuento && typeof d.descuento.codigo === 'string'
           ? d.descuento.codigo.trim() : '';
+        codigosAhora = {};
+        var ahora = d.descuento && d.descuento.ahora;
+        if (ahora && typeof ahora === 'object') {
+          for (var mk in ahora) {
+            if (typeof ahora[mk] === 'string' && ahora[mk].trim()) codigosAhora[mk] = ahora[mk].trim();
+          }
+        }
         var pctLeyenda = 0;
 
         disponibles = {};
@@ -969,8 +1017,17 @@
       salLineas.appendChild(li);
     }
     // El descuento de pagar ahora: la resta de los dos totales, como el
-    // "Ahorras $…" del boton. Sin pedido o sin diferencia, no va.
-    var descuento = totalDe('local') - totalDe('directo');
+    // "Ahorras $…" del boton. Sin pedido o sin diferencia, no va. En un dia
+    // con descuento, cada menu lleva uno solo: el del dia o el de pagar
+    // ahora, el que lo deje mas barato (2026-12-21).
+    var descuento = 0, delDia = 0;
+    for (var j = 0; j < opciones.length; j++) {
+      var o = opciones[j], c = cuantos(o);
+      if (!c) continue;
+      var conDia = precioConDia(o, 'directo'), directo = precioDe(o, 'directo');
+      if (conDia < directo) delDia += c * (precioDe(o, 'local') - conDia);
+      else descuento += c * (precioDe(o, 'local') - directo);
+    }
     if (descuento > 0 && personas()) {
       var ld = document.createElement('li');
       ld.className = 'descuento';
@@ -983,7 +1040,6 @@
     }
     // El descuento del dia, aparte: lo que baja "Pagar ahora".
     var p = pctDelDia();
-    var delDia = totalDe('directo') - aPagar('directo');
     if (p && delDia > 0 && personas()) {
       var lx = document.createElement('li');
       lx.className = 'descuento';
@@ -1119,8 +1175,8 @@
         query: MUTATION,
         // En un dia con descuento va el codigo de Shopify: es el que
         // descuenta de verdad en el checkout.
-        variables: { input: pctDelDia()
-          ? { lines: lineas(boton.modo), discountCodes: [codigoDescuento] }
+        variables: { input: codigosDe(boton.modo).length
+          ? { lines: lineas(boton.modo), discountCodes: codigosDe(boton.modo) }
           : { lines: lineas(boton.modo) } }
       })
     })

@@ -403,14 +403,20 @@ días con descuento en la reserva".
 
 - **Configuración → *Reservas del sitio* → *Días con descuento***
   (`ConfigEditor`): las fechas separadas por coma (`aFechas()`, como *Días sin
-  arriendo exclusivo*), el % (15 de partida) y el código de Shopify, tal cual.
-  Tres claves nuevas en `Config`: `descuento_sitio_dias`,
-  `descuento_sitio_porcentaje` y `descuento_sitio_codigo`. **Va en
+  arriendo exclusivo*), el % (15 de partida) y tres códigos de Shopify: el de
+  *Solo reservar* (porcentaje) y uno de monto fijo por menú de adulto para
+  *Pagar ahora* (Tradiciones y A Brasas abiertas). **El 15% va sobre el precio
+  de lista y es el único descuento** (lo corrigió el cliente el mismo día; el
+  porqué de los tres códigos, en el `CLAUDE.md` de la raíz). Cinco claves en
+  `Config`: `descuento_sitio_dias`, `descuento_sitio_porcentaje`,
+  `descuento_sitio_codigo`, `descuento_sitio_codigo_tradiciones` y
+  `descuento_sitio_codigo_brasas`. **Va en
   Configuración y no en el calendario**: así queda en un solo lugar con su
   código, y un día que todavía no existe en `Fechas Hábiles` se puede marcar.
 - **`/api/publico/fechas`** manda `descuento` en los días marcados que se
-  ofrecen y `descuento.codigo` una vez (`paraElSitio(…, regla)`, con pruebas).
-  Sin código, nada.
+  ofrecen y `descuento.codigo` y `descuento.ahora` (`{tradiciones,
+  a_brasas_abiertas}`, solo los que tienen código) una vez (`paraElSitio(…,
+  regla)`, con pruebas). Sin el código de Solo reservar, nada.
 - **Lecturas, permisos y columnas**: nada nuevo (Config ya se leía).
   **Ayuda**: los `?` de los tres campos.
 

@@ -1832,6 +1832,13 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   opciones: Google Workspace o Resend). **PR #530, mergeado el 21-12-2026**
   con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después. Ver
   `CLAUDE.md`, "Los días con descuento en la reserva".
+- **Los días con descuento: solo el 15% sobre la lista** (21-12-2026, lo marcó
+  el cliente con una foto: el 15% se sumaba al descuento de pagar ahora; eligió
+  *solo 15% en adultos*): pagar ahora, cada menú de adulto a lista −15% con un
+  código de monto fijo por menú; niños y pequeños a su precio de pagar ahora;
+  solo reservar, todo a lista −15%. Dos campos nuevos en Configuración (los
+  códigos de pagar ahora). **El cliente crea en Shopify los dos códigos de
+  monto fijo** y deja DIAS15 solo para las variantes *Solo reserva*. En un PR.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
