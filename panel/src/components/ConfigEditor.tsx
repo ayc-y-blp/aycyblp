@@ -256,20 +256,32 @@ export default function ConfigEditor() {
         {grupo('Días con descuento', <>
         {campo('descuentoSitioDias', 'Días con descuento',
           'Los días en que la reserva del sitio lleva un descuento, separados por coma, como ' +
-          '2026-12-26 o 26-12-2026. El calendario del sitio los marca y el descuento se aplica ' +
-          'a todos los menús, pagando ahora o solo reservando. Sin días, no hay descuento.',
+          '2026-12-26 o 26-12-2026. El calendario del sitio los marca y el descuento va sobre ' +
+          'el precio de lista, como único descuento. Sin días, no hay descuento.',
           textoLibre('descuentoSitioDias', config.descuentoSitioDias.join(', '),
             (t) => ({ descuentoSitioDias: t }), '2026-12-26, 2026-12-27'))}
         {campo('descuentoSitioPct', 'Descuento esos días',
           'El porcentaje que se anuncia en el sitio. Tiene que ser el mismo del código en Shopify: ' +
           'el que descuenta de verdad es el código.',
           numerico('descuentoSitioPct', config.descuentoSitioPct, (n) => ({ descuentoSitioPct: n }), { min: 1, max: 90, unidad: '%' }))}
-        {campo('descuentoSitioCodigo', 'Código en Shopify',
-          'El código de descuento creado en Shopify (Descuentos → Crear descuento → Monto de ' +
-          'descuento en productos → Código), tal cual. El sitio lo pone solo en el checkout de ' +
-          'esos días. En blanco, no hay descuento en ningún día.',
+        {campo('descuentoSitioCodigo', 'Código · Solo reservar',
+          'El código de Shopify para Solo reservar: el mismo porcentaje, sobre las variantes ' +
+          '«Solo reserva» (Descuentos → Monto de descuento en productos → Código), tal cual. El ' +
+          'sitio lo pone solo en el checkout de esos días. En blanco, no hay descuento en ningún día.',
           textoLibre('descuentoSitioCodigo', config.descuentoSitioCodigo,
             (t) => ({ descuentoSitioCodigo: t.replace(/\s+/g, '') }), 'DIAS15'))}
+        {campo('descuentoSitioCodigoTradiciones', 'Código · Pagar ahora Tradiciones',
+          'Para Pagar ahora, un código de monto fijo por menú sobre la variante «Pago directo»: ' +
+          'el precio de pagar ahora menos la lista con el descuento (con 15%: $44.000 − $41.650 = ' +
+          '$2.350). Si cambia un precio o el porcentaje, se cambia el monto en Shopify. En blanco, ' +
+          'Tradiciones no baja pagando ahora.',
+          textoLibre('descuentoSitioCodigoTradiciones', config.descuentoSitioCodigoTradiciones,
+            (t) => ({ descuentoSitioCodigoTradiciones: t.replace(/\s+/g, '') }), 'DIAS15TRAD'))}
+        {campo('descuentoSitioCodigoBrasas', 'Código · Pagar ahora A Brasas',
+          'Lo mismo para A Brasas abiertas (con 15%: $70.000 − $63.750 = $6.250). Niños y ' +
+          'pequeños no llevan: su precio de pagar ahora ya es más bajo que la lista con el descuento.',
+          textoLibre('descuentoSitioCodigoBrasas', config.descuentoSitioCodigoBrasas,
+            (t) => ({ descuentoSitioCodigoBrasas: t.replace(/\s+/g, '') }), 'DIAS15BRASAS'))}
         </>)}
       </>
     },

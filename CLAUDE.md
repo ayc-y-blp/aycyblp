@@ -1216,23 +1216,47 @@ que el sitio pone solo**, **el 15% sobre lo que se paga** (en las dos
 modalidades) y **en todos los menús**. Se le avisó que el 15% sobre el precio
 de lista dejaba a niños y pequeños más caros que hoy.
 
+**Corregido el mismo día: el 15% va sobre el precio de lista, y es el único
+descuento.** Lo marcó el cliente con una foto del paso 3 (*"aun estas sacando
+el valor por pagar ahora, debe aplicarse solo el 15%"*): el primer corte restaba
+el 15% a lo que ya traía el descuento de pagar ahora (1 Tradiciones + 1 niños:
+$53.550). Eligió, con alternativas, **solo el 15% en los adultos**:
+
+| 1 Tradiciones + 1 niños | Día normal | Día con descuento |
+|---|---|---|
+| Pagar ahora | $63.000 | **$60.650**: Tradiciones a $41.650 (lista −15%), niños a $19.000 (su precio de pagar ahora, que ya es más bajo que lista −15%) |
+| Solo reservar | $73.000 | **$62.050**: todo a lista −15% |
+
+- **Cada menú lleva un solo descuento**, el que lo deje más barato
+  (`precioConDia()` en `reserva.js`): el del día o el de pagar ahora.
+- **Por qué hay tres códigos**: un % en Shopify descuenta sobre el precio de la
+  variante, y la de pagar ahora ya viene rebajada. Solo reservar usa un código
+  de **porcentaje** (`descuento.codigo`); pagar ahora, un código de **monto
+  fijo** por menú de adulto (`descuento.ahora.tradiciones` y
+  `.a_brasas_abiertas`): con 15%, $2.350 en Tradiciones ($44.000 → $41.650) y
+  $6.250 en A Brasas ($70.000 → $63.750). **Si cambia un precio o el %, esos
+  montos se cambian en Shopify.** Un menú sin su código no baja pagando ahora.
 - **Se configura en el panel**: Configuración → *Reservas del sitio* → *Días
-  con descuento* (las fechas, el % y el código). Ver `panel/CLAUDE.md`.
+  con descuento* (las fechas, el % y los tres códigos). Ver `panel/CLAUDE.md`.
 - **Llega en el contrato de las fechas**: `descuento` en cada día marcado y
-  `descuento.codigo` una vez. **Sin código, ningún día lleva descuento.**
+  `descuento.codigo` y `descuento.ahora` una vez. **Sin el código de Solo
+  reservar, ningún día lleva descuento.**
 - **En el calendario**, el día lleva una esquina verde (`dia-dcto`) y bajo el
   mes la pastilla *−15% en los días marcados*; al elegirlo, *Este día tiene 15%
-  de descuento en todos los menús* (si no hay un aviso de cupo, que manda). El
+  de descuento sobre el precio de lista* (si no hay un aviso de cupo, que manda). El
   nombre accesible del día lo dice. **La clase no es `dcto`**: `tema.css` ya la
   usa para un relleno dorado.
-- **Los totales** (`aPagar()`): los dos botones bajan un 15% (redondeado al
-  peso), *Ahorras* lo suma, y el paso 3 agrega ***Descuento del día −15%***
-  bajo *Pagando ahora*. Las filas siguen a precio de lista.
+- **Los totales** (`aPagar()`): los botones con la cuenta de arriba, *Ahorras*
+  contra la lista, y el paso 3 con dos líneas: *Pagando ahora* (los menús que
+  se quedan con ese descuento) y ***Descuento del día −15%*** (los que bajan a
+  lista −15%). Las filas siguen a precio de lista.
 - **El que descuenta de verdad es el código**: `cartCreate` lleva
-  `discountCodes: [código]` solo en esos días. **El cliente crea el código en
-  Shopify** (Descuentos → Monto de descuento en productos → código, 15%, sobre
-  los productos de menú) y lo copia al panel. Tiene que existir **en la tienda
-  real**; para probarlo en una versión de prueba, también en la de desarrollo.
+  `discountCodes` solo en esos días (`codigosDe()`): el de Solo reservar, o el
+  del menú de adulto que va en el carrito. **El cliente crea los códigos en
+  Shopify** —el de Solo reservar sobre las variantes *Solo reserva*, los de
+  pagar ahora sobre la variante *Pago directo* de su menú— y los copia al
+  panel. Tienen que existir **en la tienda real**; para probarlos en una
+  versión de prueba, también en la de desarrollo.
   Si el código no existe, Shopify crea el carrito igual y no descuenta: el
   sitio habría anunciado un precio que el checkout no cobra.
 - **Lo que queda abierto, a propósito**: alguien que conozca el código puede
