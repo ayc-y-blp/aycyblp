@@ -1829,8 +1829,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   solo en el checkout; el 15% sobre lo que se paga, todos los menús). **El
   cliente crea el código en Shopify** y lo copia al panel. **El correo al
   cliente que cotiza quedó para después** (el cliente: *"lo veo después"*;
-  opciones: Google Workspace o Resend). Ver `CLAUDE.md`, "Los días con
-  descuento en la reserva".
+  opciones: Google Workspace o Resend). **PR #530, mergeado el 21-12-2026**
+  con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después. Ver
+  `CLAUDE.md`, "Los días con descuento en la reserva".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
