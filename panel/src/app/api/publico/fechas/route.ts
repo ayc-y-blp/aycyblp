@@ -55,8 +55,13 @@ export const GET = conLecturas([], async function GET() {
     const ventana = fechas.filter((f) => f.fecha >= desde && f.fecha <= hasta);
 
     const dias = ocupacionDeTodos(reservas, ventana, cfg.cortes);
+    // El descuento de ciertos días (2026-12-21): el código va una sola vez,
+    // y solo si algún día que se ofrece lo lleva.
+    const regla = { codigo: cfg.descuentoSitioCodigo, pct: cfg.descuentoSitioPct, dias: cfg.descuentoSitioDias };
+    const lista = paraElSitio(dias, cfg.avisoPocosLugares, regla);
+    const usaDescuento = lista.some((f) => f.descuento);
     return NextResponse.json(
-      { fechas: paraElSitio(dias, cfg.avisoPocosLugares) },
+      usaDescuento ? { fechas: lista, descuento: { codigo: regla.codigo } } : { fechas: lista },
       { headers: CORS }
     );
   } catch (e) {

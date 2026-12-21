@@ -610,6 +610,13 @@ existe en la lista o una marca mal escrita.
   cliente: *"en vez de bienestar blabla, pon 11? me chupo los dedos
   entonces"*): *¿11? Me chupo los dedos entonces…*, en vez de *Bienestar y
   eventos corporativos*, con las traducciones de la animación de arriba.
+  **Desde el 2026-12-21 ya no** (lo pidió el cliente: *"eliminar 11, chupo los
+  dedos entonces, y simplemente poner paseo de empresa"*; eligió con
+  alternativas): la cabecera de Fin de año ya no anima *¿11?* ni el remate, el
+  título grande dice ***Paseo de empresa*** (en lugar de *Celebra el fin de año
+  o Navidad con nosotros*; *Company outing* / *Passeio de empresa*) y el
+  rótulo dorado de la oferta de abajo se fue, sin reemplazo. Las fotos siguen
+  pasando una tras otra.
 - **El `$8.000 + IVA` del desayuno y la once va sin el IVA en la lista**,
   porque así se anuncia: el "+ IVA" es texto de la página.
 
@@ -1198,6 +1205,41 @@ ahorro de pagar ahora había que restarlo a mano.
 - **Los botones de idioma y Diurno/Nocturno** subieron a 13px y 36px de alto
   en el computador, también en los tres landings (por eso se rehicieron los
   PDF; el contenido es el mismo).
+
+### Los días con descuento en la reserva (2026-12-21)
+
+Lo pidió el cliente por la agencia de medios: *"en Shopify, para las reservas
+vía Shopify, que ciertos días pueden tener un descuento aplicado… el 26 y el 27
+de diciembre y el 2 y el 3 de enero, que haya un 15% de descuento… esto
+necesito poder configurar"*. Eligió, con alternativas: **un código de Shopify
+que el sitio pone solo**, **el 15% sobre lo que se paga** (en las dos
+modalidades) y **en todos los menús**. Se le avisó que el 15% sobre el precio
+de lista dejaba a niños y pequeños más caros que hoy.
+
+- **Se configura en el panel**: Configuración → *Reservas del sitio* → *Días
+  con descuento* (las fechas, el % y el código). Ver `panel/CLAUDE.md`.
+- **Llega en el contrato de las fechas**: `descuento` en cada día marcado y
+  `descuento.codigo` una vez. **Sin código, ningún día lleva descuento.**
+- **En el calendario**, el día lleva una esquina verde (`dia-dcto`) y bajo el
+  mes la pastilla *−15% en los días marcados*; al elegirlo, *Este día tiene 15%
+  de descuento en todos los menús* (si no hay un aviso de cupo, que manda). El
+  nombre accesible del día lo dice. **La clase no es `dcto`**: `tema.css` ya la
+  usa para un relleno dorado.
+- **Los totales** (`aPagar()`): los dos botones bajan un 15% (redondeado al
+  peso), *Ahorras* lo suma, y el paso 3 agrega ***Descuento del día −15%***
+  bajo *Pagando ahora*. Las filas siguen a precio de lista.
+- **El que descuenta de verdad es el código**: `cartCreate` lleva
+  `discountCodes: [código]` solo en esos días. **El cliente crea el código en
+  Shopify** (Descuentos → Monto de descuento en productos → código, 15%, sobre
+  los productos de menú) y lo copia al panel. Tiene que existir **en la tienda
+  real**; para probarlo en una versión de prueba, también en la de desarrollo.
+  Si el código no existe, Shopify crea el carrito igual y no descuenta: el
+  sitio habría anunciado un precio que el checkout no cobra.
+- **Lo que queda abierto, a propósito**: alguien que conozca el código puede
+  escribirlo en el checkout para otro día. Se limita en Shopify (solo los
+  productos de menú, con fecha de término). Que el panel avise a pagos si llega
+  el código en un pedido de otro día quedó propuesto, no hecho.
+- Textos en `TEXTOS` de `reserva.js`, en los tres idiomas.
 
 ### El precio de lista en las filas de la reserva (2026-12-07)
 
@@ -1932,6 +1974,15 @@ solo en `promociones.html`). La mitad del panel —las promociones en
   y no escribe, y la página dice *Versión de prueba: se calculó, pero no se
   mandó*. En un computador, `?panel=http://localhost:3125` lo prueba contra el
   panel de ejemplo.
+- **Al mandar la cotización, la dirección termina en `#gracias`** (2026-12-21,
+  lo pidió la agencia de medios por el cliente, para medir: *"que termine en
+  un tipo URL thank you"*). El cliente eligió **solo cambiar la dirección**
+  (`history.pushState`, sin salir de la página) en vez de una página propia:
+  en Tag Manager se mide con un activador de *cambio de historial* (History
+  Change) cuya dirección contenga `#gracias`. Pasa también en una versión de
+  prueba. Al recargar, `#gracias` no es un bloque y la página abre como
+  siempre. **Si la agencia necesita una vista de página de verdad**, la otra
+  opción era `gracias.html`.
 - **El link de campaña**: `promociones.html#gran-premio` abre la página con
   esa promoción elegida (el script marca su `.promo-radio`, que lleva
   `data-promo`), y al elegir otra el link de la barra cambia. Lo copia el
@@ -2180,6 +2231,11 @@ que devuelve JSON. Y de esa respuesta consume **tres campos y nada más**:
 { fecha, quedan, pocos }     más un campo `error` si algo falló
                              y, desde el 2026-11-12, `quedanPagando` (opcional)
 ```
+
+**Y el quinto, desde el 2026-12-21: `descuento`**, el % de un día con
+descuento, y una sola vez en la respuesta `descuento.codigo`, el código de
+Shopify (ver "Los días con descuento"). Opcional igual: un backend que no los
+mande deja el sitio sin descuentos.
 
 **El cuarto campo, `quedanPagando`, es lo único que se le agregó**: lo que
 queda para quien **paga ahora**, que puede ser más que `quedan` porque una

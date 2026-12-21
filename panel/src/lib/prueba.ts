@@ -378,6 +378,13 @@ ok(!('capacidad' in pub[0]) && !('tomadas' in pub[0]) && !('online' in pub[0]) &
 
 const lleno = pub.find((f) => f.fecha === '2026-11-14')!;
 ok(lleno.quedan === 10 && lleno.pocos === true, 'con 10 de 60 libres, "pocos" se enciende');
+// El descuento de ciertos dias (2026-12-21): solo en los dias marcados y solo
+// con un codigo de Shopify; sin codigo, ningun dia lo lleva.
+const conDcto = paraElSitio(ocu, 10, { codigo: 'DIAS15', pct: 15, dias: ['2026-11-21', '2026-11-15'] });
+ok(conDcto.find((f) => f.fecha === '2026-11-21')!.descuento === 15, 'un dia marcado lleva su descuento');
+ok(conDcto.find((f) => f.fecha === '2026-11-14')!.descuento === undefined, 'uno sin marcar, no');
+ok(paraElSitio(ocu, 10, { codigo: '', pct: 15, dias: ['2026-11-21'] }).every((f) => f.descuento === undefined),
+   'sin codigo de Shopify no hay descuento en ningun dia');
 const vacio = pub.find((f) => f.fecha === '2026-11-21')!;
 ok(vacio.quedan === 60 && vacio.pocos === false, 'y con el dia entero libre, no');
 ok(paraElSitio(ocu, 0).every((f) => !f.pocos), 'el umbral manda: en cero, nunca hay "pocos"');

@@ -1819,6 +1819,18 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   cliente; `verificar.sh` dio 15 de 15 después. **Falta probar en producción**
   subir la foto después de cobrar (el panel de ejemplo no tiene Drive). Ver
   `panel/CLAUDE.md`, "La transferencia de la mesa, sin foto obligatoria".
+- **Paseo de empresa, `#gracias` y los días con descuento** (21-12-2026, lo
+  pidió el cliente; eligió con alternativas): en `promociones.html` la
+  cabecera de Fin de año dice ***Paseo de empresa***, sin *¿11? Me chupo los
+  dedos entonces…* ni el rótulo de la oferta; al mandar una cotización la
+  dirección termina en `#gracias` para la agencia (Tag Manager, cambio de
+  historial); y **días con descuento** en la reserva del sitio (Configuración →
+  *Reservas del sitio*: fechas, % y el código de Shopify, que el sitio pone
+  solo en el checkout; el 15% sobre lo que se paga, todos los menús). **El
+  cliente crea el código en Shopify** y lo copia al panel. **El correo al
+  cliente que cotiza quedó para después** (el cliente: *"lo veo después"*;
+  opciones: Google Workspace o Resend). Ver `CLAUDE.md`, "Los días con
+  descuento en la reserva".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

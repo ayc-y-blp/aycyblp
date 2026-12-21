@@ -167,7 +167,13 @@
       // el texto que el HTML trae escrito para cuando no corre el JS.
       fechaPorElegir: 'Fecha por elegir',
       ahorras: 'Ahorras {m}',
-      pagandoAhora: 'Pagando ahora'
+      pagandoAhora: 'Pagando ahora',
+      // Los dias con descuento (2026-12-21): los marca el panel, en
+      // Configuracion → Reservas del sitio.
+      descuentoDia: 'Descuento del día \u2212{p}%',
+      avisoDescuento: 'Este día tiene {p}% de descuento en todos los menús.',
+      leyendaDescuento: '\u2212{p}% en los días marcados',
+      ariaDescuento: '{p}% de descuento'
     },
     en: {
       queIncluye: 'What\u2019s included', cerrarDetalle: 'Close the details',
@@ -194,7 +200,11 @@
       tiendaPrueba: 'Test store: nothing is charged here.',
       fechaPorElegir: 'Date to be chosen',
       ahorras: 'You save {m}',
-      pagandoAhora: 'Paying now'
+      pagandoAhora: 'Paying now',
+      descuentoDia: 'Day discount \u2212{p}%',
+      avisoDescuento: 'This day has {p}% off every menu.',
+      leyendaDescuento: '\u2212{p}% on marked days',
+      ariaDescuento: '{p}% off'
     },
     pt: {
       queIncluye: 'O que inclui', cerrarDetalle: 'Fechar o detalhe',
@@ -221,7 +231,11 @@
       tiendaPrueba: 'Loja de teste: aqui nada é cobrado.',
       fechaPorElegir: 'Data a escolher',
       ahorras: 'Você economiza {m}',
-      pagandoAhora: 'Pagando agora'
+      pagandoAhora: 'Pagando agora',
+      descuentoDia: 'Desconto do dia \u2212{p}%',
+      avisoDescuento: 'Este dia tem {p}% de desconto em todos os menus.',
+      leyendaDescuento: '\u2212{p}% nos dias marcados',
+      ariaDescuento: '{p}% de desconto'
     }
   };
 
@@ -495,6 +509,26 @@
     return t;
   }
 
+  /* ---------- los dias con descuento (2026-12-21) ----------
+
+     Lo pidio el cliente para la agencia de medios: ciertos dias con un 15%
+     de descuento. Los marca el panel (Configuracion → Reservas del sitio) y
+     llegan en el contrato de las fechas: `descuento` en el dia y el codigo de
+     Shopify una vez, en `descuento.codigo`. **El que descuenta de verdad es
+     ese codigo**: el sitio lo manda al checkout y aca solo muestra la cuenta,
+     sobre lo que se paga en cada modalidad (lo eligio el cliente). Sin
+     codigo, ningun dia lleva descuento. */
+  var codigoDescuento = '';
+  function pctDelDia() {
+    var info = disponibles[selFecha.value];
+    return info && info.descuento && codigoDescuento ? info.descuento : 0;
+  }
+  /** Lo que se paga en esa modalidad, con el descuento del dia si lo hay. */
+  function aPagar(modo) {
+    var t = totalDe(modo), p = pctDelDia();
+    return p ? Math.round(t * (100 - p) / 100) : t;
+  }
+
   if (!selFecha || !botones.length || !opciones.length) return;
 
   function cuantos(op) {
@@ -672,6 +706,7 @@
     b.type = 'button';
     var etapa = etapaDe(info);
     b.className = 'cal-dia abierto' + (etapa ? ' ' + etapa : '') +
+      (info.descuento ? ' dia-dcto' : '') +
       (fecha === hoyTexto() ? ' hoy' : '');
     b.setAttribute('data-fecha', fecha);
     b.textContent = numero;
@@ -683,6 +718,7 @@
       leible = new Date(partes(fecha)[0], partes(fecha)[1] - 1, partes(fecha)[2])
         .toLocaleDateString(idioma, { weekday: 'long', day: 'numeric', month: 'long' });
     } catch (e) { /* queda la fecha cruda */ }
+    if (info.descuento) leible += ', ' + T.ariaDescuento.replace('{p}', info.descuento);
     b.setAttribute('aria-label', leible);
 
     if (fecha === selFecha.value) {
@@ -738,6 +774,11 @@
       avisoFecha.className = 'aviso cupo ' + etapa;
       return;
     }
+    if (pctDelDia()) {
+      avisoFecha.textContent = T.avisoDescuento.replace('{p}', pctDelDia());
+      avisoFecha.className = 'aviso cupo dia-dcto';
+      return;
+    }
     avisoFecha.textContent = '';
     avisoFecha.className = 'aviso';
   }
@@ -789,6 +830,9 @@
 
         var lista = (d && d.fechas) || [];
         if (!lista.length) { pintarEstado(T.sinFechas); return; }
+        codigoDescuento = d.descuento && typeof d.descuento.codigo === 'string'
+          ? d.descuento.codigo.trim() : '';
+        var pctLeyenda = 0;
 
         disponibles = {};
         for (var i = 0; i < lista.length; i++) {
@@ -799,9 +843,12 @@
             // mande (el contrato tenía tres campos) deja todo como antes.
             pagando: lista[i].quedanPagando == null ? quedan
               : Math.max(quedan, Number(lista[i].quedanPagando) || 0),
-            pocos: !!lista[i].pocos
+            pocos: !!lista[i].pocos,
+            descuento: codigoDescuento ? Number(lista[i].descuento) || 0 : 0
           };
+          if (disponibles[lista[i].fecha].descuento) pctLeyenda = disponibles[lista[i].fecha].descuento;
         }
+        ponerLeyendaDescuento(pctLeyenda);
         mesVisible = mesDe(Object.keys(disponibles).sort()[0]);
         dibujarCalendario();
         recalcular();
@@ -810,6 +857,19 @@
         pintarEstado(T.fallaFechas);
         if (window.console) console.error('[reserva] fechas', e);
       });
+  }
+
+  /** Bajo el mes, la pastilla que explica la marca de los dias con descuento. */
+  function ponerLeyendaDescuento(pct) {
+    var leyenda = caja.querySelector('.cal-leyenda');
+    if (!leyenda) return;
+    var vieja = leyenda.querySelector('.cal-etapa.dia-dcto');
+    if (vieja) vieja.remove();
+    if (!pct) return;
+    var s = document.createElement('span');
+    s.className = 'cal-etapa dia-dcto';
+    s.textContent = T.leyendaDescuento.replace('{p}', pct);
+    leyenda.appendChild(s);
   }
 
   function recalcular() {
@@ -845,14 +905,15 @@
 
     // Cuanto se ahorra pagando ahora: la resta de los dos totales, que es
     // como el sitio supo siempre el recargo del local (no esta escrito).
-    var ahorro = personas() ? totalDe('local') - totalDe('directo') : 0;
+    // Con el descuento del dia, el ahorro lo suma tambien.
+    var ahorro = personas() ? totalDe('local') - aPagar('directo') : 0;
 
     // Cada botón lleva su propio total. Así la diferencia entre pagar
     // ahora y pagar en el local se ve sin tener que cambiar nada
     // primero, que era lo que obligaba un selector de modalidad.
     for (var k = 0; k < botones.length; k++) {
       if (botones[k].salida) {
-        botones[k].salida.textContent = personas() ? pesos(totalDe(botones[k].modo)) : '';
+        botones[k].salida.textContent = personas() ? pesos(aPagar(botones[k].modo)) : '';
       }
       if (botones[k].ahorro) {
         botones[k].ahorro.textContent = ahorro > 0 ? T.ahorras.replace('{m}', pesos(ahorro)) : '';
@@ -919,6 +980,19 @@
       md.textContent = '\u2212' + pesos(descuento);
       ld.appendChild(qd); ld.appendChild(md);
       salLineas.appendChild(ld);
+    }
+    // El descuento del dia, aparte: lo que baja "Pagar ahora".
+    var p = pctDelDia();
+    var delDia = totalDe('directo') - aPagar('directo');
+    if (p && delDia > 0 && personas()) {
+      var lx = document.createElement('li');
+      lx.className = 'descuento';
+      var qx = document.createElement('span');
+      qx.textContent = T.descuentoDia.replace('{p}', p);
+      var mx = document.createElement('b');
+      mx.textContent = '\u2212' + pesos(delDia);
+      lx.appendChild(qx); lx.appendChild(mx);
+      salLineas.appendChild(lx);
     }
   }
 
@@ -1043,7 +1117,11 @@
       },
       body: JSON.stringify({
         query: MUTATION,
-        variables: { input: { lines: lineas(boton.modo) } }
+        // En un dia con descuento va el codigo de Shopify: es el que
+        // descuenta de verdad en el checkout.
+        variables: { input: pctDelDia()
+          ? { lines: lineas(boton.modo), discountCodes: [codigoDescuento] }
+          : { lines: lineas(boton.modo) } }
       })
     })
       .then(function (r) {
