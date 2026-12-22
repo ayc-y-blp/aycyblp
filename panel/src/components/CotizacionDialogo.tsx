@@ -1433,16 +1433,31 @@ export default function CotizacionDialogo({
     } finally { setBorrandoAlt(false); }
   }
 
+  /**
+   * **🗑 Borrar, la cotización entera** (2026-12-22, lo pidió el cliente:
+   * *"tengo que poder borrar una cotización por error al ingresar, así mismo
+   * cada vendedor pero solo los suyos"*). Con sus alternativas, todas juntas;
+   * con un pago anotado, el servidor no la borra y dice por qué.
+   */
   async function borrar() {
-    if (!p || !confirm('¿Borrar esta cotización? No se puede deshacer.')) return;
-    const r = await fetch('/api/presupuestos', {
-      method: 'DELETE', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: p.id })
-    });
-    const d = await r.json();
-    if (d.error) return setError(d.error);
-    avisar('Cotización borrada');
-    onCambio(); onCerrar();
+    if (!p) return;
+    const cuantas = alternativasDe(p, alternativas).length;
+    if (!confirm(`¿Borrar la cotización N° ${p.id}${cliente ? ` de ${cliente.nombre}` : ''}`
+      + `${cuantas > 1 ? `, con sus ${cuantas} alternativas` : ''}? Es para una ingresada por error: `
+      + 'sale de las listas, del calendario y su link deja de abrir. No se puede deshacer.')) return;
+    setError('');
+    try {
+      const r = await fetch('/api/presupuestos', {
+        method: 'DELETE', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: p.id, todo: true })
+      });
+      const d = await r.json().catch(() => ({ error: `No se pudo borrar (error ${r.status}). Prueba de nuevo.` }));
+      if (d.error) { setError(d.error); avisar(d.error, 'atencion'); return; }
+      avisar('Cotización borrada');
+      onCambio(); onCerrar();
+    } catch {
+      setError('No hubo conexión con el panel: la cotización no se borró. Prueba de nuevo.');
+    }
   }
 
   const link = p?.token && typeof window !== 'undefined'
@@ -1872,13 +1887,6 @@ export default function CotizacionDialogo({
           <AyudaCorta tema="corregirGanada" />
         </span>
       )}
-      {/* Con varias alternativas se borra cada una al lado de sus pestañas. */}
-      {p && !ganada && puedeEditar && alts.length < 2 && (
-        <button type="button" onClick={() => void borrar()}
-          className="boton hover:border-rojo-fuerte hover:text-rojo-texto">
-          Borrar
-        </button>
-      )}
     </>
   );
 
@@ -1899,6 +1907,20 @@ export default function CotizacionDialogo({
       className="boton min-h-[52px] !border-2 !border-rojo-fuerte/60 !px-4 !text-[15px] !font-bold text-rojo-texto
                  hover:!border-rojo-fuerte hover:!text-rojo-texto lg:min-h-[44px]">
       ✕ Se cayó…
+    </button>
+  ) : null;
+
+  /**
+   * **🗑 Borrar, en el pie de cada paso** (2026-12-22): antes estaba solo en
+   * el pie del paso Envío, y no salía con alternativas; no se encontraba. Va a
+   * la izquierda, después de *volver*, delineado: es secundario y peligroso,
+   * lejos del dorado. Lo ve quien puede tocarla (el vendedor, las suyas).
+   */
+  const botonBorrar = p && puedeEditar && !ganada && !cancelada ? (
+    <button type="button" disabled={guardando} onClick={() => void borrar()}
+      title={alts.length > 1 ? 'Borra la cotización con todas sus alternativas' : 'Borra la cotización'}
+      className="boton min-h-[48px] hover:!border-rojo-fuerte hover:text-rojo-texto lg:min-h-[44px]">
+      🗑 Borrar{alts.length > 1 ? ' todo' : ''}
     </button>
   ) : null;
 
@@ -3850,6 +3872,7 @@ export default function CotizacionDialogo({
                 <SimularEvento lineas={vistas} descuentoTotal={descuento} invitados={invitados} />{botonSeCayo}
               </div>
             : botonSeCayo}
+          borrar={botonBorrar}
           onVolver={() => void irA(paso - 1)} onSeguir={() => void irA(paso + 1)} />
       )}
       {paso === 5 && (
@@ -3857,6 +3880,7 @@ export default function CotizacionDialogo({
           <button type="button" className="boton min-h-[48px] lg:min-h-[44px]" onClick={() => void irA(4)}>
             ← 4 · {PASOS[3]}
           </button>
+          {botonBorrar}
           <div className="hidden min-w-0 flex-wrap items-center gap-2 lg:ml-2 lg:flex">
             {!cancelada && !autoActivo && <BotonGuardar sucio={sucio} guardando={guardando} onClick={() => pedirGuardar()} />}
             {secundariosContrato}
@@ -4119,8 +4143,10 @@ export default function CotizacionDialogo({
  *   pasar de Evento a Productos guarda (`irA()`), y eso se dice antes.
  * - **A la izquierda, volver**, delineado.
  */
-function PieDePaso({ paso, guardando, puede, porQueNo, aviso, medio, antesDeSeguir, onVolver, onSeguir }: {
+function PieDePaso({ paso, guardando, puede, porQueNo, aviso, medio, antesDeSeguir, borrar, onVolver, onSeguir }: {
   paso: number; guardando: boolean; puede: boolean; porQueNo: string; aviso: string;
+  /** *🗑 Borrar* (2026-12-22): después de *volver*, en el computador y en el celular. */
+  borrar?: React.ReactNode;
   /** Lo que va en el pie **solo en el computador**, entre *volver* y *seguir*. */
   medio?: React.ReactNode;
   /**
@@ -4139,6 +4165,7 @@ function PieDePaso({ paso, guardando, puede, porQueNo, aviso, medio, antesDeSegu
             ← {paso - 1} · {PASOS[paso - 2]}
           </button>
         )}
+        {borrar}
         {medio && <div className="hidden min-w-0 flex-wrap items-center gap-2 lg:ml-2 lg:flex">{medio}</div>}
         <span className="flex-1" />
         {/* En el computador, la frase va en la fila, antes del botón. */}

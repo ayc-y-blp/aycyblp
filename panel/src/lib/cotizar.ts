@@ -588,6 +588,27 @@ export function alBorrarAlternativa<T extends Pick<Presupuesto, 'id' | 'grupo' |
   return { queda, otrosLinks: juntarLinks(queda.token, queda.otrosLinks, p.token, p.otrosLinks) };
 }
 
+/**
+ * **Por qué no se borra una cotización** (2026-12-22, lo pidió el cliente:
+ * *"tengo que poder borrar una cotización por error al ingresar, así mismo
+ * cada vendedor pero solo los suyos"*; eligió que **con pagos anotados no se
+ * borre**, para que ningún pago quede suelto). Vacío si se puede. Mira todas
+ * las que se van a borrar: una ganada tampoco (su `ID Reserva` es el rastro
+ * de la reserva).
+ */
+export function porQueNoSeBorra(
+  borrar: Pick<Presupuesto, 'id' | 'idReserva'>[], cobros: { presupuesto: string }[]
+): string {
+  if (borrar.some((x) => !!x.idReserva)) return 'Esta cotización ya es una reserva, así que no se borra.';
+  const ids = new Set(borrar.map((x) => x.id));
+  const pagos = cobros.filter((c) => ids.has(c.presupuesto)).length;
+  if (pagos) {
+    return `Tiene ${pagos === 1 ? 'un pago anotado' : `${pagos} pagos anotados`}, así que no se borra: `
+      + 'quita el pago en el paso Envío, o usa ✕ Se cayó… para darla por perdida.';
+  }
+  return '';
+}
+
 /** La letra de una alternativa (A, B, C…), o vacío si es la única. */
 export function letraDe<T extends Pick<Presupuesto, 'id' | 'grupo'>>(p: T, lista: T[]): string {
   const alts = alternativasDe(p, lista);

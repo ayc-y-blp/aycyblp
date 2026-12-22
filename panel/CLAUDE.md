@@ -393,6 +393,35 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## 🗑 Borrar una cotización ingresada por error (2026-12-22)
+
+Lo pidió el cliente con la foto de una perdida de Felipe Rojas: *"tengo que
+poder borrar una cotización por error al ingresar, así mismo cada vendedor
+pero solo los suyos"*. Borrar ya existía y el servidor ya dejaba al vendedor
+solo las suyas (`puedeTocarPresupuesto()`), pero el botón estaba solo al pie
+del paso Envío y no salía con alternativas: no se encontraba. Eligió, con
+alternativas: **en el pie de todos los pasos**, **con un pago anotado no se
+borra** y **con alternativas, toda de una vez**.
+
+- ***🗑 Borrar*** (*🗑 Borrar todo* con alternativas), en el pie de los cinco
+  pasos, después de *← volver*, delineado (rojo al pasar el mouse): lejos del
+  dorado y de *✕ Se cayó…*. Lo ve quien puede tocarla: el vendedor, las suyas;
+  operaciones, pagos, la gerencia y el administrador, todas. No sale en una
+  ganada ni en una cancelada. Pregunta antes (*sale de las listas, del
+  calendario y su link deja de abrir*).
+- **`DELETE /api/presupuestos` con `todo`**: borra el grupo entero
+  (`borrarPresupuestos()`: una lectura de las líneas y una de las
+  cotizaciones), si todas son de quien borra. **No borra** una ganada ni una
+  con un pago anotado en cualquiera de sus alternativas (`porQueNoSeBorra()` de
+  `lib/cotizar.ts`, con pruebas), y dice por qué: quitar el pago en el Envío, o
+  *✕ Se cayó…*. Bitácora: *Borró una cotización*, con cuántas alternativas.
+- **Borrar la única cotización de su grupo también se frena con pagos**;
+  *🗑 Borrar la B* (una alternativa de varias) sigue pasando sus pagos a la
+  que queda, como antes.
+- **Lecturas de Google**: borrar, una tanda (`Presupuestos` y `Cobros`) y las
+  frescas para saber qué filas borrar. **Permisos y columnas**: nada nuevo.
+  **Ayuda**: el `?` de Cotizaciones y `alternativas`.
+
 ## Los días con descuento de la reserva del sitio (2026-12-21)
 
 Lo pidió el cliente para la agencia de medios: el 26 y 27 de diciembre y el 2

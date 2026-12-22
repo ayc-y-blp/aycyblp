@@ -1856,6 +1856,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   línea*; las del catálogo siguen con el de su ficha. El panel y el documento
   hacen la misma cuenta (`cuentasDe()`), comprobado en los dos casos. Mergeado en el
   mismo PR #535. Ver `panel/CLAUDE.md`, "Una línea adicional elige su IVA".
+- **🗑 Borrar una cotización ingresada por error** (22-12-2026, lo pidió el
+  cliente; eligió con alternativas): *🗑 Borrar* en el pie de los cinco pasos
+  de cotizar (*Borrar todo* con alternativas, que borra el grupo entero); el
+  vendedor solo las suyas; una ganada o una con un pago anotado no se borra.
+  Ningún permiso ni columna. PR #537. Ver `panel/CLAUDE.md`, "🗑 Borrar una
+  cotización ingresada por error".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

@@ -34,7 +34,7 @@ import { prepararLineas, esDiaPublico, clienteDe, conCliente, otrasAlternativas,
   invitadosSegunMenus, genteDeMenus, extrasDeMas,
          alternativasDe, letraDe, principalDe, sigueViva, vivasDelGrupo, faltaElegir, paraElLink,
          ESTADOS_A_MANO, productoDe, showDe, reglaShowDe, showQuedaBajoMinimo, showBajoMinimoDe,
-         reglaArriendoDe, minimoDeArriendo, esPublicoParaArriendo, arriendoQuedaBajoMinimo, arriendoDe , alBorrarAlternativa } from './cotizar.ts';
+         reglaArriendoDe, minimoDeArriendo, esPublicoParaArriendo, arriendoQuedaBajoMinimo, arriendoDe , alBorrarAlternativa, porQueNoSeBorra } from './cotizar.ts';
 import { estadoNormal, cuentasDe, documentoDe, DOCUMENTO, numeroONulo , juntarLinks, linksDe } from './presupuestos.ts';
 import { condicionesDe, estadoCobros, leerCobrosDe, filaCobro, ENCABEZADO_COBROS, limpiarCobro,
          montoCobro, cobrosDe, CONCEPTO_COBRO, avisosDeCobro, diasEntre, porRevisar,
@@ -9578,6 +9578,13 @@ console.log('\nImportar colaboradores');
   ok(plan?.queda.id === 'PRE-901' && plan?.otrosLinks === 'tokA',
      'al borrar la A queda la que sigue en carrera, y su link pasa a ella');
   ok(alBorrarAlternativa(b, [a, b, c])?.queda.id === 'PRE-900', 'al borrar la B queda la A');
+  // **🗑 Borrar la cotización entera** (2026-12-22): con un pago anotado o ganada, no.
+  ok(porQueNoSeBorra([a, b, c], []) === '', 'sin pagos ni reserva, la cotización entera se borra');
+  ok(/un pago anotado/.test(porQueNoSeBorra([a, b], [{ presupuesto: 'PRE-901' }])),
+     'un pago en cualquiera de sus alternativas la deja sin borrar');
+  ok(/2 pagos anotados/.test(porQueNoSeBorra([sola], [{ presupuesto: 'PRE-950' }, { presupuesto: 'PRE-950' }, { presupuesto: 'PRE-1' }])),
+     'cuenta solo los pagos de las que se borran');
+  ok(/ya es una reserva/.test(porQueNoSeBorra([a, { ...b, idReserva: 'MANUAL-1' }], [])), 'una ganada no se borra');
   const ganada = { ...b, idReserva: 'MANUAL-1', estado: 'Ganada' };
   ok(alBorrarAlternativa(c, [a, ganada, c])?.queda.id === 'PRE-901', 'si hay una ganada, lo de la borrada va a la ganada');
   const conLinks = { ...a, otrosLinks: 'tokViejo' };
