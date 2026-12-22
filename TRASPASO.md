@@ -1845,6 +1845,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   los marca juntos, con una pregunta que dice cuántos son y cuánto suman. Los sin
   monto, los canjes y los sin comprobante quedan en la lista. Ningún permiso ni
   columna. Ver `panel/CLAUDE.md`, "✓ Marcar todos como revisados".
+- **Con tarjeta o en efectivo, el cobro en la mesa ya no se revisa: solo la
+  transferencia** (22-12-2026, lo pidió el cliente con una foto de *98 cosas
+  que revisar*; eligió también el efectivo, que se revisa en Caja chica, y
+  que los que esperaban salieran solos de la lista). Ninguna columna, permiso
+  ni lectura. PR #536. Ver `panel/CLAUDE.md`, "El cobro en la mesa y la caja
+  chica".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

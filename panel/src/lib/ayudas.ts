@@ -92,7 +92,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'pagos que alguien anotó a mano, los descuentos ya aplicados, las '
       + 'cuentas o tarifas que cambió otro y los acuerdos adicionales de una '
       + 'cotización. Ya rigen; los cierras con ✓ '
-      + 'Revisado, ✓ Visto o ✓ Confirmar. Cada pago dice cuánto se pagó (sin '
+      + 'Revisado, ✓ Visto o ✓ Confirmar. Lo cobrado en la mesa con tarjeta o en '
+      + 'efectivo no llega acá: se revisa solo la transferencia (el efectivo, en Caja '
+      + 'chica). Cada pago dice cuánto se pagó (sin '
       + 'monto en la reserva, el total de la mesa; si no está, sin monto '
       + 'anotado), y Pagos por revisar, cuánto suman.',
       'Con varios pagos por revisar, ✓ Marcar todos como revisados cierra de una vez los '

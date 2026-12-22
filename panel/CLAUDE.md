@@ -7229,6 +7229,14 @@ las recomendaciones"*) y dio el dato de partida: **la caja tiene hoy $7.000**.
     Araya · $18.000*, con los medios debajo, y su detalle dice contra qué
     revisarlo (la caja, el banco, el cierre del POS). Los de una cotización, en
     sus cobros. Si cobra pagos, queda revisado.
+  - **Desde el 2026-12-22, solo si lleva transferencia** (lo pidió el cliente
+    con una foto de *98 cosas que revisar*: *"si el pago es con tarjeta, no se
+    tiene que revisar, solo las transferencias"*; eligió también el efectivo,
+    que se revisa en Caja chica, y que los que esperaban salieran solos). Un
+    cobro en la mesa con tarjeta, en efectivo o con los dos no le llega a
+    pagos (`pagoPorRevisar()`, con `llevaTransferencia()`); uno mixto con
+    transferencia sí, entero. Un pago anotado sin cobro en la mesa —*Pagada*
+    a mano, sin saber cómo— sigue llegando. Ninguna columna ni lectura.
 - **Cobrada, se lee** *✓ Pagó todo en el local* con los medios, el comprobante
   y quién la cobró. **El valor final queda fijo** (el servidor responde 409):
   para cambiarlo, *Deshacer* primero.
