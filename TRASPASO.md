@@ -1849,12 +1849,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   transferencia** (22-12-2026, lo pidió el cliente con una foto de *98 cosas
   que revisar*; eligió también el efectivo, que se revisa en Caja chica, y
   que los que esperaban salieran solos de la lista). Ninguna columna, permiso
-  ni lectura. PR #535. Ver `panel/CLAUDE.md`, "El cobro en la mesa y la caja
+  ni lectura. **PR #535, mergeado el 22-12-2026** con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "El cobro en la mesa y la caja
   chica".
 - **Una línea adicional de una cotización elige su IVA** (22-12-2026, lo pidió
   el cliente): *IVA incluido · + IVA* al lado del nombre de la línea de *+ Otra
   línea*; las del catálogo siguen con el de su ficha. El panel y el documento
-  hacen la misma cuenta (`cuentasDe()`), comprobado en los dos casos. En el
+  hacen la misma cuenta (`cuentasDe()`), comprobado en los dos casos. Mergeado en el
   mismo PR #535. Ver `panel/CLAUDE.md`, "Una línea adicional elige su IVA".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
