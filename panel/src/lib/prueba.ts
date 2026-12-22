@@ -385,6 +385,9 @@ ok(conDcto.find((f) => f.fecha === '2026-11-21')!.descuento === 15, 'un dia marc
 ok(conDcto.find((f) => f.fecha === '2026-11-14')!.descuento === undefined, 'uno sin marcar, no');
 ok(paraElSitio(ocu, 10, { codigo: '', pct: 15, dias: ['2026-11-21'] }).every((f) => f.descuento === undefined),
    'sin codigo de Shopify no hay descuento en ningun dia');
+ok(paraElSitio(ocu, 10, { codigo: '', ahora: true, pct: 15, dias: ['2026-11-21'] })
+     .find((f) => f.fecha === '2026-11-21')!.descuento === 15,
+   'con solo los codigos de pagar ahora, el dia lleva descuento igual (2026-12-22)');
 const vacio = pub.find((f) => f.fecha === '2026-11-21')!;
 ok(vacio.quedan === 60 && vacio.pocos === false, 'y con el dia entero libre, no');
 ok(paraElSitio(ocu, 0).every((f) => !f.pocos), 'el umbral manda: en cero, nunca hay "pocos"');

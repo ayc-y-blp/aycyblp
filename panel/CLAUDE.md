@@ -445,7 +445,9 @@ días con descuento en la reserva".
 - **`/api/publico/fechas`** manda `descuento` en los días marcados que se
   ofrecen y `descuento.codigo` y `descuento.ahora` (`{tradiciones,
   a_brasas_abiertas}`, solo los que tienen código) una vez (`paraElSitio(…,
-  regla)`, con pruebas). Sin el código de Solo reservar, nada.
+  regla)`, con pruebas). **Basta un código**: sin el de Solo reservar, el
+  descuento es solo pagando ahora (2026-12-22, lo pidió el cliente); sin
+  ninguno, nada.
 - **Lecturas, permisos y columnas**: nada nuevo (Config ya se leía).
   **Ayuda**: los `?` de los tres campos.
 
