@@ -191,6 +191,19 @@ export async function editarReserva(fila: number, cambios: Partial<Reserva>): Pr
   await escribirFila(HOJA_RESERVAS, fila, filaReserva(enc, cambios, previa));
 }
 
+/**
+ * **Marca varios pagos como revisados, en una sola escritura** (2026-12-22,
+ * `lib/revisarTodos.ts`). Toca solo la celda `Pago revisado` de cada fila: lo
+ * que otro escriba en esa reserva mientras tanto no se pisa.
+ */
+export async function marcarPagosRevisados(marcas: { fila: number; marca: string }[]): Promise<void> {
+  if (!marcas.length) return;
+  const enc = await asegurarColumna(HOJA_RESERVAS, (await leerHoja(HOJA_RESERVAS))[0] ?? [], COL_RESERVAS.pagoRevisado);
+  const col = indices(enc, COL_RESERVAS).pagoRevisado;
+  if (col < 0) throw new Error('No se encontró la columna Pago revisado.');
+  await escribirCeldas(marcas.map((m) => ({ hoja: HOJA_RESERVAS, fila: m.fila, col, valor: m.marca })));
+}
+
 export async function borrarReserva(fila: number): Promise<void> {
   await borrarFila(HOJA_RESERVAS, fila);
 }
@@ -972,12 +985,7 @@ export async function anotar(a: {
     // panel traía la pestaña completa —la más larga de todas— solo para mirar
     // su primera fila, y eso gastaba una lectura del límite de Google por
     // cada clic. Ahora se mira solo el encabezado, una vez por instancia.
-    if (!bitacora().lista) {
-      await asegurarHoja(HOJA_BITACORA);
-      const enc = await leerEncabezado(HOJA_BITACORA);
-      if (!enc.some((c) => c.trim() !== '')) await escribirFila(HOJA_BITACORA, 1, ENCABEZADO_BITACORA);
-      bitacora().lista = true;
-    }
+    await asegurarBitacora();
     await agregarFila(HOJA_BITACORA, filaBitacora({
       cuando: ahoraEnChile(),
       quien: a.usuario,
@@ -987,6 +995,32 @@ export async function anotar(a: {
     }));
   } catch (e) {
     console.error('No se pudo anotar en la bitácora:', (e as Error).message, a);
+  }
+}
+
+async function asegurarBitacora(): Promise<void> {
+  if (bitacora().lista) return;
+  await asegurarHoja(HOJA_BITACORA);
+  const enc = await leerEncabezado(HOJA_BITACORA);
+  if (!enc.some((c) => c.trim() !== '')) await escribirFila(HOJA_BITACORA, 1, ENCABEZADO_BITACORA);
+  bitacora().lista = true;
+}
+
+/** Varias acciones de la misma persona, en una sola escritura (2026-12-22). Si falla, tampoco voltea nada. */
+export async function anotarVarias(
+  quien: { usuario: string; rol: string; rolReal?: string }, acciones: { accion: string; detalle?: unknown }[]
+): Promise<void> {
+  if (!acciones.length) return;
+  try {
+    await asegurarBitacora();
+    const cuando = ahoraEnChile();
+    await agregarFilas(HOJA_BITACORA, acciones.map((a) => filaBitacora({
+      cuando, quien: quien.usuario,
+      rol: quien.rolReal ? `${quien.rolReal} (viendo como ${quien.rol})` : quien.rol,
+      accion: a.accion, detalle: recortar(a.detalle)
+    })));
+  } catch (e) {
+    console.error('No se pudo anotar en la bitácora:', (e as Error).message, `${acciones.length} acciones`);
   }
 }
 
