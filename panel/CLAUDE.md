@@ -2815,6 +2815,34 @@ con alternativas, **en la tarjeta, sin abrirla** y **al marcar Llegó**.
   1280 y 393px: elegir la mesa desde la tarjeta, la llegada con la mesa (se
   pliega al elegir y se guarda con *Sí, las N*) y la línea de la página del día.
 
+## ✓ Marcar todos como revisados (2026-12-22)
+
+Lo pidió el cliente con una foto de *Pendientes 98* (*97 cosas que revisar*):
+*"en esta sección sería bueno tener el botón marcar todos como revisado de
+forma más fácil"*. Eligió, con alternativas, que marque **los pagos
+completos**.
+
+- **El botón** (`RevisarTodos`) va al lado del título de `BandejaAprobaciones`,
+  delineado, desde dos pagos completos. Es la misma pieza en la portada, en el
+  casillero *Pagos por revisar* y en la página del día (ahí, solo los de ese
+  día).
+- **Quedan en la lista** (`lib/revisarTodos.ts`): los sin monto, los canjes, los
+  cobrados en la mesa con transferencia y sin foto, y los que tienen un pago en
+  etapas sin su comprobante (`faltaComprobante()`). Los descuentos, las cuentas,
+  los acuerdos y la caja no se tocan: siguen de a uno.
+- **Pregunta antes** (mueve plata): cuántos son, cuánto suman y cuántos quedan.
+  Los números los dice el servidor, y **se marca justo lo que se vio**: si un
+  pago cambió entre la pregunta y el *Sí*, no se marca y se avisa.
+- **Cada pago queda a nombre de quien lo marcó**, con su firma y su línea en la
+  bitácora, igual que de a uno (*junto con otros (91 en total)*).
+- **Ruta nueva** `POST /api/reservas/revisar/todos`, con `pagar`. **Lecturas de
+  Google**: una al contar y una al confirmar, sean dos pagos o cien; de a uno,
+  noventa pasan el límite por minuto. Escribe solo la celda `Pago revisado`
+  (`marcarPagosRevisados()`) y la bitácora en una llamada (`anotarVarias()`).
+- **Ningún permiso ni columna.** Pruebas: `npm run revisar-todos` (dentro de
+  `npm run revisar`) y la escena `v-revisar-todos`. **Ayuda**: el `?` del
+  calendario.
+
 ## Cada pago por revisar dice cuánto se pagó (2026-12-01)
 
 Lo pidió el cliente con una foto de *Pagos por revisar* (*Anfitriona anotó el

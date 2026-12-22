@@ -32,6 +32,8 @@ import { Pastilla } from './Pastilla';
 import { enPalabras, hoy } from '@/lib/fechas';
 import { avisar } from './AvisoFlotante';
 import { marcoGrupo, TITULO_GRUPO } from './TarjetaLista';
+import { pagosCompletos } from '@/lib/revisarTodos';
+import RevisarTodos from './RevisarTodos';
 
 const pesos = (n: number) => '$' + Math.round(n).toLocaleString('es-CL');
 
@@ -185,6 +187,10 @@ export default function BandejaAprobaciones({ pendientes, onCambio, verReserva, 
           **Y es un grupo** (2026-11-22, regla *el marco de la tarjeta manda
           sobre lo de adentro*): el marco de 3px en ámbar con su título en
           negrita, y cada aviso una tarjeta de adentro con 2px. */}
+      {/* **✓ Marcar todos como revisados** (2026-12-22, lo pidió el cliente con
+          97 pagos en la lista): al lado del título, desde dos pagos completos.
+          Delineado: el relleno sigue siendo el de cada fila. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
       <h2 className={`flex flex-wrap items-baseline gap-x-2 px-1 ${TITULO_GRUPO} text-ambar-texto ${dentro ? 'sr-only' : ''}`}>
         <span aria-hidden>🔔</span>
         {(() => {
@@ -199,6 +205,11 @@ export default function BandejaAprobaciones({ pendientes, onCambio, verReserva, 
             : visibles.some((p) => DE_PAGOS.has(p.tipo)) ? 'lo de aprobar espera tu respuesta; lo demás ya rige'
             : 'mientras no respondas, no cambia nada'}</span>
       </h2>
+      {pagosCompletos(visibles).length > 1 && (
+        <RevisarTodos filas={visibles.flatMap((p) => (p.tipo === 'pago' ? [p.fila] : []))}
+          onListo={(filas) => { setListas((l) => [...l, ...filas.map((f) => `pago-${f}`)]); onCambio(); }} />
+      )}
+      </div>
 
       <ul className="mt-1.5 space-y-1.5 lg:space-y-1">
         {visibles.map((p) => {

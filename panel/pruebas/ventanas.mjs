@@ -359,6 +359,21 @@ export const ESCENAS = {
     await clic(ventana().getByRole('button', { name: /Desde el 1 de/ }));
     await p.waitForTimeout(1200);
   },
+  // **✓ Marcar todos como revisados** (2026-12-22): la pregunta, con el caso
+  // más largo. El ejemplo no trae pagos por revisar: se le agregan a la
+  // respuesta, y lo que dice el servidor va escrito acá.
+  'v-revisar-todos': async () => {
+    await p.route('**/api/reservas', async (r) => {
+      const res = await r.fetch(); const d = await res.json();
+      for (const x of d.reservas ?? []) if (x.estadoPago === 'paid' && /^MANUAL/.test(x.id)) x.pagoAnotado = '2026-11-08 17:53 · Tomás Herrera';
+      await r.fulfill({ response: res, json: d });
+    }, { times: 3 });
+    await p.route('**/api/reservas/revisar/todos', (r) => r.fulfill({ json: { total: 12345678, sinMonto: 4, sinComprobante: 2,
+      listos: Array.from({ length: 91 }, (_, i) => ({ fila: i + 2, id: `MANUAL-${i}`, firma: 'x', pagado: 1 })) } }), { times: 1 });
+    await ir('/reservas?pendientes=1');
+    await clic(p.locator('[data-revisar-todos]:visible'));
+    await p.unroute('**/api/reservas');
+  },
   'ficha-colaborador': async () => { await ir('/extras'); await clic(boton(/Paz Ortiz/)); },
   'ficha-cliente': async () => { await ir('/clientes'); await abrirPrimera(); },
   'ficha-producto': async () => { await ir('/menus'); await abrirPrimera(); },

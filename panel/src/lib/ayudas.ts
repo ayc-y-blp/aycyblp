@@ -94,7 +94,10 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'cotización. Ya rigen; los cierras con ✓ '
       + 'Revisado, ✓ Visto o ✓ Confirmar. Cada pago dice cuánto se pagó (sin '
       + 'monto en la reserva, el total de la mesa; si no está, sin monto '
-      + 'anotado), y Pagos por revisar, cuánto suman.'
+      + 'anotado), y Pagos por revisar, cuánto suman.',
+      'Con varios pagos por revisar, ✓ Marcar todos como revisados cierra de una vez los '
+      + 'completos: primero dice cuántos son y cuánto suman. Los que no tienen monto, los '
+      + 'canjes y los que esperan su comprobante quedan en la lista.'
     ],
     ojo: 'Abrir un día acá lo pone en el sitio para recibir reservas. '
        + 'Planificar equipo, en cambio, no abre nada.'
