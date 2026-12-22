@@ -365,7 +365,7 @@ export const ESCENAS = {
   'v-revisar-todos': async () => {
     await p.route('**/api/reservas', async (r) => {
       const res = await r.fetch(); const d = await res.json();
-      for (const x of d.reservas ?? []) if (x.estadoPago === 'paid' && /^MANUAL/.test(x.id)) x.pagoAnotado = '2026-11-08 17:53 · Tomás Herrera';
+      for (const x of d.reservas ?? []) if (/^MANUAL/.test(x.id)) Object.assign(x, { estadoPago: 'paid', monto: 90000, pagoAnotado: '2026-11-08 17:53 · Tomás Herrera' });
       await r.fulfill({ response: res, json: d });
     }, { times: 3 });
     await p.route('**/api/reservas/revisar/todos', (r) => r.fulfill({ json: { total: 12345678, sinMonto: 4, sinComprobante: 2,

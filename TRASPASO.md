@@ -1840,7 +1840,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   códigos de pagar ahora). **El cliente crea en Shopify los dos códigos de
   monto fijo** y deja DIAS15 solo para las variantes *Solo reserva*. **PR #532, mergeado el
   21-12-2026** con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después.
-- **✓ Marcar todos como revisados** (22-12-2026, lo pidió el cliente con 97
+- **✓ Marcar todos como revisados** (PR #534, 22-12-2026, lo pidió el cliente con 97
   pagos por revisar; eligió *los pagos completos*): un botón en *Pendientes* que
   los marca juntos, con una pregunta que dice cuántos son y cuánto suman. Los sin
   monto, los canjes y los sin comprobante quedan en la lista. Ningún permiso ni
