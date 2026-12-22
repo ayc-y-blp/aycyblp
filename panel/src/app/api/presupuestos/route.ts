@@ -17,7 +17,7 @@ import { UF_MINIMA, UF_MAXIMA } from '@/lib/uf';
 import { exigir, exigirVer, quienEs } from '@/lib/permisos';
 import {
   leerPresupuestos, leerLineasPresupuesto, guardarPresupuesto, guardarLineas,
-  borrarPresupuesto, leerMenus, leerConfig, leerClientes, leerFechas, anotar, leerCobros,
+  borrarPresupuesto, borrarPresupuestos, leerMenus, leerConfig, leerClientes, leerFechas, anotar, leerCobros,
   sincronizarReserva, leerReservas, leerVendedores, leerUsuarios, leerCierres, leerNotasOCrear, leerPromociones,
   leerOtrasEmpresas, moverCobros
 } from '@/lib/datos';
@@ -38,7 +38,7 @@ import {
 import {
   prepararLineas, esDiaPublico, conCliente, ESTADOS_A_MANO, grupoDe, otrasAlternativas, reglaShowDe,
   showQuedaBajoMinimo, showBajoMinimoDe, reglaArriendoDe, arriendoDelDia,
-  arriendoQuedaBajoMinimo, personasParaMinimos, conMinimoShow, conMinimoArriendo, alBorrarAlternativa, letraDe
+  arriendoQuedaBajoMinimo, personasParaMinimos, conMinimoShow, conMinimoArriendo, alBorrarAlternativa, letraDe, porQueNoSeBorra, alternativasDe
 } from '@/lib/cotizar';
 import { ocupaLugar } from '@/lib/ocupacion';
 import { esExclusivo } from '@/lib/exclusivo';
@@ -934,13 +934,37 @@ export const PATCH = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_MENUS, HO
 /**
  * Borra una cotización y sus líneas. **Una ganada no se borra**: su
  * `ID Reserva` es el rastro de dónde salió esa reserva.
+ *
+ * Con `todo` (2026-12-22, *🗑 Borrar* del pie de cada paso), borra la
+ * cotización entera, con todas sus alternativas; **con un pago anotado no se
+ * borra** (`porQueNoSeBorra()`). Sin `todo`, una alternativa de varias, como
+ * antes.
  */
-export const DELETE = conLecturas([], async function DELETE(req: Request) {
+export const DELETE = conLecturas([HOJA_PRESUPUESTOS, HOJA_COBROS], async function DELETE(req: Request) {
   const no = await exigir(req, 'presupuestos');
   if (no) return no;
   try {
-    const { id } = await req.json();
+    const { id, todo } = await req.json();
     const lista = await leerPresupuestos();
+    if (todo) {
+      const elegida = lista.find((x) => x.id === String(id ?? '').trim());
+      if (!elegida) return NextResponse.json({ ok: true });
+      const quien = await quienEs(req);
+      const borrar = alternativasDe(elegida, lista);
+      const ajena = borrar.find((x) => !puedeTocarPresupuesto(quien.rol as Rol, quien.usuario, x.creadoPor));
+      if (ajena) {
+        return NextResponse.json({
+          error: `Esa cotización la creó ${ajena.creadoPor || 'otra persona'}, así que no es tuya para borrarla.`,
+          permiso: true
+        }, { status: 403 });
+      }
+      const motivo = porQueNoSeBorra(borrar, await leerCobros());
+      if (motivo) return NextResponse.json({ error: motivo }, { status: 409 });
+      await borrarPresupuestos(borrar.map((x) => x.id));
+      await anotar({ ...quien, accion: 'Borró una cotización',
+        detalle: folioDe(elegida) + (borrar.length > 1 ? ` · con sus ${borrar.length} alternativas` : '') });
+      return NextResponse.json({ ok: true, queda: '' });
+    }
     const previo = lista.find((x) => x.id === String(id ?? '').trim());
     if (!previo) return NextResponse.json({ ok: true });
     const quien = await quienEs(req);
@@ -959,6 +983,12 @@ export const DELETE = conLecturas([], async function DELETE(req: Request) {
     // pagos y su link pasan a la que queda, antes de borrarla. Si algo falla
     // entremedio, la alternativa sigue ahí y se puede volver a borrar.
     const plan = alBorrarAlternativa(previo, lista);
+    // La única de su grupo: con un pago anotado no se borra (sus pagos no
+    // tendrían a dónde ir). Una alternativa de varias pasa los suyos a la que queda.
+    if (!plan) {
+      const motivo = porQueNoSeBorra([previo], await leerCobros());
+      if (motivo) return NextResponse.json({ error: motivo }, { status: 409 });
+    }
     let movidos = 0;
     if (plan) {
       movidos = await moverCobros(previo.id, plan.queda.id);

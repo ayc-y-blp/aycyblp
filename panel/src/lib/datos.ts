@@ -1505,6 +1505,20 @@ export async function borrarPresupuesto(id: string): Promise<void> {
   if (suya) await borrarFilas(HOJA_PRESUPUESTOS, [suya.fila]);
 }
 
+/**
+ * **Borra una cotización entera, con todas sus alternativas** (2026-12-22):
+ * una lectura de las líneas y una de las cotizaciones, por muchas que sean.
+ * Las líneas primero, por lo mismo de `borrarPresupuesto()`.
+ */
+export async function borrarPresupuestos(ids: string[]): Promise<void> {
+  const quitar = new Set(ids.filter(Boolean));
+  if (!quitar.size) return;
+  const lineas = await asegurarEncabezado(HOJA_LINEAS, ENCABEZADO_LINEAS);
+  await borrarFilas(HOJA_LINEAS, leerLineasDe(lineas).filter((l) => quitar.has(l.presupuesto)).map((l) => l.fila));
+  const filas = await asegurarEncabezado(HOJA_PRESUPUESTOS, ENCABEZADO_PRESUPUESTOS);
+  await borrarFilas(HOJA_PRESUPUESTOS, leerPresupuestosDe(filas).filter((x) => quitar.has(x.id)).map((x) => x.fila));
+}
+
 /* ---------- Las notas del vendedor y su agenda (2026-11-23) ---------- */
 
 /**
