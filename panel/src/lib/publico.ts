@@ -43,8 +43,13 @@ export interface FechaPublica {
   descuento?: number;
 }
 
-/** Lo que el sitio necesita para descontar: el código de Shopify y los días con su %. */
-export interface DescuentoDelSitio { codigo: string; pct: number; dias: string[] }
+/**
+ * Lo que el sitio necesita para descontar: los códigos de Shopify y los días con su %.
+ * `codigo` es el de Solo reservar y `ahora`, si hay alguno de Pagar ahora. **Basta
+ * uno de los dos** (2026-12-22, lo pidió el cliente: el 15% solo pagando ahora,
+ * dejando en blanco el de Solo reservar).
+ */
+export interface DescuentoDelSitio { codigo: string; ahora?: boolean; pct: number; dias: string[] }
 
 /**
  * Filtra y recorta la ocupación para el sitio.
@@ -61,7 +66,7 @@ export function paraElSitio(
   umbral = POR_DEFECTO.avisoPocosLugares,
   descuento?: DescuentoDelSitio
 ): FechaPublica[] {
-  const conDescuento = descuento && descuento.codigo && descuento.pct > 0
+  const conDescuento = descuento && (descuento.codigo || descuento.ahora) && descuento.pct > 0
     ? new Set(descuento.dias) : new Set<string>();
   const salida: FechaPublica[] = [];
   for (const d of dias) {

@@ -1239,8 +1239,18 @@ $53.550). Eligió, con alternativas, **solo el 15% en los adultos**:
 - **Se configura en el panel**: Configuración → *Reservas del sitio* → *Días
   con descuento* (las fechas, el % y los tres códigos). Ver `panel/CLAUDE.md`.
 - **Llega en el contrato de las fechas**: `descuento` en cada día marcado y
-  `descuento.codigo` y `descuento.ahora` una vez. **Sin el código de Solo
-  reservar, ningún día lleva descuento.**
+  `descuento.codigo` y `descuento.ahora` una vez. **Basta un código, de
+  cualquiera de las dos modalidades**: sin ninguno, ningún día lleva descuento.
+- **Solo pagando ahora: el código de Solo reservar en blanco** (2026-12-22, lo
+  preguntó el cliente: *"si no quiero que aplique el descuento de 15% para los
+  solo reservar, ¿tengo que sacar simplemente el código DIAS15?"*; hasta ese
+  día, sacarlo apagaba el descuento entero). Con los de pagar ahora y sin
+  DIAS15, el día sigue marcado, *Solo reservar* sale a precio de lista y no
+  lleva código al checkout, y el calendario dice *−15% pagando ahora en los
+  días marcados* y *…sobre el precio de lista, pagando ahora*
+  (`avisoDescuentoAhora`, `leyendaDescuentoAhora` en `TEXTOS`). Un sitio de
+  antes, con el panel nuevo, no muestra descuento esos días: no anuncia nada
+  que no cobre.
 - **En el calendario**, el día lleva una esquina verde (`dia-dcto`) y bajo el
   mes la pastilla *−15% en los días marcados*; al elegirlo, *Este día tiene 15%
   de descuento sobre el precio de lista* (si no hay un aviso de cupo, que manda). El

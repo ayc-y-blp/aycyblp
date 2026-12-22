@@ -267,7 +267,8 @@ export default function ConfigEditor() {
         {campo('descuentoSitioCodigo', 'Código · Solo reservar',
           'El código de Shopify para Solo reservar: el mismo porcentaje, sobre las variantes ' +
           '«Solo reserva» (Descuentos → Monto de descuento en productos → Código), tal cual. El ' +
-          'sitio lo pone solo en el checkout de esos días. En blanco, no hay descuento en ningún día.',
+          'sitio lo pone solo en el checkout de esos días. En blanco, el descuento es solo pagando ' +
+          'ahora, y Solo reservar sale a su precio de lista.',
           textoLibre('descuentoSitioCodigo', config.descuentoSitioCodigo,
             (t) => ({ descuentoSitioCodigo: t.replace(/\s+/g, '') }), 'DIAS15'))}
         {campo('descuentoSitioCodigoTradiciones', 'Código · Pagar ahora Tradiciones',

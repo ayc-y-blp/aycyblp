@@ -55,16 +55,20 @@ export const GET = conLecturas([], async function GET() {
     const ventana = fechas.filter((f) => f.fecha >= desde && f.fecha <= hasta);
 
     const dias = ocupacionDeTodos(reservas, ventana, cfg.cortes);
-    // El descuento de ciertos días (2026-12-21): el código va una sola vez,
-    // y solo si algún día que se ofrece lo lleva.
-    const regla = { codigo: cfg.descuentoSitioCodigo, pct: cfg.descuentoSitioPct, dias: cfg.descuentoSitioDias };
-    const lista = paraElSitio(dias, cfg.avisoPocosLugares, regla);
-    const usaDescuento = lista.some((f) => f.descuento);
-    // Los de pagar ahora, por menú de adulto con las claves del sitio
-    // (2026-12-21): un menú sin código no baja pagando ahora.
+    // El descuento de ciertos días (2026-12-21): los códigos van una sola vez,
+    // y solo si algún día que se ofrece lo lleva. Los de pagar ahora, por menú
+    // de adulto con las claves del sitio: un menú sin código no baja pagando
+    // ahora. Sin el de Solo reservar, el descuento es solo pagando ahora
+    // (2026-12-22).
     const ahora: Record<string, string> = {};
     if (cfg.descuentoSitioCodigoTradiciones) ahora.tradiciones = cfg.descuentoSitioCodigoTradiciones;
     if (cfg.descuentoSitioCodigoBrasas) ahora.a_brasas_abiertas = cfg.descuentoSitioCodigoBrasas;
+    const regla = {
+      codigo: cfg.descuentoSitioCodigo, ahora: Object.keys(ahora).length > 0,
+      pct: cfg.descuentoSitioPct, dias: cfg.descuentoSitioDias
+    };
+    const lista = paraElSitio(dias, cfg.avisoPocosLugares, regla);
+    const usaDescuento = lista.some((f) => f.descuento);
     return NextResponse.json(
       usaDescuento ? { fechas: lista, descuento: { codigo: regla.codigo, ahora } } : { fechas: lista },
       { headers: CORS }

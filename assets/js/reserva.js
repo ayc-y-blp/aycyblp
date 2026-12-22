@@ -173,6 +173,8 @@
       descuentoDia: 'Descuento del día \u2212{p}%',
       avisoDescuento: 'Este día tiene {p}% de descuento sobre el precio de lista.',
       leyendaDescuento: '\u2212{p}% en los días marcados',
+      avisoDescuentoAhora: 'Este día tiene {p}% de descuento sobre el precio de lista, pagando ahora.',
+      leyendaDescuentoAhora: '\u2212{p}% pagando ahora en los días marcados',
       ariaDescuento: '{p}% de descuento'
     },
     en: {
@@ -204,6 +206,8 @@
       descuentoDia: 'Day discount \u2212{p}%',
       avisoDescuento: 'This day has {p}% off the list price.',
       leyendaDescuento: '\u2212{p}% on marked days',
+      avisoDescuentoAhora: 'This day has {p}% off the list price when you pay now.',
+      leyendaDescuentoAhora: '\u2212{p}% paying now on marked days',
       ariaDescuento: '{p}% off'
     },
     pt: {
@@ -235,6 +239,8 @@
       descuentoDia: 'Desconto do dia \u2212{p}%',
       avisoDescuento: 'Este dia tem {p}% de desconto sobre o preço de tabela.',
       leyendaDescuento: '\u2212{p}% nos dias marcados',
+      avisoDescuentoAhora: 'Este dia tem {p}% de desconto sobre o preço de tabela, pagando agora.',
+      leyendaDescuentoAhora: '\u2212{p}% pagando agora nos dias marcados',
       ariaDescuento: '{p}% de desconto'
     }
   };
@@ -528,12 +534,20 @@
      menu (`descuento.ahora`), porque un % sobre el precio de pagar ahora no
      da esa cuenta; ninos y pequenos siguen a su precio de pagar ahora, que ya
      es mas bajo que lista −15% (lo eligio el cliente). Un menu sin su codigo
-     no baja pagando ahora: el sitio no anuncia lo que el checkout no cobra. */
+     no baja pagando ahora: el sitio no anuncia lo que el checkout no cobra.
+
+     **Sin el codigo de Solo reservar, el descuento es solo pagando ahora**
+     (2026-12-22, lo pidio el cliente): basta un codigo de pagar ahora para
+     que el dia lleve descuento, y Solo reservar sale a su precio de lista,
+     sin codigo al checkout. */
   var codigoDescuento = '';
   var codigosAhora = {};
+  function hayCodigo() {
+    return !!codigoDescuento || Object.keys(codigosAhora).length > 0;
+  }
   function pctDelDia() {
     var info = disponibles[selFecha.value];
-    return info && info.descuento && codigoDescuento ? info.descuento : 0;
+    return info && info.descuento && hayCodigo() ? info.descuento : 0;
   }
   function menuDe(op) {
     return (subido() && op.menuAlto ? op.menuAlto : op.menu) || '';
@@ -543,7 +557,7 @@
     var base = precioDe(op, modo), p = pctDelDia();
     if (!p) return base;
     var lista = Math.round(precioDe(op, 'local') * (100 - p) / 100);
-    if (modo === 'local') return lista;
+    if (modo === 'local') return codigoDescuento ? lista : base;
     return codigosAhora[menuDe(op)] && lista < base ? lista : base;
   }
   /** Lo que se paga en esa modalidad, con el descuento del dia si lo hay. */
@@ -558,7 +572,7 @@
       de adulto que baja pagando ahora. */
   function codigosDe(modo) {
     if (!pctDelDia()) return [];
-    if (modo === 'local') return [codigoDescuento];
+    if (modo === 'local') return codigoDescuento ? [codigoDescuento] : [];
     var lista = [];
     for (var i = 0; i < opciones.length; i++) {
       var op = opciones[i];
@@ -816,7 +830,8 @@
       return;
     }
     if (pctDelDia()) {
-      avisoFecha.textContent = T.avisoDescuento.replace('{p}', pctDelDia());
+      avisoFecha.textContent = (codigoDescuento ? T.avisoDescuento : T.avisoDescuentoAhora)
+        .replace('{p}', pctDelDia());
       avisoFecha.className = 'aviso cupo dia-dcto';
       return;
     }
@@ -892,7 +907,7 @@
             pagando: lista[i].quedanPagando == null ? quedan
               : Math.max(quedan, Number(lista[i].quedanPagando) || 0),
             pocos: !!lista[i].pocos,
-            descuento: codigoDescuento ? Number(lista[i].descuento) || 0 : 0
+            descuento: hayCodigo() ? Number(lista[i].descuento) || 0 : 0
           };
           if (disponibles[lista[i].fecha].descuento) pctLeyenda = disponibles[lista[i].fecha].descuento;
         }
@@ -916,7 +931,7 @@
     if (!pct) return;
     var s = document.createElement('span');
     s.className = 'cal-etapa dia-dcto';
-    s.textContent = T.leyendaDescuento.replace('{p}', pct);
+    s.textContent = (codigoDescuento ? T.leyendaDescuento : T.leyendaDescuentoAhora).replace('{p}', pct);
     leyenda.appendChild(s);
   }
 

@@ -1862,6 +1862,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   vendedor solo las suyas; una ganada o una con un pago anotado no se borra.
   Ningún permiso ni columna. PR #537. Ver `panel/CLAUDE.md`, "🗑 Borrar una
   cotización ingresada por error".
+- **Los días con descuento, también solo pagando ahora** (22-12-2026, lo
+  preguntó el cliente): basta un código; con el de Solo reservar (DIAS15) en
+  blanco, el 15% vale solo para *Pagar ahora* y Solo reservar sale a precio de
+  lista. Ninguna lectura, permiso ni columna. PR #538. Ver `CLAUDE.md`, "Los
+  días con descuento en la reserva".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
