@@ -1195,7 +1195,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Con IVA o + IVA',
     texto: [
       'Con IVA: el precio ya trae el IVA adentro. + IVA: el IVA se suma encima.',
-      'Lo dice el catálogo de cada producto. Abajo, las cuentas muestran siempre neto, IVA y total.'
+      'Lo dice el catálogo de cada producto; una línea escrita a mano (+ Otra línea) lo elige con IVA incluido o + IVA, '
+      + 'al lado de su nombre. Abajo, las cuentas muestran siempre neto, IVA y total, igual que el documento.'
     ]
   },
   descuentoLinea: {

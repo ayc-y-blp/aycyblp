@@ -3861,6 +3861,25 @@ libre"*.
 - **Lecturas de Google**: abrir la hoja del cliente lee además `Usuarios` (una
   más). **Ningún permiso cambió.** **Ayuda**: `cargoCotizacion`, nueva.
 
+## Una línea adicional elige su IVA (2026-12-22)
+
+Lo pidió el cliente con una foto del paso 3: *"al agregar una línea adicional
+en cotizaciones, se tiene que poder decidir si va con IVA incl o no"*. Una
+línea de *+ Otra línea* nacía siempre *con IVA* y no se podía cambiar.
+
+- **Al lado del nombre de la línea escrita a mano, *IVA incluido · + IVA***
+  (el elegido relleno y con ✓). Nace en *IVA incluido*, como antes. La de un
+  producto del catálogo sigue con el IVA de su ficha; con *Sin IVA* en la
+  cotización no sale.
+- **El panel y el documento hacen la misma cuenta**: los dos usan
+  `cuentasDe()` y `netoDeLinea()` de `lib/presupuestos.ts`, con el
+  `ivaIncluido` guardado en la columna `IVA` de `Presupuesto Líneas`
+  (*Incluido* / *+ IVA*). Comprobado con el panel de ejemplo: una línea de
+  $5.000 con IVA incluido sale en el documento a $4.202 neto, y una + IVA a
+  $5.000 neto, con el mismo total en los dos lados. Lo que en el documento sale
+  como neto es lo que se guardó *+ IVA*.
+- Ninguna columna, permiso ni lectura.
+
 ## *Sin IVA* en una cotización (2026-11-30)
 
 Lo pidió el cliente: *"se tiene que poder sacar el IVA de los productos en una

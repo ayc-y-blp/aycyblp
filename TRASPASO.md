@@ -1851,6 +1851,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   que los que esperaban salieran solos de la lista). Ninguna columna, permiso
   ni lectura. PR #535. Ver `panel/CLAUDE.md`, "El cobro en la mesa y la caja
   chica".
+- **Una línea adicional de una cotización elige su IVA** (22-12-2026, lo pidió
+  el cliente): *IVA incluido · + IVA* al lado del nombre de la línea de *+ Otra
+  línea*; las del catálogo siguen con el de su ficha. El panel y el documento
+  hacen la misma cuenta (`cuentasDe()`), comprobado en los dos casos. En el
+  mismo PR #535. Ver `panel/CLAUDE.md`, "Una línea adicional elige su IVA".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
