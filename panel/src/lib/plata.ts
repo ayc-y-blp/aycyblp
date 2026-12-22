@@ -27,6 +27,7 @@ import { ESTADO_PAGO } from './columnas.ts';
 import { ocupaLugar } from './ocupacion.ts';
 import { descuentoVigente } from './rectificacion.ts';
 import type { Banco } from './banco.ts';
+import { leerCobroLocal, llevaTransferencia } from './cobroLocal.ts';
 
 /** *"2026-11-13 14:03 · Tomás · <firma>"*: cuándo, quién y qué se vio. */
 export function marcaPlata(cuando: string, quien: string, firma = ''): string {
@@ -62,6 +63,14 @@ export function pagoPorRevisar(r: Reserva, deCotizacion: boolean): boolean {
   // cobró la tienda, la cobró alguien en el local.
   const cobradaEnLaMesa = !!String(r.cobroLocal ?? '').trim();
   if ((deShopify(r.id) && !cobradaEnLaMesa) || deCotizacion || !ocupaLugar(r)) return false;
+  // **Con tarjeta o en efectivo no se revisa: solo la transferencia**
+  // (2026-12-22, lo pidió el cliente con una foto de *98 cosas que revisar*:
+  // *"si el pago es con tarjeta, no se tiene que revisar, solo las
+  // transferencias"*; eligió también el efectivo, que se revisa en Caja
+  // chica). Un cobro en la mesa sin transferencia no pide revisión, y los que
+  // esperaban salen solos de la bandeja. Un pago anotado sin cobro en la mesa
+  // —no se sabe cómo se pagó— sigue pidiéndola.
+  if (cobradaEnLaMesa && !llevaTransferencia(leerCobroLocal(r.cobroLocal))) return false;
   if (r.estadoPago !== ESTADO_PAGO.pagado && r.estadoPago !== ESTADO_PAGO.abonado) return false;
   if (!partesMarca(r.pagoAnotado)) return false;
   return partesMarca(r.pagoRevisado)?.firma !== firmaPago(r);

@@ -7785,8 +7785,17 @@ console.log('\nLa agenda del vendedor y sus notas (2026-11-23)');
   const base = { id: '7001', fecha: '2026-11-14', nombre: 'A', email: '', telefono: '', menu: '', personas: 2, monto: 98000,
     tipoPago: 'Solo reserva' as const, estadoPago: 'paid', creada: '', asistencia: '', notaPago: '', eventoCRM: '', anotadaPor: '', fila: 5 };
   ok(!PL.pagoPorRevisar({ ...base, pagoAnotado: '2026-11-14 18:40 · Fernanda' }, false)
-     && PL.pagoPorRevisar({ ...base, cobroLocal: 'Efectivo 98000', pagoAnotado: '2026-11-14 18:40 · Fernanda' }, false),
-     'una de Shopify cobrada en la mesa le llega a pagos; una pagada en la tienda no');
+     && PL.pagoPorRevisar({ ...base, cobroLocal: 'Transferencia 98000', pagoAnotado: '2026-11-14 18:40 · Fernanda' }, false),
+     'una de Shopify cobrada en la mesa con transferencia le llega a pagos; una pagada en la tienda no');
+  {
+    const anotada = { ...base, id: 'MANUAL-9', pagoAnotado: '2026-11-14 18:40 · Fernanda' };
+    ok(!PL.pagoPorRevisar({ ...anotada, cobroLocal: 'Tarjeta 98000' }, false)
+       && !PL.pagoPorRevisar({ ...anotada, cobroLocal: 'Efectivo 98000' }, false)
+       && !PL.pagoPorRevisar({ ...anotada, cobroLocal: 'Efectivo 50000|Tarjeta 48000' }, false)
+       && PL.pagoPorRevisar({ ...anotada, cobroLocal: 'Tarjeta 48000|Transferencia 50000' }, false)
+       && PL.pagoPorRevisar(anotada, false),
+       'con tarjeta o efectivo no se revisa; con transferencia, o sin saber cómo se pagó, sí (2026-12-22)');
+  }
   ok(PL.firmaPago(base) === PL.firmaPago({ ...base, cobroLocal: '' })
      && PL.firmaPago(base) !== PL.firmaPago({ ...base, cobroLocal: 'Efectivo 98000' }),
      'la firma de un pago de antes no cambia; con cobro en la mesa, sí');
@@ -7870,9 +7879,9 @@ console.log('\nLa agenda del vendedor y sus notas (2026-11-23)');
      'la bandeja: la entrega por recibir y, para pagos, cuántos movimientos faltan');
   const cobrada = { id: '7001', fecha: '2026-11-14', nombre: 'Martín', email: '', telefono: '', menu: '', personas: 3, monto: 94000,
     tipoPago: '' as const, estadoPago: 'paid', creada: '', asistencia: '', notaPago: '', eventoCRM: '', anotadaPor: '', fila: 9,
-    cobroLocal: 'Efectivo 15000|Tarjeta 3000', cobroCerrado: '2026-11-14 18:40 · Tomás · antes paid/', pagoAnotado: '2026-11-14 18:40 · Tomás' };
+    cobroLocal: 'Transferencia 15000|Tarjeta 3000', cobroCerrado: '2026-11-14 18:40 · Tomás · antes paid/', pagoAnotado: '2026-11-14 18:40 · Tomás' };
   const pp = A.pendientesDePago([cobrada]);
-  ok(pp.length === 1 && pp[0].cobrado === 18000 && pp[0].pide === 'Tomás' && /Efectivo \$15\.000/.test(pp[0].cobro ?? ''),
+  ok(pp.length === 1 && pp[0].cobrado === 18000 && pp[0].pide === 'Tomás' && /Transferencia \$15\.000/.test(pp[0].cobro ?? ''),
      'la bandeja de pagos dice lo cobrado en la mesa y cómo, no el total de la reserva');
   ok(A.pendientesDeCaja(movs, { usuario: 'fernanda' }, { recibe: false, revisa: false }).length === 0,
      'quien no recibe ni revisa no ve nada de la caja en la bandeja');

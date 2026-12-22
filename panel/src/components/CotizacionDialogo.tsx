@@ -2723,6 +2723,24 @@ export default function CotizacionDialogo({
                             onChange={(e) => cambiarLinea(i, { concepto: e.target.value })}
                             className={`${ENTRADA} w-56`} />
                         )}
+                        {/* **Una línea adicional decide su IVA** (2026-12-22, lo pidió
+                            el cliente: *"al agregar una línea adicional en
+                            cotizaciones, se tiene que poder decidir si va con IVA incl o
+                            no"*). La de un producto sigue con el IVA del catálogo; la
+                            escrita a mano elige: el precio ya trae el IVA, o se le suma.
+                            Con *Sin IVA* en la cotización no hay nada que elegir. */}
+                        {!prod && !sinIva && (
+                          <span role="group" aria-label="IVA de esta línea" className="flex gap-1">
+                            {([[true, 'IVA incluido'], [false, '+ IVA']] as const).map(([v, t]) => (
+                              <button key={t} type="button" aria-pressed={l.ivaIncluido === v}
+                                onClick={() => cambiarLinea(i, { ivaIncluido: v })}
+                                className={`boton boton-angosto min-h-[36px] text-[13px] ${l.ivaIncluido === v
+                                  ? 'border-oro bg-oro/15 font-semibold' : ''}`}>
+                                {l.ivaIncluido === v ? '✓ ' : ''}{t}
+                              </button>
+                            ))}
+                          </span>
+                        )}
                         {prod && (
                           <span className="rounded-full border border-hueso/25 px-2 py-0.5 text-[13px]
                                            text-hueso/70">{prod.tipo}</span>

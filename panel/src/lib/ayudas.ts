@@ -92,7 +92,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'pagos que alguien anotó a mano, los descuentos ya aplicados, las '
       + 'cuentas o tarifas que cambió otro y los acuerdos adicionales de una '
       + 'cotización. Ya rigen; los cierras con ✓ '
-      + 'Revisado, ✓ Visto o ✓ Confirmar. Cada pago dice cuánto se pagó (sin '
+      + 'Revisado, ✓ Visto o ✓ Confirmar. Lo cobrado en la mesa con tarjeta o en '
+      + 'efectivo no llega acá: se revisa solo la transferencia (el efectivo, en Caja '
+      + 'chica). Cada pago dice cuánto se pagó (sin '
       + 'monto en la reserva, el total de la mesa; si no está, sin monto '
       + 'anotado), y Pagos por revisar, cuánto suman.',
       'Con varios pagos por revisar, ✓ Marcar todos como revisados cierra de una vez los '
@@ -1193,7 +1195,8 @@ export const AYUDAS_CORTAS: Record<string, AyudaCorta> = {
     titulo: 'Con IVA o + IVA',
     texto: [
       'Con IVA: el precio ya trae el IVA adentro. + IVA: el IVA se suma encima.',
-      'Lo dice el catálogo de cada producto. Abajo, las cuentas muestran siempre neto, IVA y total.'
+      'Lo dice el catálogo de cada producto; una línea escrita a mano (+ Otra línea) lo elige con IVA incluido o + IVA, '
+      + 'al lado de su nombre. Abajo, las cuentas muestran siempre neto, IVA y total, igual que el documento.'
     ]
   },
   descuentoLinea: {
