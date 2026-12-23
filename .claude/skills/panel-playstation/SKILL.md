@@ -174,6 +174,18 @@ es lo que queda en la bitácora.
   quién* a la izquierda, el periodo a la derecha). Una lista con los mismos
   datos que otra los ordena en las mismas columnas.
 
+- **Un aviso se muestra solo mientras se puede hacer algo con él** (regla del
+  cliente, 2026-12-23: *"establecer una regla de revisión que comprueba estas
+  lógicas antes de mostrar un aviso, y en caso de duda, preguntar por multiple
+  choice"*). Antes de mostrar uno —nuevo, o al tocar uno que ya está— se
+  contesta: **¿sigue vivo lo que avisa?** (no una cotización perdida),
+  **¿todavía es a tiempo?** (no un día que pasó o que se cerró), **¿lo que pide
+  se puede hacer?** (que el servidor no rechace el botón al que lleva) y **¿hay
+  plata?** (entonces no se va con la fecha: se va cuando alguien la resuelve).
+  Si no está claro cuándo se va, se le pregunta al cliente con alternativas.
+  **Lo mide una prueba**: todo aviso dice cuándo se va en `CUANDO_SE_VA`
+  (en Brasas, `panel/src/lib/vigenciaAvisos.ts`), y uno nuevo sin eso no pasa.
+
 ## 11. La plata y los permisos
 
 - **La plata la cierra una persona responsable** (el encargado de pagos).
@@ -198,6 +210,7 @@ es lo que queda en la bitácora.
 - [ ] ¿Es una ventana o ficha nueva? ¿Está en la lista de escenas?
 - [ ] ¿Se parece a otra pantalla? ¿Se llevó el cambio a sus parecidos?
 - [ ] ¿Hay plata? ¿Quién la confirma?
+- [ ] ¿Muestra un aviso? ¿Cuándo se va? (vivo, a tiempo, se puede hacer, plata)
 - [ ] Capturas y link de la preview al cliente; **preguntar antes de mergear**.
 
 ## Reglas del 2026-12-03

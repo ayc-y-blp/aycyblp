@@ -1875,9 +1875,20 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   atrás; eligió con alternativas): *¿Cerrar el día?* los lista en ámbar, sin
   frenar, y con el día cerrado quedan en gris dentro de la reserva. Se deduce
   del cierre: al reabrir el día, vuelven. Ninguna lectura, permiso ni columna.
-  PR #540. Ver `panel/CLAUDE.md`, "Los avisos de la recepción se van al cerrar
+  **PR #540, mergeado el 23-12-2026** con el *"mergea"* del cliente. Ver
+  `panel/CLAUDE.md`, "Los avisos de la recepción se van al cerrar
   el día". **El cliente revisa** la reserva de un grupo que pidió pasar del 6
   al 19 de diciembre y sigue anotada el 6.
+- **Ningún aviso sobrevive a lo que avisa** (23-12-2026, lo pidió el cliente:
+  *"quiero que revises todos los avisos… establecer una regla de revisión"*):
+  se revisaron todos los avisos del panel y diez seguían saliendo cuando ya no
+  se podía hacer nada (cupo, exclusividad y condiciones pedidas de un día
+  pasado o de una cotización perdida, *falta ganarla* de un evento pasado, el
+  saldo de una mesa ya cobrada…). Regla nueva en `CLAUDE.md`, con su lista
+  (`CUANDO_SE_VA`, `lib/vigenciaAvisos.ts`) y su prueba. Dos avisos nuevos:
+  *⚠ pagó y su evento ya pasó* y, para quien paga, *≠ diferencia por revisar*.
+  Ninguna llamada más a Google, ningún permiso ni columna. PR #541. Ver `panel/CLAUDE.md`, "Ningún
+  aviso sobrevive a lo que avisa".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

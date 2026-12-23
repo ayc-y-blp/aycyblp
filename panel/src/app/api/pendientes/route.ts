@@ -45,6 +45,7 @@ export const GET = conLecturas([], async function GET(req: Request) {
     if (!puede(quien.rol, 'ver')) return null;
     const [o, r, f] = await Promise.all([pedir('/api/ocupacion', ocupacion), pedir('/api/reservas', reservas), pedir('/api/fechas', fechas)]);
     const n = pendientesDeReservas({
+      hoy: hoy(),
       rol: quien.rol, reservas: r.reservas ?? [], deCotizacion: r.deCotizacion ?? {},
       cuentas: o.cuentas ?? [], acuerdos: o.acuerdos ?? [], exclusivos: o.exclusivos ?? [], condiciones: o.condiciones ?? [],
       caja: o.caja ?? [], fechasHoja: f.fechas ?? [], dias: o.ocupacion ?? [], capacidadMaxima: o.config?.capacidadMaxima ?? 0
@@ -57,7 +58,7 @@ export const GET = conLecturas([], async function GET(req: Request) {
     const h = hoy();
     const ojo = quien.rol === ROL.encargado
       ? ojoDeLosDias(lista.filter((x) => diasDelAviso(h).includes(x.fecha) && ocupaLugar(x)),
-          Object.fromEntries(lista.filter((x) => x.textoCambiado?.length).map((x) => [x.id, x.textoCambiado])), h)
+          Object.fromEntries(lista.filter((x) => x.textoCambiado?.length).map((x) => [x.id, x.textoCambiado])), h, r.diasCerrados ?? [])
       : [];
     return { n, rojo: false, ojo, hoy: h };
   };

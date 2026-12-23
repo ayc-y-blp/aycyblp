@@ -484,7 +484,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
   // **Los días que se pasaron del cupo** (2026-11-12): un pago entró sobre
   // reservas sin pagar. El vendedor ve solo los suyos (`diasConSobrecupo()`).
   const sobrecupo = useMemo(
-    () => diasConSobrecupo(dias ?? [], reservas, rol as Rol, usuario),
+    () => diasConSobrecupo(dias ?? [], reservas, hoy(), rol as Rol, usuario),
     [dias, reservas, rol, usuario]);
 
   /**
@@ -496,7 +496,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
   // La cuenta vive en `lib/pendientesDePantalla.ts` (2026-12-01): la misma
   // le da su número al acceso de *Mi panel*.
   const pendientes = useMemo(() => pendientesDeReservas({
-    rol, reservas, deCotizacion, cuentas, acuerdos, exclusivos, condiciones, caja,
+    hoy: hoy(), rol, reservas, deCotizacion, cuentas, acuerdos, exclusivos, condiciones, caja,
     fechasHoja, dias: dias ?? [], capacidadMaxima: cfg.capacidadMaxima
   }), [reservas, rol, conCupo, fechasHoja, dias, cfg.capacidadMaxima, exclusivos, cuentas, deCotizacion, condiciones, acuerdos, caja]);
 
