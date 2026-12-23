@@ -22,7 +22,8 @@ import {
   leerOtrasEmpresas, moverCobros
 } from '@/lib/datos';
 import { HOJA_OTRAS_EMPRESAS, type OtraEmpresa } from '@/lib/otrasEmpresas';
-import { HOJA_CIERRES } from '@/lib/cierres';
+import { HOJA_CIERRES, estaCerrado as diaCerrado } from '@/lib/cierres';
+import { faltaPorCobrar } from '@/lib/cobroLocal';
 import { HOJA_NOTAS, notasVisibles, notasDelCrm } from '@/lib/notas';
 import { fechaDeAgenda } from '@/lib/agenda';
 import { HOJA_USUARIOS, cuentaDeSesion } from '@/lib/usuarios';
@@ -76,7 +77,7 @@ export const GET = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_MENUS, HOJA
     // `Reservas`—, y al vendedor solo los días donde la reserva en riesgo
     // es suya. Lo justo para el aviso: quién y cuánta gente.
     const desdeHoy = fechas.filter((f) => f.fecha >= hoy());
-    const sobrecupo = diasConSobrecupo(ocupacionDeTodos(reservas, desdeHoy), reservas,
+    const sobrecupo = diasConSobrecupo(ocupacionDeTodos(reservas, desdeHoy), reservas, hoy(),
       quien.rol as Rol, quien.usuario)
       .map((d) => ({ fecha: d.fecha, exceso: d.exceso, capacidad: d.capacidad, tomadas: d.tomadas,
         riesgo: d.riesgo.map((r) => ({ nombre: r.nombre, personas: r.personas, anotadaPor: r.anotadaPor })) }));
@@ -90,7 +91,10 @@ export const GET = conLecturas([HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_MENUS, HOJA
       // **Las del sitio que esta cuenta no ha visto** (2026-11-23): la ventana
       // que avisa al entrar. De lo ya leído: ninguna lectura más.
       delSitio: avisosDelSitio(presupuestos.map((p) => conCliente(p, clientes)), lineas,
-        { usuario: quien.usuario, asigna: puede(quien.rol as Rol, 'asignarVendedor') }),
+        { usuario: quien.usuario, asigna: puede(quien.rol as Rol, 'asignarVendedor') }, hoy()),
+      // **La mesa se cobró y su día se cerró** (2026-12-23, `lib/vigenciaAvisos.ts`):
+      // lo que falte de esa cotización ya no es un saldo vencido.
+      mesasCobradas: reservas.filter((r) => r.valorFinal != null && diaCerrado(cierres, r.fecha) && faltaPorCobrar(r) === 0).map((r) => r.id),
       // **Las listas que esta cuenta no ha confirmado como mandadas**
       // (2026-11-25, `lib/envio.ts`): el segundo grupo de esa ventana. De lo
       // ya leído: ninguna lectura más.

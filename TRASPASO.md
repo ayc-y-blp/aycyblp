@@ -1875,21 +1875,48 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   atrás; eligió con alternativas): *¿Cerrar el día?* los lista en ámbar, sin
   frenar, y con el día cerrado quedan en gris dentro de la reserva. Se deduce
   del cierre: al reabrir el día, vuelven. Ninguna lectura, permiso ni columna.
-  PR #540. Ver `panel/CLAUDE.md`, "Los avisos de la recepción se van al cerrar
+  **PR #540, mergeado el 23-12-2026** con el *"mergea"* del cliente. Ver
+  `panel/CLAUDE.md`, "Los avisos de la recepción se van al cerrar
   el día". **El cliente revisa** la reserva de un grupo que pidió pasar del 6
   al 19 de diciembre y sigue anotada el 6.
+- **Ningún aviso sobrevive a lo que avisa** (23-12-2026, lo pidió el cliente:
+  *"quiero que revises todos los avisos… establecer una regla de revisión"*):
+  se revisaron todos los avisos del panel y diez seguían saliendo cuando ya no
+  se podía hacer nada (cupo, exclusividad y condiciones pedidas de un día
+  pasado o de una cotización perdida, *falta ganarla* de un evento pasado, el
+  saldo de una mesa ya cobrada…). Regla nueva en `CLAUDE.md`, con su lista
+  (`CUANDO_SE_VA`, `lib/vigenciaAvisos.ts`) y su prueba. Dos avisos nuevos:
+  *⚠ pagó y su evento ya pasó* y, para quien paga, *≠ diferencia por revisar*.
+  Ninguna llamada más a Google, ningún permiso ni columna. **PR #541, mergeado
+  el 23-12-2026** con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "Ningún
+  aviso sobrevive a lo que avisa".
+- **Los skills, al día y también para proyectos nuevos** (23-12-2026, lo pidió el
+  cliente: *"cuando abro un nuevo chat no tengo que explicarlo todo"*): skill
+  nuevo `como-trabajamos` (la conducta general; reemplaza a
+  `cultura/CLAUDE-usuario.md`) y, en `ritual-de-trabajo`, cómo se prueba con
+  Playwright y el *¿mergeo?* en selección múltiple. **Para otros
+  proyectos y clientes, la fuente es un repo privado del cliente**,
+  `Yodakoba/base-de-trabajo` (los mismos cinco, sin datos de Brasas): falta que
+  lo conecte en sus cuentas de Claude (Personalizar → Plugins) y comprobar cada
+  cuánto se actualiza en la privada. PR #543 (mergeado) y #544.
+  Ver `CLAUDE.md`, "La cultura de trabajo…".
 - **Las ventas de Fudo del mes, en Drive cada noche** (23-12-2026, lo pidió
   el cliente para armar el resultado operacional sin bajar archivos; eligió
   *"Sí, así"*): la tarea nueva `/api/fudo/mes` deja `Fudo AAAA-MM.xlsx` en la
   carpeta *Datos para el informe* de la unidad de comprobantes, con las hojas
   y columnas del exporte de Fudo; un archivo por mes que se reemplaza, y del 1
   al 5 también el del mes anterior. Solo lee de Fudo. Una lectura de Google por
-  corrida; ningún permiso ni columna. PR #542. Probado en la versión de
+  corrida; ningún permiso ni columna. **PR #542, mergeado el 23-12-2026**
+  con el *"mergea"* del cliente. Probado en la versión de
   prueba: noviembre dio 225 ventas, $45.525.110 y 2.585 adiciones, igual al
   exporte de Fudo venta por venta (la primera versión dejaba fuera 94: los
   ítems que otro ítem nombra en `subitems`). **La unidad de comprobantes se
-  muda a la cuenta de Koba en asadosycorderos.cl** (lo decidió el cliente el mismo
-  día; pendiente 21). Ver
+  muda a la cuenta de Koba en asadosycorderos.cl** (lo decidió el cliente el
+  mismo día): producción guarda en *Comprobantes y datos PRODUCCION* y la
+  versión de prueba en su propia unidad, las dos de Koba; lo viejo sigue en la
+  unidad de lopirque.cl hasta moverlo (pendiente 21). **Lo que sigue: la cuenta
+  robot del panel, a un proyecto de Google Cloud nuevo de Koba** (decidido el
+  mismo día; pendiente 22). Ver
   `panel/CLAUDE.md`, "Las ventas de Fudo del mes, en Drive cada noche".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
@@ -2887,6 +2914,7 @@ Cada una tiene su sección con fecha en `CLAUDE.md` o `panel/CLAUDE.md`.
 | 19 | **Conciliar un pago una sola vez: panel + Chipax + Mercado Pago** (17-12-2026, lo pidió el cliente a partir del comentario de Juan Manuel sobre Mercado Pago) | **Se piensa en un chat nuevo con Fable**; el prompt, con todo el contexto, se le entregó al cliente como archivo (`prompt-fable-conciliacion.md`), no está en el repo. El problema: el resultado operacional se lleva en **Chipax**, donde se concilian los pagos contra el banco; hoy un mismo pago se concilia dos veces a mano (el *revisado* de pagos en el panel y la conciliación en Chipax). Se quiere que pase por un solo lado y que los dos sistemas se sincronicen. **Primera tarea del chat nuevo: revisar las API.** (a) **Mercado Pago**: lo confirmado en su documentación el 17-12-2026 es que `/v1/payments/search` lista pagos de integraciones de Mercado Pago, con token de acceso, fechas y paginación, y que **no se encontró que liste las transferencias que un cliente le hace a la cuenta**, que son las que se concilian; el *reporte de liberaciones* (CSV) trae bruto, neto, descuentos e impuestos; los webhooks son solo de pagos de una integración. (b) **Chipax**: no se ha mirado nada; hay que averiguar si tiene API pública, autenticación, límites, si deja **leer** un movimiento y su estado de conciliación, si deja **crear o marcar** una conciliación, si hay webhooks, cómo entra el dinero (banco, cartola, Mercado Pago) y cómo se identifica un pago de un lado y del otro. **El chat tiene que avisar qué permisos o accesos necesita** (una llave de Mercado Pago de solo lectura, el acceso a la API de Chipax o a su documentación, dominios abiertos en *Allowed domains* del entorno, `request_credential` para probar) **antes de depender de ellos**; las llaves van a Vercel o a la herramienta de credenciales, nunca al chat ni al repo. **Falta preguntarle a Juan Manuel** si armó lo de Mercado Pago por API o a mano. Reglas que no cambian: la plata la confirma pagos y queda a su nombre, la confirmación no frena ganar una cotización, 60 lecturas de Google por minuto, nada a producción sin *"mergea"*. Sin código hasta que el cliente elija una alternativa. **El análisis se entregó el 17-12-2026** (resumen en la sección 0). **Decidido ese día: Mercado Pago se conecta a Chipax y el panel lee de Chipax.** Falta que el cliente haga la conexión, con una fecha de corte, y repita la consulta de la cartola; después, la credencial de Chipax en Vercel y la etapa 1 | Cliente conecta; Claude sigue con la etapa 1 |
 | 20 | **Lo que queda del cliente, del 18 al 22-12-2026** | (a) **Días con descuento**: crear en Shopify (tienda real) los códigos de monto fijo **DIAS15TRAD** ($2.350, variante *Pago directo* de Tradiciones) y **DIAS15BRASAS** ($6.250, *Pago directo* de A Brasas abiertas), copiarlos en Configuración → *Reservas del sitio* → *Días con descuento*, y decidir si **DIAS15** queda (15% también en Solo reservar) o en blanco (solo pagando ahora); después, una reserva de prueba en un día marcado. (b) Probar en producción subir el comprobante de una transferencia después de cobrar la mesa (PR #528). (c) Que cada vendedor active *🔔 Avisos al celular* en su teléfono, y ver llegar una cotización del sitio. (d) Subir un contrato firmado de más de 4 MB (hasta 12 MB). (e) Marcar a Tere Mujica en la rotación del sitio (Vendedores → *Cambiar el trato*). (f) Chipax: la etapa 0 del pendiente 19 | Cliente |
 | 21 | **La unidad de comprobantes, a la cuenta de Koba en asadosycorderos.cl, y la carpeta *Datos para el informe*** (23-12-2026) | Hasta hoy, producción y prueba guardan en la misma unidad compartida del Workspace de lopirque.cl (`contacto@lopirque.cl`), y el cliente la quiere en la de koba. **Decidido**: cambiar ya y mover lo viejo después; la prueba, en una unidad propia, también de koba. Pasos: (1) koba crea una unidad para producción (hecha el 23-12-2026, su ID ya está en producción) y otra para la prueba; (2) suma a las dos a la cuenta de servicio del panel (`GOOGLE_SERVICE_ACCOUNT_EMAIL`) como *Gestor de contenido* y Koba es miembro de las dos: **todo pasa por su cuenta, también la conexión de Google Drive de Claude** (lo dijo el cliente el 23-12-2026), que se reconecta con ella en claude.ai → Conectores; (3) cada ID va en Configuración → *Carpeta de comprobantes*: el de producción en el panel de producción, el de prueba en una versión de prueba; (4) se comprueba abriendo como administrador `/api/fudo/mes?mes=2026-11&detalle=1` en la versión de prueba: tiene que aparecer *Datos para el informe → Fudo 2026-11.xlsx* en la unidad nueva; (5) después, alguien que administre la unidad vieja mueve primero un comprobante y Claude comprueba que el panel lo sigue abriendo; recién ahí el resto. **No sacar la cuenta del panel de la unidad vieja mientras quede algo ahí.** Noviembre ya se comparó con el exporte de Fudo y calza venta por venta | Cliente (koba) crea y cambia; Claude comprueba |
+| 22 | **La cuenta robot del panel, a un proyecto de Google Cloud de Koba** (23-12-2026, lo decidió el cliente: *"para que quede todo ahí"*) | Hoy el panel lee y escribe Google con una cuenta de servicio de un proyecto de Google Cloud de contacto@lopirque.cl. **Decidido: un proyecto nuevo de Koba**, con su propia cuenta de servicio. Pasos: (1) Koba crea el proyecto y activa las API de Google Sheets, Google Drive y Google Calendar; (2) crea la cuenta de servicio y su llave JSON, que va directo a la bóveda y a Vercel, **nunca al chat**; (3) le comparte como *Editor* las cuatro planillas (Lo Pirque y Asados y Corderos, producción y prueba) y el calendario (*Hacer cambios en eventos*), y como *Gestor de contenido* las dos unidades de Koba y la vieja de lopirque.cl mientras quede algo ahí; (4) **PR del panel antes de cambiar la llave**: el permiso de Drive pasa de `drive.file` (solo lo que creó la cuenta) a `drive` (lo que se comparte con ella), porque si no la cuenta nueva no abre los comprobantes que guardó la vieja; (5) primero en Preview: `GOOGLE_SERVICE_ACCOUNT_EMAIL` y `GOOGLE_PRIVATE_KEY` nuevas y Redeploy, y se prueba abrir un comprobante viejo, subir uno, guardar algo y `/api/fudo/mes`; (6) después Production y `verificar.sh`; (7) el cupo de lecturas se pide en el proyecto nuevo (pendiente 16). **Vuelta atrás**: las dos variables de antes | Cliente (Koba) crea y comparte; Claude hace el PR y comprueba |
 
 ---
 

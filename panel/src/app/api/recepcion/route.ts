@@ -120,7 +120,7 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
       })),
       cobrar,
       // El aviso grande: las reservas de hoy y de mañana con algo cambiado.
-      ojo: ojoDeLosDias(reservas.filter((r) => diasDelAviso(fecha).includes(r.fecha) && ocupaLugar(r)), cambiados, fecha),
+      ojo: ojoDeLosDias(reservas.filter((r) => diasDelAviso(fecha).includes(r.fecha) && ocupaLugar(r)), cambiados, fecha, cierres.map((c) => c.fecha)),
       // **Anotar una reserva de hoy desde la Recepción** (2026-11-28, lo pidió
       // el cliente): la anfitriona (solo hoy) y quien ya anota reservas. Con
       // los menús del sitio y sus precios, que son públicos.

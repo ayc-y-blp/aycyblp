@@ -726,6 +726,42 @@ pestañas grandes**, **cinco bloques** y que **abra en Comunicaciones**.
   de cada número. **Pantallas** en `ventanas.mjs`: `tareas-estadisticas` (y
   `revisarTituloNumero()` la mide).
 
+## Ningún aviso sobrevive a lo que avisa (2026-12-23)
+
+Lo pidió el cliente después de los avisos de la recepción (abajo): *"quiero que
+revises todos los avisos respecto a estas incoherencias posibles. Y si
+encuentras más de estos casos, establecer una regla de revisión que comprueba
+estas lógicas antes de mostrar un aviso, y en caso de duda, preguntar por
+multiple choice"*. Se revisaron todos; la regla está en `CLAUDE.md` (raíz) y su
+lista en `CUANDO_SE_VA` (`lib/vigenciaAvisos.ts`).
+
+| Aviso | Qué pasaba | Ahora |
+|---|---|---|
+| Cupo pedido y sobrecupo | Salían de días que ya pasaron | Hasta el día |
+| Exclusividad pedida | Salía de una cotización perdida o de un día pasado, y se podía aprobar | Se va, y el servidor tampoco la decide |
+| Condiciones pedidas | Igual, y el botón fallaba en una perdida | Se va con la cotización o con el día |
+| Acuerdos adicionales | Seguían después del evento | Se van al cerrar el día (lo eligió el cliente) |
+| *Liberando el día* | Seguía en un día que pasó | Se va; una devolución pendiente sigue |
+| Cotización nueva del sitio | La ventana saltaba con el evento pasado | Se va |
+| Contrato sin firmar | Se preguntaba después del evento | Se va |
+| ⚠ Ojo: condiciones especiales | Seguía con el día cerrado | Se va al cerrar |
+| *1 pagó y falta ganarla* | Pedía ganar un evento pasado, que el panel no deja | *⚠ 1 pagó y su evento ya pasó*: hay que decidir qué se hace con la plata. Lo ven su vendedor y pagos (que ve los de todos) |
+| Saldo vencido | Seguía con la mesa cobrada y el día cerrado | Al vendedor se le va; a quien paga le queda *≠ 1 diferencia por revisar* |
+
+- **No cambian**, porque son plata o ya se iban bien: los pagos y descuentos por
+  revisar (también en un día cerrado), las devoluciones, la caja, las tarifas por
+  confirmar, la agenda, *vence pronto*, *venció sin cerrar* y *por coordinar*.
+- **La mesa cobrada**: la reserva tiene su valor final, no le falta cobrar nada y
+  su día está cerrado (`mesasCobradas` de `/api/presupuestos`). La tarjeta *Por
+  cobrar* de la Lista y los números de la gerencia siguen contando esa
+  diferencia: son la cuenta, no un aviso.
+- **La comprobación**: `CUANDO_SE_VA` es un `Record` con todos los tipos, así que
+  un pendiente nuevo no compila sin su línea; `lib/prueba.ts` los pasa por una
+  cotización perdida, cancelada, no elegida, un día pasado y uno cerrado, y
+  revisa que cada pastilla de *Pendientes* de Cotizaciones esté en la lista.
+- **Lecturas de Google**: ninguna llamada más; `/api/ocupacion` suma `Cierres` a
+  su tanda. Ningún permiso ni columna.
+
 ## Los avisos de la recepción se van al cerrar el día (2026-12-23)
 
 Lo preguntó el cliente con una foto de *7 avisos de la recepción sin resolver*,

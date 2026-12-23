@@ -1066,11 +1066,12 @@ export function avisosDelSitio(
   presupuestos: (Pick<Presupuesto, 'id' | 'origen' | 'avisoVisto' | 'estado' | 'creadoPor' | 'fecha' | 'invitados' | 'descuento'>
     & { cliente?: string; empresaCliente?: string })[],
   lineas: LineaPresupuesto[],
-  cuenta: { usuario: string; asigna: boolean }
+  cuenta: { usuario: string; asigna: boolean }, hoy: string
 ): AvisoSitio[] {
   const yo = normalizar(cuenta.usuario);
   return presupuestos
     .filter((p) => esDelSitio(p) && !String(p.avisoVisto ?? '').trim() && SIGUE.has(estadoNormal(p.estado))
+      && !(p.fecha && p.fecha < hoy)
       && (p.creadoPor ? !!yo && normalizar(p.creadoPor) === yo : cuenta.asigna))
     .map((p) => ({
       id: p.id, folio: folioDe(p), cliente: p.cliente ?? '', empresa: p.empresaCliente ?? '',

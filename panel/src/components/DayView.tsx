@@ -45,6 +45,7 @@ import FudoDelDia from './FudoDelDia';
 import BloquePlegable, { EnUnaLinea, Pendiente, TeclaPlegar } from './BloquePlegable';
 import RectificarReserva from './RectificarReserva';
 import { avisoVigente, partirAviso } from '@/lib/avisosRecepcion';
+import { diaPorVenir, pedidoVigente } from '@/lib/vigenciaAvisos';
 import { BotonMias } from './BotonMias';
 import BandejaAprobaciones from './BandejaAprobaciones';
 import { pendientesDeAprobar, pendientesDePago, pendientesDeDescuentoVisto, juntarPendientes } from '@/lib/aprobaciones';
@@ -1592,7 +1593,9 @@ export default function DayView(
           aprobado, el plan para avisar y mover a cada reserva. Con el pedido
           esperando, solo una línea: lo decide la bandeja. */}
       {(() => {
-        const excl = (cotizado?.presupuestos ?? []).filter((p) => p.fecha === fecha && esExclusivo(p.exclusivo) && !p.idReserva);
+        const excl = (cotizado?.presupuestos ?? []).filter((p) => p.fecha === fecha && esExclusivo(p.exclusivo) && !p.idReserva
+          // Se cayó, o el día pasó: ya no hay nada que liberar (2026-12-23, `lib/vigenciaAvisos.ts`).
+          && pedidoVigente(p, hoy()));
         const aprobada = excl.find((p) => exclusividadDe(p.exclusividad).estado === 'aprobada');
         const pedida = excl.find((p) => exclusividadDe(p.exclusividad).estado === 'pedida');
         return (
@@ -1610,7 +1613,7 @@ export default function DayView(
         );
       })()}
 
-      {cupoDia && cupoDia.sobrecupo > 0 && todas && (
+      {cupoDia && cupoDia.sobrecupo > 0 && diaPorVenir(fecha, hoy()) && todas && (
         <BloqueSobrecupo dia={cupoDia} reservas={todas} capacidadMaxima={capacidadMaxima}
           rol={rol} usuario={usuario} conDias={conDias} conCupo={puede(rol as Rol, 'cupo')}
           deCotizacion={deCotizacionIds}

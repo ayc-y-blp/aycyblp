@@ -397,6 +397,17 @@ más abajo; esto es la lista para revisar.
   devolver —marcar una tarea hecha, reabrirla— se hace al apretar, y queda
   *↺ Deshacer* unos segundos. Nunca un botón que abre una caja con otro botón
   para lo mismo.
+- **Un aviso se muestra solo mientras se puede hacer algo con él** (regla del
+  cliente, 2026-12-23: *"establecer una regla de revisión que comprueba estas
+  lógicas antes de mostrar un aviso, y en caso de duda, preguntar por multiple
+  choice"*). Antes de mostrar uno —nuevo, o al tocar uno que ya está— se
+  contesta: **¿sigue vivo lo que avisa?** (no una cotización perdida),
+  **¿todavía es a tiempo?** (no un día que pasó o que se cerró), **¿lo que pide
+  se puede hacer?** (que el servidor no rechace el botón al que lleva) y **¿hay
+  plata?** (entonces no se va con la fecha: se va cuando alguien la resuelve).
+  Si no está claro cuándo se va, se le pregunta al cliente con alternativas.
+  **Lo mide una prueba**: todo aviso dice cuándo se va en `CUANDO_SE_VA`
+  (`panel/src/lib/vigenciaAvisos.ts`), y uno nuevo sin eso no pasa.
 - **Las lecturas de Google son un presupuesto**: 60 por minuto para todo el
   panel. Nada nuevo lee la planilla por su cuenta: se suma a la tanda que la
   ruta ya precarga (`conLecturas()`), y el PR dice cuántas lecturas cuesta.
@@ -3473,7 +3484,7 @@ combinación de tres piezas, cada una donde corresponde:
 
 | Pieza | Dónde se instala | Qué lleva |
 |---|---|---|
-| `cultura/CLAUDE-usuario.md` | `~/.claude/CLAUDE.md` (nivel usuario) | La conducta que vale en **todos** los proyectos. Corta a propósito: se carga en cada sesión |
+| `.claude/skills/como-trabajamos` | En el repo | La conducta que vale en **todos** los proyectos |
 | `.claude/skills/ritual-de-trabajo` | **En el propio repo**: Claude Code los carga solo en cada sesión de este proyecto | El paso a paso de un cambio (propuesta, capturas, PR de prueba, *"mergea"*), cómo anotar una *"regla: …"* y cómo arrancar un proyecto |
 | `.claude/skills/panel-playstation` y `sitio-elegante` | ídem | Las reglas de diseño del panel y del sitio. Skills y no `CLAUDE.md` porque no todo proyecto los necesita, y así solo se cargan cuando el trabajo los pide |
 | El `CLAUDE.md` de cada proyecto | en el proyecto | Lo suyo: negocio, datos, decisiones |
@@ -3487,6 +3498,8 @@ combinación de tres piezas, cada una donde corresponde:
   se cargan siempre cuando yo trabajo con claude"*): un skill solo se carga
   si Claude decide que lo necesita, así que **la instrucción de usarlo vive
   acá, que sí se lee siempre**:
+  - Al empezar cualquier chat, antes de la primera propuesta → skill
+    `como-trabajamos`.
   - Al terminar un cambio, al abrir un PR, cuando el cliente diga *"regla:"* o
     *"mergea"* → skill `ritual-de-trabajo`.
   - Al diseñar o cambiar una pantalla, ventana, ficha, lista o formulario de
@@ -3497,14 +3510,16 @@ combinación de tres piezas, cada una donde corresponde:
     migrar, lanzar, mudar o pasar a producción → skill `traspaso-y-guias`
     (cómo se mantiene `TRASPASO.md` y cuándo se arma una guía paso a paso).
 - **Un chat nuevo en este proyecto ya los tiene**: salen del repo.
-- **Un proyecto nuevo no los tiene solo.** Un repo vacío no trae nada, y esta
-  instrucción no puede viajar a un repo que no la tiene. Lo que lo resuelve es
-  un repo plantilla de GitHub con `.claude/skills/` y un `CLAUDE.md` base, o
-  copiar esa carpeta al partir. En ese `CLAUDE.md` base conviene la línea
-  *"si el proyecto es nuevo, pregúntale al cliente si quiere usar la cultura de
-  trabajo"*.
+- **Para un proyecto nuevo, la fuente es `Yodakoba/base-de-trabajo`**
+  (2026-12-23, lo pidió el cliente: *"los necesito como base desde mi cuenta
+  privada también, para no empezar desde cero con el próximo cliente"*): un repo
+  privado suyo con estos cinco skills, sin nada de Brasas, que se conecta una vez
+  en cada cuenta de Claude. Acá mandan los de `.claude/skills/`.
+- **Un cambio en un skill de acá que valga para cualquier proyecto se lleva
+  también a ese repo**, en la misma pasada, sin nombres ni datos de Brasas: se
+  agrega a la sesión con `add_repo`, se abre su PR y se pregunta el merge.
 - **Cuando el cliente diga "regla: …"** y valga para todos los proyectos, se
-  anota en la misma pasada **acá y en `cultura/` o en el skill que
+  anota en la misma pasada **acá y en el skill que
   corresponda**. Lo específico de Brasas (precios, Shopify, dominio,
   cotizaciones, comisiones, equipo, Calicanto) **no se llevó**, a propósito.
 - **Varias sesiones, de distintos modelos, trabajan a la vez en este

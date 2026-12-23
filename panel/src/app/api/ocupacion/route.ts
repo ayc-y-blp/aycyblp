@@ -16,7 +16,8 @@ import { leerReservas, leerFechas, leerConfig, posiblesDeLosDias, leerPresupuest
   leerTrabajadores, leerColaboradores, leerVendedores } from '@/lib/datos';
 import { HOJA_VENDEDORES } from '@/lib/vendedores';
 import { HOJA_CAJA } from '@/lib/caja';
-import { leerCaja, leerTurnos, leerNotas } from '@/lib/datos';
+import { leerCaja, leerTurnos, leerNotas, leerCierres } from '@/lib/datos';
+import { HOJA_CIERRES } from '@/lib/cierres';
 import { puede, esSuya, type Rol } from '@/lib/auth';
 import { veElEquipo } from '@/lib/listaCotizaciones';
 import { pendientesDeExclusivo, pendientesDeCuenta, pendientesDeCondiciones, pendientesDeAcuerdos,
@@ -64,7 +65,7 @@ export const dynamic = 'force-dynamic';
  * personas. Lo notó el cliente mirando octubre.
  */
 export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_CLIENTES,
-  HOJA_TRABAJADORES, HOJA_COLABORADORES, HOJA_VENDEDORES, HOJA_CAJA, HOJA_TURNOS, HOJA_NOTAS], async function GET(req: Request) {
+  HOJA_TRABAJADORES, HOJA_COLABORADORES, HOJA_VENDEDORES, HOJA_CAJA, HOJA_TURNOS, HOJA_NOTAS, HOJA_CIERRES], async function GET(req: Request) {
   const no = await exigirVer(req, 'ver');
   if (no) return no;
   try {
@@ -189,8 +190,8 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PR
       if (puede(rol as Rol, 'exclusividad')) {
         exclusivos = pendientesDeExclusivo(conNombre, reservas, hoy(), cfg.exclusivoDias, folio);
       }
-      if (veCondiciones) condiciones = pendientesDeCondiciones(conNombre, topesDe(cfg), folio);
-      if (veAcuerdos) acuerdos = pendientesDeAcuerdos(conNombre, folio);
+      if (veCondiciones) condiciones = pendientesDeCondiciones(conNombre, topesDe(cfg), hoy(), folio);
+      if (veAcuerdos) acuerdos = pendientesDeAcuerdos(conNombre, hoy(), (await leerCierres().catch(() => [])).map((c) => c.fecha), folio);
     }
     // **Las cuentas y tarifas por confirmar** (2026-11-13, `plata.ts`), solo
     // para pagos: las cambió alguien que no es pagos. `Trabajadores` y
@@ -218,7 +219,7 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_PR
         const [pres, clientes, lineas] = await Promise.all([leerPresupuestos(), leerClientes(), leerLineasPresupuesto()]);
         const conNombre = pres.map((p) => conCliente(p, clientes));
         return {
-          delSitio: avisosDelSitio(conNombre, lineas, { usuario, asigna: puede(rol as Rol, 'asignarVendedor') }),
+          delSitio: avisosDelSitio(conNombre, lineas, { usuario, asigna: puede(rol as Rol, 'asignarVendedor') }, hoy()),
           sinConfirmar: avisosSinConfirmar(conNombre, lineas, usuario, hoy())
         };
       })().catch(() => ({ delSitio: [], sinConfirmar: [] }))

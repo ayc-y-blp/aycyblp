@@ -1,16 +1,19 @@
-# Cómo trabajamos (cultura, vale en todos mis proyectos)
+---
+name: como-trabajamos
+description: La conducta de trabajo que vale en todos los proyectos de este cliente — español de Chile, proponer antes de aplicar, toda duda en selección múltiple con la recomendada primero, una captura no es un sí, mandar el link de prueba y las capturas sin que lo pida, nada a producción sin su "mergea", probar con Playwright y no leer de más los servicios con límite. Cárgalo al empezar cualquier chat de trabajo, antes de la primera propuesta o cambio, en un proyecto nuevo o en uno que ya existe.
+---
 
-> Se pega en el `CLAUDE.md` de cada proyecto nuevo (o va en
-> `~/.claude/CLAUDE.md` si algún día se trabaja desde un computador). Es la
-> versión destilada de lo que se fue escribiendo en Brasas de Lo Pirque: solo
-> la conducta que sirve en cualquier proyecto. Lo específico de cada negocio
-> va en el `CLAUDE.md` de ese proyecto. Los flujos largos están en los skills
-> `ritual-de-trabajo`, `panel-playstation` y `sitio-elegante`, que viven en
-> `.claude/skills/`.
->
-> **Al partir un proyecto nuevo, preguntarle al cliente si quiere usar esta
-> cultura de trabajo** (y, si dice que sí, copiar `.claude/skills/` y esta
-> conducta al proyecto).
+# Cómo trabajamos (vale en todos los proyectos)
+
+Lo específico de cada negocio va en el `CLAUDE.md` de ese proyecto, y manda
+sobre esto si se contradicen. Los demás skills se cargan según el trabajo:
+
+| Cuándo | Skill |
+|---|---|
+| Al terminar un cambio, abrir un PR, o cuando el cliente dice *"regla:"* o *"mergea"* | `ritual-de-trabajo` |
+| Al diseñar o cambiar una pantalla, ficha, lista o formulario de un panel (botones, autoguardado, avisos) | `panel-playstation` |
+| Al tocar un sitio público o un landing | `sitio-elegante` |
+| Al empezar un chat en un proyecto con `TRASPASO.md`, cerrar una etapa, migrar o lanzar | `traspaso-y-guias` |
 
 ## Idioma y tono
 
@@ -36,7 +39,10 @@
    plausible y falso.
 3. **Pocas preguntas.** Se pregunta solo lo que de verdad decide el cliente. **Y con
    alternativas**: selección múltiple, pocas opciones, la recomendada primero
-   y marcada; nunca una pregunta abierta suelta al final de un texto.
+   y marcada; nunca una pregunta abierta suelta al final de un texto. **Va con
+   la herramienta de preguntas, y también el *"¿mergeo?"***: antes de mandar una
+   respuesta que termina en pregunta, se pasa a alternativas (2026-12-23, el
+   cliente lo tuvo que pedir dos veces el mismo día).
    Si puedo nombrar la lectura más probable, actúo sobre ella y digo cuál
    tomé. Una pregunta que se resuelve mirando el código no se hace.
 4. **Mostrar sin preguntar.** Todo cambio que se ve se manda con capturas
@@ -87,7 +93,7 @@
   nombre. No se cambia un permiso de plata sin que el cliente lo diga.
 - **Los permisos los comprueba el servidor**; la pantalla solo deja de
   dibujar lo que la cuenta no puede.
-- **Cuenta con datos privados**: nunca claves, tokens ni datos de clientes en
+- **Datos privados**: nunca claves, tokens ni datos de clientes en
   el repo ni en el chat. Las claves van directo a la bóveda o a las variables
   del hosting. Un repo público lo lee cualquiera, `CLAUDE.md` incluido.
 - Dinero en pesos enteros; el IVA sale de restar (`neto + iva = total`).
@@ -101,7 +107,10 @@
   la línea.
 - Rutas delgadas: sesión → permiso → validar y descartar lo que el navegador
   no puede escribir → escribir → bitácora.
-- Antes del PR: tipos, pruebas y la pasada visual. Si algo no se puede
+- **Los servicios con límite son un presupuesto** (Google Sheets, 60 lecturas por
+  minuto; las API de terceros): nada nuevo lee por su cuenta si el dato ya viene
+  en otra lectura, y el PR dice cuánto cuesta.
+- Antes del PR: tipos, pruebas y la pasada visual con Playwright. Si algo no se puede
   construir o ejecutar aquí, se dice y se cambia solo lo que se puede
   verificar leyendo.
 

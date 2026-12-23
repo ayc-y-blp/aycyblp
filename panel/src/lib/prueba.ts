@@ -518,15 +518,15 @@ ok(paraElSitio(ocu)[0].pocos === true,
   const dia2 = (fecha: string, capacidad: number, cupoPedido = '') =>
     ({ fecha, capacidad, apertura: '13:00', estado: 'Abierta', notas: '', fila: 2, cupoPedido });
   const pedidos = pendientesDeCupo([dia2('2026-11-21', 120, marcaCupo), dia2('2026-11-22', 120), dia2('2026-11-28', 150, marcaCupo)],
-    { '2026-11-21': 60 });
+    '2026-11-12', { '2026-11-21': 60 });
   ok(pedidos.length === 1 && pedidos[0].cupoPedido === 140 && pedidos[0].tomadas === 60 && pedidos[0].pide === 'Carla',
      'la bandeja trae los pedidos de cupo; uno que ya se cumplió no');
   const sobre = pendientesDeSobrecupo([{ fecha: '2026-11-14', capacidad: 120, tomadas: 132, sobrecupo: 12 },
     { fecha: '2026-11-21', capacidad: 120, tomadas: 130, sobrecupo: 10 }, { fecha: '2026-11-15', capacidad: 120, tomadas: 90, sobrecupo: 0 }],
-    900, new Set(['2026-11-21']));
+    900, '2026-11-12', new Set(['2026-11-21']));
   ok(sobre.length === 1 && sobre[0].ampliarA === 132 && sobre[0].alcanza,
      'y los días sobre su cupo, salvo los que ya tienen un pedido de cupo');
-  ok(pendientesDeSobrecupo([{ fecha: '2026-11-14', capacidad: 120, tomadas: 1000, sobrecupo: 880 }], 900)[0].alcanza === false,
+  ok(pendientesDeSobrecupo([{ fecha: '2026-11-14', capacidad: 120, tomadas: 1000, sobrecupo: 880 }], 900, '2026-11-12')[0].alcanza === false,
      'si ni con el recinto completo caben, lo dice');
   ok(juntarPendientes(sobre, pedidos, bandeja).map((p) => p.fecha).join() === '2026-11-14,2026-11-14,2026-11-15,2026-11-21',
      'todo junto, el día más antiguo primero');
@@ -667,12 +667,12 @@ ok(paraElSitio(ocu)[0].pocos === true,
      'el mensaje saluda por el nombre de pila, o sin nombre');
   const dias = [{ fecha: '2026-11-14', sobrecupo: 12, capacidad: 80, tomadas: 92 },
                 { fecha: '2026-11-15', sobrecupo: 0, capacidad: 80, tomadas: 10 }];
-  ok(diasConSobrecupo(dias, rs).length === 1, 'solo los dias que se pasaron del cupo');
-  ok(diasConSobrecupo(dias, rs, ROL.vendedor, 'Vero').length === 1,
+  ok(diasConSobrecupo(dias, rs, '2026-11-12').length === 1, 'solo los dias que se pasaron del cupo');
+  ok(diasConSobrecupo(dias, rs, '2026-11-12', ROL.vendedor, 'Vero').length === 1,
      'el vendedor ve el dia cuando una reserva en riesgo es suya');
-  ok(diasConSobrecupo(dias, rs, ROL.vendedor, 'Hugo').length === 0,
+  ok(diasConSobrecupo(dias, rs, '2026-11-12', ROL.vendedor, 'Hugo').length === 0,
      'y no lo ve si ninguna es suya');
-  ok(diasConSobrecupo(dias, rs, ROL.encargado, 'Carla').length === 1, 'el encargado los ve todos');
+  ok(diasConSobrecupo(dias, rs, '2026-11-12', ROL.encargado, 'Carla').length === 1, 'el encargado los ve todos');
   ok(avisoParaAdministracion('sábado 14 de noviembre', 162, 150, [{ nombre: 'Empresa Grande', personas: 80 }])
        === 'Hola, hay sobrecupo el sábado 14 de noviembre: 162 personas para 150 lugares (12 de más). '
          + 'Mis reservas sin pagar ese día: Empresa Grande (80). ¿Ampliamos el cupo o suelto alguna?',
@@ -2613,9 +2613,9 @@ ok(diasEnCorto(['2026-10-31', '2026-11-01', '2026-11-07']) === 'sáb 31 oct · d
     { id: 'r4', fecha: '2026-11-28', personas: 2, estadoPago: 'paid' }
   ] as never;
   const pres = [
-    { id: 'A', fecha: '2026-11-21', cliente: 'Empresa X', invitados: 80, exclusivo: 'sí', exclusividad: m, diaPausado: '', idReserva: '' },
-    { id: 'B', fecha: '2026-11-21', cliente: 'Otra', invitados: 10, exclusivo: 'no', exclusividad: m, diaPausado: '', idReserva: '' },
-    { id: 'C', fecha: '2026-11-28', cliente: 'Ya resuelta', invitados: 50, exclusivo: 'sí',
+    { id: 'A', estado: 'Enviada', fecha: '2026-11-21', cliente: 'Empresa X', invitados: 80, exclusivo: 'sí', exclusividad: m, diaPausado: '', idReserva: '' },
+    { id: 'B', estado: 'Enviada', fecha: '2026-11-21', cliente: 'Otra', invitados: 10, exclusivo: 'no', exclusividad: m, diaPausado: '', idReserva: '' },
+    { id: 'C', estado: 'Enviada', fecha: '2026-11-28', cliente: 'Ya resuelta', invitados: 50, exclusivo: 'sí',
       exclusividad: marcaExclusividad('aprobada', 'Felipe', 'x'), diaPausado: 'Abierta', idReserva: '' }
   ];
   const pend = pendientesDeExclusivo(pres, res, '2026-11-12', 7, (id) => `N${id}`);
@@ -4896,7 +4896,7 @@ console.log('\nCotizaciones, fase 2');
       { id: 'P1', fecha: '2026-12-05', cliente: 'Andrés', estado: 'Enviada', acuerdos: texto, acuerdosRevisados: '', creadoPor: 'Jorge' },
       { id: 'P2', fecha: '2026-12-06', cliente: 'Rocío', estado: 'Perdida', acuerdos: texto, acuerdosRevisados: '', creadoPor: 'Jorge' },
       { id: 'P3', fecha: '2026-12-07', cliente: 'Felipe', estado: 'Ganada', acuerdos: texto, acuerdosRevisados: marca, creadoPor: 'Jorge' }
-    ]);
+    ].map((x) => ({ ...x, idReserva: '' })), '2026-11-23', []);
     ok(pend.length === 1 && pend[0].id === 'P1' && pend[0].pide === 'Jorge' && pend[0].huella === A.huellaDe(texto),
        'acuerdos: a la bandeja de pagos solo los que siguen y nadie vio');
   }
@@ -8340,12 +8340,12 @@ console.log('\nLa agenda del vendedor y sus notas (2026-11-23)');
     const lineasP = sab2.lineas.map((l, k) => ({ ...l, presupuesto: 'PRE-9', fila: k + 2 }));
     const otra = { ...pres, id: 'PRE-8', creadoPor: '' };
     const vista = { ...pres, id: 'PRE-7', avisoVisto: 'Carmen · ayer' };
-    const deCarmen = PR.avisosDelSitio([pres, otra, vista], lineasP, { usuario: 'carmen', asigna: false });
+    const deCarmen = PR.avisosDelSitio([pres, otra, vista], lineasP, { usuario: 'carmen', asigna: false }, '2026-11-24');
     ok(deCarmen.length === 1 && deCarmen[0].id === 'PRE-9' && deCarmen[0].promo === 'Gran Premio'
        && deCarmen[0].total === sab2.cuentas.total,
        'el aviso: a su vendedor, las del sitio que no ha visto');
-    ok(PR.avisosDelSitio([pres, otra], lineasP, { usuario: 'Rodrigo', asigna: true }).map((a) => a.id).join() === 'PRE-8'
-       && PR.avisosDelSitio([{ ...pres, estado: 'Perdida' }], lineasP, { usuario: 'Carmen', asigna: false }).length === 0,
+    ok(PR.avisosDelSitio([pres, otra], lineasP, { usuario: 'Rodrigo', asigna: true }, '2026-11-24').map((a) => a.id).join() === 'PRE-8'
+       && PR.avisosDelSitio([{ ...pres, estado: 'Perdida' }], lineasP, { usuario: 'Carmen', asigna: false }, '2026-11-24').length === 0,
        'las sin vendedor las ve quien asigna; una que ya se cayó no avisa');
   } else ok(false, 'el sábado se cotiza para armar la cotización del sitio');
   const sitio = PR.promocionesParaElSitio([gran, combate, PR.nuevaPromocion({ id: 'PR-05', sitio: 'ia', menus: ['Brasas'], incluye: ['Sin precio'] })], cat);
@@ -9247,7 +9247,7 @@ console.log('\nA quién falta pagarle (2026-12-01)');
 /* ---------- los pendientes de cada pantalla, para Mi panel (2026-12-01) ---------- */
 {
   const PD = await import('./pendientesDePantalla.ts');
-  const base = { reservas: [], deCotizacion: {}, cuentas: [], acuerdos: [], exclusivos: [], condiciones: [], caja: [],
+  const base = { hoy: '2026-12-01', reservas: [], deCotizacion: {}, cuentas: [], acuerdos: [], exclusivos: [], condiciones: [], caja: [],
     fechasHoja: [], capacidadMaxima: 200,
     dias: [{ fecha: '2026-12-05', capacidad: 120, tomadas: 132, sobrecupo: 12 }] as unknown as import('./tipos.ts').Ocupacion[] };
   ok(PD.pendientesDeReservas({ ...base, rol: ROL.operaciones }).length === 1
@@ -9657,7 +9657,7 @@ console.log('\nTexto cambiado en una cotización');
     { id: 'R2', fecha: '2026-12-05', nombre: 'Grupo A', personas: 10 },
     { id: 'R3', fecha: '2026-12-07', nombre: 'Grupo C', personas: 5 }
   ], { R1: [{ producto: 'Tradiciones', queIncluye: '', bebestibles: 'Jugos' }], R3: [{ producto: 'X', queIncluye: 'Y', bebestibles: '' }] },
-  '2026-12-05');
+  '2026-12-05', []);
   ok(ojo.length === 1 && ojo[0].id === 'R1', 'sale solo lo de hoy y mañana con algo cambiado');
   ok(TC.queVeElPuesto('Barra').bebestibles && !TC.queVeElPuesto('Barra').queIncluye
      && TC.queVeElPuesto('Bartender').bebestibles && !TC.queVeElPuesto('Barbacoa').bebestibles,
@@ -9732,6 +9732,75 @@ console.log('\nTexto cambiado en una cotización');
   const cargaR = FV.itemsParaFudo({ ...conDesc, ...rect } as never, cartaD);
   ok(cargaR.items[0].precio === 49000 && cargaR.avisos.some((a) => a.includes('Descuento de 10%')),
      'Fudo: uno de rectificar se avisa para ponerlo en la cuenta');
+}
+
+/* ---------- ningún aviso sobrevive a lo que avisa (2026-12-23) ---------- */
+{
+  const V = await import('./vigenciaAvisos.ts');
+  const AP = await import('./aprobaciones.ts');
+  const PD = await import('./pendientesDePantalla.ts');
+  const PR = await import('./promociones.ts');
+  const TC = await import('./textoCambiado.ts');
+  const { marcaExclusividad: mE } = await import('./exclusivo.ts');
+  const HOY = '2026-12-23', AYER = '2026-12-22', VIENE = '2026-12-27';
+  const cot = (x: object) => ({ id: 'P1', grupo: '', fecha: VIENE, periodo: '', cliente: 'Grupo', empresaCliente: '', estado: 'Enviada', idReserva: '',
+    idCliente: 'C-1', invitados: 30, exclusivo: 'sí', exclusividad: mE('pedida', 'Jorge', '2026-12-20 10:00'), diaPausado: '',
+    condicionesPedidas: 'anticipo=0', condicionesEspeciales: mE('pedida', 'Jorge', '2026-12-20 10:00'),
+    acuerdos: 'Champagne', acuerdosRevisados: '', creadoPor: 'Jorge', origen: 'Sitio · Gran Premio', avisoVisto: '', descuento: 0,
+    anticipo: null, saldoDias: null, contratoEnviado: '2026-12-01', contrato: '', recontactar: '', enviada: '2026-12-01', validoHasta: '',
+    ultimoSeguimiento: '', seguimientoDias: null, avisoEvento: null, devolucion: 0, ...x }) as never;
+  const topes = { anticipoPct: 30, saldoDias: 3, descuentos: [5], cambiosFecha: 1, cancelacionDias: 15, reembolso: 50 } as never;
+  /** Lo que sale de cada aviso de un pedido, con esa cotización y ese cierre. */
+  const salen = (p: never, cerrados: string[] = []) => ({
+    exclusivo: AP.pendientesDeExclusivo([p], [], HOY, 7).length,
+    acuerdos: AP.pendientesDeAcuerdos([p], HOY, cerrados).length,
+    delSitio: PR.avisosDelSitio([p], [], { usuario: 'Jorge', asigna: false }, HOY).length
+  });
+  const suma = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
+  ok(suma(salen(cot({}))) === 3, 'avisos: con la cotización viva y el día por venir, salen todos');
+  for (const [que, x] of [['perdida', { estado: 'Perdida' }], ['no elegida', { estado: 'No elegida' }], ['cancelada', { estado: 'Cancelada' }],
+    ['que se cayó sola al pasar su evento', { fecha: AYER }]] as const) {
+    const r = salen(cot(x));
+    ok(suma(r) === 0, `avisos: de una cotización ${que} no sale ninguno (${JSON.stringify(r)})`);
+  }
+  const ganada = cot({ estado: 'Ganada', idReserva: 'R1', fecha: AYER });
+  ok(AP.pendientesDeAcuerdos([ganada], HOY, []).length === 1 && AP.pendientesDeAcuerdos([ganada], HOY, [AYER]).length === 0,
+     'avisos: los acuerdos de una ganada siguen hasta cerrar el día del evento');
+  ok(AP.pendientesDeCondiciones([cot({})], topes, HOY).length === 1
+     && AP.pendientesDeCupo([{ fecha: VIENE, capacidad: 100, cupoPedido: '140 · Carla · 2026-12-20 10:00 · grupo' }] as never[], HOY).length === 1
+     && AP.pendientesDeSobrecupo([{ fecha: VIENE, capacidad: 100, tomadas: 120, sobrecupo: 20 }], 900, HOY).length === 1
+     && TC.ojoDeLosDias([{ id: 'R1', fecha: HOY, nombre: 'Grupo' }], { R1: [{ producto: 'X', queIncluye: 'Y', bebestibles: '' }] }, HOY, []).length === 1,
+     'avisos: por venir, las condiciones, el cupo, el sobrecupo y el ojo sí salen');
+  ok(AP.pendientesDeCondiciones([cot({ estado: 'Perdida' }), cot({ fecha: AYER }), ganada], topes, HOY).length === 0,
+     'avisos: las condiciones pedidas se van con la cotización o con el día');
+  ok(AP.pendientesDeCupo([{ fecha: AYER, capacidad: 100, cupoPedido: '140 · Carla · 2026-12-20 10:00 · grupo' }] as never[], HOY).length === 0
+     && AP.pendientesDeSobrecupo([{ fecha: AYER, capacidad: 100, tomadas: 120, sobrecupo: 20 }], 900, HOY).length === 0
+     && diasConSobrecupo([{ fecha: AYER, capacidad: 100, tomadas: 120, sobrecupo: 20 }], [], HOY).length === 0,
+     'avisos: el cupo pedido y el sobrecupo no salen de un día que ya pasó');
+  ok(TC.ojoDeLosDias([{ id: 'R1', fecha: HOY, nombre: 'Grupo' }], { R1: [{ producto: 'X', queIncluye: 'Y', bebestibles: '' }] }, HOY, [HOY]).length === 0,
+     'avisos: ⚠ Ojo se va al cerrar el día');
+  ok(seguimientoDe(ganada, HOY, { seguimientoDias: 5, avisoEvento: 14 }) === null,
+     'avisos: con el evento hecho no se pregunta por el contrato firmado');
+
+  // La plata no se va con la fecha: cambia lo que dice, y a quién.
+  const L = [{ presupuesto: 'P1', concepto: 'Tradiciones', cantidad: 1, precio: 1000000, personas: 30, descuento: 0, iva: 'incluido' },
+    { presupuesto: 'P2', concepto: 'Tradiciones', cantidad: 1, precio: 1000000, personas: 30, descuento: 0, iva: 'incluido' }] as never[];
+  const datos = { hoy: HOY, usuario: 'Jorge', presupuestos: [ganada, cot({ id: 'P2', fecha: AYER })], lineas: L,
+    cobros: [{ presupuesto: 'P1', monto: 600000, revisadoPor: 'x' }, { presupuesto: 'P2', monto: 500000, revisadoPor: 'x' }] };
+  const vende = PD.pendientesDeCotizaciones({ ...datos, rol: ROL.vendedor, mesasCobradas: ['R1'] });
+  const paga = PD.pendientesDeCotizaciones({ ...datos, usuario: 'Vero', rol: ROL.pagos, mesasCobradas: ['R1'] });
+  ok(vende.avisos.saldo.length === 0 && vende.diferencias.length === 0 && paga.diferencias.map((a) => a.id).join() === 'P1',
+     'avisos: con la mesa cobrada y el día cerrado, el saldo se va para el vendedor y a pagos le queda la diferencia');
+  ok(PD.pendientesDeCotizaciones({ ...datos, rol: ROL.vendedor }).avisos.saldo.length === 1, 'avisos: sin la mesa cobrada, el saldo sigue vencido');
+  ok(vende.avisos.anticipoSinGanar.length === 0 && vende.pasoSinGanar.map((a) => a.id).join() === 'P2' && paga.pasoSinGanar.length === 1,
+     'avisos: pagó y su evento pasó: ya no pide ganarla, pide decidir la plata');
+
+  // Una pastilla nueva en Cotizaciones no entra sin decir cuándo se va.
+  const fs = await import('node:fs');
+  const vista = fs.readFileSync(new URL('../components/CotizacionesVista.tsx', import.meta.url), 'utf8');
+  const claves = [...vista.matchAll(/^\s+(?:return \[\{\s*)?clave: '([A-Za-z]+)', icono:/gm)].map((m) => m[1]);
+  ok(claves.length >= 11 && claves.every((c) => c in V.CUANDO_SE_VA),
+     `avisos: cada pastilla de Pendientes dice cuándo se va (${claves.filter((c) => !(c in V.CUANDO_SE_VA)).join() || claves.length})`);
 }
 
 /* ---------- los avisos de la recepción se van con el cierre (2026-12-23) ---------- */

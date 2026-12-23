@@ -612,7 +612,7 @@ async function PaginaDeLaEmpresa({ params, searchParams }: {
   const cambiadosDia = cambiosPorReserva(cotizacionesDia, lineasDia, catalogo);
   const ojoDelTurno: OjoDeReserva[] = mios
     .filter((t) => diasDelAviso(ahora).includes(t.fecha))
-    .flatMap((t) => ojoDeLosDias(delDia(t.fecha), cambiadosDia, ahora)
+    .flatMap((t) => ojoDeLosDias(delDia(t.fecha), cambiadosDia, ahora, cierres.map((c) => c.fecha))
       .filter((r) => r.fecha === t.fecha)
       .map((r) => ({ ...r, cambios: paraElPuesto(r.cambios, t.puesto) }))
       .filter((r) => r.cambios.length));
