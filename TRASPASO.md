@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 17-12-2026, noche)
+# Traspaso: Brasas de Lo Pirque (estado al 22-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1840,7 +1840,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   códigos de pagar ahora). **El cliente crea en Shopify los dos códigos de
   monto fijo** y deja DIAS15 solo para las variantes *Solo reserva*. **PR #532, mergeado el
   21-12-2026** con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después.
-- **✓ Marcar todos como revisados** (PR #534, 22-12-2026, lo pidió el cliente con 97
+- **✓ Marcar todos como revisados** (PR #534, mergeado el 22-12-2026, lo pidió el cliente con 97
   pagos por revisar; eligió *los pagos completos*): un botón en *Pendientes* que
   los marca juntos, con una pregunta que dice cuántos son y cuánto suman. Los sin
   monto, los canjes y los sin comprobante quedan en la lista. Ningún permiso ni
@@ -1860,12 +1860,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   cliente; eligió con alternativas): *🗑 Borrar* en el pie de los cinco pasos
   de cotizar (*Borrar todo* con alternativas, que borra el grupo entero); el
   vendedor solo las suyas; una ganada o una con un pago anotado no se borra.
-  Ningún permiso ni columna. PR #537. Ver `panel/CLAUDE.md`, "🗑 Borrar una
+  Ningún permiso ni columna. **PR #537, mergeado el 22-12-2026** con el
+  *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "🗑 Borrar una
   cotización ingresada por error".
 - **Los días con descuento, también solo pagando ahora** (22-12-2026, lo
   preguntó el cliente): basta un código; con el de Solo reservar (DIAS15) en
   blanco, el 15% vale solo para *Pagar ahora* y Solo reservar sale a precio de
-  lista. Ninguna lectura, permiso ni columna. PR #538. Ver `CLAUDE.md`, "Los
+  lista. Ninguna lectura, permiso ni columna. **PR #538, mergeado el
+  22-12-2026** con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15 y
+  `brasasdelopirque.cl` ya sirve el `reserva.js` nuevo. Ver `CLAUDE.md`, "Los
   días con descuento en la reserva".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
@@ -2859,6 +2862,7 @@ Cada una tiene su sección con fecha en `CLAUDE.md` o `panel/CLAUDE.md`.
 | 17 | **Encender *Traer los datos de producción a la prueba*** (24-11-2026) | En Vercel → `landing-pirque` → Settings → Environment Variables: agregar `GOOGLE_SHEET_ID_PRODUCCION` **solo en Preview**, con el id de *BBDD Produccion* (el mismo `GOOGLE_SHEET_ID` de Production: lo que va entre `/d/` y `/edit` en su link). Después, *Redeploy* de la versión de prueba y apretarlo en Configuración → Mantención. El valor no se pega en el chat | Cliente |
 | 18 | **Avisos de las tareas al celular** (01-12-2026, lo pidió el cliente) | Hoy una tarea se ve al abrir o recargar una pantalla del panel. Primero el cliente confirma que las tareas le llegan; **después, proponerle en detalle las notificaciones al teléfono** (cada persona da permiso en su navegador; en iPhone, solo con el panel guardado en la pantalla de inicio). Es un proyecto más grande: se propone antes de hacerlo. **Desde el 18-12-2026 los avisos al celular existen** (para las cotizaciones del sitio, ver la sección 0): sumar las tareas es usar `avisarA()` al mandar una | Cliente confirma; Claude propone |
 | 19 | **Conciliar un pago una sola vez: panel + Chipax + Mercado Pago** (17-12-2026, lo pidió el cliente a partir del comentario de Juan Manuel sobre Mercado Pago) | **Se piensa en un chat nuevo con Fable**; el prompt, con todo el contexto, se le entregó al cliente como archivo (`prompt-fable-conciliacion.md`), no está en el repo. El problema: el resultado operacional se lleva en **Chipax**, donde se concilian los pagos contra el banco; hoy un mismo pago se concilia dos veces a mano (el *revisado* de pagos en el panel y la conciliación en Chipax). Se quiere que pase por un solo lado y que los dos sistemas se sincronicen. **Primera tarea del chat nuevo: revisar las API.** (a) **Mercado Pago**: lo confirmado en su documentación el 17-12-2026 es que `/v1/payments/search` lista pagos de integraciones de Mercado Pago, con token de acceso, fechas y paginación, y que **no se encontró que liste las transferencias que un cliente le hace a la cuenta**, que son las que se concilian; el *reporte de liberaciones* (CSV) trae bruto, neto, descuentos e impuestos; los webhooks son solo de pagos de una integración. (b) **Chipax**: no se ha mirado nada; hay que averiguar si tiene API pública, autenticación, límites, si deja **leer** un movimiento y su estado de conciliación, si deja **crear o marcar** una conciliación, si hay webhooks, cómo entra el dinero (banco, cartola, Mercado Pago) y cómo se identifica un pago de un lado y del otro. **El chat tiene que avisar qué permisos o accesos necesita** (una llave de Mercado Pago de solo lectura, el acceso a la API de Chipax o a su documentación, dominios abiertos en *Allowed domains* del entorno, `request_credential` para probar) **antes de depender de ellos**; las llaves van a Vercel o a la herramienta de credenciales, nunca al chat ni al repo. **Falta preguntarle a Juan Manuel** si armó lo de Mercado Pago por API o a mano. Reglas que no cambian: la plata la confirma pagos y queda a su nombre, la confirmación no frena ganar una cotización, 60 lecturas de Google por minuto, nada a producción sin *"mergea"*. Sin código hasta que el cliente elija una alternativa. **El análisis se entregó el 17-12-2026** (resumen en la sección 0). **Decidido ese día: Mercado Pago se conecta a Chipax y el panel lee de Chipax.** Falta que el cliente haga la conexión, con una fecha de corte, y repita la consulta de la cartola; después, la credencial de Chipax en Vercel y la etapa 1 | Cliente conecta; Claude sigue con la etapa 1 |
+| 20 | **Lo que queda del cliente, del 18 al 22-12-2026** | (a) **Días con descuento**: crear en Shopify (tienda real) los códigos de monto fijo **DIAS15TRAD** ($2.350, variante *Pago directo* de Tradiciones) y **DIAS15BRASAS** ($6.250, *Pago directo* de A Brasas abiertas), copiarlos en Configuración → *Reservas del sitio* → *Días con descuento*, y decidir si **DIAS15** queda (15% también en Solo reservar) o en blanco (solo pagando ahora); después, una reserva de prueba en un día marcado. (b) Probar en producción subir el comprobante de una transferencia después de cobrar la mesa (PR #528). (c) Que cada vendedor active *🔔 Avisos al celular* en su teléfono, y ver llegar una cotización del sitio. (d) Subir un contrato firmado de más de 4 MB (hasta 12 MB). (e) Marcar a Tere Mujica en la rotación del sitio (Vendedores → *Cambiar el trato*). (f) Chipax: la etapa 0 del pendiente 19 | Cliente |
 
 ---
 
