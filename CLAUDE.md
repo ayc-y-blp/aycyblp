@@ -3484,7 +3484,7 @@ combinación de tres piezas, cada una donde corresponde:
 
 | Pieza | Dónde se instala | Qué lleva |
 |---|---|---|
-| `.claude/skills/como-trabajamos` | En el repo y en la cuenta de Claude del cliente | La conducta que vale en **todos** los proyectos |
+| `.claude/skills/como-trabajamos` | En el repo | La conducta que vale en **todos** los proyectos |
 | `.claude/skills/ritual-de-trabajo` | **En el propio repo**: Claude Code los carga solo en cada sesión de este proyecto | El paso a paso de un cambio (propuesta, capturas, PR de prueba, *"mergea"*), cómo anotar una *"regla: …"* y cómo arrancar un proyecto |
 | `.claude/skills/panel-playstation` y `sitio-elegante` | ídem | Las reglas de diseño del panel y del sitio. Skills y no `CLAUDE.md` porque no todo proyecto los necesita, y así solo se cargan cuando el trabajo los pide |
 | El `CLAUDE.md` de cada proyecto | en el proyecto | Lo suyo: negocio, datos, decisiones |
@@ -3510,12 +3510,14 @@ combinación de tres piezas, cada una donde corresponde:
     migrar, lanzar, mudar o pasar a producción → skill `traspaso-y-guias`
     (cómo se mantiene `TRASPASO.md` y cuándo se arma una guía paso a paso).
 - **Un chat nuevo en este proyecto ya los tiene**: salen del repo.
-- **En un proyecto nuevo, salen de la cuenta de Claude del cliente** (2026-12-23,
-  lo pidió: *"no quiero repetir todo el rato los mismos avisos… que cuando abro
-  un nuevo chat no tengo que explicarlo todo"*). Los de la cuenta estaban un mes
-  atrasados y faltaban dos; se le mandaron los cinco al día. **Esa copia no se
-  actualiza sola**: al mergear un cambio en un skill, se le manda el archivo
-  `<nombre>.plugin` y él aprieta *Save plugin* (ver `cultura/README.md`).
+- **Para un proyecto nuevo, la fuente es `Yodakoba/base-de-trabajo`**
+  (2026-12-23, lo pidió el cliente: *"los necesito como base desde mi cuenta
+  privada también, para no empezar desde cero con el próximo cliente"*): un repo
+  privado suyo con estos cinco skills, sin nada de Brasas, que se conecta una vez
+  en cada cuenta de Claude. Acá mandan los de `.claude/skills/`.
+- **Un cambio en un skill de acá que valga para cualquier proyecto se lleva
+  también a ese repo**, en la misma pasada, sin nombres ni datos de Brasas: se
+  agrega a la sesión con `add_repo`, se abre su PR y se pregunta el merge.
 - **Cuando el cliente diga "regla: …"** y valga para todos los proyectos, se
   anota en la misma pasada **acá y en el skill que
   corresponda**. Lo específico de Brasas (precios, Shopify, dominio,

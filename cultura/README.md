@@ -6,7 +6,7 @@ Brasas de Lo Pirque (`CLAUDE.md`, `panel/CLAUDE.md` y `TRASPASO.md` tienen
 
 | Archivo | Qué es | Dónde vive |
 |---|---|---|
-| `.claude/skills/como-trabajamos/` | La conducta que vale en **todos** los proyectos: selección múltiple, link de prueba, *"mergea"*, Playwright | En el repo y en la cuenta de Claude |
+| `.claude/skills/como-trabajamos/` | La conducta que vale en **todos** los proyectos: selección múltiple, link de prueba, *"mergea"*, Playwright | En el repo |
 | `.claude/skills/ritual-de-trabajo/` | El paso a paso de un cambio, del PR de prueba al *"mergea"*; cómo anotar una *"regla: …"*; cómo arrancar un proyecto | En el repo: Claude Code lo carga solo |
 | `.claude/skills/panel-playstation/` | Las reglas de diseño y de producto de un panel de administración | ídem |
 | `.claude/skills/sitio-elegante/` | Las reglas del sitio público y los landings | ídem |
@@ -18,14 +18,12 @@ No hay que instalar nada: los skills están en `.claude/skills/` y cada chat
 nuevo los tiene. `CLAUDE.md` (sección *La cultura de trabajo…*) dice cuándo
 usar cada uno, para que se usen siempre sin que se lo pidas.
 
-## En un proyecto nuevo
+## En un proyecto nuevo, con cualquier cliente
 
-**Los cinco skills se guardan también en la cuenta de Claude del cliente**
-(se le mandaron el 2026-12-23), así que un chat de un repo vacío ya los encuentra. Para no
-depender de que Claude decida cargarlos, conviene que el `CLAUDE.md` del proyecto
-nuevo parta con esta línea:
-
-> Al empezar cualquier chat, carga el skill `como-trabajamos` y sigue lo que dice.
+La fuente es el repo privado **`Yodakoba/base-de-trabajo`**: los mismos cinco
+skills, sin nada de Brasas. Se conecta una vez en cada cuenta de Claude
+(Personalizar → Plugins); su `README.md` dice cómo, y la línea que lleva el
+`CLAUDE.md` del proyecto nuevo.
 
 ## En un computador (si algún día)
 
@@ -40,15 +38,10 @@ done
 
 ## Mantenerlo al día
 
-**La fuente es `.claude/skills/` de este repo**: se cambia ahí, con PR. **La copia
-de la cuenta no se actualiza sola** —el 2026-12-23 llevaba un mes atrasada, sin la
-selección múltiple ni las reglas del celular—: al mergear un cambio en un skill,
-Claude manda el skill como `<nombre>.plugin` —un zip con
-`.claude-plugin/plugin.json` y `skills/<nombre>/`— y el cliente aprieta *Save
-plugin* en la tarjeta del archivo: reemplaza al del mismo nombre.
-
-Cuando el cliente dice *"regla: …"*, se anota en el `CLAUDE.md` del proyecto **y**,
-si vale para todos, en el skill que corresponda.
+En Brasas mandan los de `.claude/skills/`: se cambian ahí, con PR. **Si el cambio
+vale para cualquier proyecto, se lleva también a `Yodakoba/base-de-trabajo`** en
+la misma pasada, escrito en general. Cuando el cliente dice *"regla: …"*, se anota
+en el `CLAUDE.md` del proyecto **y**, si vale para todos, en los dos skills.
 
 ## Lo que NO se llevó, a propósito
 

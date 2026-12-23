@@ -1894,9 +1894,11 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   cliente: *"cuando abro un nuevo chat no tengo que explicarlo todo"*): skill
   nuevo `como-trabajamos` (la conducta general; reemplaza a
   `cultura/CLAUDE-usuario.md`) y, en `ritual-de-trabajo`, cómo se prueba con
-  Playwright y el *¿mergeo?* en selección múltiple. **El cliente los
-  guarda en su cuenta de Claude** con *Save plugin* en los cinco archivos que se
-  le mandaron; esa copia no se actualiza sola. PR #543.
+  Playwright y el *¿mergeo?* en selección múltiple. **Para otros
+  proyectos y clientes, la fuente es un repo privado del cliente**,
+  `Yodakoba/base-de-trabajo` (los mismos cinco, sin datos de Brasas): falta que
+  lo conecte en sus cuentas de Claude (Personalizar → Plugins) y comprobar cada
+  cuánto se actualiza en la privada. PR #543 (mergeado) y #544.
   Ver `CLAUDE.md`, "La cultura de trabajo…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
