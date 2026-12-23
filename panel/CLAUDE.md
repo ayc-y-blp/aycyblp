@@ -457,9 +457,13 @@ pantallas ni permisos nuevos.**
   la de prueba apuntaban a la misma unidad compartida del Workspace de
   lopirque.cl. **No cambia código**: koba crea una unidad compartida, suma a
   la cuenta de servicio del panel como *Gestor de contenido* y su ID va en
-  Configuración → *Carpeta de comprobantes*, **en las dos planillas** (lo
-  eligió el cliente: la de prueba también a la unidad nueva). Lo que se sube
-  desde ese momento va a la unidad nueva. **Lo viejo se mueve después** (lo
+  Configuración → *Carpeta de comprobantes*. **La versión de prueba tiene su
+  propia unidad**, también de koba (lo decidió el cliente el mismo día: *"mejor
+  creo uno para la versión prueba"*), con la misma cuenta del panel como
+  *Gestor de contenido*: así un archivo de prueba nunca se mezcla con uno
+  real. *Traer los datos de producción a la prueba* no la pisa (conserva la
+  carpeta de la prueba). Lo que se sube desde ese momento va a la unidad
+  nueva. **Lo viejo se mueve después** (lo
   eligió el cliente), probando primero con uno. Mover entre organizaciones
   puede estar bloqueado: un archivo **movido** conserva su ID y el panel lo
   sigue abriendo, pero **copiado** cambia de ID y el panel lo pierde.
