@@ -642,6 +642,31 @@ pestañas grandes**, **cinco bloques** y que **abra en Comunicaciones**.
   de cada número. **Pantallas** en `ventanas.mjs`: `tareas-estadisticas` (y
   `revisarTituloNumero()` la mide).
 
+## Los avisos de la recepción se van al cerrar el día (2026-12-23)
+
+Lo preguntó el cliente con una foto de *7 avisos de la recepción sin resolver*,
+varios de semanas atrás: *"si hay una razón de mantener estos avisos activos si
+se pueden cerrar los días igual de forma correcta"*. No la hay: cerrar ya exige
+cada reserva marcada, su valor final y su cobro. Eligió, con alternativas, *se
+van al cerrar*.
+
+- **Con el día abierto, igual que siempre**: en rojo en la portada, en la
+  página del día y en la cara *Reservas* del equipo, hasta *✓ Resuelto*.
+- ***¿Cerrar el día?* los lista en ámbar, sin frenar** (*Avisos de la recepción:
+  2 sin resolver · al cerrar se dan por vistos*, con el nombre y el texto de
+  cada uno). `GET /api/equipo/cierre` los manda en `avisos`.
+- **Con el día cerrado** no salen en la portada ni en la franja del día, y la
+  reserva ya no va en rojo: el aviso queda en gris dentro de ella. Los de días
+  ya cerrados desaparecieron solos.
+- **Se deduce, no se borra** (`avisoVigente()` en `lib/avisosRecepcion.ts`, pura
+  y con pruebas): si el día se reabre, sus avisos vuelven. *Llegaron* sigue
+  guardado y las estadísticas no cambian.
+- **De paso**: *✓ Resuelto* fallaba en un día cerrado (el servidor pide la lista
+  de la corrección y el botón no la mandaba). Ahí ya no se ofrece.
+- **Lecturas de Google**: ninguna llamada más; `/api/reservas` suma `Cierres` a
+  su tanda y manda `diasCerrados`. Ningún permiso ni columna. **Ayuda**:
+  `asistencia` y la misión *La recepción y qué cobrar*.
+
 ## Los avisos al celular: configurables, automáticos y también en los links (2026-12-18)
 
 Lo pidió el cliente después de la primera entrega (abajo): *"eso tiene que
@@ -17581,7 +17606,8 @@ usuario"*.
   avisos de la recepción sin resolver* con *Ver ▾*, que los lista igual, el
   más nuevo primero. Antes decía *"La recepción dejó 2 avisos hoy"*, sin
   nombres.
-- **Entran los de días anteriores** mientras nadie los resuelva. Antes
+- **Entran los de días anteriores** mientras nadie los resuelva y su día siga
+  abierto (desde el 2026-12-23, al cerrarlo se van). Antes
   contaba solo los de hoy, así que uno de ayer sin resolver desaparecía de
   la portada. Sale de las reservas que la portada ya carga: **ninguna
   lectura más**.

@@ -951,7 +951,8 @@ export const AYUDAS: Record<string, Ayuda> = {
     ],
     ojo: 'Un día no se puede cerrar mientras quede alguien sin marcar, '
        + 'porque el total quedaría mal. Tampoco con reservas, mesas, cobros, '
-       + 'actividades extras o la propina sin resolver.'
+       + 'actividades extras o la propina sin resolver. Un aviso de la recepción '
+       + 'no frena: lo lees en ¿Cerrar el día? y, al cerrar, se da por visto.'
   }
 };
 

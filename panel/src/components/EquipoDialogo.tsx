@@ -202,6 +202,8 @@ export default function EquipoDialogo({
   const [cerrandoPropina, setCerrandoPropina] = useState(false);
   /** Lo que falta para cerrar el día, del servidor; `null` mientras pregunta. */
   const [pendCierre, setPendCierre] = useState<PendienteDeCierre[] | null>(null);
+  /** Los avisos de la recepción sin resolver: al cerrar se dan por vistos (2026-12-23). */
+  const [avisosCierre, setAvisosCierre] = useState<string[]>([]);
 
   /**
    * **Un día cerrado está en solo lectura, y se corrige, no se reabre**
@@ -407,6 +409,16 @@ export default function EquipoDialogo({
         clave: 'extras'
       });
     }
+    // **Los avisos de la recepción no frenan** (2026-12-23): se leen acá, y
+    // al cerrar salen de la portada y del día.
+    if (avisosCierre.length) {
+      p.push({
+        que: 'Avisos de la recepción',
+        valor: `${avisosCierre.length} sin resolver · al cerrar se ${avisosCierre.length === 1 ? 'da por visto' : 'dan por vistos'}`,
+        lineas: avisosCierre,
+        bien: false
+      });
+    }
     return p;
   };
 
@@ -544,12 +556,14 @@ export default function EquipoDialogo({
    */
   async function abrirConfirmar() {
     setPendCierre(null);
+    setAvisosCierre([]);
     setConfirmando(true);
     try {
       await guardado.forzar();
       const r = await fetch(`/api/equipo/cierre?fecha=${fecha}`);
       const d = await r.json();
       setPendCierre(Array.isArray(d.pendientes) ? d.pendientes : []);
+      setAvisosCierre(Array.isArray(d.avisos) ? d.avisos : []);
     } catch {
       // Sin respuesta se muestra igual: el servidor lo vuelve a mirar al cerrar.
       setPendCierre([]);

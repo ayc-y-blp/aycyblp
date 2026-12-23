@@ -44,7 +44,7 @@ import Azulejo from './Azulejo';
 import FudoDelDia from './FudoDelDia';
 import BloquePlegable, { EnUnaLinea, Pendiente, TeclaPlegar } from './BloquePlegable';
 import RectificarReserva from './RectificarReserva';
-import { partirAviso } from './AvisosRecepcion';
+import { avisoVigente, partirAviso } from '@/lib/avisosRecepcion';
 import { BotonMias } from './BotonMias';
 import BandejaAprobaciones from './BandejaAprobaciones';
 import { pendientesDeAprobar, pendientesDePago, pendientesDeDescuentoVisto, juntarPendientes } from '@/lib/aprobaciones';
@@ -438,11 +438,14 @@ export default function DayView(
 
   /** La firma de la última carga, para saber si hay cambios (ver `AlDia`). */
   const [firma, setFirma] = useState('');
+  /** Los días cerrados: el aviso de la recepción de uno ya es historia (2026-12-23). */
+  const [diasCerrados, setDiasCerrados] = useState<string[]>([]);
   const cargar = () =>
     fetch(`/api/reservas?dia=${fecha}`)
       .then((r) => r.json())
       .then((d) => {
         if (d.error) return setError(d.error);
+        setDiasCerrados(d.diasCerrados ?? []);
         setTodas(d.reservas);
         nombrarEnFudo(fecha, hayLlegadasConMesa(d.reservas));
         if (d.firma) setFirma(d.firma);
@@ -828,7 +831,7 @@ export default function DayView(
   const porAprobarHoy = delDia.filter((r) => ocupaLugar(r) && estaRectificada(r) && porAprobar(r));
   const cuantas = (rs: Reserva[]) => `${rs.length} reserva${rs.length === 1 ? '' : 's'}`;
   /** Las reservas de este día con un aviso de la recepción sin resolver. */
-  const conAviso = delDia.filter((r) => (r.avisoRecepcion ?? '').trim());
+  const conAviso = delDia.filter((r) => avisoVigente(r, diasCerrados));
 
   /**
    * **La tarjeta de una reserva** (2026-11-25): la misma para las que siguen en
@@ -859,7 +862,9 @@ export default function DayView(
     const folio = origen.folio[r.id] || (deCotizacion ? folioDe(deCotizacion) : '');
     const abierta = reservaAbierta === r.id;
     const libera = !ocupaLugar(r);
-    const aviso = (r.avisoRecepcion ?? '').trim();
+    const aviso = avisoVigente(r, diasCerrados);
+    // Con el día cerrado, el aviso queda en gris dentro de la reserva.
+    const avisoPasado = aviso ? '' : (r.avisoRecepcion ?? '').trim();
     // La mesa se elige en la línea: no a una que se cayó ni a una que no vino.
     const mesaFila = mesaEnLinea && !libera && r.asistencia !== ASISTENCIA.noVino;
     const mesaAbiertaEsta = mesaFila && mesaAbierta === r.id;
@@ -1025,6 +1030,7 @@ export default function DayView(
 
         {abierta && (
           <div className="space-y-3 border-t-2 border-oro/30 p-3">
+            {avisoPasado && <p className="text-[14px] text-hueso/70" data-aviso-pasado>📣 Recepción: {avisoPasado}</p>}
             {/* En el teléfono: personas y pago arriba, menú y asistencia
                 a todo el ancho. **Cuatro azulejos, la misma forma que los de arriba de la
                 página** (2026-11-12, lo pidió el cliente: la versión

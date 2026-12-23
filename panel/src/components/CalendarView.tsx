@@ -171,6 +171,8 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
   const fechasEnLaHoja = useMemo(() => fechasHoja.map((x) => x.fecha), [fechasHoja]);
   const [cfg, setCfg] = useState<Config>(POR_DEFECTO);
   const [reservas, setReservas] = useState<Reserva[]>([]);
+  /** Los días cerrados: sus avisos de la recepción ya no se muestran (2026-12-23). */
+  const [diasCerrados, setDiasCerrados] = useState<string[]>([]);
   /** Si ya llegaron las reservas: hasta entonces *🔔 Pendientes* guarda su lugar (2026-12-17). */
   const [reservasListas, setReservasListas] = useState(false);
   const [menus, setMenus] = useState<Menu[]>(POR_DEFECTO_MENUS);
@@ -368,6 +370,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
     fetch('/api/reservas')
       .then((r) => r.json())
       .then((d) => {
+        if (d.diasCerrados) setDiasCerrados(d.diasCerrados);
         if (d.reservas) setReservas(d.reservas);
         if (d.menus) setMenus(d.menus);
         if (d.deCotizacion) setDeCotizacion(d.deCotizacion);
@@ -733,7 +736,7 @@ export default function CalendarView({ rol, usuario = '', gerencia = false, cale
       )}
       </BotonPendientes>
       </div>
-      {conAvisos && <AvisosRecepcion reservas={reservas} />}
+      {conAvisos && <AvisosRecepcion reservas={reservas} diasCerrados={diasCerrados} />}
 
       {/* También está en la vista de cada día, pero ahí hay que entrar
           primero. Una reserva que llega por teléfono se anota sin saber
