@@ -6,7 +6,7 @@ Brasas de Lo Pirque (`CLAUDE.md`, `panel/CLAUDE.md` y `TRASPASO.md` tienen
 
 | Archivo | Qué es | Dónde vive |
 |---|---|---|
-| `cultura/CLAUDE-usuario.md` | La conducta que vale en **todos** los proyectos | Se pega en el `CLAUDE.md` de cada proyecto nuevo (o en `~/.claude/CLAUDE.md` si algún día trabajas en un computador) |
+| `.claude/skills/como-trabajamos/` | La conducta que vale en **todos** los proyectos: selección múltiple, link de prueba, *"mergea"*, Playwright | En el repo y en la cuenta de Claude |
 | `.claude/skills/ritual-de-trabajo/` | El paso a paso de un cambio, del PR de prueba al *"mergea"*; cómo anotar una *"regla: …"*; cómo arrancar un proyecto | En el repo: Claude Code lo carga solo |
 | `.claude/skills/panel-playstation/` | Las reglas de diseño y de producto de un panel de administración | ídem |
 | `.claude/skills/sitio-elegante/` | Las reglas del sitio público y los landings | ídem |
@@ -20,18 +20,12 @@ usar cada uno, para que se usen siempre sin que se lo pidas.
 
 ## En un proyecto nuevo
 
-Trabajando solo desde la web, no hay carpeta de usuario que sirva: el
-contenedor de cada sesión es temporal. Lo que viaja es el repo. Dos caminos:
+**Los cinco skills se guardan también en la cuenta de Claude del cliente**
+(se le mandaron el 2026-12-23), así que un chat de un repo vacío ya los encuentra. Para no
+depender de que Claude decida cargarlos, conviene que el `CLAUDE.md` del proyecto
+nuevo parta con esta línea:
 
-1. **Un repo plantilla de GitHub** (recomendado): un repo con `.claude/skills/`
-   y un `CLAUDE.md` base que incluya `CLAUDE-usuario.md` y la línea *"si el
-   proyecto es nuevo, pregúntale al cliente si quiere usar la cultura de
-   trabajo"*. Cada proyecto nuevo parte de ahí con *Use this template*.
-2. **Copiar a mano** al partir: la carpeta `.claude/skills/` y el contenido de
-   `cultura/CLAUDE-usuario.md` dentro del `CLAUDE.md` del proyecto nuevo.
-
-Un repo vacío no trae nada por sí solo: sin una de las dos cosas, Claude no
-sabe que existe esta cultura.
+> Al empezar cualquier chat, carga el skill `como-trabajamos` y sigue lo que dice.
 
 ## En un computador (si algún día)
 
@@ -39,18 +33,22 @@ Los skills se pueden enlazar para que un `git pull` los actualice:
 
 ```bash
 mkdir -p ~/.claude/skills
-for s in ritual-de-trabajo panel-playstation sitio-elegante; do
+for s in como-trabajamos ritual-de-trabajo panel-playstation sitio-elegante traspaso-y-guias; do
   ln -sfn "$PWD/.claude/skills/$s" ~/.claude/skills/$s
 done
 ```
 
 ## Mantenerlo al día
 
-Hay **una sola copia de cada skill**, la de `.claude/skills/`. Se cambia ahí, con
-PR. Cuando el cliente dice *"regla: …"*, se anota en el `CLAUDE.md` del proyecto
-**y**, si vale para todos los proyectos, también en `CLAUDE-usuario.md` o en el
-skill que corresponda. Si algo de acá se queda atrás de Brasas, la fuente de
-verdad es el `CLAUDE.md` de Brasas.
+**La fuente es `.claude/skills/` de este repo**: se cambia ahí, con PR. **La copia
+de la cuenta no se actualiza sola** —el 2026-12-23 llevaba un mes atrasada, sin la
+selección múltiple ni las reglas del celular—: al mergear un cambio en un skill,
+Claude manda el skill como `<nombre>.plugin` —un zip con
+`.claude-plugin/plugin.json` y `skills/<nombre>/`— y el cliente aprieta *Save
+plugin* en la tarjeta del archivo: reemplaza al del mismo nombre.
+
+Cuando el cliente dice *"regla: …"*, se anota en el `CLAUDE.md` del proyecto **y**,
+si vale para todos, en el skill que corresponda.
 
 ## Lo que NO se llevó, a propósito
 

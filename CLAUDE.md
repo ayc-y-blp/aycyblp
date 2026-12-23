@@ -3484,7 +3484,7 @@ combinación de tres piezas, cada una donde corresponde:
 
 | Pieza | Dónde se instala | Qué lleva |
 |---|---|---|
-| `cultura/CLAUDE-usuario.md` | `~/.claude/CLAUDE.md` (nivel usuario) | La conducta que vale en **todos** los proyectos. Corta a propósito: se carga en cada sesión |
+| `.claude/skills/como-trabajamos` | En el repo y en la cuenta de Claude del cliente | La conducta que vale en **todos** los proyectos |
 | `.claude/skills/ritual-de-trabajo` | **En el propio repo**: Claude Code los carga solo en cada sesión de este proyecto | El paso a paso de un cambio (propuesta, capturas, PR de prueba, *"mergea"*), cómo anotar una *"regla: …"* y cómo arrancar un proyecto |
 | `.claude/skills/panel-playstation` y `sitio-elegante` | ídem | Las reglas de diseño del panel y del sitio. Skills y no `CLAUDE.md` porque no todo proyecto los necesita, y así solo se cargan cuando el trabajo los pide |
 | El `CLAUDE.md` de cada proyecto | en el proyecto | Lo suyo: negocio, datos, decisiones |
@@ -3498,6 +3498,8 @@ combinación de tres piezas, cada una donde corresponde:
   se cargan siempre cuando yo trabajo con claude"*): un skill solo se carga
   si Claude decide que lo necesita, así que **la instrucción de usarlo vive
   acá, que sí se lee siempre**:
+  - Al empezar cualquier chat, antes de la primera propuesta → skill
+    `como-trabajamos`.
   - Al terminar un cambio, al abrir un PR, cuando el cliente diga *"regla:"* o
     *"mergea"* → skill `ritual-de-trabajo`.
   - Al diseñar o cambiar una pantalla, ventana, ficha, lista o formulario de
@@ -3508,14 +3510,14 @@ combinación de tres piezas, cada una donde corresponde:
     migrar, lanzar, mudar o pasar a producción → skill `traspaso-y-guias`
     (cómo se mantiene `TRASPASO.md` y cuándo se arma una guía paso a paso).
 - **Un chat nuevo en este proyecto ya los tiene**: salen del repo.
-- **Un proyecto nuevo no los tiene solo.** Un repo vacío no trae nada, y esta
-  instrucción no puede viajar a un repo que no la tiene. Lo que lo resuelve es
-  un repo plantilla de GitHub con `.claude/skills/` y un `CLAUDE.md` base, o
-  copiar esa carpeta al partir. En ese `CLAUDE.md` base conviene la línea
-  *"si el proyecto es nuevo, pregúntale al cliente si quiere usar la cultura de
-  trabajo"*.
+- **En un proyecto nuevo, salen de la cuenta de Claude del cliente** (2026-12-23,
+  lo pidió: *"no quiero repetir todo el rato los mismos avisos… que cuando abro
+  un nuevo chat no tengo que explicarlo todo"*). Los de la cuenta estaban un mes
+  atrasados y faltaban dos; se le mandaron los cinco al día. **Esa copia no se
+  actualiza sola**: al mergear un cambio en un skill, se le manda el archivo
+  `<nombre>.plugin` y él aprieta *Save plugin* (ver `cultura/README.md`).
 - **Cuando el cliente diga "regla: …"** y valga para todos los proyectos, se
-  anota en la misma pasada **acá y en `cultura/` o en el skill que
+  anota en la misma pasada **acá y en el skill que
   corresponda**. Lo específico de Brasas (precios, Shopify, dominio,
   cotizaciones, comisiones, equipo, Calicanto) **no se llevó**, a propósito.
 - **Varias sesiones, de distintos modelos, trabajan a la vez en este

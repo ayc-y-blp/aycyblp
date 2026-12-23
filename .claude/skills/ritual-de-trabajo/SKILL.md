@@ -6,7 +6,7 @@ description: El ritual de trabajo con este cliente, de la propuesta al merge —
 # El ritual de trabajo
 
 Es el orden que se repite en cada cambio. Las reglas de fondo están en el
-`CLAUDE.md` de usuario; esto es el paso a paso.
+skill `como-trabajamos`; esto es el paso a paso.
 
 ## 1. Antes de tocar nada
 
@@ -42,10 +42,19 @@ Es el orden que se repite en cada cambio. Las reglas de fondo están en el
 ## 3. Revisar, en este orden
 
 1. **Pruebas y tipos del proyecto** (en Brasas: `npm run revisar`).
-2. **Pasada visual** en celular (393×740) y computador (1280×650 y el
+2. **Pasada visual con Playwright** en celular (393×740) y computador (1280×650 y el
    notebook del cliente, 1262×573). Con el estado que importa: la pregunta
    antes de confirmar, el caso más largo, la fila con tarjetas llenas y
-   vacías.
+   vacías. Cómo se hace:
+   - contra datos de ejemplo o la versión de prueba, **nunca contra los datos
+     reales** ni una tienda que cobra;
+   - se mira la captura y se mide: que nada se salga de lado (`scrollWidth`), que
+     la tarjeta quepa en la pantalla, que los campos calcen;
+   - se prueba como cada rol que ve el cambio, y se apriete lo que cambió: una
+     captura sola no dice que el botón funcione;
+   - las pruebas largas se reparten; si algo falla por correr varias a la vez, se
+     repite solo antes de darlo por bueno;
+   - al cliente se le dice qué se probó en pantalla y qué solo leyendo el código.
 3. **¿Se parece a algo que ya existe?** Buscar las otras pantallas que
    muestran lo mismo. Misma pieza → se cambia en el mismo PR. Duda → se
    pregunta nombrando las pantallas.
@@ -74,7 +83,9 @@ decisión, actualizar también `TRASPASO.md`.
 
 ## 6. Preguntar el merge (siempre)
 
-Mandar **las capturas y el link de la preview** y preguntar *"¿mergeo?"*.
+Mandar **las capturas y el link de la preview** y preguntar *"¿mergeo?"* **con
+la herramienta de preguntas** (*Mergea ahora · Lo pruebo primero · Quiero cambiar
+algo*), no como una frase al final del texto.
 **Apenas hay un link de prueba nuevo, se manda** —en el mismo mensaje en que se abre el PR,
 sin que lo pidan, sin preguntar y sin esperar a las capturas ni a las pruebas; si todavía
 está construyendo, se dice—.
@@ -104,7 +115,7 @@ responde, se revierte primero y se investiga después.
 1. Preguntar solo lo que no se puede deducir: qué es, para quién, qué se
    entrega, dónde se publica.
 2. Crear **`CLAUDE.md`** con estas secciones, en este orden: *qué es* · *reglas
-   fijas propias* (las de la cultura ya vienen del nivel usuario) · *dónde está
+   fijas propias* (las generales vienen del skill `como-trabajamos`) · *dónde está
    cada cosa* · *datos del negocio confirmados* · *decisiones abiertas* ·
    *cómo previsualizar* · *Git*.
 3. Crear **`TRASPASO.md`** con la plantilla del skill `traspaso-y-guias`
