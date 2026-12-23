@@ -1887,8 +1887,17 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   saldo de una mesa ya cobrada…). Regla nueva en `CLAUDE.md`, con su lista
   (`CUANDO_SE_VA`, `lib/vigenciaAvisos.ts`) y su prueba. Dos avisos nuevos:
   *⚠ pagó y su evento ya pasó* y, para quien paga, *≠ diferencia por revisar*.
-  Ninguna llamada más a Google, ningún permiso ni columna. PR #541. Ver `panel/CLAUDE.md`, "Ningún
+  Ninguna llamada más a Google, ningún permiso ni columna. **PR #541, mergeado
+  el 23-12-2026** con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "Ningún
   aviso sobrevive a lo que avisa".
+- **Los skills, al día y también para proyectos nuevos** (23-12-2026, lo pidió el
+  cliente: *"cuando abro un nuevo chat no tengo que explicarlo todo"*): skill
+  nuevo `como-trabajamos` (la conducta general; reemplaza a
+  `cultura/CLAUDE-usuario.md`) y, en `ritual-de-trabajo`, cómo se prueba con
+  Playwright y el *¿mergeo?* en selección múltiple. **El cliente los
+  guarda en su cuenta de Claude** con *Save plugin* en los cinco archivos que se
+  le mandaron; esa copia no se actualiza sola. PR #543.
+  Ver `CLAUDE.md`, "La cultura de trabajo…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
