@@ -32,6 +32,8 @@ export interface PuntoDeCierre {
   que: string;
   /** Lo que hay: "6 vinieron · 1 no llegó", "$45.000"… */
   valor: string;
+  /** Cada renglón, si son varios (los avisos de la recepción). */
+  lineas?: string[];
   /** `false` pinta un ! en ámbar: no impide cerrar, pide mirarlo. */
   bien: boolean;
   /** Si lo mismo está entre lo que falta, se muestra solo ahí. */
@@ -128,6 +130,7 @@ export default function ConfirmarCierre({ fecha, dia, puntos, pendientes, cerran
               </span>
               <span className={`block text-[15px] font-semibold ${
                 p.bien ? '' : 'text-ambar-texto'}`}>{p.valor}</span>
+              {p.lineas?.map((l, k) => <span key={k} className="block break-words text-[14px]">{l}</span>)}
             </span>
           </li>
         ))}

@@ -19,7 +19,7 @@ import { anotar, fichaDeReserva } from '@/lib/datos';
 import { leerPresupuestos, leerLineasPresupuesto, leerClientes, leerVendedores, leerTareas, leerComentarios } from '@/lib/datos';
 import { HOJA_VENDEDORES } from '@/lib/vendedores';
 import { HOJA_CLIENTES } from '@/lib/clientes';
-import { leerCobros, leerNotas } from '@/lib/datos';
+import { leerCobros, leerNotas, leerCierres } from '@/lib/datos';
 import { HOJA_COBROS, type Cobro } from '@/lib/cobros';
 import { leerReservas, crearReserva, primerPagoDeReserva, leerMenus, abrirElDiaSiHaceFalta, reservasDeCotizaciones,
          leerFechas, leerConfig } from '@/lib/datos';
@@ -30,7 +30,7 @@ import { telefonoNormal, correoNormal } from '@/lib/contacto';
 import { alcanceDeContacto, recortarReserva } from '@/lib/privacidad';
 import { guardaDelDia } from '@/lib/guardaCierre';
 import { firmaDe } from '@/lib/cambios';
-import { semanaLiberada, yaLlego } from '@/lib/cierres';
+import { HOJA_CIERRES, semanaLiberada, yaLlego } from '@/lib/cierres';
 import { ahoraEnChile } from '@/lib/bitacora';
 import { showAparte, textoShowAparte, leerPrecios, textoPrecios } from '@/lib/mesa';
 import { cambiosDeDescuento, erroresDescuento, porQueNoDescuenta, porcentajePedido } from '@/lib/descuentoReserva';
@@ -39,17 +39,17 @@ import { esCanje, liberaCupo } from '@/lib/pagos';
 
 export const dynamic = 'force-dynamic';   // nunca cachear: son datos vivos
 
-export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CLIENTES, HOJA_VENDEDORES, HOJA_TAREAS, HOJA_COMENTARIOS, HOJA_COBROS, HOJA_NOTAS], async function GET(req: Request) {
+export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HOJA_LINEAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CLIENTES, HOJA_VENDEDORES, HOJA_TAREAS, HOJA_COMENTARIOS, HOJA_COBROS, HOJA_NOTAS, HOJA_CIERRES], async function GET(req: Request) {
   const no = await exigirVer(req, 'ver');
   if (no) return no;
   try {
     // Los menus viajan junto a las reservas: las dos vistas que leen esto
     // los necesitan para agrupar, y asi no hay una peticion mas.
-    const [reservas, menus, deCot, presupuestos, lineasCot, clientes, fichas, tareas, comentarios, cobros, notas] = await Promise.all([
+    const [reservas, menus, deCot, presupuestos, lineasCot, clientes, fichas, tareas, comentarios, cobros, notas, cierres] = await Promise.all([
       leerReservas(), leerMenus(), reservasDeCotizaciones().catch(() => new Map<string, string>()),
       leerPresupuestos().catch(() => []), leerLineasPresupuesto().catch(() => []), leerClientes().catch(() => []),
       leerVendedores().catch(() => []), leerTareas().catch(() => []), leerComentarios().catch(() => []),
-      leerCobros().catch(() => []), leerNotas().catch(() => [])
+      leerCobros().catch(() => []), leerNotas().catch(() => []), leerCierres().catch(() => [])
     ]);
     // **Lo acordado en la cotización ganada** (2026-11-20): va dentro de la
     // caja de Fudo, así que el recorte de `privacidad.ts` lo saca junto con
@@ -152,6 +152,9 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, HO
     for (const lista of Object.values(pagos)) lista.sort((a, b) => (a.fecha + a.cuando).localeCompare(b.fecha + b.cuando));
     return NextResponse.json({
       pagos,
+      // Los días cerrados (2026-12-23, `lib/avisosRecepcion.ts`): sus avisos de
+      // la recepción ya no se muestran. `Cierres` viene en la tanda.
+      diasCerrados: [...new Set(cierres.map((c) => c.fecha))],
       reservas: reservas.map((r) => {
         const v = recortarReserva({ ...r, ingreso: comoIngresar(r, menus, deCot.has(r.id), acordados.get(r.id)) },
           alcance, { hoy: h, propia: esSuya(quien.usuario, r.anotadaPor) || esSuya(quien.usuario, vendedorDe[r.id] ?? '') });

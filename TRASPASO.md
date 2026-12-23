@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 22-12-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 23-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1870,6 +1870,14 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   22-12-2026** con el *"mergea"* del cliente; `verificar.sh` dio 15 de 15 y
   `brasasdelopirque.cl` ya sirve el `reserva.js` nuevo. Ver `CLAUDE.md`, "Los
   días con descuento en la reserva".
+- **Los avisos de la recepción se van al cerrar el día** (23-12-2026, lo
+  preguntó el cliente con una foto de *7 avisos sin resolver* de semanas
+  atrás; eligió con alternativas): *¿Cerrar el día?* los lista en ámbar, sin
+  frenar, y con el día cerrado quedan en gris dentro de la reserva. Se deduce
+  del cierre: al reabrir el día, vuelven. Ninguna lectura, permiso ni columna.
+  PR #540. Ver `panel/CLAUDE.md`, "Los avisos de la recepción se van al cerrar
+  el día". **El cliente revisa** la reserva de un grupo que pidió pasar del 6
+  al 19 de diciembre y sigue anotada el 6.
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

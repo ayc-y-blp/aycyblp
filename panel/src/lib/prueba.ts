@@ -9734,6 +9734,18 @@ console.log('\nTexto cambiado en una cotización');
      'Fudo: uno de rectificar se avisa para ponerlo en la cuenta');
 }
 
+/* ---------- los avisos de la recepción se van con el cierre (2026-12-23) ---------- */
+{
+  const AR = await import('./avisosRecepcion.ts');
+  const r = (nombre: string, fecha: string, avisoRecepcion: string) => ({ nombre, fecha, avisoRecepcion }) as never;
+  const lista = [r('Ana', '2026-12-05', '11:52 · Llegaron 37 de 38'), r('Beto', '2026-12-06', '13:10 · Traen torta'),
+    r('Caro', '2026-12-06', '14:00 · Llegaron 2 de 3'), r('Dani', '2026-12-06', ' ')];
+  ok(AR.conAviso(lista, []).map((x) => x.nombre).join() === 'Caro,Beto,Ana', 'avisos: el más nuevo primero, y uno en blanco no cuenta');
+  ok(AR.conAviso(lista, ['2026-12-06']).map((x) => x.nombre).join() === 'Ana', 'avisos: los de un día cerrado se van; los de uno abierto siguen');
+  ok(AR.avisoVigente(lista[0], ['2026-12-05']) === '' && AR.avisoVigente(lista[0], []) !== '', 'avisos: si el día se reabre, el aviso vuelve');
+  ok(AR.avisosAlCerrar(lista, '2026-12-06').join('|') === 'Caro: Llegaron 2 de 3|Beto: Traen torta', 'avisos: al cerrar se leen los de ese día');
+}
+
 /* ---------- el día se cierra solo con todo resuelto (2026-12-07) ---------- */
 {
   const CD = await import('./cierreDelDia.ts');

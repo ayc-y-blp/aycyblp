@@ -11,7 +11,8 @@
  *
  * - **Uno solo** se muestra entero, con su nombre.
  * - **Varios** se pliegan en una línea con el total, y *Ver* los lista.
- * - **Entran los de días anteriores** mientras nadie los resuelva.
+ * - **Entran los de días anteriores** mientras nadie los resuelva y su día
+ *   siga abierto: al cerrarlo se van (2026-12-23, `lib/avisosRecepcion.ts`).
  * - *Ir a la reserva* abre el día, baja a esa reserva y la deja abierta
  *   (`/dia/<fecha>#reserva-<fila>`, ver `DayView`).
  *
@@ -21,12 +22,7 @@
 import { useState } from 'react';
 import type { Reserva } from '@/lib/tipos';
 import { enCorto, hoy, sumarDias } from '@/lib/fechas';
-
-/** `"13:42 · Llegaron 6 de 4"` → hora y texto. Uno sin hora se lee entero. */
-export function partirAviso(aviso: string): { hora: string; texto: string } {
-  const m = /^(\d{1,2}:\d{2})\s*·\s*([\s\S]*)$/.exec(aviso.trim());
-  return m ? { hora: m[1], texto: m[2] } : { hora: '', texto: aviso.trim() };
-}
+import { conAviso, partirAviso } from '@/lib/avisosRecepcion';
 
 /** *Hoy*, *Ayer* o el día corto. */
 export function cuandoAviso(fecha: string): string {
@@ -34,14 +30,6 @@ export function cuandoAviso(fecha: string): string {
   if (fecha === h) return 'Hoy';
   if (fecha === sumarDias(h, -1)) return 'Ayer';
   return enCorto(fecha);
-}
-
-/** Las reservas con aviso, el más nuevo primero. */
-export function conAviso(reservas: Reserva[]): Reserva[] {
-  return reservas
-    .filter((r) => (r.avisoRecepcion ?? '').trim())
-    .sort((a, b) => (b.fecha + partirAviso(b.avisoRecepcion!).hora)
-      .localeCompare(a.fecha + partirAviso(a.avisoRecepcion!).hora));
 }
 
 function Fila({ r }: { r: Reserva }) {
@@ -60,9 +48,9 @@ function Fila({ r }: { r: Reserva }) {
   );
 }
 
-export default function AvisosRecepcion({ reservas }: { reservas: Reserva[] }) {
+export default function AvisosRecepcion({ reservas, diasCerrados }: { reservas: Reserva[]; diasCerrados: string[] }) {
   const [abierto, setAbierto] = useState(false);
-  const avisos = conAviso(reservas);
+  const avisos = conAviso(reservas, diasCerrados);
   if (!avisos.length) return null;
   const caja = 'mb-4 rounded-xl border-2 border-rojo-fuerte/50 bg-rojo/[0.08] p-2 sm:p-3';
 

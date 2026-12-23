@@ -22,6 +22,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { yaLlego } from '@/lib/cierres';
+import { avisoVigente } from '@/lib/avisosRecepcion';
 import { hoy } from '@/lib/fechas';
 import type { Reserva } from '@/lib/tipos';
 import { ASISTENCIA } from '@/lib/columnas';
@@ -69,11 +70,14 @@ export default function ReservasDelDia({
   const [todas, setTodas] = useState<Reserva[] | null>(null);
   const [catalogo, setCatalogo] = useState<Menu[]>(POR_DEFECTO_MENUS);
   const [error, setError] = useState('');
+  /** Los días cerrados: el aviso de la recepción de uno ya es historia (2026-12-23). */
+  const [diasCerrados, setDiasCerrados] = useState<string[]>([]);
 
   const cargar = () =>
     fetch('/api/reservas').then((r) => r.json())
       .then((d) => {
         if (d.error) return setError(d.error);
+        setDiasCerrados(d.diasCerrados ?? []);
         setTodas(d.reservas ?? []);
         if (d.menus) setCatalogo(d.menus);
       })
@@ -239,7 +243,11 @@ export default function ReservasDelDia({
                       Llegaron {r.llegaron} de {r.personas}
                     </p>
                   )}
-                  {r.avisoRecepcion && (
+                  {/* Con el día cerrado queda en gris: ya no pide nada. */}
+                  {r.avisoRecepcion && !avisoVigente(r, diasCerrados) && (
+                    <p className="mt-2 text-[14px] text-hueso/70">📣 Recepción: {r.avisoRecepcion}</p>
+                  )}
+                  {avisoVigente(r, diasCerrados) && (
                     // Rojo suave, como en la portada y la página del día
                     // (2026-11-13): ámbar en el panel es *falta cobrar*.
                     <div className="mt-2 rounded-lg border-2 border-rojo-fuerte/50 bg-rojo/[0.08] p-2 text-[14px]">

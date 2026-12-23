@@ -8,6 +8,7 @@ import { HOJA_ACTIVIDADES } from '@/lib/extras';
 import { HOJA_RESERVAS } from '@/lib/columnas';
 import { HOJA_PROPINAS, propinaNoCalza } from '@/lib/propinas';
 import { pendientesParaCerrar, porQueNoSeCierra } from '@/lib/cierreDelDia';
+import { avisosAlCerrar } from '@/lib/avisosRecepcion';
 import { esFecha, hoy } from '@/lib/fechas';
 import { fudoEncendido } from '@/lib/fudoApi';
 import { empresaActual, laCasa } from '@/lib/empresa';
@@ -39,7 +40,8 @@ const TANDA = [HOJA_TURNOS, HOJA_ACTIVIDADES, HOJA_RESERVAS, HOJA_PROPINAS, HOJA
 /** Lo que falta resolver de un día, leído de la planilla. */
 async function pendientesDe(fecha: string) {
   const [turnos, extras, reservas, propinas] = await Promise.all([leerTurnos(), leerExtras(), leerReservas(), leerPropinas()]);
-  return pendientesParaCerrar({ fecha, turnos, extras, reservas, propinas });
+  // Los avisos de la recepción no frenan: la ventana los muestra (2026-12-23).
+  return { pendientes: pendientesParaCerrar({ fecha, turnos, extras, reservas, propinas }), avisos: avisosAlCerrar(reservas, fecha) };
 }
 
 /** `?fecha=`: lo que falta para cerrar ese día. Una tanda de lecturas. */
@@ -51,7 +53,7 @@ export const GET = conLecturas(TANDA, async function GET(req: Request) {
     if (!esFecha(fecha)) {
       return NextResponse.json({ error: 'Falta la fecha, o no tiene el formato AAAA-MM-DD.' }, { status: 400 });
     }
-    return NextResponse.json({ pendientes: await pendientesDe(fecha) });
+    return NextResponse.json(await pendientesDe(fecha));
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
@@ -96,7 +98,7 @@ export const PUT = conLecturas(TANDA, async function PUT(req: Request) {
       );
     }
 
-    const pendientes = await pendientesDe(fecha);
+    const { pendientes } = await pendientesDe(fecha);
     if (pendientes.length) {
       return NextResponse.json({ error: porQueNoSeCierra(pendientes), pendientes }, { status: 400 });
     }
