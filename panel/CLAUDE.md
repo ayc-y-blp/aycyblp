@@ -450,7 +450,7 @@ pantallas ni permisos nuevos.**
   compartida con la cuenta con que Claude lee el Drive del cliente (la unidad
   es del Workspace; la cuenta de servicio no puede compartir). Lo hace el
   cliente una vez.
-- **La unidad de comprobantes se muda a la cuenta koba@asadosycorderos.cl**
+- **La unidad de comprobantes se muda a la cuenta de Koba en asadosycorderos.cl**
   (2026-12-23, lo pidió el cliente: *"no quiero que esté ahí"*, en
   contacto@lopirque.cl, *"ni por los comprobantes y tampoco para los datos
   para el resultado operacional"*). Hasta ese día, la planilla de producción y
@@ -470,6 +470,10 @@ pantallas ni permisos nuevos.**
   **Mientras quede algo en la unidad vieja, la cuenta del panel sigue siendo
   miembro allá**: es como el panel abre los comprobantes ya guardados
   (`leerComprobante()` va por ID).
+- **Todo pasa por la cuenta de Koba en asadosycorderos.cl** (lo dijo el
+  cliente el mismo día): las dos unidades, las planillas y también la
+  conexión de Google Drive con que Claude lee los datos del informe. Una
+  carpeta que Claude tenga que leer se comparte con esa cuenta, no con otra.
 - **Lecturas de Google**: una por corrida (Config). **Permisos y columnas**:
   nada nuevo. **Ayuda**: ninguna la describe.
 
