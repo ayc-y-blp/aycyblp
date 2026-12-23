@@ -420,8 +420,11 @@ pantallas ni permisos nuevos.**
   Rehace el mes del día de Chile y, del 1 al 5, también el anterior
   (`mesesARehacer()`). **El administrador la corre a mano** abriendo
   `/api/fudo/mes` (o `/api/fudo/mes?mes=2026-11` para un mes en particular):
-  responde cuántas ventas y adiciones guardó, y queda en la bitácora (*Guardó
-  las ventas de Fudo del mes*). La de cada noche deja su línea en los registros
+  responde cuántas ventas y adiciones guardó, cuántas anuladas, cuántos
+  modificadores dejó fuera y `sinDatos` (ítems que una venta nombra y Fudo no
+  mandó: tiene que ser 0), y queda en la bitácora (*Guardó las ventas de Fudo
+  del mes*). Con `&detalle=1` suma, por venta, cuántas adiciones y cuántas
+  anuladas, para compararlo con un exporte bajado de Fudo. La de cada noche deja su línea en los registros
   de Vercel (`[fudo:mes]`).
 - **Solo lee de Fudo**, también en producción. Sin las credenciales, o en
   Asados y Corderos, responde `encendido: false` y no hace nada. Una versión de

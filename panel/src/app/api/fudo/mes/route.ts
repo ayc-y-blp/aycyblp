@@ -42,6 +42,7 @@ export const GET = conLecturas([HOJA_CONFIG], async function GET(req: Request) {
   const pedido = url.searchParams.get('mes') ?? '';
   if (pedido && !esMes(pedido)) return NextResponse.json({ error: 'El mes va como AAAA-MM.' }, { status: 400 });
   const meses = pedido ? [pedido] : mesesARehacer(hoy());
+  const detalle = !deVercel && url.searchParams.get('detalle') === '1';
 
   const cfg = await leerConfig();
   if (!cfg.driveComprobantes) {
@@ -51,12 +52,14 @@ export const GET = conLecturas([HOJA_CONFIG], async function GET(req: Request) {
   const hechos: Record<string, unknown>[] = [];
   for (const mes of meses) {
     try {
-      const { hojas, resumen } = hojasDelMes(await ventasDelMes(mes) as never, mes);
+      const { hojas, resumen, porVenta } = hojasDelMes(await ventasDelMes(mes) as never, mes);
       const archivo = await guardarEnCarpeta({
         unidad: cfg.driveComprobantes, carpeta: CARPETA_INFORME,
         nombre: nombreDelArchivo(mes), tipo: TIPO_XLSX, datos: aXlsxLibro(hojas)
       });
-      hechos.push({ mes, archivo: nombreDelArchivo(mes), ...resumen, ...archivo });
+      // Con `?detalle=1`, por venta: cuántas adiciones y cuántas anuladas, para
+      // compararlo con un exporte bajado de Fudo. Solo números e ids.
+      hechos.push({ mes, archivo: nombreDelArchivo(mes), ...resumen, ...archivo, ...(detalle ? { porVenta } : {}) });
     } catch (e) {
       const m = String((e as Error)?.message ?? e);
       console.error('[fudo:mes]', mes, e);
@@ -64,8 +67,8 @@ export const GET = conLecturas([HOJA_CONFIG], async function GET(req: Request) {
     }
   }
   const fallo = hechos.some((h) => h.error);
-  console.log('[fudo:mes]', JSON.stringify(hechos.map(({ mes, ventas, adiciones, sinCategoria, error }) =>
-    ({ mes, ventas, adiciones, sinCategoria, error }))));
+  console.log('[fudo:mes]', JSON.stringify(hechos.map(({ mes, ventas, adiciones, sinCategoria, sinDatos, error }) =>
+    ({ mes, ventas, adiciones, sinCategoria, sinDatos, error }))));
   if (!deVercel) {
     await anotar({
       ...(await quienEs(req)),

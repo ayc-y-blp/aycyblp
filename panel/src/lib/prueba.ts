@@ -10503,8 +10503,13 @@ console.log('\nlos avisos al celular (2026-12-18)');
   ok(col('Descuentos', hoja('Descuentos').filas[0], 'Valor') === 18075 && col('Descuentos', hoja('Descuentos').filas[0], 'Cancelado') === 'Si',
      'el descuento con su valor y si se anuló');
   ok(col('Propinas', hoja('Propinas').filas[0], 'Valor') === 21110, 'la propina de la venta');
-  ok(resumen.ventas === 2 && resumen.total === 211100 && resumen.adiciones === 3 && resumen.sinCategoria === 1,
+  ok(resumen.ventas === 2 && resumen.total === 211100 && resumen.adiciones === 3 && resumen.sinCategoria === 1
+     && resumen.canceladas === 1 && resumen.modificadores === 1 && resumen.sinDatos === 0,
      'el resumen: la cancelada no suma, y avisa de las adiciones sin categoría');
+  const cojo = FM.hojasDelMes([{ data: [r('Sale', '9', { createdAt: '2026-11-29T18:00:00Z' }, { items: varios('Item', ['x1', 'x2']) })],
+    included: [r('Item', 'x1', { quantity: 1, price: 1 })] }] as never, '2026-11');
+  ok(cojo.resumen.sinDatos === 1 && cojo.resumen.adiciones === 1 && JSON.stringify(cojo.porVenta) === '{"9":[1,0]}',
+     'avisa de un ítem que la venta nombra y Fudo no mandó, y cuenta por venta');
 
   const libro = await leerXlsx(X.aXlsxLibro(hojas));
   ok(Object.keys(libro).join() === 'Ventas,Adiciones,Pagos,Descuentos,Propinas', 'el libro trae las cinco hojas en orden');
