@@ -65,8 +65,12 @@ function celda(v: Celda, ref: string, estilo: number): string {
   return `<c r="${ref}"${e} t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
 }
 
-function hoja(encabezado: string[], filas: Celda[][]): string {
-  const todas = [encabezado as Celda[], ...filas];
+function hoja(encabezado: string[], filas: Celda[][], antes: Celda[][] = []): string {
+  // `antes`: filas que van arriba del encabezado, sin negrita (el exporte de
+  // Fudo trae *Desde* y *Hasta* antes de las columnas). El encabezado, los
+  // filtros y la fila fija se corren hacia abajo con ellas.
+  const corrido = antes.length;
+  const todas = [...antes, encabezado as Celda[], ...filas];
   const anchos = encabezado.map((h, i) => {
     let m = String(h).length;
     for (const f of filas.slice(0, 200)) m = Math.max(m, String(f[i] ?? '').length);
@@ -74,16 +78,18 @@ function hoja(encabezado: string[], filas: Celda[][]): string {
   });
   const cols = anchos.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
   const filasXml = todas.map((f, r) => {
-    const celdas = f.map((v, c) => celda(v, `${letraDeColumna(c)}${r + 1}`, r === 0 ? 1 : 0)).join('');
+    const celdas = f.map((v, c) => celda(v, `${letraDeColumna(c)}${r + 1}`, r === corrido ? 1 : 0)).join('');
     return `<row r="${r + 1}">${celdas}</row>`;
   }).join('');
-  const ultima = `${letraDeColumna(Math.max(0, encabezado.length - 1))}${todas.length}`;
+  const ancho = Math.max(encabezado.length, ...antes.map((f) => f.length), 1);
+  const ultima = `${letraDeColumna(ancho - 1)}${todas.length}`;
+  const filtro = `A${corrido + 1}:${letraDeColumna(Math.max(0, encabezado.length - 1))}${todas.length}`;
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
     + `<dimension ref="A1:${ultima}"/>`
-    + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+    + `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${corrido + 1}" topLeftCell="A${corrido + 2}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
     + `<cols>${cols}</cols><sheetData>${filasXml}</sheetData>`
-    + `<autoFilter ref="A1:${ultima}"/></worksheet>`;
+    + `<autoFilter ref="${filtro}"/></worksheet>`;
 }
 
 const ESTILOS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -130,18 +136,39 @@ function zip(archivos: { nombre: string; datos: Uint8Array }[]): Uint8Array {
   return salida;
 }
 
+/** Una hoja de un libro: su nombre, su encabezado, sus filas y, si hace falta, filas arriba del encabezado. */
+export interface HojaXlsx { nombre: string; encabezado: string[]; filas: Celda[][]; antes?: Celda[][] }
+
 /** Un libro de una hoja: la primera fila en negrita y fija, con filtros. */
 export function aXlsx(nombreHojaPedido: string, encabezado: string[], filas: Celda[][]): Uint8Array {
-  const nombre = nombreDeHoja(nombreHojaPedido);
+  return aXlsxLibro([{ nombre: nombreHojaPedido, encabezado, filas }]);
+}
+
+/**
+ * **Un libro de varias hojas** (2026-12-23, para las ventas de Fudo del mes,
+ * `fudoMes.ts`): cada una con su encabezado en negrita, fijo y con filtros.
+ * Dos hojas con el mismo nombre se numeran: Excel no abre un libro así.
+ */
+export function aXlsxLibro(hojas: HojaXlsx[]): Uint8Array {
+  if (!hojas.length) throw new Error('Un libro necesita al menos una hoja.');
+  const usados = new Set<string>();
+  const nombres = hojas.map((h) => {
+    const base = nombreDeHoja(h.nombre);
+    let n = base;
+    for (let i = 2; usados.has(n.toLowerCase()); i++) n = `${base.slice(0, 28)} ${i}`;
+    usados.add(n.toLowerCase());
+    return n;
+  });
   const e = (s: string) => enc.encode(s);
   const cab = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const parte = (i: number) => `xl/worksheets/sheet${i + 1}.xml`;
   return zip([
     { nombre: '[Content_Types].xml', datos: e(cab
       + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
       + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
       + '<Default Extension="xml" ContentType="application/xml"/>'
       + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-      + '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+      + hojas.map((_, i) => `<Override PartName="/${parte(i)}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')
       + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
       + '</Types>') },
     { nombre: '_rels/.rels', datos: e(cab
@@ -150,13 +177,13 @@ export function aXlsx(nombreHojaPedido: string, encabezado: string[], filas: Cel
       + '</Relationships>') },
     { nombre: 'xl/workbook.xml', datos: e(cab
       + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-      + `<sheets><sheet name="${xml(nombre)}" sheetId="1" r:id="rId1"/></sheets></workbook>`) },
+      + '<sheets>' + nombres.map((n, i) => `<sheet name="${xml(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>') },
     { nombre: 'xl/_rels/workbook.xml.rels', datos: e(cab
       + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-      + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-      + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+      + hojas.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')
+      + `<Relationship Id="rId${hojas.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`
       + '</Relationships>') },
     { nombre: 'xl/styles.xml', datos: e(ESTILOS) },
-    { nombre: 'xl/worksheets/sheet1.xml', datos: e(hoja(encabezado, filas)) }
+    ...hojas.map((h, i) => ({ nombre: parte(i), datos: e(hoja(h.encabezado, h.filas, h.antes)) }))
   ]);
 }

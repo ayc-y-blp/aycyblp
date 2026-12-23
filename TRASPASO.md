@@ -1878,6 +1878,15 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   PR #540. Ver `panel/CLAUDE.md`, "Los avisos de la recepción se van al cerrar
   el día". **El cliente revisa** la reserva de un grupo que pidió pasar del 6
   al 19 de diciembre y sigue anotada el 6.
+- **Las ventas de Fudo del mes, en Drive cada noche** (23-12-2026, lo pidió
+  el cliente para armar el resultado operacional sin bajar archivos; eligió
+  *"Sí, así"*): la tarea nueva `/api/fudo/mes` deja `Fudo AAAA-MM.xlsx` en la
+  carpeta *Datos para el informe* de la unidad de comprobantes, con las hojas
+  y columnas del exporte de Fudo; un archivo por mes que se reemplaza, y del 1
+  al 5 también el del mes anterior. Solo lee de Fudo. Una lectura de Google por
+  corrida; ningún permiso ni columna. PR #NUMERO. **El cliente comparte esa
+  carpeta** con la cuenta con que Claude lee su Drive (pendiente 21). Ver
+  `panel/CLAUDE.md`, "Las ventas de Fudo del mes, en Drive cada noche".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
@@ -1969,7 +1978,7 @@ no quiera mostrar.** `main` está protegida (no se borra ni se reescribe),
 ├── migracion-team/     variables de Vercel, verificar.sh, entorno
 ├── backend/README.md   por qué se jubiló el Apps Script
 └── panel/              la aplicación Next.js
-    ├── vercel.json     las tres tareas diarias (crons)
+    ├── vercel.json     las cinco tareas diarias (crons)
     ├── src/app/        páginas (una carpeta por pantalla) y api/
     ├── src/components/ componentes React ('use client')
     ├── src/lib/        lógica pura y acceso a la planilla (con pruebas)
@@ -1989,11 +1998,13 @@ no quiera mostrar.** `main` está protegida (no se borra ni se reescribe),
 - **Cada PR dispara dos chequeos**, `Vercel – landing-pirque` y
   `Vercel – brasas-sitio`, y cada uno trae su versión de prueba (preview).
   **Se espera a que los dos digan `success`** antes de mergear.
-- **Tres tareas diarias** (`panel/vercel.json`, protegidas por
-  `CRON_SECRET`, solo en Production): `/api/fechas/regla` 08:23 UTC (abre los
-  días de la regla), `/api/shopify/sincronizar` 09:17 UTC (reconciliación de
-  pedidos) y `/api/crm/publicar` 11:41 UTC (con el CRM apagado, retira lo que
-  se había publicado allá).
+- **Cinco tareas diarias** (`panel/vercel.json`, protegidas por
+  `CRON_SECRET`, solo en Production): `/api/fudo/mes` 05:37 UTC (las ventas de
+  Fudo del mes, a Drive), `/api/fechas/regla` 08:23 UTC (abre los días de la
+  regla), `/api/shopify/sincronizar` 09:17 UTC (reconciliación de pedidos),
+  `/api/crm/publicar` 11:41 UTC (con el CRM apagado, retira lo que se había
+  publicado allá) y `/api/avisos/programados` 21:07 UTC (los avisos al
+  celular).
 - **GitHub Pages** también publica el repo entero en
   `ayc-y-blp.github.io/aycyblp/`: es para revisar, no para clientes.
 
@@ -2859,7 +2870,7 @@ Cada una tiene su sección con fecha en `CLAUDE.md` o `panel/CLAUDE.md`.
 | 6 | ~~Base en cero~~ | Pasó a ser el pendiente 1 | — |
 | 7 | **Pedidos del sitio viejo** | **Exportar de Shopify *todos* los pedidos** (el export del 21-11 traía solo la última página, 50) y subirlo al chat: se rearma la pestaña `Importar reservas` y entran con el importador (pendiente 10). El producto viejo vendía hasta el 27-12 | Cliente sube; Claude arma |
 | 8 | ~~Lanzamiento~~ | **Hecho el 22-11-2026, y confirmado por el cliente**: `www` redirige a la raíz, el *Hydrogen Redirect Theme* está publicado y *Menú Tradiciones* salió de Tienda online. Opcional: borrar los webhooks de la tienda de desarrollo (producción los rechaza con 401; no hacen daño). Los pasos, como referencia. En orden: (1) en Shopify, `tienda.` como dominio principal; (2) en Cloudflare, borrar el A de `@`, crear el CNAME a Vercel y cambiar `www`; (3) Vercel muestra *Valid Configuration*; (4) publicar el *Hydrogen Redirect Theme* con Hostname `brasasdelopirque.cl`, sin redirects ni cuentas (**recién después del DNS**); (5) comprobar: `tienda.` lleva al sitio nuevo, el link viejo del producto a reservas, una compra abre el checkout en `tienda.`, *ver pedido* abre; (6) sacar *Menú Tradiciones* de Tienda online; (7) borrar los webhooks de la tienda de desarrollo. **Vuelta atrás**: los registros a sus valores de antes y `brasasdelopirque.cl` de nuevo como principal | Cliente, con Claude |
-| 9 | **Después del lanzamiento** | Links en Maps, Instagram y WhatsApp; enviar el sitemap en Google Search Console; productos en Fudo; mirar en Vercel → Logs que las tres tareas diarias corran en 200. **SEO** (22-11-2026): lo técnico del sitio está hecho (canonical, vista previa al compartir, datos del negocio para Google; ver `CLAUDE.md`, "Lo que el sitio le dice a Google"); lo que falta —Search Console, la ficha de Google Maps, medir visitas, las palabras clave y los enlaces— está paso a paso en el documento *Traspaso a producción*, sección *SEO* | Cliente |
+| 9 | **Después del lanzamiento** | Links en Maps, Instagram y WhatsApp; enviar el sitemap en Google Search Console; productos en Fudo; mirar en Vercel → Logs que las tareas diarias corran en 200. **SEO** (22-11-2026): lo técnico del sitio está hecho (canonical, vista previa al compartir, datos del negocio para Google; ver `CLAUDE.md`, "Lo que el sitio le dice a Google"); lo que falta —Search Console, la ficha de Google Maps, medir visitas, las palabras clave y los enlaces— está paso a paso en el documento *Traspaso a producción*, sección *SEO* | Cliente |
 | 10 | **Importar el CRM y los pedidos del sitio viejo** | El importador está en producción desde el 22-11-2026 (PR #293). **Importado en producción el 22-11-2026**, después de la base en cero. Queda: (a) el cliente decide las dos ganadas que no calzan (fecha y gente) y revisa la columna *Estado* del Excel; (b) y (c) hechos: lo ensayó y se mergeó; (d) en producción, **después de la base en cero**: *Ver qué entra* → sube el Excel, importa, y anota el anticipo de cada ganada en su cotización; (e) borra las tres pestañas `Importar …` de la planilla. **El Excel se sube con *⬆ Subir el Excel…* en la misma ventana**, sin abrir Google Sheets | Cliente, con Claude |
 | 11 | **Política de privacidad y condiciones de reserva** | No existen; son del negocio y conviene que las vea un abogado. Anotado en la guía *Traspaso a producción* (documento fuera del repo) | Cliente |
 | 12 | **Migración, pasos que quedan** | Pruebas a mano de punta a punta, respaldo de claves en la bóveda y apagar lo de la cuenta personal (`migracion-team/README.md`) | Cliente |
@@ -2871,6 +2882,7 @@ Cada una tiene su sección con fecha en `CLAUDE.md` o `panel/CLAUDE.md`.
 | 18 | **Avisos de las tareas al celular** (01-12-2026, lo pidió el cliente) | Hoy una tarea se ve al abrir o recargar una pantalla del panel. Primero el cliente confirma que las tareas le llegan; **después, proponerle en detalle las notificaciones al teléfono** (cada persona da permiso en su navegador; en iPhone, solo con el panel guardado en la pantalla de inicio). Es un proyecto más grande: se propone antes de hacerlo. **Desde el 18-12-2026 los avisos al celular existen** (para las cotizaciones del sitio, ver la sección 0): sumar las tareas es usar `avisarA()` al mandar una | Cliente confirma; Claude propone |
 | 19 | **Conciliar un pago una sola vez: panel + Chipax + Mercado Pago** (17-12-2026, lo pidió el cliente a partir del comentario de Juan Manuel sobre Mercado Pago) | **Se piensa en un chat nuevo con Fable**; el prompt, con todo el contexto, se le entregó al cliente como archivo (`prompt-fable-conciliacion.md`), no está en el repo. El problema: el resultado operacional se lleva en **Chipax**, donde se concilian los pagos contra el banco; hoy un mismo pago se concilia dos veces a mano (el *revisado* de pagos en el panel y la conciliación en Chipax). Se quiere que pase por un solo lado y que los dos sistemas se sincronicen. **Primera tarea del chat nuevo: revisar las API.** (a) **Mercado Pago**: lo confirmado en su documentación el 17-12-2026 es que `/v1/payments/search` lista pagos de integraciones de Mercado Pago, con token de acceso, fechas y paginación, y que **no se encontró que liste las transferencias que un cliente le hace a la cuenta**, que son las que se concilian; el *reporte de liberaciones* (CSV) trae bruto, neto, descuentos e impuestos; los webhooks son solo de pagos de una integración. (b) **Chipax**: no se ha mirado nada; hay que averiguar si tiene API pública, autenticación, límites, si deja **leer** un movimiento y su estado de conciliación, si deja **crear o marcar** una conciliación, si hay webhooks, cómo entra el dinero (banco, cartola, Mercado Pago) y cómo se identifica un pago de un lado y del otro. **El chat tiene que avisar qué permisos o accesos necesita** (una llave de Mercado Pago de solo lectura, el acceso a la API de Chipax o a su documentación, dominios abiertos en *Allowed domains* del entorno, `request_credential` para probar) **antes de depender de ellos**; las llaves van a Vercel o a la herramienta de credenciales, nunca al chat ni al repo. **Falta preguntarle a Juan Manuel** si armó lo de Mercado Pago por API o a mano. Reglas que no cambian: la plata la confirma pagos y queda a su nombre, la confirmación no frena ganar una cotización, 60 lecturas de Google por minuto, nada a producción sin *"mergea"*. Sin código hasta que el cliente elija una alternativa. **El análisis se entregó el 17-12-2026** (resumen en la sección 0). **Decidido ese día: Mercado Pago se conecta a Chipax y el panel lee de Chipax.** Falta que el cliente haga la conexión, con una fecha de corte, y repita la consulta de la cartola; después, la credencial de Chipax en Vercel y la etapa 1 | Cliente conecta; Claude sigue con la etapa 1 |
 | 20 | **Lo que queda del cliente, del 18 al 22-12-2026** | (a) **Días con descuento**: crear en Shopify (tienda real) los códigos de monto fijo **DIAS15TRAD** ($2.350, variante *Pago directo* de Tradiciones) y **DIAS15BRASAS** ($6.250, *Pago directo* de A Brasas abiertas), copiarlos en Configuración → *Reservas del sitio* → *Días con descuento*, y decidir si **DIAS15** queda (15% también en Solo reservar) o en blanco (solo pagando ahora); después, una reserva de prueba en un día marcado. (b) Probar en producción subir el comprobante de una transferencia después de cobrar la mesa (PR #528). (c) Que cada vendedor active *🔔 Avisos al celular* en su teléfono, y ver llegar una cotización del sitio. (d) Subir un contrato firmado de más de 4 MB (hasta 12 MB). (e) Marcar a Tere Mujica en la rotación del sitio (Vendedores → *Cambiar el trato*). (f) Chipax: la etapa 0 del pendiente 19 | Cliente |
+| 21 | **Compartir la carpeta *Datos para el informe*** (23-12-2026) | Después del merge, la primera noche aparece en la unidad de comprobantes la carpeta *Datos para el informe* con `Fudo 2026-12.xlsx` (o se crea antes abriendo `/api/fudo/mes` como administrador). Compartirla, como lector, con la cuenta con que Claude lee el Drive del cliente, para que el chat del informe la encuentre sola. Después, comparar el archivo de noviembre (`/api/fudo/mes?mes=2026-11`) con el exporte bajado de Fudo: 97 personas por día de público y $37.800 por persona | Cliente comparte; Claude compara |
 
 ---
 

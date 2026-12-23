@@ -10432,5 +10432,89 @@ console.log('\nlos avisos al celular (2026-12-18)');
 }
 
 
+// Las ventas de Fudo del mes, en Drive cada noche (2026-12-23, `fudoMes.ts`).
+{
+  const FM = await import('./fudoMes.ts');
+  const X = await import('./xlsxEscribir.ts');
+  const { leerXlsx } = await import('./xlsx.ts');
+  ok(FM.otroMes('2026-12', 1) === '2027-01' && FM.otroMes('2026-01', -1) === '2025-12', 'el mes siguiente y el anterior, cruzando el año');
+  ok(FM.mesesARehacer('2026-12-23').join() === '2026-12' && FM.mesesARehacer('2027-01-05').join() === '2026-12,2027-01'
+     && FM.mesesARehacer('2027-01-06').join() === '2027-01', 'los primeros cinco días se rehace también el mes anterior');
+  const rango = FM.rangoDelMes('2026-12');
+  ok(rango.desde === '2026-12-01T00:00:00Z' && rango.hasta === '2027-01-01T06:00:00Z', 'el rango pedido sobra de los dos lados, sin milésimas');
+  ok(FM.horaChile('2026-11-29T18:46:48.139Z') === '2026-11-29 15:46:48' && FM.horaChile('') === '', 'la hora de Chile del exporte');
+  ok(FM.esMes('2026-12') && !FM.esMes('2026-13') && !FM.esMes('2026-1'), 'el mes va como AAAA-MM');
+  ok(FM.nombreDelArchivo('2026-12') === 'Fudo 2026-12.xlsx', 'un archivo por mes, con el nombre que busca el informe');
+
+  const r = (type: string, id: string, attributes: Record<string, unknown> = {}, relationships: Record<string, unknown> = {}) =>
+    ({ type, id, attributes, relationships });
+  const uno = (type: string, id: string) => ({ data: { type, id } });
+  const varios = (type: string, ids: string[]) => ({ data: ids.map((id) => ({ type, id })) });
+  const paginas = [{
+    data: [
+      r('Sale', '5570', { createdAt: '2026-11-29T18:46:48Z', closedAt: '2026-11-29T21:32:06Z', people: 4, total: 211100,
+        saleType: 'EAT-IN', saleState: 'CLOSED', comment: 'Cumpleaños', customerName: '' },
+        { table: uno('Table', 't14'), waiter: uno('User', 'u1'), items: varios('Item', ['i1', 'i2', 'i3', 'i4']),
+          payments: varios('Payment', ['p1', 'p2', 'p3']), discounts: varios('Discount', ['d1']), tips: varios('Tip', ['tp1']) }),
+      // Las 23:30 del 30 de noviembre en Chile ya es diciembre en UTC: va en noviembre.
+      r('Sale', '5571', { createdAt: '2026-12-01T02:30:00Z', people: 1, total: 7000, saleType: 'TAKEAWAY', saleState: 'CANCELED' }),
+      // Las 22:00 del 31 de octubre en Chile: es de octubre, no va.
+      r('Sale', '5400', { createdAt: '2026-11-01T01:00:00Z', total: 1000, saleType: 'EAT-IN', saleState: 'CLOSED' })
+    ],
+    included: [
+      r('Table', 't14', { number: 14 }, { room: uno('Room', 'r1') }), r('Room', 'r1', { name: 'Salón' }), r('User', 'u1', { name: 'Javiera' }),
+      r('Item', 'i1', { createdAt: '2026-11-29T18:47:00Z', quantity: 2, price: 44000, canceled: false }, { product: uno('Product', 'pr1'), subitems: varios('Item', ['i3']), createdBy: uno('User', 'u1') }),
+      r('Item', 'i2', { quantity: 1, price: 6000, canceled: true, cancellationReason: 'ERROR', cancellationComment: 'doble' }, { product: uno('Product', 'pr2') }),
+      r('Item', 'i3', { quantity: 1, price: 0 }, { product: uno('Product', 'pr3') }),
+      r('Item', 'i4', { quantity: 1, price: 5000 }, { product: uno('Product', 'pr4') }),
+      r('Product', 'pr1', { name: 'TRADICIONES' }, { productCategory: uno('ProductCategory', 'c1') }), r('ProductCategory', 'c1', { name: 'Menu' }),
+      r('Product', 'pr2', { name: 'PISCO SOUR' }), r('Product', 'pr3', { name: 'TAPABARRIGA 150G' }), r('Product', 'pr4', { name: 'JUGO' }),
+      r('Payment', 'p1', { amount: 88000, createdAt: '2026-11-29T21:30:00Z' }, { paymentMethod: uno('PaymentMethod', 'm1') }),
+      r('Payment', 'p2', { amount: 123100, createdAt: '2026-11-29T21:31:00Z' }, { paymentMethod: uno('PaymentMethod', 'm2') }),
+      r('Payment', 'p3', { amount: 5000, canceled: true }, { paymentMethod: uno('PaymentMethod', 'm3') }),
+      r('PaymentMethod', 'm1', { name: 'Shopify' }), r('PaymentMethod', 'm2', { name: 'Tarj. bancaria' }), r('PaymentMethod', 'm3', { name: 'Efectivo' }),
+      r('Discount', 'd1', { amount: 18075, percentage: 15, canceled: true }), r('Tip', 'tp1', { amount: 21110, canceled: false })
+    ]
+  }, { data: [r('Sale', '5570', { createdAt: '2026-11-29T18:46:48Z' })], included: [] }];
+  const { hojas, resumen } = FM.hojasDelMes(paginas as never, '2026-11');
+  const hoja = (n: string) => hojas.find((h) => h.nombre === n)!;
+  const ventas = hoja('Ventas');
+  const col = (h: string, fila: unknown[], c: string) => fila[(FM.COLUMNAS as Record<string, string[]>)[h].indexOf(c)];
+  ok(ventas.filas.length === 2 && ventas.filas.map((f) => col('Ventas', f, 'Id')).join() === '5570,5571',
+     'van las ventas del mes en Chile, una vez cada una aunque se repita en otra página');
+  const v = ventas.filas[0];
+  ok(col('Ventas', v, 'Fecha') === '2026-11-29' && col('Ventas', v, 'Creación') === '2026-11-29 15:46:48'
+     && col('Ventas', v, 'Estado') === 'Cerrada' && col('Ventas', v, 'Mesa') === 14 && col('Ventas', v, 'Sala') === 'Salón'
+     && col('Ventas', v, 'Camarero / Repartidor') === 'Javiera' && col('Ventas', v, 'Tipo de Venta') === 'Local',
+     'la venta con las palabras y la hora del exporte de Fudo');
+  ok(col('Ventas', v, 'Medio de Pago') === 'Shopify-Tarj. bancaria', 'los medios de pago juntos, sin el anulado, en orden');
+  ok(col('Ventas', ventas.filas[1], 'Tipo de Venta') === 'Mostrador' && col('Ventas', ventas.filas[1], 'Estado') === 'Cancelada'
+     && col('Ventas', ventas.filas[1], 'Fecha') === '2026-11-30', 'el mostrador y la cancelada, con su día de Chile');
+  ok(JSON.stringify(ventas.antes) === JSON.stringify([['Desde', '01/11/2026 00:00'], ['Hasta', '01/12/2026 00:00'], []]),
+     'Desde y Hasta arriba del encabezado, como el exporte de Fudo');
+  const ad = hoja('Adiciones').filas;
+  ok(ad.length === 3 && !ad.some((f) => col('Adiciones', f, 'Producto') === 'TAPABARRIGA 150G'), 'un modificador no es una adición aparte');
+  ok(col('Adiciones', ad[0], 'Categoría') === 'Menu' && col('Adiciones', ad[0], 'Cantidad') === 2 && col('Adiciones', ad[0], 'Precio') === 44000
+     && col('Adiciones', ad[0], 'Creada por') === 'Javiera' && col('Adiciones', ad[0], 'Cancelada') === 'No',
+     'la adición con su categoría, cuántos, el precio de uno y quién la cargó');
+  ok(col('Adiciones', ad[1], 'Cancelada') === 'Si' && col('Adiciones', ad[1], 'Motivo de cancelación') === 'Error de registro'
+     && col('Adiciones', ad[1], 'Comentario de cancelación') === 'doble', 'la anulada, con el motivo en palabras de Fudo');
+  ok(hoja('Pagos').filas.length === 3 && col('Pagos', hoja('Pagos').filas[2], 'Cancelado') === 'Si', 'los pagos, también el anulado, marcado');
+  ok(col('Descuentos', hoja('Descuentos').filas[0], 'Valor') === 18075 && col('Descuentos', hoja('Descuentos').filas[0], 'Cancelado') === 'Si',
+     'el descuento con su valor y si se anuló');
+  ok(col('Propinas', hoja('Propinas').filas[0], 'Valor') === 21110, 'la propina de la venta');
+  ok(resumen.ventas === 2 && resumen.total === 211100 && resumen.adiciones === 3 && resumen.sinCategoria === 1,
+     'el resumen: la cancelada no suma, y avisa de las adiciones sin categoría');
+
+  const libro = await leerXlsx(X.aXlsxLibro(hojas));
+  ok(Object.keys(libro).join() === 'Ventas,Adiciones,Pagos,Descuentos,Propinas', 'el libro trae las cinco hojas en orden');
+  ok(libro.Ventas[0][0] === 'Desde' && libro.Ventas[3][0] === 'Id' && libro.Ventas[4][0] === '5570' && libro.Adiciones[0][2] === 'Producto',
+     'el encabezado de Ventas va en la cuarta fila, y el de las demás en la primera');
+  const dos = await leerXlsx(X.aXlsxLibro([{ nombre: 'A', encabezado: ['x'], filas: [] }, { nombre: 'a', encabezado: ['y'], filas: [] }]));
+  ok(Object.keys(dos).join() === 'A,a 2', 'dos hojas con el mismo nombre se numeran');
+  const una = await leerXlsx(X.aXlsx('Lista', ['N°', 'Nombre'], [[1, '+56 9']]));
+  ok(una.Lista[1][1] === '+56 9', 'el libro de una hoja sigue igual');
+}
+
 console.log(fallos ?`\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

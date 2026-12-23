@@ -393,6 +393,56 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## Las ventas de Fudo del mes, en Drive cada noche (2026-12-23)
+
+Lo pidió el cliente para armar cada mes el resultado operacional sin bajar
+archivos a mano (*"lo mismo con ventas Fudo"*, después de pedir traer los
+datos por API). Se le propuso que lo haga el panel, que ya tiene la llave de
+Fudo, y eligió *"Sí, así"*: cada noche, un archivo por mes que se reemplaza, y
+los primeros cinco días del mes se rehace también el anterior. **Sin
+pantallas ni permisos nuevos.**
+
+- **Qué deja**: **`Fudo AAAA-MM.xlsx`** en la carpeta ***Datos para el
+  informe*** de la unidad de comprobantes (`drive_comprobantes` de
+  Configuración; la crea el panel la primera vez). **Las mismas hojas y
+  columnas del exporte de ventas de Fudo**, con sus palabras (*Cerrada*,
+  *Local*, *Mostrador*, *Si / No*, *Error de registro*) y las horas de Chile:
+  *Ventas* (con *Desde* y *Hasta* arriba del encabezado, como el de Fudo),
+  *Adiciones* (sin los modificadores de un plato), *Pagos*, *Descuentos* y
+  *Propinas*. Así el informe lee este archivo o uno bajado de Fudo, sin
+  cambiar nada. **Faltan a propósito** la caja, lo fiscal, el origen, los
+  costos y el nombre del descuento: la API no los da o el informe no los usa.
+- **Se reemplaza, no se suma**: busca el archivo por su nombre en la carpeta y
+  le sube el contenido nuevo (`guardarEnCarpeta()` en `lib/drive.ts`): queda el
+  mismo archivo y Drive guarda la versión de antes.
+- **La tarea**: `/api/fudo/mes`, en `vercel.json` a las 05:37 UTC (02:37 en
+  verano en Chile, cuando ya cerraron las mesas) y en `TAREAS_PROGRAMADAS`.
+  Rehace el mes del día de Chile y, del 1 al 5, también el anterior
+  (`mesesARehacer()`). **El administrador la corre a mano** abriendo
+  `/api/fudo/mes` (o `/api/fudo/mes?mes=2026-11` para un mes en particular):
+  responde cuántas ventas y adiciones guardó, y queda en la bitácora (*Guardó
+  las ventas de Fudo del mes*). La de cada noche deja su línea en los registros
+  de Vercel (`[fudo:mes]`).
+- **Solo lee de Fudo**, también en producción. Sin las credenciales, o en
+  Asados y Corderos, responde `encendido: false` y no hace nada. Una versión de
+  prueba la corre igual a mano y escribe en la unidad de la planilla de prueba.
+- **Las piezas**: `lib/fudoMes.ts` (puro, con pruebas: el rango, los meses,
+  las hojas), `ventasDelMes()` en `lib/fudoApi.ts` (de a 500, hasta 8 páginas)
+  y `aXlsxLibro()` en `lib/xlsxEscribir.ts` (un libro de varias hojas, con
+  filas arriba del encabezado; `aXlsx()` sigue igual).
+- **Lo que pide la llave de Fudo**: lo de siempre y, como extras, la categoría
+  de cada producto, quién cargó cada ítem, el garzón, el cliente y los
+  descuentos. Si el rol de la llave no deja ver uno, ese dato sale en blanco en
+  vez de botar el archivo (`pedirConExtras()`, que ahora prueba cada extra con
+  una sola venta). **Sin categorías, el informe no separa menús de bebidas**:
+  la respuesta dice `sinCategoria`.
+- **Para leerlo desde el chat del informe**, la carpeta tiene que estar
+  compartida con la cuenta con que Claude lee el Drive del cliente (la unidad
+  es del Workspace; la cuenta de servicio no puede compartir). Lo hace el
+  cliente una vez.
+- **Lecturas de Google**: una por corrida (Config). **Permisos y columnas**:
+  nada nuevo. **Ayuda**: ninguna la describe.
+
 ## 🗑 Borrar una cotización ingresada por error (2026-12-22)
 
 Lo pidió el cliente con la foto de una perdida de Felipe Rojas: *"tengo que
