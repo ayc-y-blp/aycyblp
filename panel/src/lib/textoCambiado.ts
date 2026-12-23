@@ -98,9 +98,11 @@ export interface OjoDeReserva {
 export function ojoDeLosDias(
   reservas: { id: string; fecha: Fecha; nombre: string; personas?: number | null; numeroMesa?: string }[],
   cambios: Map<string, TextoCambiado[]> | Record<string, TextoCambiado[] | undefined>,
-  hoy: Fecha
+  hoy: Fecha,
+  /** Un día cerrado ya se sirvió (2026-12-23, `lib/vigenciaAvisos.ts`). */
+  diasCerrados: readonly string[]
 ): OjoDeReserva[] {
-  const dias = diasDelAviso(hoy);
+  const dias = diasDelAviso(hoy).filter((f) => !diasCerrados.includes(f));
   const de = (id: string) => cambios instanceof Map ? cambios.get(id) : cambios[id];
   return reservas
     .filter((r) => dias.includes(r.fecha) && (de(r.id)?.length ?? 0) > 0)

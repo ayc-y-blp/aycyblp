@@ -99,12 +99,14 @@ export interface DiaConSobrecupo {
 export function diasConSobrecupo(
   dias: Pick<Ocupacion, 'fecha' | 'sobrecupo' | 'capacidad' | 'tomadas'>[],
   reservas: Reserva[],
+  hoy: string,
   rol?: Rol,
   usuario = ''
 ): DiaConSobrecupo[] {
   const salida: DiaConSobrecupo[] = [];
   for (const d of dias) {
-    if (!(d.sobrecupo > 0)) continue;
+    // Un día que ya pasó no se amplía ni se suelta (2026-12-23).
+    if (!(d.sobrecupo > 0) || d.fecha < hoy) continue;
     const riesgo = enRiesgo(reservas, d.fecha);
     if (rol && !riesgo.some((r) => puedeTocarReserva(rol, usuario, r.anotadaPor))) continue;
     salida.push({ fecha: d.fecha, exceso: d.sobrecupo, capacidad: d.capacidad, tomadas: d.tomadas, riesgo });

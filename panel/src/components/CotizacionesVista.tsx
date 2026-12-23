@@ -67,7 +67,7 @@ import { BarraDia, COLOR_TARJETA } from './TarjetaDia';
 import CalendarioMes, { BotonVistaCalendario, type CeldaDia } from './CalendarioMes';
 import { semanasDelMes, semanaEnFila } from '@/lib/vistaCalendario';
 import { partesDelDia } from './PuntoDia';
-import { mesDe, hoy as fechaDeHoy } from '@/lib/fechas';
+import { enCorto, mesDe, hoy as fechaDeHoy } from '@/lib/fechas';
 
 import AvisoSobrecupo, { type SobrecupoCorto } from './AvisoSobrecupo';
 import Pendientes, { FilaPendiente } from './Pendientes';
@@ -98,6 +98,8 @@ type Datos = DatosCotizar & {
   delSitio?: AvisoSitio[];
   /** Las listas que esta cuenta no ha confirmado como mandadas (2026-11-25, `lib/envio.ts`). */
   sinConfirmar?: AvisoSinConfirmar[];
+  /** Reservas con la mesa cobrada y el día cerrado (2026-12-23). */
+  mesasCobradas?: string[];
   cobros?: { presupuesto: string; monto: number; revisadoPor?: string; concepto?: string }[];
   /** Los días que se pasaron del cupo (2026-11-12). Ver `AvisoSobrecupo`. */
   sobrecupo?: SobrecupoCorto[];
@@ -392,7 +394,7 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
   // **Los pendientes son de cada cuenta** (2026-11-13) y se cuentan en
   // `lib/pendientesDePantalla.ts` (2026-12-01): la misma cuenta le da su
   // número al acceso de *Mi panel*. No cambian con *Mías / De todos*.
-  const { propias, pronto, agendaMia, deHoyMia, vencidas, porCoordinarMias, avisos, porId, sinRevisar, porDevolver } = pendientesDeCotizaciones(datos);
+  const { propias, pronto, agendaMia, deHoyMia, vencidas, porCoordinarMias, avisos, porId, sinRevisar, porDevolver, diferencias, pasoSinGanar } = pendientesDeCotizaciones(datos);
   // **La agenda** (2026-11-23, `lib/agenda.ts`): reemplaza a *Esperando
   // respuesta*, que se fusionó acá. Lo de hoy de la cuenta va en *Tus
   // pendientes*; la agenda entera, en la Lista → *🗓 Agenda*.
@@ -1041,6 +1043,28 @@ export default function CotizacionesVista({ calendario = false, tablero = false 
             })}</div>
           }];
         })() : []),
+        // **La plata sin decidir** (2026-12-23, `lib/vigenciaAvisos.ts`): la
+        // diferencia de una mesa ya cobrada, solo a pagos.
+        ...(diferencias.length ? [{
+          clave: 'diferencia', icono: '≠', tono: 'ambar' as const,
+          texto: diferencias.length === 1 ? '1 diferencia por revisar' : `${diferencias.length} diferencias por revisar`,
+          ayuda: 'La mesa se cobró y el día se cerró, pero entró menos que lo cotizado. Corrige la cotización, o anota el pago que falte.',
+          lista: <div className="space-y-1.5">{diferencias.map((a) => {
+            const p = porId.get(a.id)!;
+            return <FilaPendiente key={a.id} quien={p.cliente} empresa={p.empresaCliente} gestiona={p.creadoPor}
+              dato={`${enPesos(a.monto)} menos que lo cotizado`} onAbrir={() => setAbierta({ p, paso: PASO.envio })} />;
+          })}</div>
+        }] : []),
+        ...(pasoSinGanar.length ? [{
+          clave: 'pasoSinGanar', icono: '⚠', tono: 'ambar' as const,
+          texto: pasoSinGanar.length === 1 ? '1 pagó y su evento ya pasó' : `${pasoSinGanar.length} pagaron y su evento ya pasó`,
+          ayuda: 'Pagaron el anticipo y nunca se marcó ganada: ya no se puede ganar. Decide qué se hace con la plata: cámbiale la fecha si se hace otro día, anota la devolución, o márcala como que se cayó.',
+          lista: <div className="space-y-1.5">{pasoSinGanar.map((a) => {
+            const p = porId.get(a.id)!;
+            return <FilaPendiente key={a.id} quien={p.cliente} empresa={p.empresaCliente} gestiona={p.creadoPor}
+              dato={`pagó ${enPesos(a.monto)} · evento del ${enCorto(p.fecha)}`} onAbrir={() => setAbierta({ p, paso: PASO.envio })} />;
+          })}</div>
+        }] : []),
         ...(sinRevisar.size ? [{
           clave: 'revisar', icono: '🧾', tono: 'ambar' as const,
           texto: sinRevisar.size === 1 ? '1 con cobros por revisar' : `${sinRevisar.size} con cobros por revisar`,

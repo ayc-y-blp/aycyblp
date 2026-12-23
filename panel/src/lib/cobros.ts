@@ -388,9 +388,14 @@ export function avisosDeCobro(
   cobros: Pick<Cobro, 'presupuesto' | 'monto'>[],
   cfg: { anticipoPct: number; saldoDias: number },
   hoy: Fecha,
-  cerrados: string[]
-): { anticipoSinGanar: AvisoCobro[]; saldo: AvisoCobro[] } {
+  cerrados: string[],
+  /** Reservas con la mesa cobrada y el día cerrado: lo que falte es una diferencia, no un saldo (2026-12-23). */
+  mesasCobradas: readonly string[] = []
+): { anticipoSinGanar: AvisoCobro[]; anticipoPasado: AvisoCobro[]; saldo: AvisoCobro[]; diferencia: AvisoCobro[] } {
   const anticipoSinGanar: AvisoCobro[] = [];
+  /** Pagó y el evento pasó sin ganarse: ya no se puede ganar, y hay plata sin decidir. */
+  const anticipoPasado: AvisoCobro[] = [];
+  const diferencia: AvisoCobro[] = [];
   const saldo: AvisoCobro[] = [];
   for (const p of cotizaciones) {
     if ((cerrados.includes(p.estado) || cerrados.includes(estadoNormal(p.estado))) && !p.idReserva) continue;
@@ -404,16 +409,17 @@ export function avisosDeCobro(
       // Solo si de verdad hubo anticipo y se pagó: una sin anticipo no
       // tiene nada que avisar acá.
       if (cond.pct > 0 && e.pagado > 0 && e.anticipoListo) {
-        anticipoSinGanar.push({ id: p.id, monto: e.pagado, dias: 0 });
+        (esFecha(p.fecha) && p.fecha < hoy ? anticipoPasado : anticipoSinGanar).push({ id: p.id, monto: e.pagado, dias: 0 });
       }
       continue;
     }
+    if (e.falta > 0 && mesasCobradas.includes(p.idReserva)) { diferencia.push({ id: p.id, monto: e.falta, dias: 0 }); continue; }
     if (e.falta <= 0 || !cond.saldoHasta) continue;
     const dias = diasEntre(hoy, cond.saldoHasta);
     if (dias <= DIAS_AVISO_SALDO) saldo.push({ id: p.id, monto: e.falta, dias });
   }
   saldo.sort((a, b) => a.dias - b.dias);
-  return { anticipoSinGanar, saldo };
+  return { anticipoSinGanar, anticipoPasado, saldo, diferencia };
 }
 
 /** Días de `a` a `b`, contando con fechas de texto (sin `Date` y sus husos). */

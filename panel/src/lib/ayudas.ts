@@ -348,7 +348,7 @@ export const AYUDAS: Record<string, Ayuda> = {
     titulo: 'Las cotizaciones',
     cuerpo: [
       '🔔 Pendientes, al lado de + Cotizar, junta lo que te toca: las listas que no figuran como mandadas, '
-      + 'saldos por cobrar, cobros por revisar, tu agenda de hoy y lo que venció. Parte cerrado, con su número. '
+      + 'saldos por cobrar, cobros por revisar, tu agenda de hoy y lo que venció. Un aviso se va cuando ya no hay nada que hacer; si hay plata sin decidir, sigue hasta que alguien la resuelve. Parte cerrado, con su número. '
       + 'Al entrar solo salta una ventana si llegó una cotización nueva del sitio.',
       'En el celular cada día del calendario parte plegado, en una línea con su estado, lo reservado y lo cotizado: '
       + 'tócalo y se abre su tarjeta con + Cotizar este día; ▴ Plegar el día lo vuelve a cerrar.',

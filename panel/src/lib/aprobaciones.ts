@@ -19,6 +19,7 @@ import { estaRectificada, porAprobar, personasEfectivas, partesRectificacion } f
 import { cupoPedidoDe } from './cupo.ts';
 import { cupoAmpliado } from './sobrecupo.ts';
 import type { Presupuesto } from './presupuestos.ts';
+import { cotizacionViva, diaPorVenir, pedidoVigente } from './vigenciaAvisos.ts';
 import { esExclusivo, exclusividadDe, plazoParaLiberar } from './exclusivo.ts';
 import { pagoPorRevisar, descuentoPorVer, partesMarca, pendienteDePlata } from './plata.ts';
 import { condicionesEspecialesDe, leerPedido, frasePedido, type Topes } from './condiciones.ts';
@@ -219,11 +220,11 @@ export function pendientesDeAprobar(reservas: Reserva[]): PendienteDescuento[] {
 }
 
 /** Los pedidos de subir el cupo. `tomadas`: cuánta gente ya ocupa cada día. */
-export function pendientesDeCupo(fechas: FechaHabil[], tomadas: Record<string, number> = {}): PendienteCupo[] {
+export function pendientesDeCupo(fechas: FechaHabil[], hoy: string, tomadas: Record<string, number> = {}): PendienteCupo[] {
   const lista: PendienteCupo[] = [];
   for (const f of fechas) {
     const p = cupoPedidoDe(f.cupoPedido);
-    if (!p || p.cupo <= f.capacidad) continue;
+    if (!p || p.cupo <= f.capacidad || !diaPorVenir(f.fecha, hoy)) continue;
     lista.push({
       tipo: 'cupo', clave: `cupo-${f.fecha}`, fecha: f.fecha, pide: p.quien || 'alguien', cuando: p.cuando,
       motivo: '', comentario: p.motivo, cupoActual: f.capacidad, cupoPedido: p.cupo,
@@ -239,11 +240,11 @@ export function pendientesDeCupo(fechas: FechaHabil[], tomadas: Record<string, n
  */
 export function pendientesDeSobrecupo(
   dias: Pick<Ocupacion, 'fecha' | 'capacidad' | 'tomadas' | 'sobrecupo'>[],
-  capacidadMaxima: number, conPedido: Set<string> = new Set()
+  capacidadMaxima: number, hoy: string, conPedido: Set<string> = new Set()
 ): PendienteSobrecupo[] {
   const lista: PendienteSobrecupo[] = [];
   for (const d of dias) {
-    if (!(d.sobrecupo > 0) || conPedido.has(d.fecha)) continue;
+    if (!(d.sobrecupo > 0) || conPedido.has(d.fecha) || !diaPorVenir(d.fecha, hoy)) continue;
     const a = cupoAmpliado(d.tomadas, capacidadMaxima);
     lista.push({
       tipo: 'sobrecupo', clave: `sobrecupo-${d.fecha}`, fecha: d.fecha, pide: '', cuando: '',
@@ -259,13 +260,13 @@ export function pendientesDeSobrecupo(
  * (el del grupo), para no importar acá la lógica de alternativas.
  */
 export function pendientesDeExclusivo(
-  presupuestos: Pick<Presupuesto, 'id' | 'fecha' | 'cliente' | 'empresaCliente' | 'invitados' | 'exclusivo' | 'exclusividad' | 'diaPausado' | 'idReserva'>[],
+  presupuestos: Pick<Presupuesto, 'id' | 'fecha' | 'cliente' | 'empresaCliente' | 'invitados' | 'exclusivo' | 'exclusividad' | 'diaPausado' | 'idReserva' | 'estado'>[],
   reservas: Reserva[], hoy: string, diasMinimos: number, folio: (id: string) => string = (id) => id
 ): PendienteExclusivo[] {
   const lista: PendienteExclusivo[] = [];
   for (const p of presupuestos) {
     const d = exclusividadDe(p.exclusividad);
-    if (d.estado !== 'pedida' || !esExclusivo(p.exclusivo) || !p.fecha) continue;
+    if (d.estado !== 'pedida' || !esExclusivo(p.exclusivo) || !p.fecha || !pedidoVigente(p, hoy)) continue;
     const otras = reservas.filter((r) => r.fecha === p.fecha && ocupaLugar(r) && r.id !== p.idReserva);
     const plazo = plazoParaLiberar(p.fecha, hoy, diasMinimos);
     lista.push({
@@ -380,14 +381,14 @@ export function pendientesDeCuenta(
 /** Todo junto, del día más antiguo al más nuevo. */
 /** Los pedidos de condiciones especiales, de la cotización más próxima a la más lejana. */
 export function pendientesDeCondiciones(
-  presupuestos: Pick<Presupuesto, 'id' | 'fecha' | 'periodo' | 'cliente' | 'empresaCliente' | 'condicionesPedidas' | 'condicionesEspeciales'>[],
-  topes: Topes, folio: (id: string) => string = (id) => id
+  presupuestos: Pick<Presupuesto, 'id' | 'fecha' | 'periodo' | 'cliente' | 'empresaCliente' | 'condicionesPedidas' | 'condicionesEspeciales' | 'estado' | 'idReserva'>[],
+  topes: Topes, hoy: string, folio: (id: string) => string = (id) => id
 ): PendienteCondiciones[] {
   const lista: PendienteCondiciones[] = [];
   for (const p of presupuestos) {
     const d = condicionesEspecialesDe(p.condicionesEspeciales);
     const pedido = leerPedido(p.condicionesPedidas);
-    if (d.estado !== 'pedida' || !Object.keys(pedido).length) continue;
+    if (d.estado !== 'pedida' || !Object.keys(pedido).length || !pedidoVigente(p, hoy)) continue;
     lista.push({
       tipo: 'condiciones', clave: `condiciones-${p.id}`, fecha: p.fecha || '', pide: d.quien || 'alguien',
       cuando: d.cuando, motivo: d.nota, comentario: '', id: p.id, folio: folio(p.id),
@@ -399,12 +400,13 @@ export function pendientesDeCondiciones(
 
 /** Las cotizaciones en carrera o ganadas con acuerdos adicionales que pagos no ha visto. */
 export function pendientesDeAcuerdos(
-  presupuestos: Pick<Presupuesto, 'id' | 'fecha' | 'cliente' | 'empresaCliente' | 'estado' | 'acuerdos' | 'acuerdosRevisados' | 'creadoPor'>[],
+  presupuestos: Pick<Presupuesto, 'id' | 'fecha' | 'cliente' | 'empresaCliente' | 'estado' | 'idReserva' | 'acuerdos' | 'acuerdosRevisados' | 'creadoPor'>[],
+  /** Con el día del evento cerrado, mirar el acuerdo ya no cambia nada (2026-12-23). */
+  hoy: string, diasCerrados: readonly string[],
   folio: (id: string) => string = (id) => id
 ): PendienteAcuerdos[] {
-  const fuera = new Set(['perdida', 'no elegida', 'cancelada']);
   return presupuestos
-    .filter((p) => !fuera.has(String(p.estado ?? '').trim().toLowerCase()) && acuerdosPorRevisar(p))
+    .filter((p) => cotizacionViva(p, hoy) && !diasCerrados.includes(p.fecha) && acuerdosPorRevisar(p))
     .map((p) => ({
       tipo: 'acuerdos' as const, clave: `acuerdos-${p.id}`, fecha: p.fecha || '', pide: p.creadoPor || 'alguien',
       cuando: '', motivo: '', comentario: '', id: p.id, folio: folio(p.id), cliente: nombreConEmpresa(p.cliente || 'sin nombre', p.empresaCliente),

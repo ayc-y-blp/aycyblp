@@ -1594,7 +1594,9 @@ export function seguimientoDe(
   // cliente: *"te devolvió el contrato firmado?"*). Va primero y vale también
   // para una ganada, que es cuando más se manda. Lo apaga subir el firmado.
   const e = estadoNormal(p.estado);
+  // Con el evento ya hecho, el contrato firmado no se pide (2026-12-23).
   if (esFecha(p.contratoEnviado) && !String(p.contrato ?? '').trim() && dias > 0
+      && !(esFecha(p.fecha) && p.fecha < hoy)
       && e !== ESTADO_PRESUPUESTO.cancelada && e !== ESTADO_PRESUPUESTO.rechazado
       && e !== ESTADO_PRESUPUESTO.noElegida) {
     const desde = [p.contratoEnviado, p.ultimoSeguimiento].filter(esFecha).sort().pop()!;

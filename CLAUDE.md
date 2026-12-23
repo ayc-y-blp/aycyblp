@@ -397,6 +397,17 @@ más abajo; esto es la lista para revisar.
   devolver —marcar una tarea hecha, reabrirla— se hace al apretar, y queda
   *↺ Deshacer* unos segundos. Nunca un botón que abre una caja con otro botón
   para lo mismo.
+- **Un aviso se muestra solo mientras se puede hacer algo con él** (regla del
+  cliente, 2026-12-23: *"establecer una regla de revisión que comprueba estas
+  lógicas antes de mostrar un aviso, y en caso de duda, preguntar por multiple
+  choice"*). Antes de mostrar uno —nuevo, o al tocar uno que ya está— se
+  contesta: **¿sigue vivo lo que avisa?** (no una cotización perdida),
+  **¿todavía es a tiempo?** (no un día que pasó o que se cerró), **¿lo que pide
+  se puede hacer?** (que el servidor no rechace el botón al que lleva) y **¿hay
+  plata?** (entonces no se va con la fecha: se va cuando alguien la resuelve).
+  Si no está claro cuándo se va, se le pregunta al cliente con alternativas.
+  **Lo mide una prueba**: todo aviso dice cuándo se va en `CUANDO_SE_VA`
+  (`panel/src/lib/vigenciaAvisos.ts`), y uno nuevo sin eso no pasa.
 - **Las lecturas de Google son un presupuesto**: 60 por minuto para todo el
   panel. Nada nuevo lee la planilla por su cuenta: se suma a la tanda que la
   ruta ya precarga (`conLecturas()`), y el PR dice cuántas lecturas cuesta.

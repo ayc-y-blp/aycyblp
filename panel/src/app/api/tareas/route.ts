@@ -34,7 +34,7 @@ async function delSitioDe(quien: { usuario: string; rol: string }): Promise<Avis
   try {
     const [presupuestos, lineas, clientes] = await Promise.all([leerPresupuestos(), leerLineasPresupuesto(), leerClientes()]);
     return avisosDelSitio(presupuestos.map((p) => conCliente(p, clientes)), lineas,
-      { usuario: quien.usuario, asigna: puede(quien.rol as Rol, 'asignarVendedor') });
+      { usuario: quien.usuario, asigna: puede(quien.rol as Rol, 'asignarVendedor') }, hoy());
   } catch {
     return undefined;   // la libreta sigue sin la ventana
   }

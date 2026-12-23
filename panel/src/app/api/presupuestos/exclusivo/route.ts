@@ -10,6 +10,7 @@ import { folioDe } from '@/lib/presupuestos';
 import { ocupaLugar } from '@/lib/ocupacion';
 import { ahoraEnChile } from '@/lib/bitacora';
 import { hoy, esFecha } from '@/lib/fechas';
+import { pedidoVigente } from '@/lib/vigenciaAvisos';
 import { esExclusivo, exclusividadDe, marcaExclusividad, plazoParaLiberar } from '@/lib/exclusivo';
 import { empujarDia } from '@/lib/crm-escribir';
 
@@ -52,6 +53,10 @@ export const POST = conLecturas([HOJA_PRESUPUESTOS, HOJA_FECHAS, HOJA_RESERVAS, 
     if (!esFecha(p.fecha)) return NextResponse.json({ error: 'La cotización todavía no tiene día.' }, { status: 400 });
     if (!esExclusivo(p.exclusivo)) {
       return NextResponse.json({ error: 'La cotización no está marcada como exclusiva.' }, { status: 409 });
+    }
+    // La misma regla del aviso (2026-12-23): ni un día que pasó ni una que se cayó.
+    if (!pedidoVigente(p, hoy())) {
+      return NextResponse.json({ error: 'Ese evento ya pasó o la cotización ya no sigue: no hay nada que decidir.' }, { status: 409 });
     }
     const otras = reservas.filter((r) => r.fecha === p.fecha && ocupaLugar(r) && r.id !== p.idReserva);
     const personas = otras.reduce((n, r) => n + (Number(r.personas) || 0), 0);

@@ -26,6 +26,7 @@ import { faltaDevolver } from './cancelacion.ts';
 
 /** Lo que la portada ya tiene cargado y de donde salen sus pendientes. */
 export interface DatosDeReservas {
+  hoy: string;
   rol: string;
   reservas: Reserva[];
   deCotizacion: Parameters<typeof pendientesDePago>[1];
@@ -59,9 +60,9 @@ export function pendientesDeReservas(d: DatosDeReservas): Pendiente[] {
     d.condiciones, d.caja);
   if (!puede(rol, 'cupo')) return descuentos;
   const tomadas = Object.fromEntries(d.dias.map((x) => [x.fecha, x.tomadas]));
-  const pedidos = pendientesDeCupo(d.fechasHoja, tomadas);
+  const pedidos = pendientesDeCupo(d.fechasHoja, d.hoy, tomadas);
   const conPedido = new Set(pedidos.map((p) => p.fecha));
-  return juntarPendientes(descuentos, pedidos, pendientesDeSobrecupo(d.dias, d.capacidadMaxima, conPedido));
+  return juntarPendientes(descuentos, pedidos, pendientesDeSobrecupo(d.dias, d.capacidadMaxima, d.hoy, conPedido));
 }
 
 /** Lo que `/api/presupuestos` manda y de donde salen *Tus pendientes*. */
@@ -75,6 +76,8 @@ export interface DatosDeCotizaciones {
   condiciones?: { anticipoPct: number; saldoDias: number };
   seguimiento?: { dias?: number; antesEvento?: number };
   sinConfirmar?: unknown[];
+  /** Reservas con la mesa cobrada y el día cerrado (2026-12-23): ver `avisosDeCobro()`. */
+  mesasCobradas?: string[];
 }
 
 /**
@@ -114,12 +117,19 @@ export function pendientesDeCotizaciones(d: DatosDeCotizaciones) {
     .filter((x) => x.faltan.length > 0);
   // **Los avisos de plata** (2026-11-10): anticipo pagado sin ganar, y el
   // saldo de una ganada que vence pronto o ya venció. Ver `avisosDeCobro()`.
-  const avisos = avisosDeCobro(
-    propias.map((p) => ({ ...p, total: totalDe(lineasDe(d.lineas, p.id), p) })),
+  const cobrosDeEstas = (lista: Presupuesto[]) => avisosDeCobro(
+    lista.map((p) => ({ ...p, total: totalDe(lineasDe(d.lineas, p.id), p) })),
     cobros as Parameters<typeof avisosDeCobro>[1], d.condiciones ?? { anticipoPct: 30, saldoDias: 3 }, hoy,
-    [ESTADO_PRESUPUESTO.rechazado, ESTADO_PRESUPUESTO.noElegida]);
+    [ESTADO_PRESUPUESTO.rechazado, ESTADO_PRESUPUESTO.noElegida], d.mesasCobradas ?? []);
+  const avisos = cobrosDeEstas(propias);
   const porId = new Map(d.presupuestos.map((p) => [p.id, p]));
   const paga = puede(d.rol as Rol, 'pagar');
+  // **La plata sin decidir** (2026-12-23, lo decidió el cliente): la diferencia
+  // de una mesa ya cobrada la ve solo pagos; un anticipo de un evento que pasó
+  // sin ganarse, su vendedor y pagos (que ve las de todos).
+  const deTodas = paga ? cobrosDeEstas(d.presupuestos) : null;
+  const diferencias = deTodas?.diferencia ?? [];
+  const pasoSinGanar = (deTodas ?? avisos).anticipoPasado;
   // **Cobros por revisar** (2026-11-10): solo para quien hace los pagos. Uno
   // por cotización, con cuántos y cuánto; de todas las cotizaciones.
   const sinRevisar = new Map<string, { n: number; monto: number }>();
@@ -143,7 +153,7 @@ export function pendientesDeCotizaciones(d: DatosDeCotizaciones) {
         cobros.filter((c) => c.presupuesto === p.id).map((c) => ({ monto: c.monto, concepto: c.concepto ?? '' }))).falta }))
       .filter((x) => x.falta > 0)
     : [];
-  return { propias, pronto, agendaMia, deHoyMia, vencidas, porCoordinarMias, avisos, porId, sinRevisar, porDevolver,
+  return { propias, pronto, agendaMia, deHoyMia, vencidas, porCoordinarMias, avisos, porId, sinRevisar, porDevolver, diferencias, pasoSinGanar,
     sinConfirmar: (d.sinConfirmar ?? []).length };
 }
 
@@ -154,7 +164,8 @@ export function pendientesDeCotizaciones(d: DatosDeCotizaciones) {
  */
 export function cuentaDeCotizaciones(p: ReturnType<typeof pendientesDeCotizaciones>): { n: number; rojo: boolean } {
   const n = p.sinConfirmar + p.porDevolver.length + p.avisos.saldo.length + p.sinRevisar.size + p.avisos.anticipoSinGanar.length
-    + p.deHoyMia.length + p.pronto.length + p.porCoordinarMias.length + p.vencidas.length;
+    + p.deHoyMia.length + p.pronto.length + p.porCoordinarMias.length + p.vencidas.length
+    + p.diferencias.length + p.pasoSinGanar.length;
   const rojo = p.porDevolver.length > 0 || p.avisos.saldo.some((a) => a.dias < 0) || p.deHoyMia.some((x) => x.cuando === 'atrasado');
   return { n, rojo };
 }
