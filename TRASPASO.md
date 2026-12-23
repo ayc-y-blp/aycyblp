@@ -1884,7 +1884,7 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   carpeta *Datos para el informe* de la unidad de comprobantes, con las hojas
   y columnas del exporte de Fudo; un archivo por mes que se reemplaza, y del 1
   al 5 también el del mes anterior. Solo lee de Fudo. Una lectura de Google por
-  corrida; ningún permiso ni columna. PR #NUMERO. **El cliente comparte esa
+  corrida; ningún permiso ni columna. PR #542. **El cliente comparte esa
   carpeta** con la cuenta con que Claude lee su Drive (pendiente 21). Ver
   `panel/CLAUDE.md`, "Las ventas de Fudo del mes, en Drive cada noche".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
