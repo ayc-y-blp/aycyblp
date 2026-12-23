@@ -477,6 +477,30 @@ pantallas ni permisos nuevos.**
 - **Lecturas de Google**: una por corrida (Config). **Permisos y columnas**:
   nada nuevo. **Ayuda**: ninguna la describe.
 
+## La cuenta del panel, a un proyecto de Google Cloud de Koba (2026-12-23)
+
+Lo pidió el cliente después de mudar los comprobantes: *"deberíamos cambiar lo
+de contacto@lopirque.cl a koba… para que quede todo ahí"*. El panel lee y
+escribe Google con una cuenta de servicio (`GOOGLE_SERVICE_ACCOUNT_EMAIL`,
+`GOOGLE_PRIVATE_KEY`) de un proyecto de Google Cloud de contacto@lopirque.cl.
+Eligió, con alternativas, **un proyecto nuevo de Koba con su propia cuenta**,
+en vez de sumar a Koba como dueño del proyecto de siempre.
+
+- **El código cambia una sola cosa**: el alcance de Drive pasa de
+  `drive.file` a `drive` (`ALCANCE` en `sheets.ts`). Con `drive.file`, Google
+  deja a una app ver solo lo que esa misma app creó, y una cuenta de otro
+  proyecto es otra app: no abriría los comprobantes guardados ni podría
+  reemplazar el archivo de Fudo del mes. **Sigue viendo solo lo que se le
+  comparte**: una cuenta de servicio no tiene acceso a nada más.
+- **Va antes de cambiar la llave**, y con la cuenta de siempre no cambia nada:
+  ve lo mismo que veía.
+- **Los pasos del cliente** están en `TRASPASO.md`, pendiente 22: el proyecto
+  con las API de Sheets, Drive y Calendar; la cuenta y su llave (a la bóveda y
+  a Vercel, nunca al chat); compartirle las cuatro planillas, el calendario y
+  las tres unidades; cambiar las dos variables primero en Preview y probar;
+  después Production. **Vuelta atrás**: las dos variables de antes.
+- **Lecturas, permisos y columnas**: nada. **Ayuda**: ninguna lo describe.
+
 ## 🗑 Borrar una cotización ingresada por error (2026-12-22)
 
 Lo pidió el cliente con la foto de una perdida de Felipe Rojas: *"tengo que
@@ -12112,8 +12136,11 @@ no Vercel Blob**, porque el dominio `lopirque.cl` es Google Workspace.
   activada en el proyecto `brasas-panel` de Google Cloud.
 - **Privado**: el archivo **nunca se sirve por un link público**. *Ver
   comprobante* pasa por `/api/presupuestos/cobros/comprobante`, que
-  comprueba el permiso. El alcance es `drive.file`: el panel solo ve lo que
-  él mismo creó, no el resto de la unidad.
+  comprueba el permiso. El alcance era `drive.file` (solo lo que el panel
+  mismo creó) y **desde el 2026-12-23 es `drive`**: lo que se le comparte a
+  la cuenta del panel, para que una cuenta de otro proyecto siga abriendo lo
+  guardado (ver "La cuenta del panel, a un proyecto de Google Cloud de
+  Koba").
 - **Ordenado**: una carpeta por cotización, *Cotización 1002 – Eventos del
   Maipo*, y el archivo con fecha, concepto, monto e id del cobro.
 - **Tope de 4 MB**, porque **Vercel no recibe más de 4,5 MB** en una

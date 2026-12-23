@@ -17,7 +17,9 @@
  * Drive personal. La cuenta del panel es miembro de la unidad con rol
  * *Gestor de contenido*, que sube, ordena y borra, y no administra miembros.
  *
- * El alcance es `drive.file`: el panel solo ve lo que él mismo creó.
+ * El alcance es `drive` (desde el 2026-12-23; antes `drive.file`): el panel
+ * ve lo que se le comparte, las unidades de comprobantes, también lo que
+ * guardó otra cuenta del panel. Ver `ALCANCE` en `sheets.ts`.
  *
  * Una carpeta por cotización (`Cotización 1002 – Eventos del Maipo`), para
  * que quien revise en Drive encuentre todo junto.
@@ -77,8 +79,7 @@ export async function subirComprobante(o: {
  * **Guarda un archivo que se rehace, reemplazando el de antes** (2026-12-23,
  * las ventas de Fudo del mes, `fudoMes.ts`). Busca el archivo por su nombre en
  * la carpeta y, si está, le sube el contenido nuevo: queda el mismo archivo
- * (el mismo link, y Drive guarda la versión anterior). Si no, lo crea. Con
- * `drive.file`, solo encuentra lo que el panel mismo creó.
+ * (el mismo link, y Drive guarda la versión anterior). Si no, lo crea.
  */
 export async function guardarEnCarpeta(o: {
   unidad: string; carpeta: string; nombre: string; tipo: string; datos: Uint8Array;
@@ -143,8 +144,7 @@ export async function abrirSubidaDirecta(o: SubidaDirecta): Promise<string> {
 
 /**
  * Comprueba que el archivo que avisa el navegador sea uno que subió el panel
- * en esa carpeta, del tipo y del tamaño permitidos. Con `drive.file`, el
- * panel solo ve lo que él mismo creó.
+ * en esa carpeta, del tipo y del tamaño permitidos.
  */
 type SubidaHecha = { id: string; unidad: string; carpeta: string; maximo: number; tipos: string[] };
 export async function comprobarSubida(o: SubidaHecha): Promise<string> {

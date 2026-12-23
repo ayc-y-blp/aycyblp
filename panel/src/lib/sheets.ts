@@ -18,10 +18,14 @@ import { encabezadoCalza, encabezadoCompleto, filaDelRango } from './sinPisar.ts
 const ALCANCE = [
   'https://www.googleapis.com/auth/spreadsheets',
   'https://www.googleapis.com/auth/calendar.events',
-  // Los comprobantes de pago (2026-11-10). `drive.file` y no `drive`: el
-  // panel solo ve los archivos y carpetas que él mismo creó, no el resto de
-  // la unidad compartida.
-  'https://www.googleapis.com/auth/drive.file'
+  // Los comprobantes de pago (2026-11-10). **Es `drive` desde el
+  // 2026-12-23** (antes `drive.file`, solo lo que el panel mismo creó): la
+  // cuenta del panel pasa a un proyecto de Google Cloud de Koba, y con
+  // `drive.file` la cuenta nueva no abriría ni reemplazaría lo que guardó la
+  // de antes (los comprobantes, el archivo de Fudo del mes), porque para
+  // Google es otra app. Una cuenta de servicio igual ve solo lo que se le
+  // comparte: las unidades de comprobantes y las planillas.
+  'https://www.googleapis.com/auth/drive'
 ];
 
 interface Pedida { hoja: string; res: (f: string[][]) => void; rej: (e: unknown) => void }
