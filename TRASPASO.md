@@ -1918,6 +1918,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   robot del panel, a un proyecto de Google Cloud nuevo de Koba** (decidido el
   mismo día; pendiente 22). Ver
   `panel/CLAUDE.md`, "Las ventas de Fudo del mes, en Drive cada noche".
+- **El permiso de Drive del panel, a lo que se le comparte** (23-12-2026, el
+  primer paso para mudar la cuenta del panel a un proyecto de Google Cloud de
+  Koba; pendiente 22): `drive.file` pasa a `drive`, para que una cuenta de
+  otro proyecto siga abriendo los comprobantes guardados. Con la cuenta de
+  siempre no cambia nada. PR #545. Ver `panel/CLAUDE.md`, "La cuenta del
+  panel, a un proyecto de Google Cloud de Koba".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
