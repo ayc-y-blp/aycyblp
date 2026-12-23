@@ -10493,7 +10493,8 @@ console.log('\nlos avisos al celular (2026-12-18)');
   ok(JSON.stringify(ventas.antes) === JSON.stringify([['Desde', '01/11/2026 00:00'], ['Hasta', '01/12/2026 00:00'], []]),
      'Desde y Hasta arriba del encabezado, como el exporte de Fudo');
   const ad = hoja('Adiciones').filas;
-  ok(ad.length === 3 && !ad.some((f) => col('Adiciones', f, 'Producto') === 'TAPABARRIGA 150G'), 'un modificador no es una adición aparte');
+  ok(ad.length === 4 && ad.some((f) => col('Adiciones', f, 'Producto') === 'TAPABARRIGA 150G'),
+     'un ítem que otro nombra en subitems también es adición, como en el exporte de Fudo');
   ok(col('Adiciones', ad[0], 'Categoría') === 'Menu' && col('Adiciones', ad[0], 'Cantidad') === 2 && col('Adiciones', ad[0], 'Precio') === 44000
      && col('Adiciones', ad[0], 'Creada por') === 'Javiera' && col('Adiciones', ad[0], 'Cancelada') === 'No',
      'la adición con su categoría, cuántos, el precio de uno y quién la cargó');
@@ -10503,8 +10504,8 @@ console.log('\nlos avisos al celular (2026-12-18)');
   ok(col('Descuentos', hoja('Descuentos').filas[0], 'Valor') === 18075 && col('Descuentos', hoja('Descuentos').filas[0], 'Cancelado') === 'Si',
      'el descuento con su valor y si se anuló');
   ok(col('Propinas', hoja('Propinas').filas[0], 'Valor') === 21110, 'la propina de la venta');
-  ok(resumen.ventas === 2 && resumen.total === 211100 && resumen.adiciones === 3 && resumen.sinCategoria === 1
-     && resumen.canceladas === 1 && resumen.modificadores === 1 && resumen.sinDatos === 0,
+  ok(resumen.ventas === 2 && resumen.total === 211100 && resumen.adiciones === 4 && resumen.sinCategoria === 2
+     && resumen.canceladas === 1 && resumen.sinDatos === 0,
      'el resumen: la cancelada no suma, y avisa de las adiciones sin categoría');
   const cojo = FM.hojasDelMes([{ data: [r('Sale', '9', { createdAt: '2026-11-29T18:00:00Z' }, { items: varios('Item', ['x1', 'x2']) })],
     included: [r('Item', 'x1', { quantity: 1, price: 1 })] }] as never, '2026-11');

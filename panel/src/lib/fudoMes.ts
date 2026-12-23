@@ -109,8 +109,6 @@ export interface ResumenMes {
   sinCategoria: number;
   /** Las adiciones anuladas (en el exporte de Fudo, *Cancelada = Si*). */
   canceladas: number;
-  /** Los modificadores de un plato, que no van como adición aparte. */
-  modificadores: number;
   /**
    * **Ítems que la venta nombra y Fudo no mandó**: si no es 0, faltan
    * adiciones en el archivo. Se dice para que no pase callado.
@@ -153,7 +151,7 @@ export function hojasDelMes(paginas: Pagina[], mes: string): {
 
   const filas = { Ventas: [] as Celda[][], Adiciones: [] as Celda[][], Pagos: [] as Celda[][],
     Descuentos: [] as Celda[][], Propinas: [] as Celda[][] };
-  const resumen: ResumenMes = { ventas: ventas.length, total: 0, adiciones: 0, sinCategoria: 0, canceladas: 0, modificadores: 0, sinDatos: 0 };
+  const resumen: ResumenMes = { ventas: ventas.length, total: 0, adiciones: 0, sinCategoria: 0, canceladas: 0, sinDatos: 0 };
   const porVenta: Record<string, [number, number]> = {};
 
   for (const v of ventas) {
@@ -175,15 +173,17 @@ export function hojasDelMes(paginas: Pagina[], mes: string): {
       ESTADO[estado] ?? estado, cliente, numeroMesa, sala, numero(a.people), garzon, medios.join('-'),
       numero(a.total), tipo, texto(a.comment)]);
 
-    // Los modificadores de un plato (el punto de la carne) vienen como ítems
-    // del ítem: no son adiciones aparte.
+    // **Todo ítem de la venta es una adición**, también uno que otro ítem
+    // nombra en `subitems`: así cuenta el exporte de Fudo (2026-12-23,
+    // comparado venta por venta con noviembre). Dejarlos fuera restaba 94
+    // adiciones en tres ventas. Los modificadores (el punto de la carne) van
+    // en otra hoja del exporte, *Adiciones de Modificadores*, que el informe
+    // no usa.
     const nombrados = refs(v, 'items');
     const items = nombrados.map((i) => buscar(i.type, i.id)).filter((i): i is Recurso => !!i);
     resumen.sinDatos += nombrados.length - items.length;
-    const deOtro = new Set(items.flatMap((i) => refs(i, 'subitems').map((s) => s.id)));
     const cuenta: [number, number] = (porVenta[v.id] ??= [0, 0]);
     for (const i of items) {
-      if (deOtro.has(i.id)) { resumen.modificadores++; continue; }
       const ia = i.attributes ?? {};
       const producto = refs(i, 'product').map((p) => buscar(p.type, p.id))[0];
       const categoria = nombre(producto, 'productCategory');

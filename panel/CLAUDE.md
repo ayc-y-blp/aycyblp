@@ -408,7 +408,7 @@ pantallas ni permisos nuevos.**
   columnas del exporte de ventas de Fudo**, con sus palabras (*Cerrada*,
   *Local*, *Mostrador*, *Si / No*, *Error de registro*) y las horas de Chile:
   *Ventas* (con *Desde* y *Hasta* arriba del encabezado, como el de Fudo),
-  *Adiciones* (sin los modificadores de un plato), *Pagos*, *Descuentos* y
+  *Adiciones*, *Pagos*, *Descuentos* y
   *Propinas*. Así el informe lee este archivo o uno bajado de Fudo, sin
   cambiar nada. **Faltan a propósito** la caja, lo fiscal, el origen, los
   costos y el nombre del descuento: la API no los da o el informe no los usa.
@@ -420,12 +420,19 @@ pantallas ni permisos nuevos.**
   Rehace el mes del día de Chile y, del 1 al 5, también el anterior
   (`mesesARehacer()`). **El administrador la corre a mano** abriendo
   `/api/fudo/mes` (o `/api/fudo/mes?mes=2026-11` para un mes en particular):
-  responde cuántas ventas y adiciones guardó, cuántas anuladas, cuántos
-  modificadores dejó fuera y `sinDatos` (ítems que una venta nombra y Fudo no
-  mandó: tiene que ser 0), y queda en la bitácora (*Guardó las ventas de Fudo
-  del mes*). Con `&detalle=1` suma, por venta, cuántas adiciones y cuántas
-  anuladas, para compararlo con un exporte bajado de Fudo. La de cada noche deja su línea en los registros
-  de Vercel (`[fudo:mes]`).
+  responde cuántas ventas y adiciones guardó, cuántas anuladas y `sinDatos`
+  (ítems que una venta nombra y Fudo no mandó: tiene que ser 0), y queda en la
+  bitácora (*Guardó las ventas de Fudo del mes*). Con `&detalle=1` suma, por
+  venta, cuántas adiciones y cuántas anuladas, para compararlo con un exporte
+  bajado de Fudo. La de cada noche deja su línea en los registros de Vercel
+  (`[fudo:mes]`).
+- **Comparado con el exporte de Fudo** (noviembre, 2026-12-23): 225 ventas,
+  $45.525.110, 2.585 adiciones y 518 anuladas, **igual venta por venta**. La
+  primera versión dejaba fuera los ítems que otro ítem nombra en `subitems`,
+  creyendo que eran los modificadores, y le faltaban 94 en tres ventas (un
+  evento de varios días, entre ellas): el exporte los cuenta como adiciones.
+  Los modificadores son la hoja *Adiciones de Modificadores* del exporte, que
+  este archivo no trae.
 - **Solo lee de Fudo**, también en producción. Sin las credenciales, o en
   Asados y Corderos, responde `encendido: false` y no hace nada. Una versión de
   prueba la corre igual a mano y escribe en la unidad de la planilla de prueba.
