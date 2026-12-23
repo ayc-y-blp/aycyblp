@@ -15,6 +15,10 @@
     {
       "path": "/api/avisos/programados",
       "schedule": "7 21 * * *"
+    },
+    {
+      "path": "/api/fudo/mes",
+      "schedule": "37 5 * * *"
     }
   ]
 }

@@ -15,6 +15,7 @@
  * - **Solo Lo Pirque**: Asados y Corderos no usa Fudo.
  */
 import { leerVentas, leerProductos, leerMesas, rangoDelDia, fechaChile, type VentaFudo, type ProductoFudo, type MesaFudo } from './fudoVentas.ts';
+import { rangoDelMes } from './fudoMes.ts';
 
 const API = 'https://api.fu.do/v1alpha1';
 const AUTH = 'https://auth.fu.do/api';
@@ -96,28 +97,40 @@ const INCLUIR = 'table.room,payments.paymentMethod,tips,items.product';
  * prueba cada uno solo, una vez por instancia, y se sigue con los que sirven.
  */
 const EXTRAS = ['discounts', 'waiter', 'customer'];
-const recuerdo: { extras?: string[] } = {};
+/** Lo que sirve de cada lista de extras, por instancia: se prueba una vez. */
+const recuerdo = new Map<string, string[]>();
 const esRechazo = (e: unknown) => /respondió (400|403)/.test(String(e));
 
-async function pedirVentas(ruta: (incluir: string) => string): Promise<unknown> {
-  const con = (extras: string[]) => pedirFudo(ruta([INCLUIR, ...extras].join(',')));
-  if (recuerdo.extras) return con(recuerdo.extras);
+/**
+ * Pide con lo de siempre (`base`) más los extras que la llave deje ver. Si Fudo
+ * rechaza la llamada con todos, prueba cada extra solo **con una venta**
+ * (`page[size]=1`: no vuelve a bajar un mes entero por cada uno) y sigue con
+ * los que sirven.
+ */
+async function pedirConExtras(ruta: (incluir: string) => string, base: string, extras: string[]): Promise<unknown> {
+  const clave = extras.join(',');
+  const con = (xs: string[]) => pedirFudo(ruta([base, ...xs].join(',')));
+  const ya = recuerdo.get(clave);
+  if (ya) return con(ya);
   try {
-    const r = await con(EXTRAS);
-    recuerdo.extras = EXTRAS;
+    const r = await con(extras);
+    recuerdo.set(clave, extras);
     return r;
   } catch (e) {
     if (!esRechazo(e)) throw e;
   }
   const sirven: string[] = [];
-  for (const x of EXTRAS) {
-    try { await con([x]); sirven.push(x); } catch (e) { if (!esRechazo(e)) throw e; }
+  for (const x of extras) {
+    const prueba = '/sales?' + new URLSearchParams({ 'page[size]': '1', include: [base, x].join(',') }).toString();
+    try { await pedirFudo(prueba); sirven.push(x); } catch (e) { if (!esRechazo(e)) throw e; }
   }
   // Si tampoco responde sin ellos, el error es otro y se dice tal cual.
   const r = await con(sirven);
-  recuerdo.extras = sirven;
+  recuerdo.set(clave, sirven);
   return r;
 }
+
+const pedirVentas = (ruta: (incluir: string) => string) => pedirConExtras(ruta, INCLUIR, EXTRAS);
 
 /**
  * **Las ventas de un día de Chile**, de a 500 (el máximo de Fudo), hasta 4
@@ -164,4 +177,34 @@ export async function mesasFudo(): Promise<MesaFudo[]> {
   const q = new URLSearchParams({ 'page[size]': '500', include: 'room' });
   const r = await pedirFudo('/tables?' + q.toString());
   return leerMesas(r as Parameters<typeof leerMesas>[0]);
+}
+
+/**
+ * **Lo que se pide para el Excel del mes** (2026-12-23, `fudoMes.ts`): además
+ * de lo del día, la categoría de cada producto (para separar menús de bebidas)
+ * y quién cargó cada ítem. Todo como extra: si la llave no deja ver algo, sale
+ * en blanco en vez de botar el archivo.
+ */
+const EXTRAS_DEL_MES = ['discounts', 'waiter', 'customer', 'items.product.productCategory', 'items.createdBy'];
+
+/**
+ * **Las ventas de un mes de Chile, tal como las manda Fudo**: las páginas de
+ * `GET /sales`, de a 500, hasta 8 (4.000 ventas; un mes del restaurante anda
+ * en 250). Las arma `hojasDelMes()`.
+ */
+export async function ventasDelMes(mes: string): Promise<{ data?: unknown[]; included?: unknown[] }[]> {
+  const { desde, hasta } = rangoDelMes(mes);
+  const paginas: { data?: unknown[]; included?: unknown[] }[] = [];
+  for (let pagina = 1; pagina <= 8; pagina++) {
+    const r = await pedirConExtras((incluir) => '/sales?' + new URLSearchParams({
+      'filter[createdAt]': `and(gte.${desde},lte.${hasta})`,
+      include: incluir,
+      sort: 'createdAt',
+      'page[size]': '500',
+      'page[number]': String(pagina)
+    }).toString(), INCLUIR, EXTRAS_DEL_MES) as { data?: unknown[]; included?: unknown[] };
+    paginas.push(r);
+    if ((r?.data?.length ?? 0) < 500) return paginas;
+  }
+  throw new Error(`Fudo devolvió más de 4.000 ventas en ${mes}: revisa el rango antes de seguir.`);
 }

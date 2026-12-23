@@ -33,7 +33,7 @@ import { leerAgregados, A_LA_CARTA, showAparte, leerPrecios, precioEnLaReserva }
 import { IVA, type LineaPresupuesto, type Presupuesto } from './presupuestos.ts';
 
 /** Un recurso de JSON:API, tal como llega. */
-interface Recurso {
+export interface Recurso {
   id: string;
   type: string;
   attributes?: Record<string, unknown>;
@@ -85,14 +85,14 @@ const numero = (v: unknown) => {
 };
 
 /** Las referencias de una relación, sea una o una lista. */
-function refs(r: Recurso | undefined, nombre: string): { id: string; type: string }[] {
+export function refs(r: Recurso | undefined, nombre: string): { id: string; type: string }[] {
   const d = r?.relationships?.[nombre]?.data;
   if (!d) return [];
   return Array.isArray(d) ? d : [d];
 }
 
 /** Lo relacionado, por tipo e id: lo que vino en `included`. */
-function indice(incluidos: Recurso[] | undefined): (type: string, id: string) => Recurso | undefined {
+export function indice(incluidos: Recurso[] | undefined): (type: string, id: string) => Recurso | undefined {
   const m = new Map<string, Recurso>();
   for (const r of incluidos ?? []) m.set(`${r.type}:${r.id}`, r);
   return (type, id) => m.get(`${type}:${id}`);

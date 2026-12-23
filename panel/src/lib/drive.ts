@@ -74,6 +74,39 @@ export async function subirComprobante(o: {
 }
 
 /**
+ * **Guarda un archivo que se rehace, reemplazando el de antes** (2026-12-23,
+ * las ventas de Fudo del mes, `fudoMes.ts`). Busca el archivo por su nombre en
+ * la carpeta y, si está, le sube el contenido nuevo: queda el mismo archivo
+ * (el mismo link, y Drive guarda la versión anterior). Si no, lo crea. Con
+ * `drive.file`, solo encuentra lo que el panel mismo creó.
+ */
+export async function guardarEnCarpeta(o: {
+  unidad: string; carpeta: string; nombre: string; tipo: string; datos: Uint8Array;
+}): Promise<{ id: string; reemplazado: boolean }> {
+  const padre = await carpeta(o.unidad, o.carpeta);
+  const r = await drive().files.list({
+    corpora: 'drive', driveId: o.unidad,
+    includeItemsFromAllDrives: true, supportsAllDrives: true,
+    q: `name = '${paraConsulta(o.nombre)}' and '${padre}' in parents and trashed = false`,
+    fields: 'files(id)', pageSize: 1
+  });
+  const media = () => ({ mimeType: o.tipo, body: Readable.from(Buffer.from(o.datos)) });
+  const ya = r.data.files?.[0]?.id;
+  if (ya) {
+    await drive().files.update({ fileId: ya, supportsAllDrives: true, media: media(), fields: 'id' });
+    return { id: ya, reemplazado: true };
+  }
+  const c = await drive().files.create({
+    supportsAllDrives: true,
+    requestBody: { name: o.nombre, parents: [padre], mimeType: o.tipo },
+    media: media(),
+    fields: 'id'
+  });
+  if (!c.data.id) throw new Error('Drive no devolvió el archivo.');
+  return { id: c.data.id, reemplazado: false };
+}
+
+/**
  * **Una subida directa del navegador a Drive** (2026-12-03), para un archivo
  * que pasa de lo que Vercel recibe (4,5 MB): el contrato firmado, hasta 12.
  *

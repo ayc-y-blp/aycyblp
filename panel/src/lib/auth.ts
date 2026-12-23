@@ -35,7 +35,9 @@ export const TAREAS_PROGRAMADAS: readonly string[] = [
   '/api/crm/publicar',
   '/api/fechas/regla',
   // Los avisos al celular que salen solos (2026-12-18).
-  '/api/avisos/programados'
+  '/api/avisos/programados',
+  // Las ventas de Fudo del mes, en Drive para el informe (2026-12-23).
+  '/api/fudo/mes'
 ];
 
 /** Si esta petición es una de las tareas diarias, con el secreto correcto. */
