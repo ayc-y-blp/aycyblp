@@ -173,8 +173,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'al tiro y otro % queda por aprobar.',
       'Si el cliente avisa que no viene, ✕ Se cayó… pide el motivo, libera su '
       + 'lugar y la pasa a Se cayeron, plegado al final de la lista. ↺ No, sí '
-      + 'viene la devuelve. Borrar queda solo para el administrador, en una '
-      + 'reserva anotada a mano dos veces por error.',
+      + 'viene la devuelve. Borrar queda para el administrador, en una '
+      + 'reserva anotada a mano dos veces por error; y la anfitriona tiene '
+      + '🗑 Eliminar en las que anotó ella, de hoy en adelante y sin plata anotada.',
       'Si un pedido de Shopify quedó dos veces en la planilla, el aviso '
       + 'naranjo trae 🧹 Limpiar la fila de más: queda una, con todo lo que se '
       + 'le anotó.',
@@ -887,7 +888,9 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'la otra de…» cuando coinciden el nombre completo o el teléfono, y nunca une solo; «🔗 Unir con otra…», '
       + 'dentro de la reserva, busca cualquiera del día. Unidas, quién vino, la mesa y el valor final se marcan una '
       + 'vez para todas, y del total se descuenta lo que pagó cada una. Cada reserva conserva su pedido y su pago: '
-      + 'ábrela para marcarla aparte, y con ✂ Separar vuelve a ir sola.'
+      + 'ábrela para marcarla aparte, y con ✂ Separar vuelve a ir sola.',
+      '¿El cliente que anotaste a mano reservó después por la página? Abre la que anotaste tú y aprieta '
+      + '🗑 Eliminar: se borra y libera sus lugares. No se puede deshacer. Con plata anotada, la ve la encargada de turno.'
     ],
     pasos: [
       'Busca la reserva por nombre.',

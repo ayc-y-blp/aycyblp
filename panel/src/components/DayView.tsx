@@ -38,6 +38,8 @@ const VOLVER_DIA = 'blp-volver-dia';
 import ReservaForm from './ReservaForm';
 import Dialogo from './Dialogo';
 import { PieCorreccion } from './Correccion';
+import BotonEliminar from './BotonEliminar';
+import { ofreceEliminar, conPlata } from '@/lib/borrarReserva';
 import { cambioDeBorrarReserva, cambioDeAsistencia, textoDeCambios } from '@/lib/correccion';
 import PastillaPago, { IconoPago } from './PastillaPago';
 import Azulejo from './Azulejo';
@@ -1285,6 +1287,9 @@ export default function DayView(
                         ↺ No, sí viene
                       </button>
                     ) : null}
+                    {!diaCerrado && ofreceEliminar(r, { rol, usuario }, hoy(), !!idCotizacion) && (
+                      <BotonEliminar r={r} plata={conPlata(r)} onListo={() => { setReservaAbierta(''); void cargar(); }} />
+                    )}
                     {rol === 'admin' && esManual(r.id) && (
                       <button onClick={() => borrar(r)}
                         disabled={diaCerrado && !puedeCorregir}
