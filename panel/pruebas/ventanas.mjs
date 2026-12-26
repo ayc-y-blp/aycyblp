@@ -781,8 +781,10 @@ const medir = () => p.evaluate((alto) => {
     const caja = v.firstElementChild?.getBoundingClientRect();
     return { que: 'ventana', mide: Math.round(caja?.height ?? 0), cabe: v.scrollHeight <= v.clientHeight + 1 };
   }
-  // Una ficha abierta: la tarjeta que contiene el botón abierto.
-  const abierta = [...document.querySelectorAll('main [aria-expanded="true"]')].at(-1);
+  // Una ficha abierta: la tarjeta que contiene el botón abierto. Los bloques que
+  // la rodean (`BloquePlegable`) no cuentan: en la Recepción se medía el último
+  // bloque en vez de la tarjeta (2026-12-26).
+  const abierta = [...document.querySelectorAll('main [aria-expanded="true"]:not([data-plegar])')].at(-1);
   // O un formulario que se abre arriba de la lista, sin botón que lo pliegue
   // (un cliente nuevo): se marca con `data-ficha`.
   const tarjeta = abierta?.closest('li, article') ?? abierta?.parentElement?.parentElement
