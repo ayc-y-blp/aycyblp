@@ -9,6 +9,7 @@ import { leerReservas, leerMenus, leerPresupuestos, leerLineasPresupuesto, anota
 import { reservaDeLaFila } from '@/lib/filas';
 import { empresaActual, laCasa } from '@/lib/empresa';
 import { fudoEncendido, fudoEscribe, ventasDelDia, ventaFudo, productosFudo, pedirFudo } from '@/lib/fudoApi';
+import { conVentasUnidas } from '@/lib/unidas';
 import {
   itemsParaFudo, ventaDeLaReserva, ventasTomadas, productosDeLosItems, resumenVenta, cuerpoItem, marcaPanel
 } from '@/lib/fudoVentas';
@@ -58,7 +59,7 @@ export const POST = conLecturas([HOJA_RESERVAS, HOJA_MENUS, HOJA_PRESUPUESTOS, H
   try {
     // Con sus ventas elegidas, sin las de otra reserva del día (2026-12-20).
     const encontrada = ventaDeLaReserva(r.numeroMesa, await ventasDelDia(r.fecha),
-      { elegidas: r.ventasFudo, tomadas: ventasTomadas(reservas.filter((x) => x.fecha === r.fecha), r.id) });
+      { elegidas: conVentasUnidas(reservas).find((x) => x.id === r.id)?.ventasFudo, tomadas: ventasTomadas(reservas.filter((x) => x.fecha === r.fecha), r.id) });
     if ('falta' in encontrada) {
       const error = encontrada.falta === 'mesa' ? 'Elige primero en qué mesa se sentó.'
         : encontrada.falta === 'ambigua' ? `Hay más de un salón con la mesa ${r.numeroMesa}: escribe también el salón (ej.: Terraza ${r.numeroMesa}).`

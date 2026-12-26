@@ -50,6 +50,8 @@ export interface Reserva {
   precios?: string;
   /** Las ventas de Fudo elegidas (2026-12-20): ids separados por coma, ver `COL_RESERVAS.ventasFudo`. */
   ventasFudo?: string;
+  /** El grupo de reservas unidas (2026-12-26): ver `COL_RESERVAS.unidaCon` y `lib/unidas.ts`. */
+  unidaCon?: string;
   /**
    * **Cómo se ingresa en Fudo** (`comoIngresar()`). No es una columna: lo
    * arma el servidor al responder, para que la pantalla no tenga que

@@ -121,6 +121,8 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
     const { tipoPago, id, creada, fila: _f, correccion, anotadaPor,
             pagoAnotado: _pa, pagoRevisado: _pr, descuentoRevisado: _dr, mesaCerrada: _mc,
             cayo: _cy, cambiadoEnPanel: _cp,
+            // Con cuáles va unida lo escribe solo `/api/reservas/unidas` (2026-12-26).
+            unidaCon: _uc,
             descuento: descuentoPedido, motivoDescuento, notaDescuento,
             rectificacion: _re, aprobacion: _ap, personasReales: _pre, menuReal: _mre,
             ...cambios } = cuerpo;

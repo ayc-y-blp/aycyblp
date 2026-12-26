@@ -398,6 +398,17 @@ deShopify({ fecha: '2026-11-13', nombre: 'Martín Araya', email: 'maraya@ejemplo
   personas: 3, monto: 94000, tipoPago: 'Pago directo', estadoPago: 'paid', creada: '2026-11-10 09:58', asistencia: 'Sí', llegaron: 3,
   valorFinal: 112000, mesaCerrada: '2026-11-13 14:15 · Tomás Herrera', numeroMesa: '11' });
 
+// **La misma persona compró dos veces** (2026-12-26, `lib/unidas.ts`): hoy, ya
+// unidas; el sábado, sin unir, para ver la sugerencia.
+for (const [fecha, menu, personas, monto, unir] of [
+  ['2026-11-13', '4 × Tradiciones', 4, 176000, true], ['2026-11-13', '1 × Tradiciones', 1, 44000, true],
+  ['2026-11-14', '3 × Tradiciones', 3, 132000, false], ['2026-11-14', '2 × Niños', 2, 38000, false]
+]) {
+  deShopify({ fecha, nombre: 'Olivia Zamora Prado', email: 'ozamora@ejemplo.cl', telefono: '+56 9 7345 1190', menu, personas, monto,
+    tipoPago: 'Pago directo', estadoPago: 'paid', creada: '2026-11-11 12:0' + personas });
+  if (unir) RES.at(-1).unidaCon = RES.find((r) => r.nombre === 'Olivia Zamora Prado').id;
+}
+
 // Sábado 14 y domingo 15 (lo que viene).
 const futuro = [
   ['2026-11-14', 'Carolina Espinoza', '6 × Tradiciones', 6, 264000, 'paid'],

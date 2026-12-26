@@ -42,7 +42,9 @@ interface Plan {
   items: { nombre: string; cantidad: number; precio: number }[];
 }
 
-export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, editable, puedeValor, onUsarTotal, onGuardado, faltaCon, onTomar, onVenta, ventasFudo, ventasDeOtras }: {
+export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, editable, puedeValor, onUsarTotal, onGuardado, faltaCon, onTomar, onVenta, ventasFudo, ventasDeOtras, sinCargar = false }: {
+  /** Unas unidas (2026-12-26): cargar los menús va reserva por reserva, no desde acá. */
+  sinCargar?: boolean;
   fecha: string; fila: number; id?: string; numeroMesa?: string; valorFinal?: number | null;
   /**
    * **Las ventas de Fudo elegidas para esta reserva** (2026-12-20): con una
@@ -211,7 +213,7 @@ export default function FudoMesa({ fecha, fila, id, numeroMesa, valorFinal, edit
               {porElegir.length ? `🧾 Elegir las ventas (${varias.reduce((n, g) => n + g.ventas.length, 0)})…` : '✎ Cambiar las ventas'}
             </button>
           )}
-          {editable && v && v.abierta && v.cargados === 0 && (
+          {editable && !sinCargar && v && v.abierta && v.cargados === 0 && (
             <button type="button" disabled={ocupado} className="boton min-h-[44px] !font-semibold" onClick={() => void cargar(false)}>
               {ocupado ? 'Mirando…' : '📤 Cargar la reserva en Fudo…'}
             </button>

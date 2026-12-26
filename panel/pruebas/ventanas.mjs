@@ -458,6 +458,13 @@ export const ESCENAS = {
     await clic(p.locator('main button[aria-expanded="false"]', { hasText: 'Gonzalo Contreras' }));
     await clic(p.locator('main button:visible', { hasText: '📝 Anotar' }));
   },
+  // **Reservas unidas** (2026-12-26): abiertas, con cada reserva adentro, y el
+  // buscador para unir con otra. Las escenas no unen ni separan.
+  'ficha-recepcion-unidas': async () => { await ir('/recepcion'); await clic(p.locator('[data-unidas] button[aria-expanded]')); },
+  'ficha-dia-unidas': async () => { await ir('/dia/2026-11-13'); await clic(p.locator('[data-unidas] button[aria-expanded]')); },
+  'ficha-recepcion-unir': async () => {
+    await ir('/recepcion'); await clic(p.locator('li > button[aria-expanded]')); await clic(boton(/Unir con otra/));
+  },
   // **Cobrar la mesa** (2026-11-23, `cobroLocal.ts`): la de Martín Araya, a la
   // que le faltan $18.000, con dos medios elegidos. La escena no cobra.
   'ficha-recepcion-cobro': async () => {
@@ -774,8 +781,10 @@ const medir = () => p.evaluate((alto) => {
     const caja = v.firstElementChild?.getBoundingClientRect();
     return { que: 'ventana', mide: Math.round(caja?.height ?? 0), cabe: v.scrollHeight <= v.clientHeight + 1 };
   }
-  // Una ficha abierta: la tarjeta que contiene el botón abierto.
-  const abierta = [...document.querySelectorAll('main [aria-expanded="true"]')].at(-1);
+  // Una ficha abierta: la tarjeta que contiene el botón abierto. Los bloques que
+  // la rodean (`BloquePlegable`) no cuentan: en la Recepción se medía el último
+  // bloque en vez de la tarjeta (2026-12-26).
+  const abierta = [...document.querySelectorAll('main [aria-expanded="true"]:not([data-plegar])')].at(-1);
   // O un formulario que se abre arriba de la lista, sin botón que lo pliegue
   // (un cliente nuevo): se marca con `data-ficha`.
   const tarjeta = abierta?.closest('li, article') ?? abierta?.parentElement?.parentElement

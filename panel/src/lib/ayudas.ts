@@ -142,7 +142,12 @@ export const AYUDAS: Record<string, Ayuda> = {
       'El teléfono y el correo de una reserva los ve quien la atiende: la '
       + 'administración, el encargado de turno de hoy en adelante y el vendedor '
       + 'solo en las suyas. Si te llega con 🔒 y tapado (···· 5678), pídeselo a '
-      + 'quien la anotó.'
+      + 'quien la anotó.',
+      'Si una persona tiene dos reservas ese día, se atienden como una. El panel sugiere «🔗 Unir con '
+      + 'la otra de…» cuando coinciden el nombre completo o el teléfono, y nunca une solo; «🔗 Unir con otra…», '
+      + 'dentro de la reserva, busca cualquiera del día. Unidas, quién vino, la mesa y el valor final se marcan una '
+      + 'vez para todas, y del total se descuenta lo que pagó cada una. Cada reserva conserva su pedido y su pago: '
+      + 'ábrela para marcarla aparte, y con ✂ Separar vuelve a ir sola.'
     ],
     pasos: [
       'Arriba de la lista, los filtros se suman: cómo va el pago (Todas · '
@@ -877,7 +882,12 @@ export const AYUDAS: Record<string, Ayuda> = {
       'Y la cobra él: con el valor final anotado, la mesa dice Ya pagado y '
       + 'Falta por cobrar. Eliges cómo pagó el resto —efectivo, transferencia '
       + '(con su foto, o la subes después) o tarjeta, o varios— y ✓ Pagó todo la deja '
-      + 'pagada. El efectivo entra a la caja chica (Caja, en el menú).'
+      + 'pagada. El efectivo entra a la caja chica (Caja, en el menú).',
+      'Si una persona tiene dos reservas ese día, se atienden como una. El panel sugiere «🔗 Unir con '
+      + 'la otra de…» cuando coinciden el nombre completo o el teléfono, y nunca une solo; «🔗 Unir con otra…», '
+      + 'dentro de la reserva, busca cualquiera del día. Unidas, quién vino, la mesa y el valor final se marcan una '
+      + 'vez para todas, y del total se descuenta lo que pagó cada una. Cada reserva conserva su pedido y su pago: '
+      + 'ábrela para marcarla aparte, y con ✂ Separar vuelve a ir sola.'
     ],
     pasos: [
       'Busca la reserva por nombre.',

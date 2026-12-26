@@ -28,6 +28,7 @@ import type { Reserva } from './tipos.ts';
 import { ASISTENCIA } from './columnas.ts';
 import { ocupaLugar } from './ocupacion.ts';
 import { descuentoVigente } from './rectificacion.ts';
+import { conVentasUnidas, unidasCon } from './unidas.ts';
 import { ventasDeLaReserva, ventasTomadas, mesasEscritas, type VentaFudo } from './fudoVentas.ts';
 
 const comparable = (t: string) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -71,6 +72,7 @@ export function paraNombrar(
 ): ParaNombrar[] {
   const tomadas = new Set<string>();
   const salida: ParaNombrar[] = [];
+  reservas = conVentasUnidas(reservas);
   for (const r of reservas) {
     if (!r.nombre?.trim() || r.asistencia !== ASISTENCIA.vino || !ocupaLugar(r)) continue;
     const mesas = mesasEscritas(r.numeroMesa);
@@ -79,7 +81,9 @@ export function paraNombrar(
       if (v.estado !== 'IN-COURSE' || tomadas.has(v.id)) continue;
       if (v.cliente || v.nombreCliente) continue;
       tomadas.add(v.id);
-      const personas = Math.round(r.llegaron ?? r.personas);
+      // Unidas, la mesa es de todas (2026-12-26).
+      const personas = Math.round(unidasCon(r, reservas).filter((x) => x.asistencia !== ASISTENCIA.noVino)
+        .reduce((n, x) => n + (x.llegaron ?? x.personas), 0));
       const deOtro = !!v.comentario && !v.comentario.startsWith(INICIO_NOTA);
       salida.push({
         reserva: r, venta: v,

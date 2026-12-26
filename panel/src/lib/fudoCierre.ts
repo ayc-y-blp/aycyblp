@@ -18,6 +18,7 @@ import type { Menu } from './menus.ts';
 import type { Presupuesto, LineaPresupuesto } from './presupuestos.ts';
 import { ASISTENCIA } from './columnas.ts';
 import { ocupaLugar } from './ocupacion.ts';
+import { conVentasUnidas } from './unidas.ts';
 import { itemsParaFudo, ventasDeLaReserva, ventasTomadas, horaDeVenta, resumenVenta, textoDescuentos, type VentaFudo } from './fudoVentas.ts';
 import { descuentoVigente } from './rectificacion.ts';
 
@@ -72,7 +73,7 @@ export function cierreFudo(
   const porMedio = new Map<string, number>();
   for (const v of vivas) for (const p of v.pagos) porMedio.set(p.medio, (porMedio.get(p.medio) ?? 0) + p.monto);
 
-  const llegaron = reservas.filter((r) => ocupaLugar(r as unknown as Reserva) && r.asistencia === ASISTENCIA.vino);
+  const llegaron = conVentasUnidas(reservas.filter((r) => ocupaLugar(r as unknown as Reserva) && r.asistencia === ASISTENCIA.vino));
   const sinVenta: CierreFudo['sinVenta'] = [];
   const sinVentaConValor: CierreFudo['sinVentaConValor'] = [];
   // **Lo esperado se compara por grupo de ventas**: una reserva repartida en

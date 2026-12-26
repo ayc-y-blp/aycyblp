@@ -191,7 +191,13 @@ export const COL_RESERVAS = {
    * Los ids de Fudo separados por coma; en blanco, la venta de cada mesa sale
    * como siempre (`ventasDeLaReserva()`). Shopify no la toca. Se agrega sola.
    */
-  ventasFudo: 'Ventas de Fudo'
+  ventasFudo: 'Ventas de Fudo',
+  /**
+   * **Con cuáles va unida** (2026-12-26, `lib/unidas.ts`): el mismo id de grupo
+   * en todas las que se reciben juntas; en blanco, va sola. Shopify no la toca.
+   * Solo la escribe `/api/reservas/unidas`. Se agrega sola.
+   */
+  unidaCon: 'Unida con'
 } as const;
 
 export const COL_FECHAS = {
