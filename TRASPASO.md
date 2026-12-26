@@ -1953,7 +1953,8 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   que ella anotó a mano termina reservando por la página y la primera *"queda
   flotando"*; eligió que se borre de verdad): solo la que anotó ella, a mano, de
   hoy en adelante y sin plata anotada; en la Recepción y en la página del día.
-  Ningún permiso ni columna. PR #551. Ver `panel/CLAUDE.md`, "🗑 Eliminar, para la
+  Ningún permiso ni columna. **PR #551, mergeado el 26-12-2026** con el
+  *"mergea"* del cliente; `verificar.sh` dio 15 de 15 después. Ver `panel/CLAUDE.md`, "🗑 Eliminar, para la
   anfitriona".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
