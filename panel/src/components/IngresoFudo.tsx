@@ -8,6 +8,7 @@
  */
 import type { Acordado, Ingreso } from '@/lib/fudo';
 import { FichaTitulo } from './TarjetaLista';
+import { CajaRebaja } from './MarcaRebaja';
 
 const ESTILO: Record<Ingreso['tono'], { caja: string; texto: string; icono: string }> = {
   verde: { caja: 'border-verde-fuerte/60 bg-verde/10', texto: 'text-verde-texto', icono: '✓' },
@@ -46,6 +47,7 @@ export default function IngresoFudo({ ingreso, compacto = false }: {
         <p className={`font-bold leading-tight ${compacto ? 'text-[14px]' : 'text-[16px]'} ${e.texto}`}>
           {ingreso.titulo}
         </p>
+        <CajaRebaja rebaja={ingreso.rebaja} />
         {ingreso.acordado && <LoAcordado acordado={ingreso.acordado} compacto={compacto} />}
         <ul className={`mt-0.5 ${compacto ? 'text-[13px]' : 'text-[14px]'} text-hueso/85`}>
           {ingreso.lineas.map((l) => <li key={l}>{l}</li>)}

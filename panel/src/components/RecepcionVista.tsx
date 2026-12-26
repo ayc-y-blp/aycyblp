@@ -46,6 +46,7 @@ import ElegirMesas, { olvidarMesas } from './ElegirMesas';
 import { BotonMesa, PanelMesa } from './MesaRapida';
 import { juntarMesas, mesasEscritas, ventasElegidasDelDia } from '@/lib/fudoVentas';
 import { leerAgregados, escribirAgregados, cuantosAgregados, pesosCL, leerPrecios, textoPrecios, llegadaDe, type Agregado } from '@/lib/mesa';
+import { MarcaRebaja } from './MarcaRebaja';
 import IngresoFudo, { IconoFudo, MarcaAcordado } from './IngresoFudo';
 import { AvisoOjo, CajaOjo, MarcaOjo } from './OjoCondiciones';
 import type { TextoCambiado, OjoDeReserva } from '@/lib/textoCambiado';
@@ -372,6 +373,11 @@ export default function RecepcionVista() {
 
         {!enGrupo && mesaLibre && !contandoEsta && !avisandoEsta && r.valorFinal == null && (
           <SugerirUnir r={r} otras={parecidas(r, d.reservas)} onGuardado={() => void cargar()} />
+        )}
+        {/* **Llegó de Shopify con descuento** (2026-12-26): en rojo y con todas
+            sus palabras, a todo el ancho; abierta, lo dice la caja *En Fudo*. */}
+        {!noVino && !abiertaEsta && !contandoEsta && r.ingreso?.rebaja && (
+          <p className="mx-3 mb-2"><MarcaRebaja rebaja={r.ingreso.rebaja} completa /></p>
         )}
         {/* El aviso ya mandado, a la vista sin abrirla. */}
         {r.avisoRecepcion && (

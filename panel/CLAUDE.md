@@ -596,6 +596,32 @@ borra** y **con alternativas, toda de una vez**.
   frescas para saber qué filas borrar. **Permisos y columnas**: nada nuevo.
   **Ayuda**: el `?` de Cotizaciones y `alternativas`.
 
+## 🏷 El descuento con que llega una reserva de Shopify, en rojo (2026-12-26)
+
+Lo pidió el cliente: *"agrega un aviso en rojo que el menú tradiciones llega con
+el 15% de descuento incluido, para que la anfitriona pueda identificar más fácil
+que aquí hay un descuento aplicado"*. Son los días con descuento del sitio.
+
+- **De dónde sale** (`lib/descuentoTienda.ts`, puro y con pruebas): del pedido,
+  que dice cuánto bajó cada línea y con qué descuento. **El % es sobre el
+  precio de lista**: un código de porcentaje, el suyo; uno de monto fijo (los
+  de pagar ahora), lo pagado por persona contra el *Precio en el local* de
+  *Productos* ($41.650 de $49.000). Sin ese precio no se anuncia ningún %.
+- **Dónde se ve** (`MarcaRebaja`, `CajaRebaja`; rellena, para no confundirla con
+  *⚠ Ojo* ni con *🏷* rosado, el descuento puesto en el panel): la frase entera
+  en la tarjeta de la Recepción; *🏷 −15%* en la línea de la página del día y en
+  las unidas; y dentro de la caja *En Fudo*, en las cuatro pantallas que la usan
+  (viaja en `Ingreso.rebaja`). No sale en una que no vino o se cayó.
+- **De paso, *Solo reservar* con descuento**: la caja mandaba a cobrar $49.000
+  *sin descuento* aunque el sitio y el pedido dijeran $41.650. Ahora dice *cobra
+  el precio con su descuento*, y la carga en Fudo usa ese. El precio escrito
+  con ✎ en la reserva sigue mandando; lo agregado a la mesa va a precio de lista.
+- **Columna nueva** al final de `Reservas`: `Descuento de la tienda`
+  (*"Tradiciones=15"*); nace con el primer pedido que lo traiga. La escribe solo
+  la tienda. **Las reservas de antes** se completan con la revisión de la mañana
+  (los últimos 10 días) o con *Revisar Shopify ahora*. **Lecturas y permisos**:
+  nada nuevo. **Ayuda**: el `?` de la Recepción.
+
 ## Los días con descuento de la reserva del sitio (2026-12-21)
 
 Lo pidió el cliente para la agencia de medios: el 26 y 27 de diciembre y el 2

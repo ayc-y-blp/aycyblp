@@ -431,7 +431,9 @@ export async function guardarPedido(
   guardada?: Reserva;
 }> {
   const filas = await leerHoja(HOJA_RESERVAS, true);
-  const enc = filas[0] ?? [];
+  let enc = filas[0] ?? [];
+  // El descuento con que llega (2026-12-26): la columna nace con el primero.
+  if (r.descuentoTienda && enc.length) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS.descuentoTienda);
   const fila = buscarFilaPorId(filas, enc, r.id);
 
   if (fila > 1) {

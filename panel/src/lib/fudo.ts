@@ -22,6 +22,7 @@ import { ESTADO_PAGO, TIPO_PAGO, esManual } from './columnas.ts';
 import { liberaCupo, esCanje } from './pagos.ts';
 import { desglosarMenu } from './shopify.ts';
 import type { Menu } from './menus.ts';
+import { avisoDeRebaja, conDescuentoTienda, type AvisoRebaja } from './descuentoTienda.ts';
 import { estaRectificada, personasEfectivas, menuEfectivo, descuentoVigente, porAprobar, rechazado, esDescuentoDeReserva,
          type Rectificacion } from './rectificacion.ts';
 import { leerAgregados, A_LA_CARTA, showAparte, fraseShow, leerPrecios, precioEnLaReserva } from './mesa.ts';
@@ -74,6 +75,8 @@ export interface Ingreso {
   lineas: string[];
   /** Lo acordado en la cotización, si la reserva viene de una y la cuenta puede verlo. */
   acordado?: Acordado;
+  /** Llegó de Shopify con un descuento adentro: se dice en rojo (`MarcaRebaja`). */
+  rebaja?: AvisoRebaja;
 }
 
 const pesos = (n: number) => '$' + Math.round(n).toLocaleString('es-CL');
@@ -182,9 +185,19 @@ export function acordadosPorReserva(
   return salida;
 }
 
-export function comoIngresar(
-  r: Pick<Reserva, 'id' | 'menu' | 'tipoPago' | 'estadoPago' | 'monto'>
-    & { abonado?: number | null; personas?: number; agregados?: string; notaPago?: string; showAparte?: string; precios?: string } & Rectificacion,
+type PorIngresar = Pick<Reserva, 'id' | 'menu' | 'tipoPago' | 'estadoPago' | 'monto'>
+  & { abonado?: number | null; personas?: number; agregados?: string; notaPago?: string; showAparte?: string; precios?: string;
+      descuentoTienda?: string } & Rectificacion;
+
+/** Cómo se ingresa, con el aviso del descuento con que llegó de Shopify (2026-12-26). */
+export function comoIngresar(r: PorIngresar, menus: Menu[], deCotizacion = false, acordado?: Acordado): Ingreso | null {
+  const i = ingresoDe(r, menus, deCotizacion, acordado);
+  const rebaja = i && !deCotizacion ? avisoDeRebaja(r.descuentoTienda) : null;
+  return i && rebaja ? { ...i, rebaja } : i;
+}
+
+function ingresoDe(
+  r: PorIngresar,
   menus: Menu[],
   deCotizacion = false,
   /** Lo acordado en su cotización, para las cuentas que pueden verlo. */
@@ -278,8 +291,11 @@ export function comoIngresar(
   // precio sin descuento de cada menú.
   const conPrecio = platos.map((p) => {
     const lista = enCarta(p.menu, menus)?.precioEnLocal ?? 0;
-    const precio = precioEnLaReserva(precios, p.menu, lista);
-    return { ...p, precio, anotado: precio !== lista };
+    // **Con el descuento de la tienda, ese es el precio** (2026-12-26): el sitio
+    // le mostró $41.650, no los $49.000 de lista. Lo escrito en la reserva manda.
+    const deTienda = deShopify ? conDescuentoTienda(r.descuentoTienda, p.menu, lista) : lista;
+    const precio = precioEnLaReserva(precios, p.menu, deTienda);
+    return { ...p, precio, anotado: precio !== deTienda, rebajado: precio === deTienda && deTienda < lista };
   });
   const todosConPrecio = conPrecio.length > 0 && conPrecio.every((p) => p.precio > 0);
   const deCarta = conPrecio.reduce((n, p) => n + p.cantidad * p.precio, 0);
@@ -289,7 +305,7 @@ export function comoIngresar(
     ? [...(conAcordado ? [] : platos.map((p) => `${p.cantidad} × ${p.menu}`)),
        ...(dif !== 0 && porPersona > 0 ? [`Acordado por persona: ${pesos(porPersona)} × ${reales}`] : [])]
     : conPrecio.map((p) => p.precio > 0
-      ? `${p.cantidad} × ${p.menu} a ${pesos(p.precio)} · ${p.anotado ? 'precio anotado' : 'sin descuento'}`
+      ? `${p.cantidad} × ${p.menu} a ${pesos(p.precio)} · ${p.anotado ? 'precio anotado' : p.rebajado ? 'con su descuento' : 'sin descuento'}`
       : `${p.cantidad} × ${p.menu} · sin precio en Productos`);
   const bruto = deCotizacion
     ? (dif !== 0 && porPersona > 0 ? Math.round(porPersona * reales) : (r.monto ?? 0))
@@ -325,7 +341,8 @@ export function comoIngresar(
     tono: 'ambar',
     // *Sin pagar*, la palabra de la pastilla (2026-12-07, `PAGO_PALABRA`).
     titulo: deCotizacion ? 'Sin pagar · precio de la cotización'
-      : deShopify ? (conPrecio.some((p) => p.anotado) ? 'Solo reserva · cobra el precio anotado' : 'Solo reserva · cobra el precio sin descuento')
+      : deShopify ? (conPrecio.some((p) => p.anotado) ? 'Solo reserva · cobra el precio anotado'
+        : conPrecio.some((p) => p.rebajado) ? 'Solo reserva · cobra el precio con su descuento' : 'Solo reserva · cobra el precio sin descuento')
       : conPrecio.some((p) => p.anotado) ? 'Sin pagar · cobra el precio anotado'
       : 'Sin pagar · cobra el precio sin descuento',
     ...extra,

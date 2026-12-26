@@ -72,6 +72,7 @@ import { estaRectificada, personasEfectivas, menuEfectivo, porAprobar, rechazado
          resumenRectificacion, esDescuentoDeReserva } from '@/lib/rectificacion';
 import { motivoDeDescuento } from '@/lib/descuentoReserva';
 import BloqueSobrecupo, { AvisarCaida, type CupoDelDia } from './BloqueSobrecupo';
+import { MarcaRebaja } from './MarcaRebaja';
 import IngresoFudo, { MarcaAcordado } from './IngresoFudo';
 import { AvisoOjo, CajaOjo, MarcaOjo } from './OjoCondiciones';
 import { BloqueCRM, SIN_EVENTOS } from './EventosCRM';
@@ -963,6 +964,8 @@ export default function DayView(
                     ? 'lg:whitespace-nowrap max-lg:[overflow-wrap:anywhere]' : 'whitespace-nowrap'} ${siempre ? '' : 'lg:hidden'}`}>{k ? '· ' : ''}{t}</span>
                 ))}
               <span className="lg:hidden"><MarcaAcordado ingreso={r.ingreso} /></span>
+              {/* En el celular va bajo el nombre: al lado lo partía (2026-12-26). */}
+              <span className="lg:hidden"><MarcaRebaja rebaja={r.ingreso?.rebaja} /></span>
             </span>
             {!mesaFila && <PastillaMesa mesa={r.numeroMesa} enLinea />}
             <PastillaShow show={r.showAparte} />
@@ -973,6 +976,8 @@ export default function DayView(
           </span>
           <span data-columna="marcas" data-eje="centro" className="hidden w-[7rem] shrink-0 flex-wrap items-center justify-center gap-1 lg:flex">
             <MarcaAcordado ingreso={r.ingreso} />
+            {/* Llegó de Shopify con descuento (2026-12-26). */}
+            <MarcaRebaja rebaja={r.ingreso?.rebaja} />
             {marcasLinea}
           </span>
           <span className="contents lg:hidden">{marcasLinea}</span>

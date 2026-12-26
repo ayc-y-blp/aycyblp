@@ -16,6 +16,7 @@ import type { Reserva } from './tipos.ts';
 import { esFecha } from './fechas.ts';
 import { canonizar, type Menu } from './menus.ts';
 import { menuEnLaMesa } from './mesa.ts';
+import { descuentoDePedido } from './descuentoTienda.ts';
 import { telefonoNormal, correoNormal } from './contacto.ts';
 
 /** Lo que nos importa de un pedido. El resto del objeto de Shopify es enorme. */
@@ -33,6 +34,8 @@ export interface PedidoShopify {
   billing_address?: Record<string, unknown> | null;
   shipping_address?: Record<string, unknown> | null;
   line_items?: LineaShopify[];
+  /** Los descuentos del pedido; cada línea dice cuál le tocó (`discount_allocations`). */
+  discount_applications?: { value_type?: string; value?: string | number }[];
 }
 
 export interface LineaShopify {
@@ -40,6 +43,8 @@ export interface LineaShopify {
   variant_title?: string;
   quantity?: number | string;
   properties?: { name?: string; value?: string }[];
+  price?: string | number;
+  discount_allocations?: { amount?: string | number; discount_application_index?: number }[];
 }
 
 const texto = (v: unknown): string => (v == null ? '' : String(v)).trim();
@@ -297,7 +302,9 @@ export function aReserva(p: PedidoShopify, menus?: Menu[]): Omit<Reserva, 'fila'
     anotadaPor: '',
     estadoPago: estadoDe(p),
     creada: texto(p.created_at),
-    asistencia: ''
+    asistencia: '',
+    // Con qué descuento llegó (2026-12-26): es de la tienda, se reescribe siempre.
+    descuentoTienda: descuentoDePedido(p, menus)
   };
 }
 

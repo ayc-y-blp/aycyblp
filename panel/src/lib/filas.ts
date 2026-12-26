@@ -75,6 +75,7 @@ export function filaReserva(
   poner(i.precios, r.precios);
   poner(i.ventasFudo, r.ventasFudo);
   poner(i.unidaCon, r.unidaCon);
+  poner(i.descuentoTienda, r.descuentoTienda);
   return fila;
 }
 
@@ -242,6 +243,7 @@ export function leerReservasDe(filas: string[][]): Reserva[] {
       precios: String(en(f, i.precios)).trim(),
       ventasFudo: String(en(f, i.ventasFudo)).trim(),
       unidaCon: String(en(f, i.unidaCon)).trim(),
+      descuentoTienda: String(en(f, i.descuentoTienda)).trim(),
       fila: n + 1                            // 1-based, y la 1 es el encabezado
     };
     salida.push(reserva);

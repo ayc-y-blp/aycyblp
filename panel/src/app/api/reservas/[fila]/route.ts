@@ -124,6 +124,8 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
             cayo: _cy, cambiadoEnPanel: _cp,
             // Con cuáles va unida lo escribe solo `/api/reservas/unidas` (2026-12-26).
             unidaCon: _uc,
+            // El descuento de Shopify lo escribe solo la tienda (2026-12-26).
+            descuentoTienda: _dt,
             descuento: descuentoPedido, motivoDescuento, notaDescuento,
             rectificacion: _re, aprobacion: _ap, personasReales: _pre, menuReal: _mre,
             ...cambios } = cuerpo;

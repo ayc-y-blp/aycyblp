@@ -23,11 +23,14 @@ import { olvidarMesas } from './ElegirMesas';
 import { prontoEnFudo } from './fudoNombres';
 import { avisar } from './AvisoFlotante';
 import { MarcaOjo } from './OjoCondiciones';
+import { MarcaRebaja } from './MarcaRebaja';
+import type { AvisoRebaja } from '@/lib/descuentoTienda';
 import BuscarEnLista from './BuscarEnLista';
 
 type Unida = DatosMesa & {
   id?: string; personas: number; menu: string; asistencia?: string; llegaron?: number | null; unidaCon?: string;
   personasReales?: number | null; menuReal?: string; menuBase?: string; personasBase?: number; textoCambiado?: unknown[];
+  ingreso?: { rebaja?: AvisoRebaja } | null;
 };
 
 const gente = (r: Unida) => (r.personasBase ?? personasEfectivas(r as Parameters<typeof personasEfectivas>[0])) + cuantosAgregados(r.agregados);
@@ -120,6 +123,7 @@ export default function GrupoUnido({ rs, fecha, abierta, onAbrir, puedeMarcar, p
               {/* En el celular, al lado de la pastilla: a la derecha partían el nombre. */}
               {!nadie && <span className="flex items-center gap-1 lg:hidden">{iconos}</span>}
               {rs.some((r) => r.textoCambiado?.length) && <MarcaOjo />}
+              {!nadie && <MarcaRebaja rebaja={rs.find((r) => r.ingreso?.rebaja)?.ingreso?.rebaja} />}
               <span className="min-w-0 break-words max-lg:basis-full">{menusJuntos(rs.flatMap((r) => [menu(r), r.agregados ?? '']))}</span>
             </span>
           </span>

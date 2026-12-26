@@ -23,6 +23,7 @@
  * —formato JSON:API, con lo relacionado en `included`— y arma lo que se manda.
  * La llamada de verdad vive en `fudoApi.ts`.
  */
+import { conDescuentoTienda } from './descuentoTienda.ts';
 import type { Reserva } from './tipos.ts';
 import { ESTADO_PAGO, TIPO_PAGO, esManual } from './columnas.ts';
 import { liberaCupo, esCanje } from './pagos.ts';
@@ -475,7 +476,7 @@ const enCarta = (nombre: string, menus: Menu[]) => {
  */
 export function itemsParaFudo(
   r: Pick<Reserva, 'id' | 'menu' | 'tipoPago' | 'estadoPago' | 'monto'>
-    & { abonado?: number | null; agregados?: string; showAparte?: string; precios?: string; notaPago?: string } & Rectificacion,
+    & { abonado?: number | null; agregados?: string; showAparte?: string; precios?: string; descuentoTienda?: string; notaPago?: string } & Rectificacion,
   menus: Menu[],
   cotizacion?: { p: Pick<Presupuesto, 'id' | 'descuento' | 'sinIva'>; lineas: LineaPresupuesto[] }
 ): { items: ItemParaCargar[]; avisos: string[]; rojo?: string } {
@@ -519,7 +520,9 @@ export function itemsParaFudo(
     for (const plato of desglosarMenu(menuEfectivo(r), menus)) {
       if (comparable(plato.menu) === comparable(A_LA_CARTA)) continue;
       const lista = enCarta(plato.menu, menus)?.precioEnLocal ?? 0;
-      const base = pagada || canje ? 0 : precioEnLaReserva(precios, plato.menu, lista);
+      const base = pagada || canje ? 0 : precioEnLaReserva(precios, plato.menu,
+        // El descuento con que llegó de Shopify (2026-12-26), como en la caja.
+        deShopify ? conDescuentoTienda(r.descuentoTienda, plato.menu, lista) : lista);
       const precio = enElPrecio ? Math.round(base * (1 - desc / 100)) : base;
       items.push({
         nombre: plato.menu, enFudo: enFudo(plato.menu), cantidad: plato.cantidad, precio,
