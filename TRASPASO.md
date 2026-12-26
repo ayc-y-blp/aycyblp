@@ -1945,7 +1945,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   del día. Cada una conserva su pedido y su pago, y se separan de un toque. El
   panel sugiere las del mismo nombre o teléfono; nunca une solo. El valor final
   se reparte y la suma es el total de Fudo. Columna nueva al final de
-  `Reservas`: `Unida con`. Ningún permiso. PR #549. Ver `panel/CLAUDE.md`,
+  `Reservas`: `Unida con`. Ningún permiso. **PR #549, mergeado el
+  26-12-2026** con el "mergea" del cliente; `verificar.sh` dio 15 de 15 después.
+  **Falta verlo con una mesa de Fudo de verdad.** Ver `panel/CLAUDE.md`,
   "🔗 Unir reservas".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
