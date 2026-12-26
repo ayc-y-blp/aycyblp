@@ -547,7 +547,7 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
         {cobrando ? null : (mesaEditable ?? editable) ? (
           <ElegirMesas className="ml-auto justify-end" valor={r.numeroMesa ?? ''} fecha={fecha} propia={r.unidas ? r.unidas.map((x) => x.id ?? '') : r.id} nombre={r.nombre}
             onCambio={(v) => void guardar({ numeroMesa: v }, v ? `${r.nombre}: mesa ${v}` : `${r.nombre}: sin mesa`)} />
-        ) : r.numeroMesa ? <span className="ml-auto text-[14px] font-bold">Mesa {r.numeroMesa}</span> : null}
+        ) : r.numeroMesa && !r.unidas ? <span className="ml-auto text-[14px] font-bold">Mesa {r.numeroMesa}</span> : null}
       </div>}
       {acordado && r.valorFinal != null && r.valorFinal < acordado.total && (
         <p className="mt-1 text-[14px] font-semibold text-ambar-texto">

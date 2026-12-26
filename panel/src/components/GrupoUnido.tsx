@@ -117,11 +117,13 @@ export default function GrupoUnido({ rs, fecha, abierta, onAbrir, puedeMarcar, p
             <span className={`block break-words font-bold leading-tight ${enLinea ? 'text-[16px]' : 'text-[18px]'} ${nadie ? 'line-through opacity-70' : ''}`}>{nombre}</span>
             <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-hueso/70">
               <PastillaUnidas n={rs.length} />
+              {/* En el celular, al lado de la pastilla: a la derecha partían el nombre. */}
+              {!nadie && <span className="flex items-center gap-1 lg:hidden">{iconos}</span>}
               {rs.some((r) => r.textoCambiado?.length) && <MarcaOjo />}
-              <span className="min-w-0 break-words">{menusJuntos(rs.flatMap((r) => [menu(r), r.agregados ?? '']))}</span>
+              <span className="min-w-0 break-words max-lg:basis-full">{menusJuntos(rs.flatMap((r) => [menu(r), r.agregados ?? '']))}</span>
             </span>
           </span>
-          {!nadie && <span className="flex shrink-0 items-center gap-1">{iconos}</span>}
+          {!nadie && <span className="hidden shrink-0 items-center gap-1 lg:flex">{iconos}</span>}
           <span className={`w-[4.5rem] shrink-0 text-right font-bold tabular-nums ${enLinea ? 'text-[18px]' : 'text-[20px]'}`}>
             {total}<span className="ml-1 text-[13px] font-normal text-hueso/65">pers.</span>
           </span>
