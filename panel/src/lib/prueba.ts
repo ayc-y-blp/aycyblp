@@ -10633,5 +10633,19 @@ console.log('\nlos avisos al celular (2026-12-18)');
      'y no cuentan como de otra reserva dentro del grupo');
 }
 
+/* 🗑 Eliminar, la anfitriona (2026-12-26). */
+{
+  const B = await import('./borrarReserva.ts');
+  const r = { id: 'MANUAL-1', fecha: '2026-12-26', anotadaPor: 'Fernanda', estadoPago: 'pending', abonado: null, cobroLocal: '', valorFinal: null };
+  const F = { rol: 'anfitrion', usuario: 'fernanda' }, H = '2026-12-26';
+  ok(B.ofreceEliminar(r, F, H, false), 'la anfitriona elimina la que anotó ella');
+  ok(!B.ofreceEliminar({ ...r, anotadaPor: 'Otra' }, F, H, false) && !B.ofreceEliminar({ ...r, anotadaPor: '' }, F, H, false), 'no la de otra persona ni una sin dueño');
+  ok(!B.ofreceEliminar({ ...r, id: '6512345678914' }, F, H, false) && !B.ofreceEliminar(r, F, H, true), 'ni una de Shopify ni una de una cotización');
+  ok(!B.ofreceEliminar({ ...r, fecha: '2026-12-25' }, F, H, false), 'ni una de un día que ya pasó');
+  ok(!B.ofreceEliminar(r, { rol: 'vendedor', usuario: 'fernanda' }, H, false), 'el botón es solo de la anfitriona');
+  ok(!B.conPlata(r) && B.conPlata({ ...r, estadoPago: 'paid' }) && B.conPlata({ ...r, abonado: 1000 }) && B.conPlata({ ...r, cobroLocal: 'x' })
+     && B.conPlata({ ...r, valorFinal: 5000 }) && B.conPlata(r, 1), 'con plata anotada, la ve la encargada');
+}
+
 console.log(fallos ?`\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');
 process.exit(fallos ? 1 : 0);

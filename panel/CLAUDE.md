@@ -394,6 +394,28 @@ revisan antes de cada cambio en esta carpeta.
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
 
+## 🗑 Eliminar, para la anfitriona (2026-12-26)
+
+Lo pidió el cliente: *"necesitamos agregar la función eliminar una reserva para
+la anfitriona si la anfitriona creó la misma reserva, ya que el cliente decidió
+pedir directamente por la página, pagar por la página, así para que la reserva
+no quede flotando"*. Eligió, con alternativas: **se borra de verdad** (y no
+pasar a *Se cayeron*) y **con plata anotada no, la ve la encargada**.
+
+- ***🗑 Eliminar*** (`BotonEliminar`), dentro de la reserva abierta, en la
+  Recepción y en la página del día. Pregunta antes, porque no se deshace.
+- **Solo la que anotó ella** (`Anotada por`), a mano, de hoy en adelante y en un
+  día sin cerrar. Con plata —pagada, abonada, con un pago, un cobro o el valor
+  final— el botón dice que le avise a la encargada de turno.
+- **La regla vive en `lib/borrarReserva.ts`** y la decide el servidor (`DELETE
+  /api/reservas/<fila>`, que a ella le exige además el `id`). **Ningún permiso
+  nuevo ni columna.** La bitácora dice *Borró una reserva*, con el nombre.
+- La encargada de turno y los demás siguen con *✕ Se cayó…*, y *Borrar*, con el
+  administrador.
+- **Lecturas de Google**: ninguna más en las pantallas; eliminar cuesta cuatro
+  (reservas, cobros, cotizaciones y cierres).
+- Se prueba en `npm run prueba` y al final de `npm run unidas`.
+
 ## 🔗 Unir reservas (2026-12-26)
 
 Lo pidió el cliente con una foto de la Recepción en el celular (la misma
@@ -6126,6 +6148,8 @@ error. Sí para el resto"*, y que el resto se arme como se propuso.
   sí viene***. `PastillaPago` dice *Se cayó* (o *Anotada por error*) y su marca.
 - ***Anotada por error* no cuenta en Estadísticas** (`anotadaPorError()`): ni
   como reserva ni como caída, para no subir el porcentaje de cancelaciones.
+- **Desde el 2026-12-26, la anfitriona elimina la que anotó ella**: ver
+  "🗑 Eliminar, para la anfitriona".
 - **Borrar, solo el administrador y solo una anotada a mano** (el servidor
   responde 403 a los demás y 409 a una de Shopify, que volvería sola). Para el
   caso de una reserva anotada dos veces por error.

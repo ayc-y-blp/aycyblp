@@ -28,6 +28,7 @@ import { cambiosPorReserva, ojoDeLosDias, diasDelAviso, type TextoCambiado } fro
 import { hoy } from '@/lib/fechas';
 import { yaLlego, estaCerrado as diaCerrado } from '@/lib/cierres';
 import { ocupaLugar } from '@/lib/ocupacion';
+import { ofreceEliminar, conPlata } from '@/lib/borrarReserva';
 import { paraReservar, TIPO_PRODUCTO } from '@/lib/menus';
 import { opcionesParaAgregar } from '@/lib/mesa';
 import { menuEfectivo, personasEfectivas } from '@/lib/rectificacion';
@@ -92,6 +93,8 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
         ventasFudo: r.ventasFudo ?? '',
         // Con cuáles va unida (2026-12-26, `lib/unidas.ts`).
         unidaCon: r.unidaCon ?? '',
+        // **🗑 Eliminar** (2026-12-26): solo la que anotó ella; con plata, la ve la encargada.
+        eliminar: !ofreceEliminar(r, quien, fecha, deCot.has(r.id)) ? '' : conPlata(r) ? 'plata' : 'si',
         textoCambiado: cambiados.get(r.id) ?? [],
         gestiona: vendio.get(r.id) || String(r.anotadaPor ?? '').trim(),
         // El show de quien come a la carta, para cobrarlo (2026-11-28).

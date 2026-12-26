@@ -1949,6 +1949,12 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   26-12-2026** con el "mergea" del cliente; `verificar.sh` dio 15 de 15 después.
   **Falta verlo con una mesa de Fudo de verdad.** Ver `panel/CLAUDE.md`,
   "🔗 Unir reservas".
+- **🗑 Eliminar, para la anfitriona** (26-12-2026, lo pidió el cliente: alguien
+  que ella anotó a mano termina reservando por la página y la primera *"queda
+  flotando"*; eligió que se borre de verdad): solo la que anotó ella, a mano, de
+  hoy en adelante y sin plata anotada; en la Recepción y en la página del día.
+  Ningún permiso ni columna. PR #NNN. Ver `panel/CLAUDE.md`, "🗑 Eliminar, para la
+  anfitriona".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

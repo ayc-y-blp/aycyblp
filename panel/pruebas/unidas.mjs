@@ -2,6 +2,8 @@
  * **Unir reservas, de punta a punta** (2026-12-26): `/api/reservas/unidas`
  * contra el Google falso de `pruebas/lecturas/`.
  *
+ * Y al final, 🗑 Eliminar de la anfitriona (`lib/borrarReserva.ts`).
+ *
  *   npm run unidas
  */
 const API = new URL('../src/app/api/', import.meta.url);
@@ -18,7 +20,7 @@ const { COL_RESERVAS } = await import(new URL('../src/lib/columnas.ts', import.m
 const { ENCABEZADO_CIERRES } = await import(new URL('../src/lib/cierres.ts', import.meta.url).href);
 const { hoy, sumarDias } = await import(new URL('../src/lib/fechas.ts', import.meta.url).href);
 const { POST } = await import(new URL('reservas/unidas/route.ts', API).href);
-const { PATCH } = await import(new URL('reservas/[fila]/route.ts', API).href);
+const { PATCH, DELETE } = await import(new URL('reservas/[fila]/route.ts', API).href);
 
 const cookie = async (rol) => 'sesion=' + await firmarSesion({ usuario: rol, rol }, process.env.SESION_SECRETO);
 const pedir = async (rol, cuerpo) => {
@@ -84,6 +86,36 @@ store.set('Cierres', [ENCABEZADO_CIERRES, [H, 'Fernanda', `${H} 19:00`]]);
 ok((await pedir('admin', { unir: ['1001', '1002'] })).estado === 409, 'en un día cerrado no se une');
 const bit = (store.get('Bitácora') ?? []).flat().join(' ');
 ok(/Unió reservas/.test(bit) && /Separó una reserva unida/.test(bit) && /valor final de reservas unidas/.test(bit), 'todo queda en la bitácora');
+
+// **🗑 Eliminar, la anfitriona** (2026-12-26): solo la que anotó ella, y sin plata.
+store.set('Cierres', [ENCABEZADO_CIERRES]);
+{
+  const t = store.get('Reservas'); const e = t[0];
+  const mano = (id, fecha, dueña, extra = {}) => { const f = new Array(e.length).fill('');
+    for (const [k, v] of Object.entries({ id, fecha, nombre: 'Rita Soto', menu: '2 × Tradiciones', personas: 2, monto: 98000, estadoPago: 'pending', anotadaPor: dueña, ...extra })) f[e.indexOf(COL_RESERVAS[k])] = String(v);
+    t.push(f); };
+  mano('MANUAL-1', H, 'anfitrion'); mano('MANUAL-2', H, 'encargado'); mano('MANUAL-3', H, 'anfitrion', { estadoPago: 'paid' });
+  mano('MANUAL-4', AYER, 'anfitrion'); mano('MANUAL-5', H, 'anfitrion');
+  const borrar = async (rol, id, conId = true) => { const n = store.get('Reservas').findIndex((f) => f[e.indexOf(COL_RESERVAS.id)] === id) + 1;
+    return (await DELETE(new Request(`http://localhost/x${conId ? `?id=${id}` : ''}`, { method: 'DELETE', headers: { cookie: await cookie(rol) } }), { params: { fila: String(n) } })).status; };
+  const estan = () => store.get('Reservas').slice(1).map((f) => f[e.indexOf(COL_RESERVAS.id)]).filter((x) => String(x).startsWith('MANUAL')).join();
+  ok(await borrar('anfitrion', 'MANUAL-2') === 403, 'la anfitriona no elimina la que anotó otra persona');
+  ok(await borrar('anfitrion', '1003') === 403, 'ni una de Shopify');
+  ok(await borrar('anfitrion', 'MANUAL-3') === 409, 'ni una con plata anotada');
+  ok(await borrar('anfitrion', 'MANUAL-4') === 403, 'ni una de un día que ya pasó');
+  ok(await borrar('anfitrion', 'MANUAL-1', false) === 403, 'ni sin decir cuál es');
+  ok(await borrar('encargado', 'MANUAL-2') === 403, 'la encargada sigue con ✕ Se cayó…');
+  store.set('Cierres', [ENCABEZADO_CIERRES, [H, 'Fernanda', `${H} 19:00`]]);
+  const cerrado = await borrar('anfitrion', 'MANUAL-1');
+  ok(cerrado >= 400, `ni una de un día cerrado (${cerrado})`);
+  store.set('Cierres', [ENCABEZADO_CIERRES]);
+  ok(estan() === 'MANUAL-1,MANUAL-2,MANUAL-3,MANUAL-4,MANUAL-5', 'hasta acá no se borró ninguna');
+  lecturas.length = 0;
+  ok(await borrar('anfitrion', 'MANUAL-1') === 200 && estan() === 'MANUAL-2,MANUAL-3,MANUAL-4,MANUAL-5', 'la suya, sin plata, se borra, y solo esa');
+  console.log(`         lecturas de Google al eliminar: ${lecturas.length} (${lecturas.join(', ')})`);
+  ok(await borrar('admin', 'MANUAL-5') === 200, 'el administrador, como siempre');
+  ok(/Borró una reserva/.test((store.get('Bitácora') ?? []).flat().join(' ')), 'y queda en la bitácora');
+}
 
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: unir reservas funciona de punta a punta.');
 process.exit(fallos ? 1 : 0);

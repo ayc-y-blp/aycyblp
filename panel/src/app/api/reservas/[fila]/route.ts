@@ -15,6 +15,7 @@ import {
   montoDeLista, montoConDescuento, descuentoEnElMonto
 } from '@/lib/descuentoReserva';
 import { ocupaLugar } from '@/lib/ocupacion';
+import { ofreceEliminar, conPlata, CON_PLATA, NO_ES_TUYA } from '@/lib/borrarReserva';
 import { cobrosDeReserva } from '@/lib/cobros';
 import { liberaCupo, esCanje } from '@/lib/pagos';
 import { folioDe } from '@/lib/presupuestos';
@@ -493,7 +494,11 @@ export const PATCH = conLecturas([], async function PATCH(req: Request, { params
 });
 
 export const DELETE = conLecturas([], async function DELETE(req: Request, { params }: { params: { fila: string } }) {
-  const no = await exigir(req, 'reservas');
+  // **La anfitriona, solo la que anotó ella** (2026-12-26, `lib/borrarReserva.ts`):
+  // no tiene `reservas`, así que entra con `asistencia` y se mira más abajo.
+  const quienBorra = await quienEs(req);
+  const esAnfitriona = quienBorra.rol === ROL.anfitrion;
+  const no = await exigir(req, esAnfitriona ? 'asistencia' : 'reservas');
   if (no) return no;
   try {
     const filaPedida = Number(params.fila);
@@ -507,15 +512,24 @@ export const DELETE = conLecturas([], async function DELETE(req: Request, { para
       return NextResponse.json({ error: 'Esa reserva ya no está en la planilla: recarga la página.' }, { status: 404 });
     }
     const fila = antes?.fila ?? filaPedida;
-    const ajena = await duenaDeLaReserva(req, antes);
-    if (ajena) return ajena;
+    if (esAnfitriona) {
+      // Sin el `id` no se sabe cuál estaba mirando, y las filas se corren.
+      if (!antes || !idPedido || !ofreceEliminar(antes, quienBorra, hoy(), false)) {
+        return NextResponse.json({ error: NO_ES_TUYA, permiso: true }, { status: 403 });
+      }
+      if (conPlata(antes, cobrosDeReserva(await leerCobros(), antes.id).length)) {
+        return NextResponse.json({ error: CON_PLATA }, { status: 409 });
+      }
+    } else {
+      const ajena = await duenaDeLaReserva(req, antes);
+      if (ajena) return ajena;
+    }
     // **Borrar es del administrador, y solo una anotada a mano** (2026-11-25,
     // lo decidió el cliente: *"deja borrar para el administrador, por el caso
     // que se ingresó dos veces por error"*). Si no viene, *✕ Se cayó…*, que
     // deja el rastro (`/api/reservas/cayo`). Una de Shopify no se borra:
     // el pedido sigue vivo allá y la revisión de la mañana la volvía a anotar.
-    const quienBorra = await quienEs(req);
-    if (quienBorra.rol !== 'admin') {
+    if (quienBorra.rol !== ROL.admin && !esAnfitriona) {
       return NextResponse.json({
         error: 'Borrar una reserva es del administrador. Si no viene, márcala con ✕ Se cayó…', permiso: true
       }, { status: 403 });

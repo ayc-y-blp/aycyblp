@@ -58,12 +58,15 @@ import { enPalabras } from '@/lib/fechas';
 import { ASISTENCIA } from '@/lib/columnas';
 import ReservaForm from './ReservaForm';
 import type { Menu } from '@/lib/menus';
+import BotonEliminar from './BotonEliminar';
 import GrupoUnido, { BotonUnir, SugerirUnir } from './GrupoUnido';
 import { enTarjetas, parecidas, unidasCon } from '@/lib/unidas';
 
 interface R {
   fila: number; id?: string; nombre: string; personas: number; menu: string;
   asistencia: string; llegaron: number | null; avisoRecepcion: string;
+  /** *🗑 Eliminar*: '' no se ofrece, 'plata' avisa a quién pedírselo (2026-12-26). */
+  eliminar?: '' | 'si' | 'plata';
   /** Lo reservado o lo ya rectificado: de ahí parte la llegada (2026-11-29). */
   menuBase?: string; personasBase?: number;
   /** Lo que llegó, para que el servidor decida (`llegadaDe()`); no viene de vuelta. */
@@ -398,6 +401,7 @@ export default function RecepcionVista() {
                     onClick={() => setEditando(r)}>✎ Editar</button>
                 )}
                 <BotonUnir r={r} delDia={d.reservas} unida={enGrupo} onGuardado={() => void cargar()} />
+                {!!r.eliminar && <BotonEliminar r={r} plata={r.eliminar === 'plata'} onListo={() => void cargar()} />}
               </div>
             )}
           </div>
