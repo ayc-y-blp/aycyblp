@@ -1962,7 +1962,9 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   y *Solo reservar* con descuento ya no manda a cobrar el precio de lista.
   Columna nueva al final de `Reservas`: `Descuento de la tienda`. Las de antes
   se completan con la revisión de la mañana o *Revisar Shopify ahora*. **PR
-  #553.** Ver `panel/CLAUDE.md`, "🏷 El descuento con que llega…".
+  #553, mergeado el 26-12-2026** con el *"mergea"* del cliente; `verificar.sh`
+  dio 15 de 15 después. **Falta verlo con un pedido real con descuento** (se
+  probó con pedidos simulados). Ver `panel/CLAUDE.md`, "🏷 El descuento con que llega…".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo
