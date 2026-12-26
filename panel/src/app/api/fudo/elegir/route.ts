@@ -4,10 +4,11 @@ import { puede, type Rol } from '@/lib/auth';
 import { conLecturas } from '@/lib/sheets';
 import { HOJA_RESERVAS } from '@/lib/columnas';
 import { HOJA_CIERRES, estaCerrado } from '@/lib/cierres';
-import { leerReservas, leerCierres, editarReserva, anotar } from '@/lib/datos';
+import { leerReservas, leerCierres, editarReserva, editarVariasReservas, anotar } from '@/lib/datos';
 import { reservaDeLaFila } from '@/lib/filas';
 import { empresaActual, laCasa } from '@/lib/empresa';
 import { fudoEncendido, ventasDelDia } from '@/lib/fudoApi';
+import { unidasCon } from '@/lib/unidas';
 import { idsElegidos, ventasDeLaReserva, ventasTomadas, mesasEscritas, mesaDeTexto, resumenVenta } from '@/lib/fudoVentas';
 
 export const dynamic = 'force-dynamic';
@@ -63,7 +64,12 @@ export const PUT = conLecturas([HOJA_RESERVAS, HOJA_CIERRES], async function PUT
     return NextResponse.json({ error: 'Una de esas ventas no es de la mesa de esta reserva: vuelve a traer de Fudo.' }, { status: 409 });
   }
   const texto = pedidas.join(', ');
-  await editarReserva(r.fila, { ventasFudo: texto });
+  // **Unidas, se eligen una vez para todas** (2026-12-26): quedan en esta y las
+  // de las demás se vacían, para que desmarcar una de verdad la saque.
+  const grupo = unidasCon(r, reservas);
+  if (grupo.length > 1) {
+    await editarVariasReservas(grupo.map((x) => ({ id: x.id, cambios: { ventasFudo: x.id === r.id ? texto : '' } })));
+  } else await editarReserva(r.fila, { ventasFudo: texto });
 
   const quedan = ventasDeLaReserva(r.numeroMesa, ventasDia,
     { elegidas: texto, tomadas: ventasTomadas(reservas.filter((x) => x.fecha === r.fecha), r.id) });

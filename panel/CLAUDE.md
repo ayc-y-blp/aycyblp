@@ -299,6 +299,7 @@ revisan antes de cada cambio en esta carpeta.
   | Un bloque de una pantalla que se pliega: la fila del título (banda, lo importante en una línea, *Abrir ▼ / Plegar ▲*), *✎ Editar* para quien puede cambiarlo y la acción que no se pliega | `BloquePlegable` y `TeclaPlegar` (la página del día: las mesas, el equipo, las actividades, las cotizaciones, Fudo y las reservas; *Qué preparar* usa `TeclaPlegar`, solo en el celular; la Recepción: *Por llegar*, *Llegaron* y *No vinieron*). Lo que falta, en ámbar, `Pendiente`; varios datos en una línea, `EnUnaLinea` |
   | Un grupo de tarjetas (un puesto en la ventana del equipo, *Actividades del día* en la de extras, la bandeja de lo que hay que aprobar o revisar): **el marco más marcado**, su título y las tarjetas de adentro | `marcoGrupo`, `TITULO_GRUPO` y `marcoTarjeta(…, dentro)` de `TarjetaLista` |
   | Una sección de una ventana con su color —el pago en verde, el contrato en cielo, el seguimiento en rosado— y el próximo paso | `marcoGrupo(tono)` + `TITULO_GRUPO`: `Seccion` e `Hito` de la ventana de cotizar (pasos 2, 4 y 5); en el paso 3, *Menús*, *Extras y arriendo* y *En la cotización* |
+  | Varias reservas que se atienden como una | `GrupoUnido` (una tarjeta con las suyas adentro), `PastillaUnidas` (*🔗 2 reservas*), `SugerirUnir` y `BotonUnir` (*🔗 Unir con otra…* / *✂ Separar*): la Recepción y la página del día, con `lib/unidas.ts` |
   | La mesa —o las mesas— de una reserva | `ElegirMesas`: fichas con ✕ y las teclas con las mesas de Fudo (el formulario de reserva, *La mesa* y *✎ Editar* de la anfitriona); se muestra con `PastillaMesa`. **A un toque, sin abrir la reserva**: `BotonMesa` (*🍽 Elegir mesa* / *🍽 Mesa 11 ✎*) y `PanelMesa` (las teclas bajo la tarjeta o la línea), en la Recepción y la página del día; en el paso *Llegó*, `ElegirMesas` con `siempreAbierto` |
   | Elegir el puesto habitual de una persona | `ElegirPuesto`: un desplegable con los puestos que existen (la ficha de `/equipo` y la ficha que se abre desde el día) |
   | Lo de adentro de la línea de una persona en un día: campos, ajustes, total, *Ficha / Sacar del día*, *+ Nuevo …* | `CampoAlLado`, `AjustesDelDia`, `TotalDelDia`, `BotonesDeLaLinea` y `BotonNuevaPersona` de `LineaDelDia` (ventana del equipo y de las actividades extras) |
@@ -392,6 +393,49 @@ revisan antes de cada cambio en esta carpeta.
   `panel/pruebas/playstation.mjs`, y **la pregunta de la regla de arriba:
   ¿cambió algo que una ayuda describe?** Y si se creó una ventana o una
   ficha, **¿está en `ESCENAS` de `pruebas/ventanas.mjs`?**
+
+## 🔗 Unir reservas (2026-12-26)
+
+Lo pidió el cliente con una foto de la Recepción en el celular (la misma
+persona con dos compras de Shopify, de 4 y de 1): *"la anfitriona y encargada
+del turno me pide poder unir reservas… si una reserva tiene el mismo nombre,
+sí, deberíamos desarrollar el poder unir reservas"*. Eligió, con alternativas,
+**juntas, sin borrar**, **cualquiera del día** y **anfitriona hacia arriba**.
+
+- **Unir no mueve nada**: cada reserva sigue en su fila, con su pedido, su pago
+  y su comprobante. Lo único que se escribe es **`Unida con`** (columna nueva al
+  final de `Reservas`, se agrega sola): el mismo id en todas. Shopify no la
+  toca y el `PATCH` de una reserva la descarta. El cupo y qué preparar no
+  cambian. Un grupo es de un día: una que se cambia de fecha o se cae sale sola.
+- **Una sola tarjeta** (`GrupoUnido`), en la Recepción y en la página del día:
+  *🔗 2 reservas*, los menús sumados, la gente y el pago de cada una. *Llegaron /
+  No vinieron* y la mesa se marcan una vez para todas. Abierta, la cuenta y cada
+  reserva con su tarjeta de siempre, para marcar una aparte o ***✂ Separar***.
+  En la Recepción el grupo queda en *Por llegar* mientras falte marcar alguna.
+- **La sugerencia** (`parecidas()`): *🔗 Unir con la otra de … (1 pers.)* si
+  coinciden el nombre completo o el teléfono (no uno tapado, ni un nombre de una
+  sola palabra). **El panel nunca une solo.** Se va al unirlas, al anotar el
+  valor final y al cerrar el día. *🔗 Unir con otra…* busca cualquiera del día.
+  Es un toque, sin confirmar: *Separar* lo devuelve.
+- **Una sola cuenta** (`MesaReserva` con `unidas`): el valor final se anota una
+  vez y se reparte (`repartirValorFinal()`): cada una con lo que ya pagó, el
+  resto a las que debían y lo que sobre a la primera. **La suma es siempre el
+  total de Fudo**, así las mesas del día, el cobro, el cierre y las estadísticas
+  no cuentan doble y no cambiaron. El cobro se anota en cada reserva por lo que
+  le falta (`partirCobro()`), una tras otra: si una falla, las otras quedan y la
+  mesa sigue diciendo lo que falta. La que no vino queda fuera de la cuenta.
+- **En Fudo**, las ventas elegidas valen para el grupo y no cuentan como *de
+  otra reserva* (`conVentasUnidas()`, `ventasTomadas()`); el nombre en la mesa
+  lleva la gente de todas. *Cargar la reserva en Fudo* sigue siendo de a una.
+- **Separar después de anotar el valor final** deja a cada una con su parte.
+- **`POST /api/reservas/unidas`**: `asistencia`; la anfitriona, de hoy en
+  adelante; un día cerrado, nadie (409): ahí se corrige cada reserva. Traer lo
+  de Fudo sigue siendo de la encargada de turno hacia arriba y cobrar, de
+  `caja`. Bitácora: *Unió reservas*, *Separó una reserva unida* y lo demás.
+- **Lecturas de Google**: abrir las pantallas, ninguna más; unir o marcar, una
+  tanda y la fresca antes de escribir (`editarVariasReservas()`, solo las celdas
+  que cambian). **Permisos**: ninguno nuevo. **Ayuda**: el `?` del día y el de la
+  Recepción. **Pruebas**: `npm run unidas`, las de `lib/prueba.ts` y tres escenas.
 
 ## Las ventas de Fudo del mes, en Drive cada noche (2026-12-23)
 
@@ -10639,6 +10683,7 @@ prueba**, y falla antes del PR:
 | `npm run lecturas` | **Cuántas lecturas de Google gasta cada ruta** que abre una pantalla (`pruebas/lecturas/`). Cada ruta se llama en Node contra un Google falso que cuenta las consultas, y tiene su tope en `TOPE`: hoy todas caben en **una** tanda (Productos, dos). Si un cambio se pasa, se junta la lectura nueva en la tanda de la ruta, o se sube el tope a propósito y el PR lo dice. Comprobado rompiéndolo: con tope 0 la ruta falla y nombra lo que leyó |
 | `npm run letra-chica` | **Que nadie sume letra bajo 13px** (`text-xs`, `text-[9px]` a `text-[12px]`). Lo que ya había —80 en 22 archivos— quedó anotado en `HABIA` como punto de partida: solo puede bajar, y cuando baja la prueba pide anotarlo |
 | `npm run webhook` | **El webhook de Shopify** (`pruebas/webhook.mjs`, 2026-11-21): sin firma o con la de otra tienda, 401; un pedido sin `_booking_date` se descarta **sin gastar lecturas** y deja la línea `descartado` con su número y sin datos del cliente; uno con fecha se anota. Comprobado rompiéndolo: contra la ruta de antes falla (gastaba 2 lecturas y no dejaba línea) |
+| `npm run unidas` | **Unir reservas** (`pruebas/unidas.mjs`, 2026-12-26): un vendedor recibe 403; la anfitriona une y separa sin tocar el pedido ni el pago; días distintos, un día pasado o uno cerrado no; la mesa y quién vino en todas; un valor final repartido que suma el total; cuatro lecturas a lo más |
 | `npm run ajuste` | **El ajuste desde el informe** (`pruebas/ajuste.mjs`, 2026-11-21): el encargado recibe 403; pagos escribe una sola fila de `Turnos` y solo sus dos celdas de ajuste, sumado a lo que había; en un día cerrado entra como corrección; sin turno, 404; un día que no vino, 409; **hoy sin turno va a `Ajustes sueltos` sin tocar `Turnos`**, a alguien fuera del equipo 404, y quitarlo pide `pagar`; cuatro lecturas a lo más |
 | `npm run ventanas` | **Que cada ficha y cada ventana quepa en la pantalla de un notebook y tenga sus campos alineados** (`pruebas/ventanas.mjs`, 2026-11-21). Levanta el panel de ejemplo, abre las 57 escenas de `ESCENAS` a 1280×650 y falla si una que cabía deja de caber, si una anotada en `NO_CABEN` crece, o si `revisarAlineacion()` (`pruebas/alineacion.mjs`) encuentra un campo que salta, un nombre partido o dos bordes que casi calzan. Tarda unos minutos. Con `VENTANAS_FOTOS=<carpeta>` deja una foto de cada una; con `VENTANAS_ANCHO=393 VENTANAS_ALTO=740 VENTANAS_MEDIDAS=<archivo>` solo mide, para comparar el celular antes y después de un cambio; con `VENTANAS_PLAYSTATION=1` lista lo que encuentra `revisarPlayStation()`. Si el 3125 está ocupado, `AYUDA_PUERTO=3127 npm run ventanas` |
 | `npm run revisar` | Las de arriba más los tipos y las pruebas de lógica: **lo que se corre antes de cada PR** |

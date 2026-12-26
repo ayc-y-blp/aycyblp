@@ -60,8 +60,8 @@ export default function ElegirMesas({ valor, onCambio, fecha = '', propia, nombr
   onCambio: (valor: string, deTecla?: boolean) => void;
   /** El día, para marcar las mesas que ya tiene otra reserva. */
   fecha?: string;
-  /** El id de esta reserva: sus propias mesas no cuentan como tomadas. */
-  propia?: string;
+  /** El id de esta reserva (o los de las unidas): sus propias mesas no cuentan como tomadas. */
+  propia?: string | string[];
   /** De quién es la reserva, para el nombre accesible. */
   nombre?: string;
   /** Solo las teclas, a la vista, y `onCambio` en cada toque (ver arriba). */
@@ -105,7 +105,7 @@ export default function ElegirMesas({ valor, onCambio, fecha = '', propia, nombr
 
   const todas = datos.mesas;
   const salones = [...new Set(todas.map((m) => m.salon))];
-  const deOtra = (m: MesaFudo) => (datos.tomadas ?? []).find((t) => (!propia || t.id !== propia) && esLaMesa(t.mesa, m));
+  const deOtra = (m: MesaFudo) => (datos.tomadas ?? []).find((t) => (!propia || ![propia].flat().includes(t.id ?? '')) && esLaMesa(t.mesa, m));
   // Siempre abierto, lo marcado es lo que dice `valor`; si no, el borrador
   // de las teclas, que se guarda al cerrar.
   const lista = siempreAbierto ? elegidas : borrador;

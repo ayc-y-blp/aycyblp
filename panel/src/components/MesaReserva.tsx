@@ -36,6 +36,7 @@ import {
   MEDIOS_LOCAL, ICONO_MEDIO, faltaPorCobrar, faltaComprobanteMesa, yaPagado, leerCobroLocal, partesMarcaCobro, llevaTransferencia,
   type MedioLocal, type PagoLocal
 } from '@/lib/cobroLocal';
+import { cuentaUnida, enLaCuenta, faltasCon, partirCobro } from '@/lib/unidas';
 
 /**
  * Los precios de una mesa (2026-11-29): los del sistema (`lista`, del local)
@@ -76,6 +77,48 @@ export interface DatosMesa {
   cobroLocal?: string;
   comprobanteCobro?: string;
   cobroCerrado?: string;
+  asistencia?: string;
+  /**
+   * **Las reservas unidas** (2026-12-26, `lib/unidas.ts`): si vienen, `r` es la
+   * suma de todas. El valor final y la mesa se guardan para el grupo y el cobro
+   * se anota en cada una por lo que le falta.
+   */
+  unidas?: DatosMesa[];
+}
+
+/** El cobro de una reserva, en su ruta. Devuelve el efectivo que entró a la caja, o el error. */
+async function pedirCobro(x: DatosMesa, metodo: 'POST' | 'DELETE' | 'PUT', lista?: PagoLocal[], archivo?: File | null): Promise<{ error?: string; efectivo: number }> {
+  let cuerpo: FormData | undefined;
+  if (metodo !== 'DELETE') {
+    cuerpo = new FormData();
+    if (lista) cuerpo.set('cobro', JSON.stringify(lista));
+    if (archivo && (metodo === 'PUT' || llevaTransferencia(lista ?? []))) cuerpo.set('archivo', archivo);
+  }
+  const res = await fetch(`/api/reservas/${x.fila}/cobro${x.id ? `?id=${encodeURIComponent(x.id)}` : ''}`, { method: metodo, body: cuerpo });
+  const d = await res.json().catch(() => ({}));
+  return { error: !res.ok || d.error ? d.error || 'No se pudo guardar.' : undefined, efectivo: Number(d.efectivo) || 0 };
+}
+
+/**
+ * **El cobro de una mesa, sea de una reserva o de varias unidas**: en un grupo,
+ * un solo pago se parte en lo que le falta a cada una (`partirCobro()`). Va una
+ * tras otra; si una falla, las demás quedan y la mesa sigue diciendo lo que falta.
+ */
+async function cobrarMesa(r: DatosMesa, metodo: 'POST' | 'DELETE' | 'PUT', lista: PagoLocal[] = [], archivo?: File | null, faltas?: number[]) {
+  if (!r.unidas) return pedirCobro(r, metodo, metodo === 'POST' ? lista : undefined, archivo);
+  const cuentan = enLaCuenta(r.unidas);
+  const debe = faltas ?? cuentan.map((x) => faltaPorCobrar({ estadoPago: x.estadoPago ?? '', monto: x.monto ?? null,
+    abonado: x.abonado ?? null, valorFinal: x.valorFinal, cobroCerrado: x.cobroCerrado }));
+  const partes = partirCobro(lista, debe);
+  const tocan = cuentan.map((x, i) => ({ x, parte: partes[i] })).filter(({ x, parte }) =>
+    metodo === 'POST' ? parte.length > 0 : metodo === 'DELETE' ? !!x.cobroCerrado : faltaComprobanteMesa(x));
+  let efectivo = 0;
+  for (const { x, parte } of tocan) {
+    const d = await pedirCobro(x, metodo, metodo === 'POST' ? parte : undefined, archivo);
+    if (d.error) return { error: d.error, efectivo };
+    efectivo += d.efectivo;
+  }
+  return { efectivo };
 }
 
 /**
@@ -105,8 +148,9 @@ function CobroMesa({ r, editable, revisado, onGuardado, onCobrando, inicio, prop
   }, [huellaInicio]); // eslint-disable-line react-hooks/exhaustive-deps
   const [archivo, setArchivo] = useState<File | null>(null);
   const [guardando, setGuardando] = useState(false);
-  const pagado = yaPagado({ estadoPago: r.estadoPago, monto: r.monto ?? null, abonado: r.abonado ?? null });
-  const falta = faltaPorCobrar({ estadoPago: r.estadoPago, monto: r.monto ?? null, abonado: r.abonado ?? null,
+  const junta = r.unidas ? cuentaUnida(r.unidas) : null;
+  const pagado = junta ? junta.pagado : yaPagado({ estadoPago: r.estadoPago, monto: r.monto ?? null, abonado: r.abonado ?? null });
+  const falta = junta ? junta.falta : faltaPorCobrar({ estadoPago: r.estadoPago, monto: r.monto ?? null, abonado: r.abonado ?? null,
     valorFinal: r.valorFinal, cobroCerrado: r.cobroCerrado });
   const hecho = leerCobroLocal(r.cobroLocal);
   const marca = partesMarcaCobro(r.cobroCerrado);
@@ -117,16 +161,14 @@ function CobroMesa({ r, editable, revisado, onGuardado, onCobrando, inicio, prop
   // el cliente: el dato del pago le llega muchas veces por WhatsApp). Sin ella
   // queda *falta comprobante* y se sube después.
   const listo = filas.length > 0 && suma === falta;
-  const sinFoto = faltaComprobanteMesa(r);
+  const sinFoto = junta ? junta.sinFoto : faltaComprobanteMesa(r);
+  const conFoto = r.unidas ? r.unidas.find((x) => x.comprobanteCobro) : r.comprobanteCobro ? r : undefined;
 
   async function subirDespues(f: File) {
     setGuardando(true);
     try {
-      const cuerpo = new FormData();
-      cuerpo.set('archivo', f);
-      const res = await fetch(`/api/reservas/${r.fila}/cobro${r.id ? `?id=${encodeURIComponent(r.id)}` : ''}`, { method: 'PUT', body: cuerpo });
-      const d = await res.json().catch(() => ({}));
-      if (!res.ok || d.error) { avisar(d.error || 'No se pudo subir.', 'atencion'); return; }
+      const d = await cobrarMesa(r, 'PUT', [], f);
+      if (d.error) { avisar(d.error, 'atencion'); return; }
       avisar(`${r.nombre}: comprobante subido`);
       onGuardado();
     } catch (e) {
@@ -141,15 +183,8 @@ function CobroMesa({ r, editable, revisado, onGuardado, onCobrando, inicio, prop
       hecho.some((p) => p.medio === 'Efectivo') ? ' y el efectivo sale de la caja chica' : ''}.`)) return;
     setGuardando(true);
     try {
-      let cuerpo: FormData | undefined;
-      if (metodo === 'POST') {
-        cuerpo = new FormData();
-        cuerpo.set('cobro', JSON.stringify(lista.filter((p) => p.monto > 0)));
-        if (archivo && conTransferencia) cuerpo.set('archivo', archivo);
-      }
-      const res = await fetch(`/api/reservas/${r.fila}/cobro${r.id ? `?id=${encodeURIComponent(r.id)}` : ''}`, { method: metodo, body: cuerpo });
-      const d = await res.json().catch(() => ({}));
-      if (!res.ok || d.error) { avisar(d.error || 'No se pudo guardar.', 'atencion'); return; }
+      const d = await cobrarMesa(r, metodo, lista.filter((p) => p.monto > 0), archivo);
+      if (d.error) { avisar(d.error, 'atencion'); if (r.unidas) onGuardado(); return; }
       avisar(metodo === 'POST' ? `${r.nombre}: pagó todo${d.efectivo ? ` · ${pesosCL(d.efectivo)} a la caja chica` : ''}`
         : `${r.nombre}: cobro deshecho`);
       setFilas([]); setArchivo(null);
@@ -176,8 +211,8 @@ function CobroMesa({ r, editable, revisado, onGuardado, onCobrando, inicio, prop
             <p className="text-[15px] font-bold text-verde-texto">✓ Pagó todo en el local</p>
             <p className="mt-0.5 text-[15px] font-semibold">
               {hecho.map((p) => `${ICONO_MEDIO[p.medio]} ${p.medio} ${pesosCL(p.monto)}`).join(' · ')}
-              {r.comprobanteCobro && (
-                <a href={`/api/reservas/${r.fila}/cobro`} target="_blank" rel="noreferrer"
+              {conFoto && (
+                <a href={`/api/reservas/${conFoto.fila}/cobro`} target="_blank" rel="noreferrer"
                   className="ml-2 text-oro underline">📎 comprobante</a>
               )}
               {sinFoto && <Pastilla tipo="falta" className="ml-2 align-middle">falta comprobante</Pastilla>}
@@ -349,7 +384,12 @@ export function ElegirAgregados({ opciones, valor, onCambio, precios }: {
   );
 }
 
-export default function MesaReserva({ r, opciones, editable, diaMismo = true, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false, preciosLista, reservadas = 0, fecha, confirmaFudo = false, ventasDeOtras }: {
+export default function MesaReserva({ r, opciones, editable, diaMismo = true, mesaEditable, onGuardado, compacta = false, acordado, cobrar = false, revisado = false, preciosLista, reservadas = 0, fecha, confirmaFudo = false, ventasDeOtras, enGrupo = false }: {
+  /**
+   * Dentro de unas unidas (2026-12-26): la mesa, Fudo y la cuenta van arriba,
+   * en la del grupo; acá queda lo de esta reserva, sumar gente.
+   */
+  enGrupo?: boolean;
   /** El día de la reserva: con él, la venta de su mesa en Fudo (2026-12-01, `FudoMesa`). */
   fecha?: string;
   /** Las ventas de Fudo que ya eligió otra reserva del día (2026-12-20): id de la venta → reserva. */
@@ -408,12 +448,16 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
   const preciosAGuardar = () => textoPrecios(preciosBorrador);
   const marca = partesMarcaMesa(r.mesaCerrada);
 
+  /** Lo del grupo va a su ruta; lo de una sola, a la suya. */
+  const pedir = (cambios: object) => fetch(r.unidas ? '/api/reservas/unidas' : `/api/reservas/${r.fila}`, {
+    method: r.unidas ? 'POST' : 'PATCH', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(r.unidas ? { ...cambios, grupo: r.id } : { ...cambios, id: r.id })
+  });
+
   async function guardar(cambios: { agregados?: string; valorFinal?: number | null; numeroMesa?: string; precios?: string }, aviso: string) {
     setGuardando(true);
     try {
-      const res = await fetch(`/api/reservas/${r.fila}`, {
-        method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...cambios, id: r.id })
-      });
+      const res = await pedir(cambios);
       const d = await res.json().catch(() => ({}));
       if (!res.ok || d.error) { avisar(d.error || 'No se pudo guardar.', 'atencion'); return; }
       avisar(aviso);
@@ -439,9 +483,7 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
     setGuardando(true);
     try {
       if (total !== r.valorFinal) {
-        const res = await fetch(`/api/reservas/${r.fila}`, {
-          method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ valorFinal: total, id: r.id })
-        });
+        const res = await pedir({ valorFinal: total });
         const d = await res.json().catch(() => ({}));
         if (!res.ok || d.error) { avisar(d.error || 'No se pudo guardar el valor final.', 'atencion'); return; }
       }
@@ -451,11 +493,8 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
         onGuardado();
         return;
       }
-      const cuerpo = new FormData();
-      cuerpo.set('cobro', JSON.stringify(cobro.lista));
-      const res = await fetch(`/api/reservas/${r.fila}/cobro${r.id ? `?id=${encodeURIComponent(r.id)}` : ''}`, { method: 'POST', body: cuerpo });
-      const d = await res.json().catch(() => ({}));
-      if (!res.ok || d.error) {
+      const d = await cobrarMesa(r, 'POST', cobro.lista, null, r.unidas && total !== r.valorFinal ? faltasCon(total, enLaCuenta(r.unidas)) : undefined);
+      if (d.error) {
         avisar(`El valor final quedó en ${pesosCL(total)}, pero el cobro no se anotó: ${d.error || 'prueba de nuevo'}`, 'atencion');
         setInicioCobro(cobro.lista);
       } else {
@@ -484,7 +523,7 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
       {/* Lo que ya tiene: lo agregado y el valor final, siempre a la vista. */}
       {/* Mientras se cobra y no se sumó nadie, *Nadie agregado* se esconde:
           así la ficha cabe en una pantalla (2026-11-23). */}
-      {!(cobrando && !lista.length) && <div className="mt-1 flex flex-wrap items-center gap-1.5">
+      {!(cobrando && !lista.length) && !r.unidas && <div className="mt-1 flex flex-wrap items-center gap-1.5">
         {lista.length ? lista.map((a) => (
           <span key={a.menu} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border-2
                                         border-cielo-fuerte/60 bg-cielo/10 px-2.5 py-0.5 text-[14px] font-bold text-cielo-texto">
@@ -492,7 +531,7 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
           </span>
         )) : <span className="text-[14px] text-hueso/65">Nadie agregado.</span>}
       </div>}
-      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+      {!enGrupo && <div className="mt-1.5 flex flex-wrap items-center gap-2">
         <p className={`text-[15px] ${r.valorFinal != null ? 'font-bold' : 'text-hueso/65'}`}>
           🧾 {r.valorFinal != null
             ? <>Valor final {pesosCL(r.valorFinal)}{marca && <span className="font-normal text-hueso/65">
@@ -506,10 +545,10 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
         {/* Mientras se cobra se esconde: la mesa ya se anotó al llegar, y así
             la ficha del cobro sigue cabiendo en una pantalla. */}
         {cobrando ? null : (mesaEditable ?? editable) ? (
-          <ElegirMesas className="ml-auto justify-end" valor={r.numeroMesa ?? ''} fecha={fecha} propia={r.id} nombre={r.nombre}
+          <ElegirMesas className="ml-auto justify-end" valor={r.numeroMesa ?? ''} fecha={fecha} propia={r.unidas ? r.unidas.map((x) => x.id ?? '') : r.id} nombre={r.nombre}
             onCambio={(v) => void guardar({ numeroMesa: v }, v ? `${r.nombre}: mesa ${v}` : `${r.nombre}: sin mesa`)} />
         ) : r.numeroMesa ? <span className="ml-auto text-[14px] font-bold">Mesa {r.numeroMesa}</span> : null}
-      </div>
+      </div>}
       {acordado && r.valorFinal != null && r.valorFinal < acordado.total && (
         <p className="mt-1 text-[14px] font-semibold text-ambar-texto">
           ⚠ Bajo lo acordado en la cotización N° {acordado.folio} ({pesosCL(acordado.total)})
@@ -517,26 +556,27 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
       )}
 
       {/* **La venta de esta mesa en Fudo** (2026-12-01): sin Fudo conectado no dibuja nada. */}
-      {fecha && modo === '' && !cobrando && (
+      {fecha && !enGrupo && modo === '' && !cobrando && (
         <FudoMesa fecha={fecha} fila={r.fila} id={r.id} numeroMesa={r.numeroMesa} valorFinal={r.valorFinal}
           ventasFudo={r.ventasFudo} ventasDeOtras={ventasDeOtras}
           editable={editable && diaMismo && confirmaFudo} puedeValor={!r.cobroCerrado} onGuardado={onGuardado}
+          sinCargar={!!r.unidas}
           onUsarTotal={(n) => { setValorTexto(String(n)); setModo('valor'); }}
           onVenta={setVentaFudo}
-          faltaCon={cobraAca && !guardando ? (total) => faltaPorCobrar({ estadoPago: r.estadoPago ?? '', monto: r.monto ?? null,
+          faltaCon={cobraAca && !guardando ? (total) => r.unidas ? faltasCon(total, enLaCuenta(r.unidas)).reduce((n, x) => n + x, 0) : faltaPorCobrar({ estadoPago: r.estadoPago ?? '', monto: r.monto ?? null,
             abonado: r.abonado ?? null, valorFinal: total, cobroCerrado: r.cobroCerrado }) : undefined}
           onTomar={cobraAca ? (total, cobro) => void tomarDeFudo(total, cobro) : undefined} />
       )}
 
       {editable && modo === '' && !cobrando && (
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" className="boton min-h-[44px] !border-cielo-fuerte/70 !font-semibold text-cielo-texto"
+          {!r.unidas && <button type="button" className="boton min-h-[44px] !border-cielo-fuerte/70 !font-semibold text-cielo-texto"
             onClick={() => { setBorrador(lista); setPreciosBorrador(leerPrecios(r.precios)); setModo('agregar'); }}>
             {lista.length ? '✎ Cambiar lo agregado' : '➕ Agregar a la mesa'}
-          </button>
+          </button>}
           {/* Cobrada, el valor final queda fijo: cambiarlo descuadraría lo
               cobrado. Para cambiarlo se deshace el cobro primero. */}
-          {!r.cobroCerrado && diaMismo && (
+          {!enGrupo && !r.cobroCerrado && diaMismo && (
             <button type="button" className="boton min-h-[44px] !font-semibold"
               onClick={() => { setValorTexto(r.valorFinal != null ? String(r.valorFinal) : ''); setModo('valor'); }}>
               🧾 {r.valorFinal != null ? 'Cambiar el valor final' : 'Anotar el valor final'}
@@ -646,7 +686,7 @@ export default function MesaReserva({ r, opciones, editable, diaMismo = true, me
       )}
 
       {/* **El pago de la mesa** (2026-11-23): con el valor final, o si ya se cobró. */}
-      {cobrar && modo === '' && r.estadoPago !== undefined && (r.valorFinal != null || !!r.cobroLocal) && (
+      {cobrar && !enGrupo && modo === '' && r.estadoPago !== undefined && (r.valorFinal != null || !!r.cobroLocal) && (
         <CobroMesa r={r as DatosMesa & { estadoPago: string }} editable={editable && diaMismo} revisado={revisado}
           inicio={inicioCobro} propina={ventaFudo?.propina ?? 0}
           onGuardado={() => { setCobrando(false); setInicioCobro(null); onGuardado(); }}

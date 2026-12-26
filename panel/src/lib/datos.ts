@@ -183,12 +183,36 @@ export async function editarReserva(fila: number, cambios: Partial<Reserva>): Pr
   }
   // El cobro en el local (2026-11-23, `cobroLocal.ts`), y si se cayó o qué se
   // cambió en el panel de una de Shopify (2026-11-25, `caida.ts`).
-  for (const k of ['cobroLocal', 'comprobanteCobro', 'cobroCerrado', 'cayo', 'cambiadoEnPanel', 'numeroMesa', 'empresaReserva', 'showAparte', 'precios', 'ventasFudo'] as const) {
+  for (const k of ['cobroLocal', 'comprobanteCobro', 'cobroCerrado', 'cayo', 'cambiadoEnPanel', 'numeroMesa', 'empresaReserva', 'showAparte', 'precios', 'ventasFudo', 'unidaCon'] as const) {
     if (cambios[k] !== undefined) enc = await asegurarColumna(HOJA_RESERVAS, enc, COL_RESERVAS[k]);
   }
   const previa = filas[fila - 1];
   if (!previa) throw new Error(`La fila ${fila} ya no existe en la planilla.`);
   await escribirFila(HOJA_RESERVAS, fila, filaReserva(enc, cambios, previa));
+}
+
+/**
+ * **Lo mismo en varias reservas, en una sola escritura** (2026-12-26, las
+ * unidas: `lib/unidas.ts`). Una lectura fresca y solo las celdas que cambian;
+ * cada una se busca por su id, por si la fila se movió.
+ */
+export async function editarVariasReservas(lista: { id: string; cambios: Partial<Reserva> }[]): Promise<void> {
+  if (!lista.length) return;
+  const filas = await leerHoja(HOJA_RESERVAS, true);
+  let enc = filas[0] ?? [];
+  for (const k of new Set(lista.flatMap((x) => Object.keys(x.cambios)))) {
+    const c = COL_RESERVAS[k as keyof typeof COL_RESERVAS];
+    if (c) enc = await asegurarColumna(HOJA_RESERVAS, enc, c);
+  }
+  const actuales = new Map(leerReservasDe(filas).map((r) => [r.id, r.fila]));
+  const i = indices(enc, COL_RESERVAS);
+  await escribirCeldas(lista.flatMap(({ id, cambios }) => {
+    const fila = actuales.get(id);
+    if (!fila) throw new Error('Una de esas reservas ya no está: recarga la página.');
+    const nueva = filaReserva(enc, cambios, filas[fila - 1]);
+    return Object.keys(cambios).map((k) => i[k as keyof typeof i]).filter((col) => col >= 0)
+      .map((col) => ({ hoja: HOJA_RESERVAS, fila, col, valor: nueva[col] }));
+  }));
 }
 
 /**

@@ -1,4 +1,4 @@
-# Traspaso: Brasas de Lo Pirque (estado al 23-12-2026)
+# Traspaso: Brasas de Lo Pirque (estado al 26-12-2026)
 
 Para quien retoma el proyecto en una sesión nueva, sin haber visto las
 anteriores. **Este archivo es el mapa**; el detalle de cada decisión vive en
@@ -1939,6 +1939,14 @@ conversación: hay que preguntarlo o mirarlo antes de darlo por hecho.
   cuenta nueva a la unidad vieja de lopirque.cl, y lo hace el cliente el
   24-12-2026. Hasta entonces no se pierde nada: los archivos siguen ahí, falta
   el permiso. Lo que queda, en el pendiente 22.
+- **🔗 Unir reservas** (26-12-2026, lo pidió el cliente por la anfitriona y la
+  encargada de turno; eligió con alternativas): dos o más reservas del mismo día
+  se reciben, se sientan y se cierran como una en la Recepción y en la página
+  del día. Cada una conserva su pedido y su pago, y se separan de un toque. El
+  panel sugiere las del mismo nombre o teléfono; nunca une solo. El valor final
+  se reparte y la suma es el total de Fudo. Columna nueva al final de
+  `Reservas`: `Unida con`. Ningún permiso. PR #PRN. Ver `panel/CLAUDE.md`,
+  "🔗 Unir reservas".
 - **Lo que sigue**: lo de después del lanzamiento (pendientes 5, 7, 9 y 10 de
   la sección 7).
 - **El cliente mira el panel en su notebook y va mandando fotos** de lo

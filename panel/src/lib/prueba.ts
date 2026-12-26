@@ -285,7 +285,7 @@ const bueno = ['ID Orden','Fecha Reserva','Nombre','Email','Teléfono','Menú',
                'Llegaron','Aviso recepción','Abonado','Se cayó por cupo',
                'Personas reales','Menú real','Descuento','Rectificación','Aprobación','Evento exclusivo',
                'Pago anotado','Pago revisado','Descuento revisado','Agregados','Valor final','Mesa cerrada',
-               'Cobrado en el local','Comprobante del cobro','Cobro cerrado','Se cayó','Cambiado en el panel','Mesa','Empresa','Show a la carta','Precios anotados','Ventas de Fudo'];
+               'Cobrado en el local','Comprobante del cobro','Cobro cerrado','Se cayó','Cambiado en el panel','Mesa','Empresa','Show a la carta','Precios anotados','Ventas de Fudo','Unida con'];
 ok(faltantes(bueno, COL_RESERVAS).length === 0, 'el encabezado del encargo calza entero');
 ok(indices(bueno, COL_RESERVAS).tipoPago === 8, 'y cada campo sabe su columna');
 
@@ -10589,6 +10589,48 @@ console.log('\nlos avisos al celular (2026-12-18)');
   ok(Object.keys(dos).join() === 'A,a 2', 'dos hojas con el mismo nombre se numeran');
   const una = await leerXlsx(X.aXlsx('Lista', ['N°', 'Nombre'], [[1, '+56 9']]));
   ok(una.Lista[1][1] === '+56 9', 'el libro de una hoja sigue igual');
+}
+
+/* ---------- Reservas unidas (2026-12-26, `lib/unidas.ts`) ---------- */
+{
+  const U = await import('./unidas.ts');
+  const FVU = await import('./fudoVentas.ts');
+  const u = (id: string, x: object = {}) => ({ id, fecha: '2026-11-13', nombre: 'Olivia Zamora', telefono: '', unidaCon: '', asistencia: 'Sí',
+    estadoPago: 'paid', monto: 0, abonado: null, valorFinal: null, cobroCerrado: '', cobroLocal: '', comprobanteCobro: '', ventasFudo: '', ...x });
+  const a = u('A', { unidaCon: 'A', monto: 176000 }), b = u('B', { unidaCon: 'A', monto: 44000 }), c = u('C', { nombre: 'Beto Ruiz' });
+  ok(U.unidasCon(a as never, [a, b, c] as never[]).length === 2 && U.unidasCon(c as never, [a, b, c] as never[]).length === 1, 'las unidas van juntas y la suelta, sola');
+  ok(U.unidasCon(a as never, [a, { ...b, fecha: '2026-11-14' }] as never[]).length === 1, 'una que se cambió de día deja el grupo sola');
+  ok(U.unidasCon(a as never, [a, { ...b, estadoPago: 'cancelled' }] as never[]).length === 1, 'y una cancelada también');
+  ok(U.enTarjetas([c, a, b]).map((g) => g.length).join() === '1,2', 'un grupo es una sola tarjeta');
+  ok(U.enTarjetas([b], [a, b, c])[0].length === 2, 'con un filtro sale el grupo entero');
+
+  const s1 = u('1', { telefono: '+56 9 7345 1190' }), s2 = u('2', { nombre: 'OLIVIA  Zamorá' }), s3 = u('3', { nombre: 'Otro Nombre', telefono: '973451190' });
+  ok(U.parecidas(s1, [s1, s2, s3, c]).map((x) => x.id).join() === '2,3', 'sugiere por el nombre completo o el teléfono');
+  ok(!U.parecidas(u('4', { nombre: 'Camila' }), [u('5', { nombre: 'Camila' })]).length, 'un solo nombre no alcanza para sugerir');
+  ok(!U.parecidas(u('6', { nombre: 'X Y', telefono: '···· 1190' }), [u('7', { nombre: 'Z W', telefono: '···· 1190' })]).length, 'un teléfono tapado no se compara');
+  ok(!U.parecidas(a, [a, b]).length, 'las ya unidas no se vuelven a sugerir');
+  ok(U.menusJuntos(['4 × Tradiciones', '1 × Tradiciones + 2 × Niños']) === '5 × Tradiciones + 2 × Niños', 'los menús se suman');
+
+  const suma = (l: number[]) => l.reduce((n, x) => n + x, 0);
+  ok(U.repartirValorFinal(250000, [a, b]).join() === '206000,44000', 'las dos pagadas: lo de más va a la primera');
+  ok(U.faltasCon(250000, [a, b]).join() === '30000,0' && !suma(U.faltasCon(220000, [a, b])), 'falta solo lo que pasa de lo pagado');
+  const debe = u('D', { estadoPago: 'pending', monto: 98000 });
+  ok(U.repartirValorFinal(300000, [a, debe]).join() === '176000,124000', 'una pagada y una sin pagar: el resto va a la que debe');
+  const debe2 = u('E', { estadoPago: 'pending', monto: 49000 });
+  ok(U.faltasCon(167000, [debe, debe2]).join() === '118000,49000', 'dos sin pagar: cada una su monto y lo de más a la primera');
+  for (const t of [0, 1, 100000, 219999, 220000, 500001]) ok(suma(U.repartirValorFinal(t, [a, b, debe])) === t, `la suma siempre es el total (${t})`);
+  const partes = U.partirCobro([{ medio: 'Efectivo', monto: 100000 }, { medio: 'Tarjeta', monto: 67000 }], [118000, 49000]);
+  ok(JSON.stringify(partes) === '[[{"medio":"Efectivo","monto":100000},{"medio":"Tarjeta","monto":18000}],[{"medio":"Tarjeta","monto":49000}]]',
+     'un solo pago se parte en lo que debe cada una');
+  const cta = U.cuentaUnida([{ ...a, valorFinal: 206000 }, { ...b, valorFinal: 44000 }]);
+  ok(cta.valorFinal === 250000 && cta.pagado === 220000 && cta.falta === 30000, 'la cuenta de todas, como una');
+  ok(U.cuentaUnida([{ ...a, valorFinal: 206000 }, b]).valorFinal === null, 'con una sin valor, falta anotar el de todas');
+  ok(U.cuentaUnida([{ ...a, valorFinal: 176000 }, { ...b, asistencia: 'No' }]).valorFinal === 176000, 'la que no vino queda fuera de la cuenta');
+
+  const v = U.conVentasUnidas([{ ...a, ventasFudo: 'm1' }, { ...b, ventasFudo: 'm2' }, c]);
+  ok(v[0].ventasFudo === 'm1, m2' && v[1].ventasFudo === 'm1, m2' && v[2].ventasFudo === '', 'las ventas de Fudo elegidas valen para el grupo');
+  ok(!FVU.ventasTomadas([{ ...a, ventasFudo: 'm1' }, b], 'B').size && FVU.ventasTomadas([{ ...a, ventasFudo: 'm1' }, c], 'C').size === 1,
+     'y no cuentan como de otra reserva dentro del grupo');
 }
 
 console.log(fallos ?`\n${fallos} FALLAS` : '\nTodo bien: la lógica del panel pasa.');

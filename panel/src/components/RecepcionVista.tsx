@@ -58,6 +58,8 @@ import { enPalabras } from '@/lib/fechas';
 import { ASISTENCIA } from '@/lib/columnas';
 import ReservaForm from './ReservaForm';
 import type { Menu } from '@/lib/menus';
+import GrupoUnido, { BotonUnir, SugerirUnir } from './GrupoUnido';
+import { enTarjetas, parecidas, unidasCon } from '@/lib/unidas';
 
 interface R {
   fila: number; id?: string; nombre: string; personas: number; menu: string;
@@ -88,6 +90,8 @@ interface R {
   numeroMesa?: string;
   /** Las ventas de Fudo elegidas (2026-12-20). */
   ventasFudo?: string;
+  /** El grupo de unidas (2026-12-26, `lib/unidas.ts`). */
+  unidaCon?: string;
   /** Quién la vendió o la anotó (2026-12-01). */
   gestiona?: string;
   showAparte?: string;
@@ -215,17 +219,23 @@ export default function RecepcionVista() {
   const lista = useMemo(() => {
     const todas = d?.reservas ?? [];
     const q = sinTildes(busca.trim());
-    const filtradas = q ? todas.filter((r) => sinTildes(r.nombre).includes(q)) : todas;
+    // Unidas, se buscan por cualquiera de sus nombres.
+    const filtradas = q ? todas.filter((r) => unidasCon(r, todas).some((x) => sinTildes(x.nombre).includes(q))) : todas;
     // Las que faltan arriba, por nombre; las ya recibidas bajan.
     const orden = (r: R) => (!r.asistencia ? 0 : r.asistencia === ASISTENCIA.vino ? 1 : 2);
     return [...filtradas].sort((a, b) => orden(a) - orden(b) || a.nombre.localeCompare(b.nombre, 'es'));
   }, [d, busca]);
   /** La lista, en sus tres bloques. */
-  const grupos = useMemo(() => ({
-    porLlegar: lista.filter((r) => !r.asistencia),
-    llegaron: lista.filter((r) => r.asistencia === ASISTENCIA.vino),
-    noVinieron: lista.filter((r) => r.asistencia === ASISTENCIA.noVino)
-  }), [lista]);
+  const grupos = useMemo(() => {
+    // **Unas unidas van juntas en un solo bloque** (2026-12-26): por llegar
+    // mientras falte marcar alguna; si no, donde esté la que llegó.
+    const estado = (r: R): Grupo => {
+      const g = unidasCon(r, lista);
+      return g.some((x) => !x.asistencia) ? 'porLlegar' : g.some((x) => x.asistencia === ASISTENCIA.vino) ? 'llegaron' : 'noVinieron';
+    };
+    return { porLlegar: lista.filter((r) => estado(r) === 'porLlegar'), llegaron: lista.filter((r) => estado(r) === 'llegaron'),
+      noVinieron: lista.filter((r) => estado(r) === 'noVinieron') };
+  }, [lista]);
   // **Al buscar, se abre el bloque donde está la persona**: si no, quien ya
   // llegó quedaría escondida en *Llegaron*, plegado.
   useEffect(() => {
@@ -284,7 +294,7 @@ export default function RecepcionVista() {
   };
 
   /** **Una tarjeta de la Recepción**: la misma en los tres bloques. */
-  const tarjeta = (r: R, lugar: number) => {
+  const tarjeta = (r: R, lugar: number, enGrupo = false) => {
     const vino = r.asistencia === ASISTENCIA.vino;
     const noVino = r.asistencia === ASISTENCIA.noVino;
     const n = r.llegaron ?? r.personas;
@@ -300,7 +310,8 @@ export default function RecepcionVista() {
     // **La mesa, a un toque** (2026-12-01): en la tarjeta, sin abrirla.
     // Abierta con + y ya llegada, la mesa está en su bloque *La mesa*:
     // no se repite (y la ficha del cobro sigue cabiendo en 1280×650).
-    const conMesa = mesaLibre && !noVino && !contandoEsta && !avisandoEsta && !(abiertaEsta && vino);
+    // Unida, la mesa se elige una vez, arriba (2026-12-26).
+    const conMesa = !enGrupo && mesaLibre && !noVino && !contandoEsta && !avisandoEsta && !(abiertaEsta && vino);
     const mesaAbiertaEsta = conMesa && mesaAbierta === r.fila;
     const botonMesa = conMesa && (
       <BotonMesa mesa={r.numeroMesa} nombre={r.nombre} abierto={mesaAbiertaEsta}
@@ -356,6 +367,9 @@ export default function RecepcionVista() {
           </span>
         </button>
 
+        {!enGrupo && mesaLibre && !contandoEsta && !avisandoEsta && r.valorFinal == null && (
+          <SugerirUnir r={r} otras={parecidas(r, d.reservas)} onGuardado={() => void cargar()} />
+        )}
         {/* El aviso ya mandado, a la vista sin abrirla. */}
         {r.avisoRecepcion && (
           <p className="mx-3 mb-2 rounded-lg border border-ambar/60 bg-ambar/10 px-3 py-1.5 text-[14px] text-ambar-texto">
@@ -369,7 +383,7 @@ export default function RecepcionVista() {
             <CajaOjo cambios={r.textoCambiado ?? []} />
             {!noVino && <IngresoFudo ingreso={r.ingreso} />}
             {vino && (
-              <MesaReserva r={r} fecha={d.fecha} reservadas={reservadas} opciones={r.opciones ?? []} preciosLista={preciosDelLocal} editable={!bloqueada} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
+              <MesaReserva enGrupo={enGrupo} r={r} fecha={d.fecha} reservadas={reservadas} opciones={r.opciones ?? []} preciosLista={preciosDelLocal} editable={!bloqueada} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
                 cobrar={!!d.cobrar} revisado={!!r.cobroRevisado} confirmaFudo={!!d.confirmaFudo} ventasDeOtras={ventasElegidasDelDia(d.reservas)} />
             )}
             {!bloqueada && (
@@ -383,6 +397,7 @@ export default function RecepcionVista() {
                   <button type="button" className="boton min-h-[48px] !text-[15px] !font-semibold"
                     onClick={() => setEditando(r)}>✎ Editar</button>
                 )}
+                <BotonUnir r={r} delDia={d.reservas} unida={enGrupo} onGuardado={() => void cargar()} />
               </div>
             )}
           </div>
@@ -396,7 +411,7 @@ export default function RecepcionVista() {
                 recibir los clientes"*). Sin mesa, las teclas abiertas; con
                 una ya elegida, se ve y se cambia con un toque. Se guarda
                 con la llegada. */}
-            <div className="mb-3" data-mesa-llegada>
+            <div className={enGrupo ? 'hidden' : 'mb-3'} data-mesa-llegada>
               {contando.mesa && !contando.verMesas ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-[17px] font-semibold">🍽 {mesasEscritas(contando.mesa).length > 1 ? 'Mesas' : 'Mesa'} {mesasEscritas(contando.mesa).join(', ')}</p>
@@ -486,7 +501,7 @@ export default function RecepcionVista() {
             </span>
             {/* **Cerrar la mesa a un toque** (2026-11-17): abre la
                 reserva en su bloque de la mesa. */}
-            {vino && r.valorFinal == null && !bloqueada && !abiertaEsta && (
+            {vino && !enGrupo && r.valorFinal == null && !bloqueada && !abiertaEsta && (
               <button type="button" className="boton min-h-[44px] shrink-0 !border-oro/70 !font-semibold text-oro max-lg:flex-1"
                 onClick={() => alternar(r.fila)}>🧾 Valor final</button>
             )}
@@ -652,7 +667,15 @@ export default function RecepcionVista() {
                   </p>
                 ) : (
                   <ul className="grid grid-cols-1 items-start gap-2.5 p-2 md:grid-cols-2 lg:p-3" data-columnas={`recepción · ${titulo}`}>
-                    {rs.map(tarjeta)}
+                    {enTarjetas(rs).map((g, i) => g.length < 2 ? tarjeta(g[0], i) : (
+                      <GrupoUnido key={g[0].fila} rs={g} fecha={d.fecha} abierta={expandidas.has(-g[0].fila)} onAbrir={() => alternar(-g[0].fila)}
+                        puedeMarcar={!bloqueada} puedeMesa={mesaLibre} editable={!bloqueada} cobrar={!!d.cobrar}
+                        revisado={g.some((r) => !!r.cobroRevisado)} confirmaFudo={!!d.confirmaFudo}
+                        ventasDeOtras={ventasElegidasDelDia(d.reservas)} onGuardado={() => void cargar()}
+                        iconos={g.filter((r) => r.asistencia !== ASISTENCIA.noVino).map((r) => <IconoFudo key={r.fila} ingreso={r.ingreso} />)}>
+                        {g.map((r) => tarjeta(r, 0, true))}
+                      </GrupoUnido>
+                    ))}
                   </ul>
                 )}
               </BloquePlegable>

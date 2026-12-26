@@ -90,6 +90,8 @@ export const GET = conLecturas([HOJA_RESERVAS, HOJA_FECHAS, HOJA_CONFIG, HOJA_CI
         numeroMesa: r.numeroMesa ?? '',
         // Las ventas de Fudo elegidas (2026-12-20).
         ventasFudo: r.ventasFudo ?? '',
+        // Con cuáles va unida (2026-12-26, `lib/unidas.ts`).
+        unidaCon: r.unidaCon ?? '',
         textoCambiado: cambiados.get(r.id) ?? [],
         gestiona: vendio.get(r.id) || String(r.anotadaPor ?? '').trim(),
         // El show de quien come a la carta, para cobrarlo (2026-11-28).

@@ -60,6 +60,8 @@ import { QUE_RESERVAS, origenDeReserva, type Tipo } from '@/lib/estadisticas';
 const palabraDeOrigen = (t: Tipo) => QUE_RESERVAS.find(([k]) => k === t)?.[1] ?? '';
 import EditarComprada from './EditarComprada';
 import MesaReserva from './MesaReserva';
+import GrupoUnido, { BotonUnir, SugerirUnir } from './GrupoUnido';
+import { enTarjetas, parecidas } from '@/lib/unidas';
 import PagosEnEtapas, { type Pago } from './PagosEnEtapas';
 import { porQueNoAnotaPago } from '@/lib/pagosReserva';
 import { CONCEPTO_COBRO } from '@/lib/cobros';
@@ -282,6 +284,8 @@ export default function DayView(
   const abrirBloque = (b: BloqueDelDia, v = true) => setAbiertos((a) => ({ ...a, [b]: v }));
   /** La reserva abierta en la lista del día (una a la vez); vacío, ninguna. */
   const [reservaAbierta, setReservaAbierta] = useState('');
+  /** Las unidas que están abiertas (2026-12-26): el id de la primera. */
+  const [unidasAbiertas, setUnidasAbiertas] = useState('');
   // Una reserva que se abre desde afuera del bloque —la bandeja, un aviso, el
   // ancla— abre también *Reservas del día*: si no, quedaría escondida.
   useEffect(() => { if (reservaAbierta) abrirBloque('reservas'); }, [reservaAbierta]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -838,7 +842,7 @@ export default function DayView(
    * **La tarjeta de una reserva** (2026-11-25): la misma para las que siguen en
    * pie y para las que se cayeron, que van en su grupo plegado al final.
    */
-  const tarjetaDeReserva = (r: Reserva) => {
+  const tarjetaDeReserva = (r: Reserva, enGrupo = false) => {
     // **El mismo pedido anotado dos veces en la planilla.** El panel
     // ya lo cuenta una sola vez —ver `leerReservasDe()`— así que esto
     // no cambia ningún total: avisa, para que alguien borre la fila
@@ -867,7 +871,8 @@ export default function DayView(
     // Con el día cerrado, el aviso queda en gris dentro de la reserva.
     const avisoPasado = aviso ? '' : (r.avisoRecepcion ?? '').trim();
     // La mesa se elige en la línea: no a una que se cayó ni a una que no vino.
-    const mesaFila = mesaEnLinea && !libera && r.asistencia !== ASISTENCIA.noVino;
+    // Unida, la mesa se elige una vez, en la del grupo (2026-12-26).
+    const mesaFila = !enGrupo && mesaEnLinea && !libera && r.asistencia !== ASISTENCIA.noVino;
     const mesaAbiertaEsta = mesaFila && mesaAbierta === r.id;
     // Lo que va en las columnas de la línea cerrada (y, en el celular, en la frase).
     const empresaLinea = (idCotizacion ? origen.empresa[r.id] : r.empresaReserva) ?? '';
@@ -1000,6 +1005,9 @@ export default function DayView(
         )}
         </div>
 
+        {!enGrupo && !libera && !diaCerrado && mesaEnLinea && r.valorFinal == null && (
+          <SugerirUnir r={r} otras={parecidas(r, delDia)} onGuardado={() => void cargar()} />
+        )}
         {/* Las teclas de la mesa, bajo la línea, sin abrir la reserva. */}
         {mesaAbiertaEsta && (
           <div className="border-t border-oro/30 px-3 py-2">
@@ -1103,7 +1111,7 @@ export default function DayView(
                     <div className="space-y-3"><IngresoFudo ingreso={r.ingreso} />{pagos}</div>
                   ) : (<><IngresoFudo ingreso={r.ingreso} />{pagos}</>)}
                   {conMesa && (
-                    <MesaReserva r={r} fecha={fecha} reservadas={personasEfectivas(r)} opciones={opcionesDe(r)} preciosLista={preciosDelLocal} editable={puedeMesa} diaMismo={infoDia.llego} mesaEditable={puedeMesa || puedeAsignarMesa} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
+                    <MesaReserva enGrupo={enGrupo} r={r} fecha={fecha} reservadas={personasEfectivas(r)} opciones={opcionesDe(r)} preciosLista={preciosDelLocal} editable={puedeMesa} diaMismo={infoDia.llego} mesaEditable={puedeMesa || puedeAsignarMesa} onGuardado={() => void cargar()} acordado={r.ingreso?.acordado}
                       cobrar={puede(rol as Rol, 'caja')} revisado={!!r.cobroLocal && partesMarca(r.pagoRevisado)?.firma === firmaPago(r)}
                       confirmaFudo={puede(rol as Rol, 'equipo')} ventasDeOtras={ventasDeOtras} />
                   )}
@@ -1224,6 +1232,9 @@ export default function DayView(
               </span>
               <div className={`flex flex-wrap justify-end gap-2 ${
                 idCotizacion && !puede(rol as Rol, 'presupuestos') ? 'max-sm:w-full' : ''}`}>
+                {!libera && !diaCerrado && mesaEnLinea && (
+                  <BotonUnir r={r} delDia={delDia.filter(ocupaLugar)} unida={enGrupo} onGuardado={() => void cargar()} />
+                )}
                 {idCotizacion && puede(rol as Rol, 'presupuestos') ? (
                   // Al Envío: los cobros de una ganada (2026-11-26, `lib/pasos.ts`).
                   <a href={linkACotizacion(idCotizacion, PASO.envio)}
@@ -2041,7 +2052,23 @@ export default function DayView(
            un pedido repetido— lleva su marca también en la línea cerrada. */}
         {enPie.length > 0 ? (
           <ul className={`mt-5 ${LISTA_TARJETAS}`} data-columnas="reservas del día">
-            {enPie.map(tarjetaDeReserva)}
+            {/* **Las unidas, en una sola tarjeta** (2026-12-26). Con un filtro
+                puesto sale el grupo entero si calza una. */}
+            {enTarjetas(enPie, delDia.filter(ocupaLugar)).map((g) => {
+              if (g.length < 2) return tarjetaDeReserva(g[0]);
+              const abierto = unidasAbiertas === g[0].id || g.some((x) => x.id === reservaAbierta);
+              return (
+                <GrupoUnido key={g[0].fila} enLinea rs={g} fecha={fecha} abierta={abierto}
+                  onAbrir={() => { setReservaAbierta(''); setUnidasAbiertas(abierto ? '' : g[0].id); }}
+                  puedeMarcar={puedeAsistencia && !diaCerrado} puedeMesa={mesaEnLinea} editable={puedeMesa} diaMismo={infoDia.llego}
+                  cobrar={puede(rol as Rol, 'caja')} confirmaFudo={puede(rol as Rol, 'equipo')} ventasDeOtras={ventasDeOtras}
+                  revisado={g.some((x) => !!x.cobroLocal && partesMarca(x.pagoRevisado)?.firma === firmaPago(x))}
+                  iconos={g.map((x) => <IconoPago key={x.fila} r={x} />)}
+                  onGuardado={() => void cargar()}>
+                  {g.map((x) => tarjetaDeReserva(x, true))}
+                </GrupoUnido>
+              );
+            })}
           </ul>
         ) : (
           <p className="mt-5 text-hueso/50">Todas las de este filtro se cayeron.</p>
@@ -2059,7 +2086,7 @@ export default function DayView(
             </button>
             {verCaidas && (
               <ul className={`mt-3 ${LISTA_TARJETAS}`} data-columnas="reservas que se cayeron">
-                {caidas.map(tarjetaDeReserva)}
+                {caidas.map((r) => tarjetaDeReserva(r))}
               </ul>
             )}
           </div>

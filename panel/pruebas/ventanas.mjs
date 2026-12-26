@@ -458,6 +458,13 @@ export const ESCENAS = {
     await clic(p.locator('main button[aria-expanded="false"]', { hasText: 'Gonzalo Contreras' }));
     await clic(p.locator('main button:visible', { hasText: '📝 Anotar' }));
   },
+  // **Reservas unidas** (2026-12-26): abiertas, con cada reserva adentro, y el
+  // buscador para unir con otra. Las escenas no unen ni separan.
+  'ficha-recepcion-unidas': async () => { await ir('/recepcion'); await clic(p.locator('[data-unidas] button[aria-expanded]')); },
+  'ficha-dia-unidas': async () => { await ir('/dia/2026-11-13'); await clic(p.locator('[data-unidas] button[aria-expanded]')); },
+  'ficha-recepcion-unir': async () => {
+    await ir('/recepcion'); await clic(p.locator('li > button[aria-expanded]')); await clic(boton(/Unir con otra/));
+  },
   // **Cobrar la mesa** (2026-11-23, `cobroLocal.ts`): la de Martín Araya, a la
   // que le faltan $18.000, con dos medios elegidos. La escena no cobra.
   'ficha-recepcion-cobro': async () => {

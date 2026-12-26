@@ -50,7 +50,7 @@ export function PanelMesa({ valor, fecha, propia, nombre, onGuardar, onCerrar }:
   valor: string;
   fecha?: string;
   /** El id de la reserva: sus propias mesas no cuentan como tomadas. */
-  propia?: string;
+  propia?: string | string[];
   nombre?: string;
   /** Se llama solo si cambió, ya juntado (`juntarMesas()`). */
   onGuardar: (valor: string) => void;

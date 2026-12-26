@@ -291,10 +291,12 @@ function ventasDeUnaMesa(mesaEscrita: string | undefined, ventas: VentaFudo[], e
  * **Qué ventas eligió cada reserva del día** (2026-12-20): id de la venta →
  * nombre de la reserva. Para no darle a otra la venta que ya es de una.
  */
-export function ventasTomadas(reservas: { id?: string; nombre?: string; ventasFudo?: string }[], menos?: string): Map<string, string> {
+export function ventasTomadas(reservas: { id?: string; nombre?: string; ventasFudo?: string; unidaCon?: string }[], menos?: string): Map<string, string> {
   const m = new Map<string, string>();
+  // Las que van unidas con ella (2026-12-26) no son *otra*: es la misma cuenta.
+  const grupo = menos === undefined ? '' : String(reservas.find((r) => r.id === menos)?.unidaCon ?? '').trim();
   for (const r of reservas) {
-    if (menos !== undefined && r.id === menos) continue;
+    if (menos !== undefined && (r.id === menos || (grupo && String(r.unidaCon ?? '').trim() === grupo))) continue;
     for (const id of idsElegidos(r.ventasFudo)) if (!m.has(id)) m.set(id, r.nombre || 'otra reserva');
   }
   return m;
