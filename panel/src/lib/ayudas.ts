@@ -865,6 +865,8 @@ export const AYUDAS: Record<string, Ayuda> = {
       + 'y si llegaron menos, la reserva no cambia y le avisa al jefe de turno.',
       '✎ Editar, en la reserva abierta con +, cambia el nombre, el teléfono, el día, la mesa, la nota y quiénes vienen. En una de Shopify lo comprado va con candado; una de cotización se cambia en su cotización.',
       '⚠ Ojo: condiciones especiales, arriba y en rojo: una reserva de hoy o de mañana cuya cotización cambió lo que incluye un producto o sus bebestibles. La tarjeta lleva ⚠ Ojo, y abierta con + dice lo cambiado, para avisarle a la cocina y a la barra.',
+      '🏷 en rojo, «Tradiciones llega con el 15% de descuento incluido»: la reserva se hizo en la página un día con '
+      + 'descuento. Si ya pagó, no hay nada más que descontar; si es solo reserva, la caja En Fudo ya dice el precio con su descuento.',
       'El ✎ de cada menú cambia su precio en esa reserva, y Fudo cobra ese, '
       + 'también en una de Shopify sin pagar. Una ya pagada no se toca.',
       '+ Agregar reserva anota a quien llega sin reserva, para hoy, con el '

@@ -52,6 +52,8 @@ export interface Reserva {
   ventasFudo?: string;
   /** El grupo de reservas unidas (2026-12-26): ver `COL_RESERVAS.unidaCon` y `lib/unidas.ts`. */
   unidaCon?: string;
+  /** El descuento con que llegó de Shopify (2026-12-26): *"Tradiciones=15"*, ver `lib/descuentoTienda.ts`. */
+  descuentoTienda?: string;
   /**
    * **Cómo se ingresa en Fudo** (`comoIngresar()`). No es una columna: lo
    * arma el servidor al responder, para que la pantalla no tenga que

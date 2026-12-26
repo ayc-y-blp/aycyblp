@@ -367,13 +367,16 @@ aMano({ fecha: '2026-11-12', nombre: 'Revista Campo Chileno', telefono: '+56 9 6
   personas: 2, monto: '', estadoPago: 'paid', creada: '2026-11-12 13:05', anotadaPor: 'Tomás Herrera',
   notaPago: 'Canje · nota en la revista de diciembre' });
 deShopify({ fecha: '2026-11-12', nombre: 'Rodrigo Silva', email: 'rsilva@ejemplo.cl', telefono: '+56 9 6123 4504', menu: '3 × Tradiciones',
-  personas: 3, monto: 147000, tipoPago: 'Solo reserva', estadoPago: 'pending', creada: '2026-11-11 08:15' });
+  personas: 3, monto: 124950, tipoPago: 'Solo reserva', estadoPago: 'pending', creada: '2026-11-11 08:15',
+  descuentoTienda: 'Tradiciones=15' });
 
 // Viernes 13 (hoy): la recepción.
 aMano({ fecha: '2026-11-13', nombre: 'Camila Rojas', telefono: '+56 9 7345 1101', menu: '4 × Tradiciones',
   personas: 4, monto: 196000, estadoPago: 'pending', creada: '2026-11-11 19:05', anotadaPor: 'Tomás Herrera', notaPago: 'Escribió por WhatsApp' });
 deShopify({ fecha: '2026-11-13', nombre: 'Familia Muñoz', email: 'fmunoz@ejemplo.cl', telefono: '+56 9 7345 1102', menu: '3 × Tradiciones + 2 × Niños',
-  personas: 5, monto: 170000, tipoPago: 'Pago directo', estadoPago: 'paid', creada: '2026-11-09 22:41' });
+  personas: 5, monto: 162950, tipoPago: 'Pago directo', estadoPago: 'paid', creada: '2026-11-09 22:41',
+  // Un día con descuento del sitio (2026-12-26, `lib/descuentoTienda.ts`).
+  descuentoTienda: 'Tradiciones=15' });
 aMano({ fecha: '2026-11-13', nombre: 'Grupo Sofía Paredes', telefono: '+56 9 7345 1103', menu: '8 × Tradiciones',
   personas: 8, monto: 392000, estadoPago: 'partially_paid', abonado: 150000, creada: '2026-11-06 11:30', anotadaPor: 'Marcela Díaz',
   notaPago: 'Abonó por transferencia' });
@@ -406,6 +409,7 @@ for (const [fecha, menu, personas, monto, unir] of [
 ]) {
   deShopify({ fecha, nombre: 'Olivia Zamora Prado', email: 'ozamora@ejemplo.cl', telefono: '+56 9 7345 1190', menu, personas, monto,
     tipoPago: 'Pago directo', estadoPago: 'paid', creada: '2026-11-11 12:0' + personas });
+  if (menu === '1 × Tradiciones' || menu.startsWith('3')) RES.at(-1).descuentoTienda = 'Tradiciones=15';
   if (unir) RES.at(-1).unidaCon = RES.find((r) => r.nombre === 'Olivia Zamora Prado').id;
 }
 

@@ -285,7 +285,7 @@ const bueno = ['ID Orden','Fecha Reserva','Nombre','Email','Teléfono','Menú',
                'Llegaron','Aviso recepción','Abonado','Se cayó por cupo',
                'Personas reales','Menú real','Descuento','Rectificación','Aprobación','Evento exclusivo',
                'Pago anotado','Pago revisado','Descuento revisado','Agregados','Valor final','Mesa cerrada',
-               'Cobrado en el local','Comprobante del cobro','Cobro cerrado','Se cayó','Cambiado en el panel','Mesa','Empresa','Show a la carta','Precios anotados','Ventas de Fudo','Unida con'];
+               'Cobrado en el local','Comprobante del cobro','Cobro cerrado','Se cayó','Cambiado en el panel','Mesa','Empresa','Show a la carta','Precios anotados','Ventas de Fudo','Unida con','Descuento de la tienda'];
 ok(faltantes(bueno, COL_RESERVAS).length === 0, 'el encabezado del encargo calza entero');
 ok(indices(bueno, COL_RESERVAS).tipoPago === 8, 'y cada campo sabe su columna');
 
@@ -706,6 +706,36 @@ const pedido = (p: Partial<PedidoShopify> = {}): PedidoShopify => ({
 });
 
 let res = aReserva(pedido())!;
+
+/* ---------- el descuento con que llega (2026-12-26, `descuentoTienda.ts`) ---------- */
+{
+  const DT = await import('./descuentoTienda.ts');
+  const l = (t: string, n: number, precio: number, rebaja: number, v = 'Pago directo') => ({ ...linea(t, n, v), price: String(precio),
+    discount_allocations: rebaja ? [{ amount: String(rebaja), discount_application_index: 0 }] : [] });
+  const fijo = { discount_applications: [{ value_type: 'fixed_amount', value: '2350.0' }] };
+  const pct = { discount_applications: [{ value_type: 'percentage', value: '15.0' }] };
+  const carta = [{ nombre: 'Tradiciones', precioEnLinea: 44000, precioEnLocal: 49000, activo: true },
+    { nombre: 'A Brasas Abiertas', precioEnLinea: 70000, precioEnLocal: 75000, activo: true }] as Menu[];
+  const ahora = aReserva(pedido({ ...fijo, line_items: [l('Tradiciones', 2, 44000, 4700), l('Niños', 1, 19000, 0)] }), carta)!;
+  ok(DT.descuentoDePedido(pedido({ ...fijo, line_items: [l('Tradiciones', 2, 44000, 4700)] })) === '', 'sin precio de lista no inventa un %');
+  ok(ahora.descuentoTienda === 'Tradiciones=15', `pagar ahora: el monto fijo es 15% sobre la lista (${ahora.descuentoTienda})`);
+  ok(DT.descuentoDePedido(pedido({ ...fijo, line_items: [l('A Brasas abiertas', 2, 70000, 12500)] }), carta).endsWith('=15'), 'A Brasas pagando ahora, también 15');
+  const solo = DT.descuentoDePedido(pedido({ ...pct, line_items: [l('Tradiciones', 2, 49000, 14700, 'Solo reserva'), l('Niños', 1, 24000, 3600, 'Solo reserva')] }));
+  ok(solo === 'Tradiciones=15|Niños=15', `solo reservar: el % del código, en los dos (${solo})`);
+  ok(aReserva(pedido())!.descuentoTienda === '' && DT.avisoDeRebaja('') === null, 'sin descuento, en blanco y sin aviso');
+  ok(DT.avisoDeRebaja('Tradiciones=15')!.frases[0] === 'Tradiciones llega con el 15% de descuento incluido'
+    && DT.avisoDeRebaja(solo)!.frases[0] === 'Tradiciones y Niños llegan con el 15% de descuento incluido', 'la frase, de uno y de dos');
+  ok(DT.leerDescuentoTienda('=15|x|Tradiciones=0').length === 0, 'lo mal escrito no avisa');
+  const base = { id: '1007', menu: '2 × Tradiciones', personas: 2, monto: 83300, descuentoTienda: 'Tradiciones=15' };
+  const pagada = comoIngresar({ ...base, tipoPago: 'Pago directo', estadoPago: 'paid' }, carta)!;
+  ok(pagada.rebaja?.corto === '−15%' && pagada.tono === 'verde', 'pagada: sigue en verde y avisa');
+  const porCobrar = comoIngresar({ ...base, tipoPago: 'Solo reserva', estadoPago: 'pending' }, carta)!;
+  ok(porCobrar.lineas.includes('Total a cobrar: $83.300') && porCobrar.lineas[0] === '2 × Tradiciones a $41.650 · con su descuento',
+    `solo reserva: se cobra lo que dice el pedido (${porCobrar.lineas.join(' / ')})`);
+  const escrito = comoIngresar({ ...base, tipoPago: 'Solo reserva', estadoPago: 'pending', precios: 'Tradiciones=40000' }, carta)!;
+  ok(escrito.lineas.includes('Total a cobrar: $80.000'), 'el precio escrito en la reserva manda');
+  ok(!comoIngresar({ ...base, tipoPago: 'Pago directo', estadoPago: 'cancelled' }, carta), 'cancelada: nada');
+}
 ok(res !== null, 'un pedido con _booking_date es una reserva');
 ok(res.fecha === '2026-11-14', 'la fecha sale de _booking_date, no de cuando se compro');
 ok(res.personas === 3, 'personas son adultos MAS ninos: el cupo son personas totales');

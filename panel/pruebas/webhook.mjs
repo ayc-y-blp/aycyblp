@@ -110,5 +110,18 @@ r = await mandar({ ...nuevo, id: 5005, name: '#1205', financial_status: 'pending
 jf = await r.json();
 ok(r.status === 200 && jf.creada === '5005', 'uno por pagar que no estaba anotado sí se anota');
 
+// **El descuento con que llega** (2026-12-26): nace su columna y queda escrito, y
+// el aviso de *pedido actualizado* no lo borra.
+globalThis.__gstore.set('Reservas', [Object.values(COL_RESERVAS).filter((c) => c !== COL_RESERVAS.descuentoTienda)]);
+globalThis.__gstore.set('Menús', [['Menú', 'Precio en línea', 'Precio en el local'], ['Tradiciones', '44000', '49000']]);
+const rebajado = { ...nuevo, id: 5006, name: '#1206', total_price: '83300.00',
+  discount_applications: [{ value_type: 'fixed_amount', value: '2350.0' }],
+  line_items: [{ ...nuevo.line_items[0], price: '44000.00', discount_allocations: [{ amount: '4700.00', discount_application_index: 0 }] }] };
+r = await mandar(rebajado);
+const enPlanilla = () => { const h = globalThis.__gstore.get('Reservas'); return h.find((f) => f.includes('5006'))?.[h[0].indexOf(COL_RESERVAS.descuentoTienda)]; };
+ok(r.status === 200 && enPlanilla() === 'Tradiciones=15', `un pedido con descuento deja su % anotado (${enPlanilla()})`);
+r = await mandar(rebajado, { topic: 'orders/updated' });
+ok(r.status === 200 && enPlanilla() === 'Tradiciones=15', 'y al actualizarse sigue');
+
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo bien: el webhook acepta, descarta y anota como debe.');
 process.exit(fallos ? 1 : 0);

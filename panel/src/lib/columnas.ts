@@ -197,7 +197,13 @@ export const COL_RESERVAS = {
    * en todas las que se reciben juntas; en blanco, va sola. Shopify no la toca.
    * Solo la escribe `/api/reservas/unidas`. Se agrega sola.
    */
-  unidaCon: 'Unida con'
+  unidaCon: 'Unida con',
+  /**
+   * **El descuento con que llega un pedido de Shopify** (2026-12-26,
+   * `lib/descuentoTienda.ts`): *"Tradiciones=15"*, en % sobre el precio de
+   * lista. La escribe solo la tienda. Se agrega sola, con el primero.
+   */
+  descuentoTienda: 'Descuento de la tienda'
 } as const;
 
 export const COL_FECHAS = {
